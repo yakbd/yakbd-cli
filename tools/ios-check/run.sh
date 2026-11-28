@@ -71,7 +71,15 @@ while IFS=$'\t' read -r v id avail; do
 	fi
 	printf '%s\t%s\n' "$v" "$id" >>"$runtimes"
 done <"$out/runtimes-all.txt"
-[ -s "$runtimes" ] || { line FAIL runtimes : "no usable iOS runtime for SDK $sdk"; exit 1; }
+if [ ! -s "$runtimes" ]; then
+	# A runtime list that names none of this Xcode's runtimes is not a failure of this job.
+	if [ "${IOS_CHECK_RUNTIMES:-all}" != all ]; then
+		line INFO runtimes : "none of \"$IOS_CHECK_RUNTIMES\" for SDK $sdk"
+		exit 0
+	fi
+	line FAIL runtimes : "no usable iOS runtime for SDK $sdk"
+	exit 1
+fi
 
 case "${IOS_CHECK_SIGNING:-none}" in
 none) signing=(CODE_SIGNING_ALLOWED=NO) ;;
@@ -100,14 +108,35 @@ errors() {
 }
 
 simlog() {
-	xcrun simctl spawn "$1" log show --style compact --last 10m \
+	with_timeout 180 xcrun simctl spawn "$1" log show --style compact --last 10m \
 		--predicate 'process CONTAINS "YakCheck" OR eventMessage CONTAINS "org.yakbd.check" OR subsystem CONTAINS "keyboard"' \
 		>"$2" 2>&1 || true
 }
 
+# Runs a command, killing it after $1 seconds (exit 124). macOS has no timeout(1).
+with_timeout() {
+	local limit="$1" pid waited=0
+	shift
+	"$@" &
+	pid=$!
+	while kill -0 "$pid" 2>/dev/null; do
+		if [ "$waited" -ge "$limit" ]; then
+			kill "$pid" 2>/dev/null
+			sleep 3
+			kill -9 "$pid" 2>/dev/null
+			wait "$pid" 2>/dev/null
+			return 124
+		fi
+		sleep 5
+		waited=$((waited + 5))
+	done
+	wait "$pid"
+}
+
+# A boot that does not finish in 10 minutes fails (one runtime on macos-15 once hung for over an hour).
 reboot() {
-	xcrun simctl shutdown "$1" >/dev/null 2>&1 || true
-	xcrun simctl boot "$1" && xcrun simctl bootstatus "$1" -b >/dev/null
+	with_timeout 120 xcrun simctl shutdown "$1" >/dev/null 2>&1 || true
+	with_timeout 120 xcrun simctl boot "$1" && with_timeout 600 xcrun simctl bootstatus "$1" -b >/dev/null
 }
 
 for casedir in "$here"/cases/*/; do
@@ -166,8 +195,9 @@ for casedir in "$here"/cases/*/; do
 		fi
 		line INFO "$label/device" : "${dt%%$tab*} $udid"
 		if ! reboot "$udid"; then
-			line FAIL "$label/boot"
-			xcrun simctl delete "$udid" >/dev/null 2>&1
+			line FAIL "$label/boot" : "no boot within 10 minutes"
+			with_timeout 120 xcrun simctl shutdown "$udid" >/dev/null 2>&1
+			with_timeout 120 xcrun simctl delete "$udid" >/dev/null 2>&1
 			continue
 		fi
 
@@ -181,7 +211,7 @@ for casedir in "$here"/cases/*/; do
 
 		# Weaker level first, before the keyboard is enabled; then a reboot, so the UI test gets a fresh boot.
 		t0="$(now)"
-		xcodebuild test-without-building -project "$proj/YakCheck.xcodeproj" -scheme YakCheck \
+		with_timeout 1200 xcodebuild test-without-building -project "$proj/YakCheck.xcodeproj" -scheme YakCheck \
 			-destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$proj/dd" \
 			-only-testing:YakCheckUnitTests -resultBundlePath "$out/$label-unit.xcresult" \
 			>"$out/$label-unit.txt" 2>&1
@@ -193,7 +223,7 @@ for casedir in "$here"/cases/*/; do
 		xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array \
 			"en_US@sw=QWERTY;hw=Automatic" "org.yakbd.check.keyboard"
 		xcrun simctl spawn "$udid" defaults write -g AppleKeyboardsExpanded -bool true
-		reboot "$udid" || line FAIL "$label/reboot"
+		reboot "$udid" || line FAIL "$label/reboot" : "no boot within 10 minutes"
 		kb="$(xcrun simctl spawn "$udid" defaults read -g AppleKeyboards 2>&1 | tr -s ' \n' ' ')"
 		case "$kb" in
 		*org.yakbd.check.keyboard*) line PASS "$label/enable-default" : "$kb" ;;
@@ -201,7 +231,7 @@ for casedir in "$here"/cases/*/; do
 		esac
 
 		t0="$(now)"
-		xcodebuild test-without-building -project "$proj/YakCheck.xcodeproj" -scheme YakCheck \
+		with_timeout 1200 xcodebuild test-without-building -project "$proj/YakCheck.xcodeproj" -scheme YakCheck \
 			-destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$proj/dd" \
 			-only-testing:YakCheckUITests -resultBundlePath "$out/$label-ui.xcresult" \
 			>"$out/$label-ui.txt" 2>&1
@@ -211,8 +241,8 @@ for casedir in "$here"/cases/*/; do
 			{ line FAIL "$label/ui-run" : "exit $st, $(( $(now) - t0 )) s"; errors "$out/$label-ui.txt" "$label/ui-run"; }
 		simlog "$udid" "$out/$label-simlog.txt"
 
-		xcrun simctl shutdown "$udid" >/dev/null 2>&1
-		xcrun simctl delete "$udid" >/dev/null 2>&1
+		with_timeout 120 xcrun simctl shutdown "$udid" >/dev/null 2>&1
+		with_timeout 120 xcrun simctl delete "$udid" >/dev/null 2>&1
 		line INFO "$label/time" : "$(( $(now) - tr0 )) s for this runtime"
 	done <"$runtimes"
 done
