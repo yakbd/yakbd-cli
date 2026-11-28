@@ -1,0 +1,200 @@
+package cli
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/yakbd/yakbd-cli/convert/kbdgenkbl"
+	"github.com/yakbd/yakbd-cli/format/kbdgen"
+	"github.com/yakbd/yakbd-cli/loss"
+	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/policy"
+)
+
+// A kbdgen bundle is a folder (docs/kbdgen.md): convert reads it with readBundle, one layout per output, and
+// writes one with writeBundle. Every other command reads a bundle that holds one layout (or the -layout one).
+
+// bundleLayout is the layout of a bundle input that convert's -layout names ("" for none).
+var bundleLayout string
+
+// isBundle reports whether path is a kbdgen bundle input: a folder named *.kbdgen, or any folder with -from kbdgen.
+func isBundle(path string) bool {
+	if forcedFormat.path == path && forcedFormat.name != "" {
+		return forcedFormat.name == "kbdgen"
+	}
+	return strings.HasSuffix(strings.ToLower(filepath.Clean(path)), ".kbdgen")
+}
+
+// readBundle reads a bundle folder; a bundle outside the YAML subset or without project.yaml or layouts/ is
+// kbdgen.malformed.
+func readBundle(path string) (*kbdgen.Bundle, *loss.Report) {
+	r := &loss.Report{}
+	if st, err := os.Stat(path); err != nil || !st.IsDir() {
+		if err == nil {
+			err = fmt.Errorf("a kbdgen bundle is a folder")
+		}
+		r.Errorf("io.read", loss.Where{File: path}, "%v", err)
+		return nil, r
+	}
+	b, err := kbdgen.Read(os.DirFS(path))
+	if err != nil {
+		w := loss.Where{File: path}
+		if fe, ok := err.(*kbdgen.FileError); ok {
+			w = loss.Where{File: fe.File, Line: fe.Line()}
+		}
+		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "kbdgen.malformed", Where: w, Message: err.Error()})
+		return nil, r
+	}
+	if len(b.Layouts) == 0 {
+		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "kbdgen.malformed",
+			Where: loss.Where{File: "layouts"}, Message: "the bundle has no layout"})
+		return nil, r
+	}
+	return b, r
+}
+
+// importLayout imports one layout of a bundle, with the checks of SPEC §19.
+func importLayout(b *kbdgen.Bundle, tag, path string) (*model.Layout, *loss.Report) {
+	l, r := kbdgenkbl.FromBundle(b, tag, filepath.Base(filepath.Clean(path)))
+	checked(l, r)
+	return l, r
+}
+
+// readBundleLayout is readLayout of a bundle: the -layout layout, or the only one.
+func readBundleLayout(path string) (*model.Layout, *loss.Report) {
+	b, r := readBundle(path)
+	if b == nil {
+		return nil, r
+	}
+	tag := bundleLayout
+	if tag == "" {
+		if len(b.Layouts) != 1 {
+			r.Errorf("io.layout", loss.Where{File: path}, "the bundle holds %d layouts (%s): name one with convert's -layout, "+
+				"or convert the bundle to one file per layout first", len(b.Layouts), tags(b))
+			return nil, r
+		}
+		tag = b.Layouts[0].Tag
+	}
+	l, ir := importLayout(b, tag, path)
+	r.Merge(ir)
+	if l == nil {
+		return nil, r
+	}
+	return l, r
+}
+
+func tags(b *kbdgen.Bundle) string {
+	var s []string
+	for _, l := range b.Layouts {
+		s = append(s, l.Tag)
+	}
+	return strings.Join(s, ", ")
+}
+
+// convertBundle is convert of a bundle input without -layout: every layout to <out>/<tag><suffix> in the output
+// format f (by -to, default .kbl.json), and with -report one report per layout, <report>/<tag>.report.json.
+func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOptions, stdout, stderr io.Writer) int {
+	b, r := readBundle(in)
+	if b == nil {
+		rf.finish(r, stderr)
+		return ExitError
+	}
+	if f == nil {
+		f = formatByName("kbl")
+	}
+	if f.write == nil || f.name == "kbdgen" || f.ext == "" {
+		fmt.Fprintf(stderr, "yakbd convert: a bundle's layouts are written as files with a suffix (-to kbl, klc, cldr or keylayout), not %s\n", f.name)
+		return ExitUsage
+	}
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		fmt.Fprintf(stderr, "yakbd convert: %v\n", err)
+		return ExitError
+	}
+	reports := rf.jsonPath
+	if reports != "" {
+		if err := os.MkdirAll(reports, 0o755); err != nil {
+			fmt.Fprintf(stderr, "yakbd convert: %v\n", err)
+			return ExitError
+		}
+	}
+	code := ExitOK
+	for _, lf := range b.Layouts {
+		fmt.Fprintf(stderr, "== %s: layouts/%s.yaml\n", in, lf.Tag)
+		lr := &loss.Report{Entries: append([]loss.Entry(nil), r.Entries...)}
+		l, ir := importLayout(b, lf.Tag, in)
+		lr.Merge(ir)
+		var data []byte
+		target := filepath.Join(out, lf.Tag+f.ext)
+		if l != nil && !lr.HasErrors() {
+			o.out = target
+			var side []sideFile
+			o.side = &side
+			var wr *loss.Report
+			data, wr = f.write(l, o)
+			lr.Merge(wr)
+			policy.Resolve(lr, l, "", o.extra) // the import's losses too, under the layout's policies
+			if data != nil && !lr.HasErrors() {
+				if err := os.WriteFile(target, data, 0o644); err != nil {
+					lr.Errorf("io.write", loss.Where{File: target}, "%v", err)
+				}
+				for _, s := range side {
+					if err := os.WriteFile(s.path, s.data, 0o644); err != nil {
+						lr.Errorf("io.write", loss.Where{File: s.path}, "%v", err)
+					}
+				}
+			}
+		}
+		one := *rf
+		one.jsonPath = ""
+		if reports != "" {
+			one.jsonPath = filepath.Join(reports, lf.Tag+".report.json")
+		}
+		if !one.finishLayout(lr, lf.Tag, stderr) || data == nil {
+			code = ExitError
+			continue
+		}
+		fmt.Fprintln(stdout, target)
+	}
+	return code
+}
+
+// finishLayout is finish for one layout of a bundle input: the report names the layout (input.layout).
+func (rf *reportFlags) finishLayout(r *loss.Report, tag string, stderr io.Writer) bool {
+	rf.layout = tag
+	defer func() { rf.layout = "" }()
+	return rf.finish(r, stderr)
+}
+
+// writeBundle writes a layout as a bundle folder holding that one layout; it refuses an existing output (yakbd
+// never edits other layouts of a bundle).
+func writeBundle(l *model.Layout, out string, extra *model.OnLoss) *loss.Report {
+	b, r := kbdgenkbl.ToBundle(l, extra)
+	if r.HasErrors() {
+		return r
+	}
+	if _, err := os.Stat(out); err == nil {
+		r.Errorf("io.exists", loss.Where{File: out}, "%s exists: convert writes a new bundle with this one layout; "+
+			"adding it to an existing bundle is the author's step", out)
+		return r
+	}
+	// kbdgen refuses a bundle without a resources folder, even an empty one
+	if err := os.MkdirAll(filepath.Join(out, "resources"), 0o755); err != nil {
+		r.Errorf("io.write", loss.Where{File: out}, "%v", err)
+		return r
+	}
+	for name, data := range b.Files() {
+		p := filepath.Join(out, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			r.Errorf("io.write", loss.Where{File: p}, "%v", err)
+			return r
+		}
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			r.Errorf("io.write", loss.Where{File: p}, "%v", err)
+			return r
+		}
+	}
+	return r
+}

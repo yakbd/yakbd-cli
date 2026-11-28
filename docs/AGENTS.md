@@ -9,7 +9,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 | `targets.md` | `/cli/targets` | `-target` and the target interface |
 | `report-file.md` | `/cli/report-file` | public contract for programs: additive changes only |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
-| `cldr.md`, `dll-import.md`, `release.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release` | reference |
+| `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release` (`kbdgen.md`: not yet on the site) | reference |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md` | `/guide/macos`, `/guide/linux` (`android.md`: not yet on the site) | platform guides |
 | `arm64x.md`, `fuzzing.md`, `apk.md` | none (GitHub only) | developer notes |

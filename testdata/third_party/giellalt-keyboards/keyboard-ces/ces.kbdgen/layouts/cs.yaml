@@ -1,0 +1,30 @@
+displayNames:
+  cs: čeština
+  en: Czech
+  fi: tšekki
+
+android:
+  primary:
+    layers:
+      default: |
+        q w e r t y u i o p ř 
+        a s d f g h ĕ j k l é
+        \s{shift} z x c v b n m í á š \s{backspace}
+      shift: |
+        Q W E R T Y U I O P Ř
+        A S D F G H Ě J K L É
+        \s{shift} Z X C V B N M Í Á Š \s{backspace}
+  tablet-600:
+    layers:
+      default: |
+        q w e r t y u i o p ř 
+        a s d f g h ĕ j k l é
+        \s{shift} z x c v b n m í á š \s{backspace}
+      shift: |
+        Q W E R T Y U I O P Ř
+        A S D F G H Ě J K L É
+        \s{shift} Z X C V B N M Í Á Š \s{backspace}
+
+keyNames:
+  space: mezerník
+  return: "zalomení řádku"

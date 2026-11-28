@@ -52,6 +52,8 @@ var formats = []fileFormat{
 	{name: "kcm", report: "kcm", ext: ".kcm", read: readKCM, write: writeKCM},
 	// XKB symbols files have no suffix: convert names the format with -from / -to (internal/cli/xkb.go)
 	{name: "xkb", report: "xkb", read: readXKB, write: writeXKB},
+	// a kbdgen bundle is a folder: convert reads and writes it itself (internal/cli/kbdgen.go)
+	{name: "kbdgen", report: "kbdgen", ext: ".kbdgen", read: readNone, write: writeNone},
 }
 
 // formatByPath returns the format of a file by its name's suffix.
@@ -183,4 +185,14 @@ func readKCM(b []byte, name string) (*model.Layout, *loss.Report) {
 
 func writeKCM(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
 	return kcmkbl.ToKCM(l, androidbuild.Options{Policy: o.extra})
+}
+
+// readNone and writeNone stand for a format that is a folder (a kbdgen bundle), which readLayout and convert read
+// and write themselves; they are never called.
+func readNone(b []byte, name string) (*model.Layout, *loss.Report) {
+	panic("cli: a folder format is read by readLayout")
+}
+
+func writeNone(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
+	panic("cli: a folder format is written by convert")
 }

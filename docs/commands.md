@@ -6,7 +6,7 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 
 | command | what it does |
 |---|---|
-| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm` and XKB symbols, and reads a Windows layout DLL back |
+| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm`, XKB symbols and kbdgen bundles, and reads a Windows layout DLL back |
 | [`validate`](#validate) | checks a layout file and, with `-target`, that it builds for a platform |
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
@@ -45,20 +45,22 @@ Exit codes: `0` success; `1` the input has errors or the operation failed: no ou
     yakbd convert layout.kbl.json out.keylayout    # .kbl.json, .klc, CLDR .xml, .keylayout, .kcm
     yakbd convert -from xkb symbols out.kbl.json   # XKB symbols files have no suffix: -from / -to xkb
     yakbd convert kbdmine.dll out.kbl.json         # read an installed Windows layout DLL back
+    yakbd convert sme.kbdgen out                   # a kbdgen bundle: out/<tag>.kbl.json per layout (docs/kbdgen.md)
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `xkb` |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `xkb`, `kbdgen` (a folder) |
 | `-o FILE` | the output file, instead of the second argument |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
 | `-include DIRS` | XKB input: folders of included symbols files, separated by `:` |
+| `-layout TAG` | kbdgen input: convert only `layouts/TAG.yaml` into the output file; without it the output is a folder and `-report` a folder of `<tag>.report.json` |
 | `-tests FILE` | CLDR input: a CLDR keyboard test file to add |
 | `-msklc` | `.klc` output for MSKLC's editor: report what it would change |
 | `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one) |
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
 
-More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md).
+More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md).
 
 ## validate
 

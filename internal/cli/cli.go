@@ -132,6 +132,7 @@ type reportFlags struct {
 	command        string // the command, for the report file
 	input          string // the input file, once known
 	defaultsKind   string // the prefix -strict-defaults makes an error ("windowsDefault")
+	layout         string // the layout of a bundle input the report is for (input.layout)
 }
 
 func (rf *reportFlags) register(fs *flag.FlagSet, defaultsKind string) {
@@ -179,7 +180,11 @@ func (rf *reportFlags) finish(r *loss.Report, stderr io.Writer) bool {
 		fmt.Fprint(stderr, r.Summary())
 	}
 	if rf.jsonPath != "" {
-		b, _ := json.MarshalIndent(reportOf(r, rf.command, rf.input), "", "  ")
+		rep := reportOf(r, rf.command, rf.input)
+		if rep.Input != nil {
+			rep.Input.Layout = rf.layout
+		}
+		b, _ := json.MarshalIndent(rep, "", "  ")
 		if err := os.WriteFile(rf.jsonPath, append(b, '\n'), 0o644); err != nil {
 			fmt.Fprintf(stderr, "yakbd: %v\n", err)
 			return false
@@ -201,6 +206,14 @@ func newFlags(name, args string, stderr io.Writer) *flag.FlagSet {
 // readLayout reads a layout in any input format into the model. testsPath, if not empty, names a CLDR keyboard
 // test file whose tests are added.
 func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
+	if isBundle(path) {
+		if testsPath != "" {
+			r := &loss.Report{}
+			r.Errorf("io.tests", loss.Where{File: testsPath}, "-tests is for a CLDR input")
+			return nil, r
+		}
+		return readBundleLayout(path)
+	}
 	r := &loss.Report{}
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -247,6 +260,7 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	variant := fs.String("variant", "", "xkb: the xkb_symbols section to read (default: the file's default section)")
 	compose := fs.String("compose", "", "xkb: the Compose file of the layout's dead keys (read with an XKB input; written with an XKB output, default <output>.XCompose)")
 	include := fs.String("include", "", "xkb: folders of the symbols files an include names, separated by ':' (default: the input's folder)")
+	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); without it every layout is written into the output folder")
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
 		return ExitUsage
@@ -269,6 +283,15 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	forcedFormat.path, forcedFormat.name = in, *from
+	bundleLayout = *layoutFlag
+	defer func() { bundleLayout = "" }()
+	if isBundle(in) && *layoutFlag == "" {
+		var f *fileFormat
+		if *to != "" {
+			f = formatByName(*to)
+		}
+		return convertBundle(in, outPath, f, &rf, writeOptions{extra: rf.extra(), msklc: *forMSKLC}, stdout, stderr)
+	}
 	xkbIO = xkbOptions{variant: *variant, compose: *compose, dir: filepath.Dir(in)}
 	if *include != "" {
 		xkbIO.includes = filepath.SplitList(*include)
@@ -290,6 +313,14 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	if f == nil || f.write == nil {
 		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s)\n", outPath, extList(true))
 		return ExitUsage
+	}
+	if f.name == "kbdgen" {
+		r.Merge(writeBundle(l, outPath, rf.extra()))
+		if !rf.finish(r, stderr) {
+			return ExitError
+		}
+		fmt.Fprintln(stdout, outPath)
+		return ExitOK
 	}
 	var side []sideFile
 	data, wr := f.write(l, writeOptions{extra: rf.extra(), msklc: *forMSKLC, out: outPath, side: &side})

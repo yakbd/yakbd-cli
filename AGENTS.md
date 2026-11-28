@@ -1,7 +1,7 @@
 # yakbd tool repository: agent rules
 
-`yakbd` (Go) converts keyboard layouts between `.kbl.json`, `.klc`, CLDR Keyboard 3.0 XML, macOS `.keylayout` and
-Linux XKB symbols, validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
+`yakbd` (Go) converts keyboard layouts between `.kbl.json`, `.klc`, CLDR Keyboard 3.0 XML, macOS `.keylayout`,
+Linux XKB symbols and kbdgen bundles (docs/kbdgen.md), validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
 XKB (files plus `install.sh`). Android, iOS, ChromeOS and Keyman are planned. The format lives in the sibling repo
 `yakbd/kbl-spec`. Design and package map: `ARCHITECTURE.md`; how a target plugs in: `docs/targets.md`.
 

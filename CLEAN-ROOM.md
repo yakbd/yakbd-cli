@@ -687,3 +687,22 @@ sources read 2026-11-28, facts only:
   `setUserAgentOverride`, `Input.dispatchTouchEvent`, and Chromium's `--remote-debugging-pipe` (file descriptors
   3 and 4, messages ended by a NUL byte): from general knowledge of the public protocol; the run checks every call.
 - Debian trixie package metadata (`apt-cache policy`, `dpkg -l`: ibus-keyman, keyman, libkeymancore2 18.0.235).
+
+## kbdgen
+
+### The kbdgen bundle format (2026-11-28)
+
+`format/kbdgen` (the YAML reader and writer, the bundle files), `convert/kbdgenkbl` and `tools/kbdgen-check` are
+our own code, written from the kbl specification (`coverage/kbdgen.md` at spec-0.3 243607a, which pins kbdgen
+3.0.0-beta.5 at commit 7a93e952849295a8bd4e9b21f57e6d43028289cf) and these public sources, read 2026-11-28 for facts
+only, no code copied:
+- divvun/kbdgen at that commit (MIT OR Apache-2.0): `src/bundle/mod.rs`, `project.rs`, `target/mod.rs` and
+  `layout/*.rs` (the members kbdgen reads and which are required), `src/util/mod.rs` and `iso_key.rs` (the
+  `\u{…}` escapes, whitespace splitting, the ISO key order), `src/build/{windows,macos,chromeos,android,svg}`
+  (flat indexing of hardware layers, the .klc writer's refusals, the steps each target runs, `resources/` and
+  `resources/macos` being required, the svg step writing nothing). The kbdgen binary is built unmodified from
+  that commit for the check only (never shipped).
+- divvun/giellakbd-android (Apache-2.0), commit 7ccf0d5d0a59: only checked out for kbdgen's `android generate`.
+- The YAML 1.2.2 specification (https://yaml.org/spec/1.2.2/): block and flow collections, scalar styles, block
+  scalar headers and folding, double-quoted escapes.
+- The 78 giellalt/keyboard-* repositories (MIT): their bundles' shapes and YAML features; twelve are fixtures.

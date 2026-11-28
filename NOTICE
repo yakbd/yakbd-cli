@@ -206,3 +206,17 @@ The key code names in format/kcm/labels.go are the names of AOSP frameworks/nati
 at the tag android-15.0.0_r1 (Apache License, Version 2.0, Copyright (C) The Android Open Source Project), and the
 rows of target/android/keycode/android-default-keycode.tsv cite AOSP's Generic.kl; both are facts (names and
 values), not code.
+
+
+9. kbdgen bundles of the GiellaLT keyboards
+-------------------------------------------
+
+testdata/third_party/giellalt-keyboards/ holds unmodified copies of the kbdgen bundles of twelve GiellaLT keyboard
+repositories (https://github.com/giellalt/keyboard-<code>; the repositories and commits are listed in its
+README.md), fetched 2026-11-28, without their resources/ folders except keyboard-sme's, used only as test fixtures.
+They are licensed under the MIT License (the text is beside them, testdata/third_party/giellalt-keyboards/LICENSE,
+the same in every repository):
+
+    Copyright 2019 UiT The Arctic University of Norway, individual contributors
+
+testdata/kbdgen/ holds the loss kinds yakbd reports for them (our own output).

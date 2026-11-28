@@ -1,0 +1,33 @@
+displayNames:
+  grn: avañe'ẽ
+  en: Guarani
+  fi: guarani
+  nb: guaraní
+  'no': guaraní
+  nn: guaraní
+  da: guaraní
+  se: guaranígiella
+  sv: guaraní
+longpress:
+  A: Á Ã Â Ä Æ
+  C: Ç
+  E: Ẽ É È Ê Ë
+  G: G̃ Ĝ
+  I: Ĩ Í Ì Î Ï
+  'N': Ñ
+  O: Õ Ó Ò Ô Ø Ö
+  U: Ũ Ú Ù Û Ü
+  'Y': Ỹ Ý Ỳ Ŷ Ÿ
+  a: á ã â ä æ
+  c: ç
+  e: ẽ é è ê ë
+  g: g̃ ĝ
+  i: ĩ í ì î ï
+  'n': ñ
+  o: õ ó ò ô ø ö
+  u: ũ ú ù û ü
+  'y': ỹ ý ỳ ŷ ÿ
+keyNames:
+  space: pa'û ///////// espacio ->
+  return: pyryrỹi ///////// ? couldn't find, a guess from https://glosbe.com/en/gn/return
+

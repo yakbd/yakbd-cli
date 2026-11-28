@@ -1,0 +1,3 @@
+general.metadataDropped 1
+kbdgen.bundleDataDropped 1
+kbdgen.layoutDataDropped 1

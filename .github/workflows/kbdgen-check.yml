@@ -1,0 +1,73 @@
+name: kbdgen-check
+# Unmodified kbdgen (the commit coverage/kbdgen.md pins) reads and builds the bundles yakbd exports (docs/kbdgen.md §5).
+# Manual only: kbdgen is built from source (cached), the check runs every case of tools/kbdgen-check/run.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      android:
+        description: also build the APK of one exported layout with kbdgen's android build (Gradle, slow)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  KBDGEN_COMMIT: 7a93e952849295a8bd4e9b21f57e6d43028289cf
+  GIELLAKBD_ANDROID_COMMIT: 7ccf0d5d0a59031c092da72a7fe28612bca4c8cf
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.8'
+      - name: kbdgen source at the pin
+        run: |
+          git clone -q https://github.com/divvun/kbdgen "$RUNNER_TEMP/kbdgen"
+          git -C "$RUNNER_TEMP/kbdgen" checkout -q "$KBDGEN_COMMIT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ runner.temp }}/kbdgen/target
+          key: kbdgen-${{ env.KBDGEN_COMMIT }}
+      - name: build kbdgen
+        # pahkat's fbs-build formats its generated code with rustfmt; without it the code is empty
+        run: |
+          rustup component add rustfmt
+          cd "$RUNNER_TEMP/kbdgen" && cargo build --release --locked
+      - name: giellakbd-android at the pin (what kbdgen's clone step clones)
+        run: |
+          git clone -q https://github.com/divvun/giellakbd-android "$RUNNER_TEMP/giellakbd-android"
+          git -C "$RUNNER_TEMP/giellakbd-android" checkout -q "$GIELLAKBD_ANDROID_COMMIT"
+      - name: check
+        run: |
+          go build -o "$RUNNER_TEMP/yakbd" ./cmd/yakbd
+          tools/kbdgen-check/run.sh "$RUNNER_TEMP/yakbd" "$RUNNER_TEMP/kbdgen/target/release/kbdgen" \
+            "$RUNNER_TEMP/kbdgen-check" "$RUNNER_TEMP/giellakbd-android"
+      - name: summary
+        if: always()
+        run: cat "$RUNNER_TEMP/kbdgen-check/summary.txt" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kbdgen-check
+          path: ${{ runner.temp }}/kbdgen-check/summary.txt
+          retention-days: 14
+      - uses: actions/setup-java@v4
+        if: inputs.android
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: android build of one export (keyboard-sme, layout se)
+        if: inputs.android
+        run: |
+          set -e
+          b=testdata/third_party/giellalt-keyboards/keyboard-sme/sme.kbdgen
+          "$RUNNER_TEMP/yakbd" convert -q -layout se "$b" "$RUNNER_TEMP/se.kbl.json"
+          "$RUNNER_TEMP/yakbd" convert -q "$RUNNER_TEMP/se.kbl.json" "$RUNNER_TEMP/apk/sme.kbdgen"
+          "$RUNNER_TEMP/kbdgen/target/release/kbdgen" target -b "$RUNNER_TEMP/apk/sme.kbdgen" -o "$RUNNER_TEMP/apk/out" android build
+          find "$RUNNER_TEMP/apk/out" -name '*.apk' | tee "$RUNNER_TEMP/apks.txt"
+          test -s "$RUNNER_TEMP/apks.txt"

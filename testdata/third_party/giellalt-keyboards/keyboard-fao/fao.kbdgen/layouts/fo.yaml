@@ -1,0 +1,232 @@
+displayNames:
+  fo: Faroese
+  en: Faroese
+android:
+  config:
+    spellerPackageKey: https://pahkat.uit.no/main/packages/speller-fao?channel=nightly&platform=mobile
+    spellerPath: fo.bhfst
+  primary:
+    layers:
+      default: |
+        q w e r t y u i o p ð
+        a s d f g h j k l æ ø
+        \s{shift} z x c v b n m ´ \s{backspace}
+      shift: |
+        Q W E R T Y U I O P Ð
+        A S D F G H J K L Æ Ø
+        \s{shift} Z X C V B N M ´ \s{backspace}
+  deadKeys:
+    default: ['´']
+    shift: ['´']
+    caps: ['´']
+  tablet-600:
+    layers:
+      default: |
+        q w e r t y u i o p ð
+        a s d f g h j k l æ ø
+        \s{shift} z x c v b n m ´ \s{backspace}
+      shift: |
+        Q W E R T Y U I O P Ð
+        A S D F G H J K L Æ Ø
+        \s{shift} Z X C V B N M ´ \s{backspace}
+iOS:
+  config:
+    spellerPackageKey: https://pahkat.uit.no/main/packages/speller-fao?channel=nightly&platform=mobile
+    spellerPath: fo.bhfst
+  primary:
+    layers:
+      default: |
+        q            w e r t y u  i o p ð
+        a            s d f g h j  k l æ ø
+        \s{shift:1.5} z x c v b n m ´ \s{backspace:1.5}
+      shift: |
+        Q            W E R T Y U  I O P Ð
+        A            S D F G H J  K L Æ Ø
+        \s{shift:1.5} Z X C V B N M ´ \s{backspace:1.5}
+      symbols-1: |
+        1            2 3 4 5 6 7  8 9 0
+        -            / : ; ( ) kr & @ "
+        \s{shiftSymbols:1.5} . , ? ! ’ \s{backspace:1.5}
+      symbols-2: |
+        [            ] { } # % ^  * + =
+        _            \ | ~ < > €  $ £ •
+        \s{shiftSymbols:1.5} . , ? ! ’ \s{backspace:1.5}
+  iPad-9in:
+    layers:
+      default: |
+        q                w e r t y u i o p ð \s{backspace:2}
+        \s{spacer:0.3} a s d f g h j k l æ ø \s{return:1.7}
+        \s{shift}        z x c v b n m ´ , . \s{shift:2}
+      shift: |
+        Q                W E R T Y U I O P Ð \s{backspace:2}
+        \s{spacer:0.3} A S D F G H J K L Æ Ø \s{return:1.7}
+        \s{shift}        Z X C V B N M ´ , . \s{shift:2}
+      alt: |
+        1                2 3 4 5 6 7 8 9 0 ` \s{backspace:2}
+        \s{spacer:0.3} @ # $ & * ( ) ’ ” + • \s{return:1.7}
+        \s{shift}        % _ - = / ; : … ! ? \s{shift:2}
+      alt+shift: |
+        1                2 3 4 5 6 7 8 9 0 ` \s{backspace:2}
+        \s{spacer:0.3} @ # $ & * ( ) ’ ” + • \s{return:1.7}
+        \s{shift}        % _ - = / ; : … ! ? \s{shift:2}
+      symbols-1: |
+        1                2 3 4 5 6 7 8 9 0 ` \s{backspace:2}
+        \s{spacer:0.3} @ # $ & * ( ) ’ ” + • \s{return:1.7}
+        \s{shiftSymbols} % _ - = / ; : … ! ? \s{shiftSymbols:2}
+      symbols-2: |
+        1                2 3 4 5 6 7 8 9 0 ˚ \s{backspace:2}
+        \s{spacer:0.3} € £ ¥ ^ [ ] { } — « » \s{return:2}
+        \s{shiftSymbols} § | ~ ≠ \ < > ° ! ? \s{shiftSymbols}
+  iPad-12in:
+    layers:
+      default: |
+        ' 1 2 3 4 5 6 7 8 9 0 + ´ \s{backspace:1.5}
+        \s{spacer:1.5} q w e r t y u i o p ð
+        \s{caps:1.75} a s d f g h j k l æ ø \s{return:1.75}
+        \s{shift:1.25} ž z č c v b n m , . - \s{shift:2.25}
+      shift: |
+        § ! " # kr % & / ( ) = ? ` \s{backspace:1.5}
+        \s{spacer:1.5} Q W E R T Y U I O P Ð
+        \s{caps:1.75} A S D F G H J K L Æ Ø \s{return:1.75}
+        \s{shift:1.25} Ž Z Č C V B N M ; : _ \s{shift:2.25}
+      alt: |
+        § ! " # kr % & / ( ) = ? ` \s{backspace:1.5}
+        \s{spacer:1.5} q w e r t y u i o p ð
+        \s{caps:1.75} a s d f g h j k l ä ö \s{return:1.75}
+        \s{shift:1.25} < z x c v b n m ; : _ \s{shift:2.25}
+      alt+shift: |
+        § ! " # kr % & / ( ) = ? ` \s{backspace:1.5}
+        \s{spacer:1.5} Q W E R T Y U I O P Ð
+        \s{caps:1.75} A S D F G H J K L Ä Ö \s{return:1.75}
+        \s{shift:1.25} > Z X C V B N M ; : _ \s{shift:2.25}
+      symbols-1: |
+        ` 1 2 3 4 5 6 7 8 9 0 < > \s{backspace:1.5}
+        \s{spacer:1.5} [ ] { } # % ^ * + = \ | ~
+        \s{spacer:1.75} - / : ; ( ) kr & @ $ £ \s{return:1.75}
+        \s{spacer:3.25} … . , ? ! ' " _ € \s{spacer:2.25}
+  deadKeys:
+    default: ['´', 'a', 'e', 'i', 'o', 'u', 'y']
+    shift:   ['´', 'A', 'E', 'I', 'O', 'U', 'Y']
+    caps:    ['´', 'A', 'E', 'I', 'O', 'U', 'Y']
+chromeOS:
+  config:
+    locale: da
+    xkbLayout: da
+  primary:
+    layers:
+      default: |
+        | 1 2 3 4 5 6 7 8 9 0 + \
+        q w e r t y u i o p å ð
+        a s d f g h j k l æ ø '
+        < z x c v b n m , . -
+      shift: |
+        § ! " # ¤ % & / ( ) = ? `
+        Á Š E R T Y U I O P Å Ð
+        A S D F G H J K L Æ Æ *
+        > Z X C V B N M ; : _
+      caps: |
+        | 1 2 3 4 5 6 7 8 9 0 + \
+        Á Š E R T Y U I O P Å Ð
+        A S D F G H J K L Æ Æ *
+        > Z X C V B N M ; : _
+      caps+shift: |
+        § ! " # ¤ % & / ( ) = ? `
+        q w e r t y u i o p å ð
+        a s d f g h j k l æ ø '
+        < z x c v b n m , . -
+      alt: |
+        \u{0} \u{0} @ £ $ € \u{0} { [ ] } \u{0} ´
+        q w € \u{0} ŧ \u{0} \u{0} ï õ \u{0} ¨ ~
+        â \u{0} \u{0} \u{0} ǧ ǥ \u{0} ǩ \u{0} ö ä '
+        ǯ ʒ x \u{0} \u{0} \u{0} \u{0} µ < > \u{0}
+      alt+shift: |
+        \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0}
+        Q W \u{0} \u{0} Ŧ \u{0} \u{0} Ï Õ \u{0} ^ ˇ
+        Â \u{0} \u{0} \u{0} Ǧ Ǥ \u{0} Ǩ \u{0} Ö Ä *
+        Ǯ Ʒ X \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0} \u{0}
+transforms:
+  ´:
+    ' ': ´
+    a: á
+    A: Á
+    æ: ǽ
+    Æ: Ǽ
+    e: é
+    E: É
+    i: í
+    I: Í
+    o: ó
+    O: Ó
+    ø: ǿ
+    Ø: Ǿ
+    u: ú
+    U: Ú
+    'y': ý
+    'Y': Ý
+  a:
+    ' ': a
+    '´': á
+  e:
+    ' ': e
+    '´': é
+  i:
+    ' ': i
+    '´': í
+  o:
+    ' ': o
+    '´': ó
+  u:
+    ' ': u
+    '´': ú
+  'y':
+    ' ': 'y'
+    '´': ý
+  A:
+    ' ': A
+    '´': Á
+  E:
+    ' ': E
+    '´': É
+  I:
+    ' ': I
+    '´': Í
+  O:
+    ' ': O
+    '´': Ó
+  U:
+    ' ': U
+    '´': Ú
+  'Y':
+    ' ': 'Y'
+    '´': Ý
+
+longpress:
+  A: Á
+  E: É
+  I: Í
+  O: Ó
+  U: Ú Ü
+  'Y': Ý
+  Æ: Ä
+  Ø: Ö
+  a: á
+  e: é
+  i: í
+  o: ó
+  u: ú ü
+  'y': ý
+  æ: ä
+  ø: ö
+  '%': ‰ ∞
+  '=': ≠ ≈
+  '-': • – —
+  '&': §
+  '?': ¿
+  '!': ¡
+  '.': ', ; : ? ! ¿ ¡'
+  '"': „ “ ” « »
+  "'": ‚ ‘ ’
+keyNames:
+  space: millumrúm
+  return: "reglu\u00ADbrot"
+

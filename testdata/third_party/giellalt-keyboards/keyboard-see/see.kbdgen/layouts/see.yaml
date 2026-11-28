@@ -1,0 +1,42 @@
+displayNames:
+  see: Onödowáʼga꞉ʼ
+  en: Seneca
+
+decimal: ','
+
+android:
+  primary:
+    layers:
+      default: |
+        q w e r t y u i o p 
+        a s d f g h j k l ʼ ꞉
+        \s{shift} z x c v b n m \s{backspace}
+      shift: |
+        Q W E R T Y U I O P 
+        A S D F G H J K L ʼ ꞉
+        \s{shift} Z X C V B N M \s{backspace}
+  tablet-600:
+    layers:
+      default: |
+        q w e r t y u i o p 
+        a s d f g h j k l ʼ ꞉
+        \s{shift} z x c v b n m \s{backspace}
+      shift: |
+        Q W E R T Y U I O P 
+        A S D F G H J K L ʼ ꞉
+        \s{shift} Z X C V B N M \s{backspace}
+
+longpress:
+  O: Ö
+  A: Ä
+  E: Ë
+  S: Š
+  o: ö
+  a: ä
+  e: ë
+  s: š
+
+keyNames:
+  space: ganökdöt
+  return: sagayöʼ
+

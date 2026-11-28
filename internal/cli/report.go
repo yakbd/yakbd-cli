@@ -32,6 +32,8 @@ type toolJSON struct {
 type inputJSON struct {
 	File   string `json:"file"`
 	Format string `json:"format"` // kbl.json, klc, cldr or dll; "" when the extension is none of them
+	// Layout is the layout of a bundle input (a kbdgen bundle holds several; docs/report-file.md §2).
+	Layout string `json:"layout,omitempty"`
 }
 
 type entryJSON struct {

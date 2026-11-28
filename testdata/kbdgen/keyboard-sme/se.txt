@@ -1,0 +1,5 @@
+general.metadataDropped 1
+kbdgen.bundleDataDropped 6
+kbdgen.layerUnreachable 4
+kbdgen.layoutDataDropped 2
+kbdgen.touchSectionDropped 1
