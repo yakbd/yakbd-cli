@@ -63,21 +63,25 @@ uin_register() { # name vid pid
   return 1
 }
 
+# One inject command per key, each followed by a delay: a long key list sent as one burst lost its first keys
+# (run 46155692254, case 13; the five keys of case 14 all arrived).
 uin_type() { # name keys...
   local name=$1; shift
-  local ev="" tok k mods m
+  local ev tok k mods m
+  printf '{"id":1,"command":"updateTimeBase"}\n' > "$OUT/cases/$name.inject.json"
   for tok in "$@"; do
+    ev=""
     mods=""
     k=$tok
     if [[ $tok == *+* ]]; then mods=${tok%+*}; k=${tok##*+}; fi
     for m in ${mods//+/ }; do ev+="1,$(code "$m"),1,0,0,0,"; done
     ev+="1,$(code "$k"),1,0,0,0,1,$(code "$k"),0,0,0,0,"
     for m in ${mods//+/ }; do ev+="1,$(code "$m"),0,0,0,0,"; done
+    printf '{"id":1,"command":"inject","events":[%s]}\n{"id":1,"command":"delay","duration":80}\n' "${ev%,}" >> "$OUT/cases/$name.inject.json"
   done
-  printf '{"id":1,"command":"inject","events":[%s]}\n' "${ev%,}" > "$OUT/cases/$name.inject.json"
   adb push "$OUT/cases/$name.inject.json" "$D/$name.inject.json" > /dev/null
   sh_ "cat $D/$name.inject.json > $D/$name.fifo" >> "$LOG"
-  sleep 2
+  sleep $(( 2 + $# / 8 ))
 }
 
 clear_field() {

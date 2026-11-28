@@ -114,3 +114,22 @@ The build job takes under 2 minutes; one dispatch with three API levels is about
   character on 35 and 36.
 - **API levels** (question 5): the workflow runs 35 and 36 by default; 34 (input `apis` = `[34, 35, 36]`) only
   repeats the failure above.
+
+### The APK written by yakbd (run 46155692254, 2026-11-28, API 35 and 36)
+
+Cases 01, 02, 06, 09 (controls) and 12 to 14, on main 8115e46:
+
+| case | API 35 | API 36 |
+|---|---|---|
+| 12-yakbd-listed | PASS | PASS |
+| 13-yakbd-type | FAIL (typed `aäǎ`) | FAIL (typed `ħäǎ`) |
+| 14-yakbd-capslock | PASS | PASS |
+
+- The APK `yakbd compile -target android` writes (no Android SDK) installs, has no `HAS_CODE` flag and its layout is
+  listed; `apksigner verify` and `zipalign -c` passed in the build job.
+- Case 14: its own Caps Lock layer (W types ŵ, Q Ħ) and Caps Lock off again: typed through the yakbd `.kcm`.
+- Case 13 failed in the harness, not in the layout: the check keyboard saw only the last five of the 24 keys of the
+  one inject burst (`ime-keys.txt`), and those typed right: the dead diaeresis and the dead caron (an accent beyond
+  the five of AOSP's documentation) each composed with A (`äǎ`), and on 36 Q typed ħ. `run.sh` now sends one inject
+  per key with a delay; not rerun (one dispatch per agent). The S/D swap by `map key`, `map key 86 PLUS`, AltGr and
+  the two-character loss key remain unmeasured until the round's verification run.
