@@ -121,3 +121,11 @@ func sortedKeys[V any](m map[string]V) []string {
 	sort.Strings(ks)
 	return ks
 }
+
+// Output: compile writes the project folder, from a runtime source folder.
+func (Target) Output(command string) target.Output {
+	if command == "compile" {
+		return target.Output{Kind: "folder", Default: "<slug of metadata.id>-ios", Runtime: "folder"}
+	}
+	return target.Output{}
+}

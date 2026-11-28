@@ -1,9 +1,13 @@
 # Targets: how a platform plugs into the command line
 
-A **target** is a platform a layout is built for. Windows is the first; macOS (`.keylayout` in a `.bundle`) and XKB
-(symbols and Compose files for Wayland and X11) come next, then ChromeOS (an input-method extension,
-[chromeos.md](chromeos.md)) and Keyman (a `.kmp` package built with Keyman's compiler, [keyman.md](keyman.md)). The commands `compile`, `installer`, `pin` and
-`validate` work on a target, picked with `-target`:
+A **target** is a platform a layout is built for: `windows` (layout DLLs and an installer, the default), `macos`
+(`.keylayout` in a `.bundle`, [macos.md](macos.md)), `xkb` (symbols and Compose files for Wayland and X11,
+[linux.md](linux.md)), `android` (a code-free APK with a key character map for physical keyboards) and `androidime`
+(an on-screen keyboard APK, both [android.md](android.md)), `ios` (an Xcode project with a keyboard extension,
+[ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)) and `keyman` (a `.kmp` package
+built with Keyman's compiler, [keyman.md](keyman.md)). `yakbd targets` lists them with their commands and outputs
+(`-json` for programs, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
+work on a target, picked with `-target`:
 
     yakbd compile -target windows layout.kbl.json        # the same as without -target
     yakbd compile -target windows -build x64,wow64 layout.kbl.json
@@ -38,6 +42,7 @@ Package `target` (`target/target.go`) holds the interface; `target/registry` lis
 | `Target.Name()` | the `-target` value |
 | `Target.DefaultsKind()` | the prefix of the target's defaulted kinds (`windowsDefault`) |
 | `Target.Command(name, fs)` | registers the command's own flags on `fs` and returns the command, or nil when the target has no such command; called before the flags are parsed |
+| `Target.Output(command)` | what the command writes at `-o`: `target.Dir` (a folder the build goes into), a folder the build becomes, or `target.FileOutput(default, suffix)`, and what `-runtime` names; the zero `Output` for a command without `-o`. `yakbd targets` prints it, and a test (`TestTargetOutputs`) checks it against the `-o` and `-runtime` help |
 | `Command.Check()` | after parsing, before the layout is read: an error is a usage error |
 | `Command.Run(job)` | the work, on a layout read without errors; adds entries to `job.Report` and returns a `Result` |
 

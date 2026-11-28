@@ -1,8 +1,9 @@
 # Commands
 
-`yakbd` has six commands. Each reads one layout file and prints a report: errors, warnings, losses (what a format
-or platform could not hold), and every choice taken from a default rule. `yakbd <command> -h` lists a command's
-flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may come before or after the file names.
+`yakbd` has seven commands. Each but `targets` and `version` reads one layout file and prints a report: errors,
+warnings, losses (what a format or platform could not hold), and every choice taken from a default rule.
+`yakbd <command> -h` lists a command's flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may
+come before or after the file names.
 
 | command | what it does |
 |---|---|
@@ -11,11 +12,12 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
 | [`pin`](#pin) | writes every default choice of a target into the `.kbl.json` file |
+| [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` for programs |
 | `version` | prints `yakbd` and its version |
 
 ## Targets
 
-`compile`, `installer`, `pin` and `validate -target` build for a platform, chosen with `-target`:
+`compile`, `installer`, `pin` and `validate -target` build for a platform, chosen with `-target` (`yakbd targets` lists them):
 
 | `-target` | builds | guide |
 |---|---|---|
@@ -25,6 +27,8 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 | `android` | one code-free Android APK with a key character map (`.kcm`) for physical keyboards, signed with your key (`-key`); `installer` writes the same APK | [Android](android.md) |
 | `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
 | `ios` | one folder with an Xcode project for one app with one keyboard extension per layout, from a YAKBD iOS runtime source folder (`-runtime`); `-team` for your Apple team | [iOS](ios.md) |
+| `chromeos` | a ChromeOS input-method extension (Manifest V3) in a folder; a `.zip` of it | [ChromeOS](chromeos.md) |
+| `keyman` | a Keyman package folder (sources, and with Keyman's compiler `kmc` the `.kmp`); `installer` writes the `.kmp` alone | [Keyman](keyman.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
 
@@ -99,6 +103,7 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
     yakbd installer -target macos layout.kbl.json    # <bundleName>.zip: the bundle and a README
     yakbd installer -target xkb layout.kbl.json      # <name>.tar.gz: the files, install.sh and a README
     yakbd installer -target android layout.kbl.json  # <packageName>.apk: the same APK as compile, its own installer
+    yakbd installer -target keyman layout.kbl.json   # <packageId>.kmp, built with kmc
 
 | flag | meaning |
 |---|---|
@@ -116,3 +121,24 @@ What the Windows installer does and its command line: [installer.md](installer.m
     yakbd pin -target xkb layout.kbl.json pinned.kbl.json
 
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target.
+
+## targets
+
+    yakbd targets          # one line per target: what it builds from, its commands and what each writes
+    yakbd targets -json    # the same for programs, with every flag of each command and the formats
+
+What it lists comes from the tool itself (the target registry and the format table), so it always matches the
+commands. `-json` prints one object, for programs such as the editor that would otherwise run `-h` of each command:
+
+| member | meaning |
+|---|---|
+| `format` | `1`; a later tool adds members and keeps this number unless a member changes meaning |
+| `tool` | the tool's version, as `yakbd version` prints it |
+| `defaultTarget` | the target without `-target`: `windows` |
+| `targets[]` | `name`, `defaultsKind` (the prefix `-strict-defaults` makes an error), `layers` (`hardware`, `touch` or `touchOrDerived`: what it builds from, [targets.md](targets.md) §5), `commands` |
+| `commands.<command>` | one entry per command the target has (`compile`, `installer`, `pin`, `validate`): `output`, `default`, `suffix`, `runtime`, `flags` |
+| `output` | what `-o` names: `dir` (a folder the build is written into), `folder` (the folder the build becomes) or `file`; absent without `-o` |
+| `default`, `suffix` | `-o`'s default as its help says (`.`, `<packageName>.apk`), and a file's suffix (`.apk`, `.tar.gz`) |
+| `runtime` | `file` or `folder` when the command takes `-runtime`; absent otherwise |
+| `flags[]` | the target's own flags of that command, `name` and `usage` (`runtime`, `key`, `team`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
+| `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`) |

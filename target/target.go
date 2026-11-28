@@ -25,7 +25,29 @@ type Target interface {
 	// Command adds the target's own flags of the command to fs, before the command line is parsed, and returns
 	// the command; nil when the target has no such command.
 	Command(name string, fs *flag.FlagSet) Command
+	// Output says what the command writes at its -o flag (`yakbd targets`, docs/commands.md); the zero Output for a
+	// command without -o or one the target does not have. A test checks it against the flag's help.
+	Output(command string) Output
 }
+
+// Output is what a command writes.
+type Output struct {
+	// Kind is "dir" (-o names a folder the build is written into), "folder" (-o names the folder the build becomes)
+	// or "file" (-o names the file).
+	Kind string
+	// Default is -o's default as its help names it ("." or "<packageName>.apk").
+	Default string
+	// Suffix is a file's name suffix (".apk", ".tar.gz"); empty for a folder.
+	Suffix string
+	// Runtime is what -runtime names: "file", "folder", or empty when the command has no -runtime.
+	Runtime string
+}
+
+// Dir is the Output of a command that writes into the folder -o names (default ".").
+var Dir = Output{Kind: "dir", Default: "."}
+
+// FileOutput is the Output of a command that writes one file, by default named def with the suffix suffix.
+func FileOutput(def, suffix string) Output { return Output{Kind: "file", Default: def, Suffix: suffix} }
 
 // Command is one command of a target, its flags already registered.
 type Command interface {

@@ -5,7 +5,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 
 | file | site page | kind |
 |---|---|---|
-| `commands.md` | `/cli/` | every command and its main flags; update with any command or flag change |
+| `commands.md` | `/cli/` | every command and its main flags, and the JSON of `targets -json` (a contract for programs such as the editor: additive changes only); update with any command or flag change |
 | `targets.md` | `/cli/targets` | `-target` and the target interface |
 | `report-file.md` | `/cli/report-file` | public contract for programs: additive changes only |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |

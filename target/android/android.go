@@ -186,3 +186,12 @@ func APK(res *build.Result, s *apk.Signer) ([]byte, error) {
 	}}
 	return a.Sign(s)
 }
+
+// Output: compile and installer write the same APK.
+func (Target) Output(command string) target.Output {
+	switch command {
+	case "compile", "installer":
+		return target.FileOutput("<packageName>.apk", ".apk")
+	}
+	return target.Output{}
+}

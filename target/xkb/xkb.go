@@ -122,3 +122,14 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	j.Report.Merge(br)
 	return nil
 }
+
+// Output: compile writes into a folder, installer a .tar.gz.
+func (Target) Output(command string) target.Output {
+	switch command {
+	case "compile":
+		return target.Dir
+	case "installer":
+		return target.FileOutput("<symbolsName>[-<variant>].tar.gz", ".tar.gz")
+	}
+	return target.Output{}
+}

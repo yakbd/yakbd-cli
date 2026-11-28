@@ -197,3 +197,7 @@ func TestKeyman(t *testing.T) {
 		t.Errorf("-route js: %d %s", code, se)
 	}
 }
+
+func (fakeTarget) Output(string) target.Output { return target.Output{} }
+
+func (touchTarget) Output(string) target.Output { return target.Output{} }

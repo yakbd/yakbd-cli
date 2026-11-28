@@ -109,3 +109,13 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	j.Report.Merge(br)
 	return nil
 }
+
+// Output: compile writes one APK, built on a runtime APK.
+func (Target) Output(command string) target.Output {
+	if command == "compile" {
+		o := target.FileOutput("<packageName>.apk", ".apk")
+		o.Runtime = "file"
+		return o
+	}
+	return target.Output{}
+}

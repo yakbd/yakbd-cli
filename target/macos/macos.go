@@ -124,3 +124,14 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	j.Report.Merge(br)
 	return nil
 }
+
+// Output: compile writes the bundle into a folder, installer a .zip.
+func (Target) Output(command string) target.Output {
+	switch command {
+	case "compile":
+		return target.Dir
+	case "installer":
+		return target.FileOutput("<bundleName>.zip", ".zip")
+	}
+	return target.Output{}
+}

@@ -72,6 +72,7 @@ commands:
             writes: ` + formatList(true) + `
   validate  check a layout file and, with -target, that it can be built for that target
   pin       write every default of a target into a .kbl.json file
+  targets   list the targets, their commands and outputs, and the formats (-json for programs)
   version   print the version
 
 -target names the platform of compile, installer, pin and validate: ` + strings.Join(targets, ", ") + `.
@@ -109,6 +110,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return targetCmd(args[0], args[1:], stdout, stderr)
 	case "convert":
 		return convert(args[1:], stdout, stderr)
+	case "targets":
+		return targetsCmd(args[1:], stdout, stderr)
 	case "version", "-version", "--version":
 		if Release != "" {
 			fmt.Fprintf(stdout, "yakbd %s\n", Release)

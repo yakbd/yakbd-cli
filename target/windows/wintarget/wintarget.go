@@ -287,3 +287,14 @@ func compileSet(l *model.Layout, d *windows.DLL, list []windows.Target, extra *m
 	policy.Resolve(set.Report, l, "windows", extra)
 	return set
 }
+
+// Output: compile writes into a folder, installer one -setup.exe.
+func (Target) Output(command string) target.Output {
+	switch command {
+	case "compile":
+		return target.Dir
+	case "installer":
+		return target.FileOutput("<name>-setup.exe", ".exe")
+	}
+	return target.Output{}
+}

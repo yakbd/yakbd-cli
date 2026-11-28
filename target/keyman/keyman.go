@@ -237,3 +237,14 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	sources(j, "")
 	return nil
 }
+
+// Output: compile writes the package folder into a folder, installer the .kmp.
+func (Target) Output(command string) target.Output {
+	switch command {
+	case "compile":
+		return target.Dir
+	case "installer":
+		return target.FileOutput("<packageId>.kmp", ".kmp")
+	}
+	return target.Output{}
+}
