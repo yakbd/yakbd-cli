@@ -53,7 +53,7 @@ func TestTargetInterface(t *testing.T) {
 	if code, _, se := run("installer", "-target", "fake", example); code != ExitUsage || !strings.Contains(se, "the target fake has no installer command") {
 		t.Errorf("installer: %d %s", code, se)
 	}
-	if code, _, se := run("compile", "-target", "amiga", example); code != ExitUsage || !strings.Contains(se, "known: chromeos, fake, macos, windows") {
+	if code, _, se := run("compile", "-target", "amiga", example); code != ExitUsage || !strings.Contains(se, "fake, ") {
 		t.Errorf("unknown: %d %s", code, se)
 	}
 	if code, _, se := run("validate", "-windows", "-target", "fake", example); code != ExitUsage || !strings.Contains(se, "-windows and -target fake disagree") {

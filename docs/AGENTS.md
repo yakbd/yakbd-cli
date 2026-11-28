@@ -11,7 +11,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
 | `cldr.md`, `dll-import.md`, `release.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release` | reference |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
-| `macos.md`, `linux.md` | `/guide/macos`, `/guide/linux` | platform guides |
+| `macos.md`, `linux.md`, `android.md` | `/guide/macos`, `/guide/linux` (`android.md`: not yet on the site) | platform guides |
 | `arm64x.md`, `fuzzing.md`, `apk.md` | none (GitHub only) | developer notes |
 
     go test ./tools/release ./installer/...   # link rule (no tag links) and the installer-cli.md tables

@@ -622,6 +622,16 @@ code or long prose was copied. Written from these (all read 2026-11-28):
   inputs on the developer machine only, never committed.
 - The spec branch `spec-0.3` (be71647): schema 0.3, SPEC §1.1, §8, §9.4, §17.3, §19 for the 0.3 reader.
 
+### The on-screen keyboard target androidime and the touch runtime compiler (2026-11-28)
+
+Written from the specification only: the spec branch `spec-0.3` (243607a and later) `targets/touch-runtime.md`,
+`targets/androidime.md`, SPEC §8, §9.3, §9.4, §10 to §14, §16.7, §17.3, the touch runtime schemas (copied unchanged
+into `target/touchrt/schema/`), and this repository's `apk` package and `tools/android-check`. Android facts used
+(the `<input-method>` / `<subtype>` attributes `languageTag` and `imeSubtypeLocale`, `versionCode` and
+`versionName` on `<manifest>`): the public Android developer reference (developer.android.com, "InputMethodSubtype",
+"R.attr"; read 2026-11-28), and their resource ids from the table of the `apk` package (public-final.xml, above).
+No code of an input method was read for the CLI.
+
 ## Keyman
 
 ### The Keyman venues check (2026-11-28)

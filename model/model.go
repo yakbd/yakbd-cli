@@ -323,14 +323,38 @@ type AndroidTarget struct {
 	OnLoss *OnLoss `json:"onLoss,omitempty"`
 }
 
-// AndroidIMETarget is targets.androidime (the on-screen keyboard app; SPEC §16.7).
+// AndroidIMETarget is targets.androidime (the on-screen keyboard app; SPEC §16.7, kbl-spec targets/androidime.md).
 type AndroidIMETarget struct {
-	OnLoss *OnLoss `json:"onLoss,omitempty"`
+	PackageName     string            `json:"packageName,omitempty"`
+	AppName         string            `json:"appName,omitempty"`
+	Language        string            `json:"language,omitempty"`
+	VersionCode     int               `json:"versionCode,omitempty"`
+	VersionName     string            `json:"versionName,omitempty"`
+	PhysicalKeys    *bool             `json:"physicalKeys,omitempty"`
+	ReturnKeyLabels map[string]string `json:"returnKeyLabels,omitempty"`
+	PopupColumns    int               `json:"popupColumns,omitempty"`
+	SystemRow       []SystemRowItem   `json:"systemRow,omitempty"`
+	OnLoss          *OnLoss           `json:"onLoss,omitempty"`
 }
 
-// IOSTarget is targets.ios (SPEC §16.8).
+// SystemRowItem is one key of a touch target's systemRow (targets.androidime, targets.ios): one of the keys the
+// target makes ("layerSwitch", "nextKeyboard", "space", "enter") in Name, or a key of the file in KeyID.
+type SystemRowItem struct {
+	Name  string
+	KeyID string
+}
+
+// IOSTarget is targets.ios (SPEC §16.8, kbl-spec targets/ios.md).
 type IOSTarget struct {
-	OnLoss *OnLoss `json:"onLoss,omitempty"`
+	AppName           string            `json:"appName,omitempty"`
+	BundleID          string            `json:"bundleId,omitempty"`
+	ExtensionBundleID string            `json:"extensionBundleId,omitempty"`
+	Language          string            `json:"language,omitempty"`
+	BundleVersion     string            `json:"bundleVersion,omitempty"`
+	ReturnKeyLabels   map[string]string `json:"returnKeyLabels,omitempty"`
+	PopupColumns      int               `json:"popupColumns,omitempty"`
+	SystemRow         []SystemRowItem   `json:"systemRow,omitempty"`
+	OnLoss            *OnLoss           `json:"onLoss,omitempty"`
 }
 
 // ChromeOSTarget is targets.chromeos (SPEC §16.9, kbl-spec targets/chromeos.md).

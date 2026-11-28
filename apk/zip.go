@@ -121,7 +121,7 @@ func (a *Archive) zipBytes() ([]byte, int, error) {
 			f.method, data = zip.Deflate, c.Bytes()
 		}
 		f.csize = uint32(len(data))
-		if len(e.Data) > 0xfffffff0 || len(data) > 0xfffffff0 || buf.Len() > 0xfffffff0 {
+		if int64(len(e.Data)) > 0xfffffff0 || int64(len(data)) > 0xfffffff0 || int64(buf.Len()) > 0xfffffff0 {
 			return nil, 0, errors.New("apk: archive too large (no zip64)")
 		}
 		f.offset = uint32(buf.Len())

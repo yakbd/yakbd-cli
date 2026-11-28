@@ -22,6 +22,7 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 | `windows` (the default) | layout DLLs for x64, WOW64, x86 and ARM64; one `-setup.exe` | [Moving from MSKLC](migrating-from-msklc.md) |
 | `macos` | a `.keylayout` in a `.bundle`; a `.zip` with the bundle and install steps | [macOS](macos.md) |
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
+| `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
 
@@ -31,7 +32,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 |---|---|
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
-| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`) |
+| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidimeDefault.*`) |
 | `-accept KINDS` | `compile`, `installer`: comma-separated loss kinds (or `prefix.*`) to accept for this run |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
@@ -71,13 +72,17 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
     yakbd compile -build x64,wow64 layout.kbl.json       # only these Windows builds
     yakbd compile -target macos layout.kbl.json          # <bundleName>.bundle
     yakbd compile -target xkb -o out layout.kbl.json     # out/xkb/ and out/compose/
+    yakbd compile -target androidime -runtime runtime.apk -key key.pem layout.kbl.json   # <packageName>.apk
 
 | flag | meaning |
 |---|---|
-| `-o DIR` | output folder (default `.`) |
+| `-o DIR` | output folder (default `.`; `androidime`: the APK file, default `<packageName>.apk`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
 | `-langid XXXX` | Windows: LANGID for a file without one |
 | `-emit-expectations` | also write what every key types, for the test runners |
+| `-runtime FILE` | `androidime`: the YAKBD runtime APK the keyboard is built on (required) |
+| `-key FILE` | `androidime`: your signing key (PEM, PKCS #8); without it a test key and a warning |
+| `-touch-file FILE` | `androidime`: also write the touch runtime file the APK carries |
 
 ## installer
 

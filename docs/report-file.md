@@ -131,3 +131,7 @@ A build that writes a signed Android package (APK) adds, for each package, a `di
 
 With a generated key, a `diagnostic` entry of kind `apk.testKey`, severity `warning`, follows: no later build has
 that key, so no later build can update the installed package. Neither entry changes the exit code.
+
+An `androidime` build also adds a `diagnostic` entry of kind `androidime.runtime`, severity `info`, `where.path` the
+runtime APK given with `-runtime`, `detail.version` the runtime's own version and `detail.touchRuntime` the touch
+runtime file version the build wrote.

@@ -4,6 +4,7 @@ package registry
 
 import (
 	"github.com/yakbd/yakbd-cli/target"
+	"github.com/yakbd/yakbd-cli/target/androidime"
 	"github.com/yakbd/yakbd-cli/target/chromeos"
 	"github.com/yakbd/yakbd-cli/target/macos"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
@@ -17,6 +18,7 @@ const Default = "windows"
 var Targets = []target.Target{
 	wintarget.Target{},
 	macos.Target{},
+	androidime.Target{},
 	xkb.Target{},
 	chromeos.Target{},
 }

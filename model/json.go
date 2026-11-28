@@ -415,3 +415,29 @@ func (r *TableRow) UnmarshalJSON(b []byte) error {
 	}
 	return json.Unmarshal(b, &r.Position)
 }
+
+// MarshalJSON writes a system row item as its name or as {"keyId": id}.
+func (s SystemRowItem) MarshalJSON() ([]byte, error) {
+	if s.KeyID != "" {
+		return json.Marshal(struct {
+			KeyID string `json:"keyId"`
+		}{s.KeyID})
+	}
+	return json.Marshal(s.Name)
+}
+
+// UnmarshalJSON reads a system row item.
+func (s *SystemRowItem) UnmarshalJSON(b []byte) error {
+	*s = SystemRowItem{}
+	if isObject(b) {
+		var o struct {
+			KeyID string `json:"keyId"`
+		}
+		if err := strictUnmarshal(b, &o); err != nil {
+			return err
+		}
+		s.KeyID = o.KeyID
+		return nil
+	}
+	return json.Unmarshal(b, &s.Name)
+}
