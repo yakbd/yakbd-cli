@@ -20,6 +20,8 @@ yakbd never bundles it. `compile` runs `kmc` when it is on `PATH` (or named with
     yakbd compile -target keyman -o out layout.kbl.json        # out/<keyboardId>/source/ and, with kmc, build/
     yakbd compile -target keyman -kmc off -o out layout.kbl.json   # the sources only
     yakbd validate -target keyman layout.kbl.json              # the build's report, nothing written, kmc not run
+    yakbd installer -target keyman layout.kbl.json             # <packageId>.kmp alone (needs kmc)
+    yakbd pin -target keyman layout.kbl.json                   # write the defaults into targets.keyman
 
 The folder `out/<keyboardId>/` has the layout of a Keyman project:
 
@@ -43,9 +45,17 @@ version. Put the real choices into `targets.keyman`; `-strict-defaults` makes ev
 fails, the report has `keyman.compilerRejected` with `kmc`'s messages and nothing is written; a `kmc` of another
 version than `targets.keyman.kmcVersion` (default 18.0.255) builds with the warning `keyman.kmcVersionUntested`.
 
+`pin -target keyman` writes the values of those rules into `targets.keyman`, the route included (`route`, below).
+Two rules stay defaults: the form, because `hardware.formId` must name a form the file defines, and an empty
+copyright (`metadata.copyright` empty).
+
+`installer -target keyman` runs the same build with `kmc` and writes only the package, `<packageId>.kmp` (or
+`-o FILE`). It needs `kmc`: without it the command fails, writes nothing and says so; `compile -kmc off` writes the
+sources and the `kmc` commands instead.
+
 ## Install
 
-- **Linux** (ibus): `km-package-install -f out/<keyboardId>/build/<packageId>.kmp`, then add the keyboard in the
+- **Linux** (ibus): `km-package-install -f out/<keyboardId>/build/<packageId>.kmp` (or the `installer` output), then add the keyboard in the
   input-method settings (it is listed under its name; with `ibus` the engine is
   `…/<packageId>/<keyboardId>.kmx`).
 - **Windows and macOS**: open the `.kmp` with Keyman (Keyman Configuration, Install keyboard).
