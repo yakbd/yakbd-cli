@@ -1,0 +1,27 @@
+c Every syntax feature the reader knows, for the tests (MIT-0).
+store(&VERSION) '10.0'
+store(&NAME) "It's a test"
+NAME 'legacy header'
+store(&LAYOUTFILE) 'features.keyman-touch-layout'
+store(vowels) 'aeiou' U+00E9 d65 x42 101
+store(range) 'a' .. 'e' [K_A] .. [K_C]
+store(acc) 'áéíóú'
+$keymanonly: store(only) 'k'
+$kmfl: store(other) 'x'
+begin Unicode > use(main)
+begin PostKeystroke > use(post)
+
+group(main) using keys
++ [K_A] > 'x' c a comment
++ [SHIFT RALT K_B] > U+0041 \
+    'continued'
++ ['a'] > dk(007e)
+dk(007e) + any(vowels) > index(acc, 2)
+platform('touch') + [T_SCHWA] > 'ə'
+if(opt = '1') 'e' + 'e' > context 'x' beep
++ [CAPS K_C] > $cc layer('shift')
+match > use(post)
+nomatch > nul
+
+group(post) readonly
+'ab' > 'c'

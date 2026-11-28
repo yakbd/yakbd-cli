@@ -73,3 +73,51 @@ Nothing is signed: Keyman packages carry no signature.
 - **Measured** with `kmc` 18.0.255 and Keyman for Linux 18 (`tools/keyman-check/`): the packages install, are
   selected and type the layouts' expected text from key codes. `IntlRo` (the JIS/ABNT2 key left of the right Shift)
   types nothing on Linux, a limit of ibus-keyman. Keyman for Windows and macOS are not measured yet.
+
+## Route B: Keyman's keyboard language (`.kmn`), every Keyman platform
+
+A file with touch layer sets builds on route `kmn` (or any file with `-route kmn`, or `targets.keyman.route: "kmn"`;
+`-route ldml` keeps the CLDR route): yakbd writes a Keyman keyboard source and its touch layout, and `kmc` compiles a
+`.kmx` for desktop Keyman and a KeymanWeb `.js` for Keyman for Android, iOS and the web. The package still holds this
+one keyboard (kbl-spec `targets/keyman.md` §9).
+
+    yakbd compile -target keyman -o out layout.kbl.json            # with touch sets: route kmn
+    yakbd compile -target keyman -route kmn -kmc off -o out x.kbl.json
+
+| file | what |
+|---|---|
+| `source/<keyboardId>.kmn` | the keyboard source: a key rule for every key and state, dead-key rules, transform groups |
+| `source/<keyboardId>.keyman-touch-layout` | the touch layout (with touch sets): one platform per device class, `T_` keys with their rules |
+| `source/<packageId>.kps` | the package source, naming the `.kmx` and the `.js` |
+| `build/<keyboardId>.kmx`, `build/<keyboardId>.js`, `build/<packageId>.kmp` | what `kmc` makes |
+
+Without `kmc` it prints the three `kmc build` commands. The source states every behaviour, because Keyman's defaults
+differ from the format's: `nul` where the layout types nothing (Keyman would type the US English character), the
+dead key's no-match result per key, rules per touch layer. What a `.kmn` cannot hold is reported with `kmn.*` and
+`keymantouch.*` kinds (coverage pages `coverage/kmn.md` and `coverage/keymantouch.md` of the spec).
+
+**Measured**: in KeymanWeb 18.0.255 (headless Chromium, touch events at the keys; `tools/keyman-check`, case
+`kmnb-touch`), a layout yakbd wrote types its expected text: outputs, a dead key, its no-match and Backspace, and a
+one-shot Shift layer. Not measured: the `.js` in the Keyman apps for Android and iOS, long-press, flicks and
+multi-tap, the route B `.kmx` on desktop Keyman.
+
+## Converting Keyman sources
+
+    yakbd convert mine.kmn mine.kbl.json        # reads the touch layout &LAYOUTFILE names, beside the .kmn
+    yakbd convert mine.kbl.json mine.kmn        # writes mine.kmn and mine.keyman-touch-layout
+    yakbd convert -include ../kb pkg.kps out    # a package source: out/<ID>.kbl.json per keyboard
+    yakbd convert layout.keyman-touch-layout x.kbl.json   # a touch layout alone: outputs without rules
+
+The import keeps what maps exactly onto the format (kbl D250): key rules become bindings (keys without a rule type
+their US English character, as in Keyman, and are written as bindings), rules after one deadkey become dead keys,
+rules with a context and `match > use()` groups become transforms. Options are read at their initial value; every
+other rule is reported (`kmn.ruleNotExpressible`). A `.kps` with several keyboards gives one `.kbl.json` and, with
+`-report DIR`, one report per keyboard; each keyboard's `.kmn` is looked for next to the `.kps` and in the
+`-include` folders, its languages come from the package. A compiled package (`.kmp`) holds no source and is not read.
+
+Over the 948 sources of keymanapp/keyboards (commit `46980ce`) all import (none fails); the kinds reported
+most often are `kmn.storeDropped` (presentation stores), `kmn.passThroughKeys`, `kmn.languageUnknown` (a source alone
+names no language), `keymantouch.presentationDropped`, `keymantouch.noOutput` (touch keys that type nothing),
+`kmn.contextRuleAsTransform` and `kmn.ruleNotExpressible` (236 sources). 23 of them, and one package of three
+keyboards, are test fixtures (`testdata/third_party/keymanapp-keyboards/`): each imports, writes as `.kmn` and reads
+back typing the same.

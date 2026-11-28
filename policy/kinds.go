@@ -1,7 +1,7 @@
 package policy
 
 // kindDefaults is the table of SPEC §17.3 (kbl-spec b25f9fc; general.outputNormalized from 858a7d9,
-// D73; the 0.3 kinds from spec-0.3 be71647 and fd636f6): every loss kind with its default policy. "fatal" kinds are always errors. TestKindsMatchSchema checks it against the schema.
+// D73; the 0.3 kinds from spec-0.3 be71647 and fd636f6, kmn.* from b80a239): every loss kind with its default policy. "fatal" kinds are always errors. TestKindsMatchSchema checks it against the schema.
 var kindDefaults = map[string]string{
 	"windows.wow64Missing":                 "warning",
 	"general.noLayers":                     "warning",
@@ -172,6 +172,25 @@ var kindDefaults = map[string]string{
 	"kbdgen.specialKeyDropped":             "warning",
 	"kbdgen.touchSectionDropped":           "warning",
 	"kbdgen.transformNotExpressible":       "warning",
+	"kmn.malformed":                        "fatal",
+	"kmn.sourceMissing":                    "error",
+	"kmn.touchLayoutMissing":               "warning",
+	"kmn.languageUnknown":                  "warning",
+	"kmn.storeDropped":                     "accept",
+	"kmn.capsRuleDropped":                  "warning",
+	"kmn.mnemonicLayout":                   "warning",
+	"kmn.beginDropped":                     "warning",
+	"kmn.optionFixed":                      "warning",
+	"kmn.ruleNotExpressible":               "warning",
+	"kmn.deadKeyNotExpressible":            "warning",
+	"kmn.passThroughKeys":                  "accept",
+	"kmn.contextRuleAsTransform":           "accept",
+	"kmn.layerNotExpressible":              "warning",
+	"kmn.positionNotExpressible":           "warning",
+	"kmn.outputNotExpressible":             "warning",
+	"kmn.transformNotExpressible":          "warning",
+	"kmn.transformOrderChanged":            "warning",
+	"kmn.settingDropped":                   "warning",
 	"keymantouch.flickPathDropped":         "warning",
 	"keymantouch.geometryDropped":          "warning",
 	"keymantouch.keyNotExpressible":        "warning",

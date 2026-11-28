@@ -33,6 +33,9 @@ type fileFormat struct {
 	// write writes a layout in the format, its losses resolved under the file's policies and extra. nil: the
 	// format is not written.
 	write func(l *model.Layout, o writeOptions) ([]byte, *loss.Report)
+	// readMany reads a file that holds several layouts (a package): one layout and one report each, convert's
+	// output then names a folder (bundle.go). nil: the format holds one layout.
+	readMany func(path string, o manyOptions) []bundleItem
 }
 
 // writeOptions are convert's options of the output.
@@ -54,6 +57,9 @@ var formats = []fileFormat{
 	{name: "xkb", report: "xkb", read: readXKB, write: writeXKB},
 	// a kbdgen bundle is a folder: convert reads and writes it itself (internal/cli/kbdgen.go)
 	{name: "kbdgen", report: "kbdgen", ext: ".kbdgen", read: readNone, write: writeNone},
+	{name: "kmn", report: "kmn", ext: ".kmn", read: readKMN, write: writeKMN},
+	{name: "keymantouch", report: "keymantouch", ext: ".keyman-touch-layout", read: readKeymanTouch, write: writeKeymanTouch},
+	{name: "kps", report: "kps", ext: ".kps", readMany: readKPS},
 }
 
 // formatByPath returns the format of a file by its name's suffix.
@@ -79,7 +85,7 @@ func formatOf(path string) string {
 func extList(write bool) string {
 	var s []string
 	for _, f := range formats {
-		if f.ext != "" && ((write && f.write != nil) || (!write && f.read != nil)) {
+		if f.ext != "" && ((write && f.write != nil) || (!write && (f.read != nil || f.readMany != nil))) {
 			s = append(s, f.ext)
 		}
 	}

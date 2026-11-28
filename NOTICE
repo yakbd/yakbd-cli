@@ -48,7 +48,7 @@ Win32::Graphics::Gdi, Win32::System::Com), with the function descriptions from M
 Only the eight names and their values are used. No header of the Windows SDK or WDK is a source for any name.
 
 2. Material from the YAKBD reference specification
---------------------------------------------------
+---------------------------------------------------
 
 The tool is written from the clean YAKBD reference specification, revision 10 (not public; tree of `spec/`
 24fb0165bc1ef4c96c0b45c2859a933a9bd39e95), Copyright (c) 2026 The YAKBD contributors.
@@ -220,3 +220,15 @@ the same in every repository):
     Copyright 2019 UiT The Arctic University of Norway, individual contributors
 
 testdata/kbdgen/ holds the loss kinds yakbd reports for them (our own output).
+
+
+10. Keyman: keyboard sources used as test fixtures
+---------------------------------------------------
+
+testdata/third_party/keymanapp-keyboards/ holds unmodified copies of 23 Keyman keyboard sources (.kmn, their
+.keyman-touch-layout and .kps files) and of one package source (syriac_aramaic.kps) from
+https://github.com/keymanapp/keyboards at commit 46980ce526144edac7556b7ca4b8a10b7ab7fffa, fetched 2026-11-28, used
+only as test fixtures (the list is in that folder's README.md). They are licensed under the MIT License; each
+folder keeps its keyboard's LICENSE.md with its copyright line, for example:
+
+    Copyright (c) 2002-2025 SIL Global

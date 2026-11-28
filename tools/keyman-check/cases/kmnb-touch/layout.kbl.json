@@ -1,0 +1,44 @@
+{
+  "kbl": "0.3",
+  "metadata": {
+    "id": "und",
+    "name": "keyman-check route B touch",
+    "description": "A layout for the touch venue of keyman-check (MIT-0): yakbd writes it as .kmn and .keyman-touch-layout. Its keys type what neither their caps nor US English do, it has a dead key and a one-shot shift layer.",
+    "version": "1.0.0",
+    "license": "MIT-0"
+  },
+  "keys": {
+    "ka": { "output": "å" },
+    "ke": { "output": "ɛ" },
+    "kq": { "output": "ð" },
+    "sa": { "output": "Å" },
+    "se": { "output": "Ɛ" },
+    "acute": { "deadKey": "acute" },
+    "shift": { "function": "shift", "layerId": "shift" },
+    "unshift": { "function": "shift", "layerId": "base" },
+    "globe": { "function": "nextKeyboard" },
+    "space": { "function": "space", "output": " ", "width": 3 },
+    "bksp": { "function": "backspace" },
+    "enter": { "function": "enter" }
+  },
+  "hardware": {
+    "layers": [
+      { "id": "base", "modifiers": [[]], "bindings": { "KeyQ": "ʔ", "Quote": { "deadKey": "acute" }, "KeyE": "ɛ" } }
+    ]
+  },
+  "positions": { "KeyQ": { "scanCode": "10" }, "Quote": { "scanCode": "28" }, "KeyE": { "scanCode": "12" } },
+  "touch": [
+    {
+      "deviceClass": "phone",
+      "layers": [
+        { "id": "base", "rows": [["ka", "ke", "kq", "acute"], ["shift", "globe", "space", "bksp", "enter"]] },
+        { "id": "shift", "modifiers": [["shift"]], "returnLayerId": "base",
+          "rows": [["sa", "se", "kq", "acute"], ["unshift", "globe", "space", "bksp", "enter"]] }
+      ]
+    }
+  ],
+  "deadKeys": {
+    "acute": { "spacing": "´", "entries": [ { "base": "ɛ", "result": "ɛ́" }, { "base": "Ɛ", "result": "Ɛ́" } ] }
+  },
+  "displays": { "entries": [ { "keyId": "ka", "display": "a" }, { "keyId": "ke", "display": "e" }, { "keyId": "kq", "display": "q" } ] }
+}

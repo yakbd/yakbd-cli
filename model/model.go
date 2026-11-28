@@ -403,7 +403,9 @@ type KeymanTarget struct {
 	Copyright  string   `json:"copyright,omitempty"`
 	Languages  []string `json:"languages,omitempty"`
 	KMCVersion string   `json:"kmcVersion,omitempty"`
-	OnLoss     *OnLoss  `json:"onLoss,omitempty"`
+	// Route is the source kind: "ldml" (route A, the CLDR keyboard) or "kmn" (route B, targets/keyman.md §9).
+	Route  string  `json:"route,omitempty"`
+	OnLoss *OnLoss `json:"onLoss,omitempty"`
 }
 
 // KLCTarget is SPEC §16.2.

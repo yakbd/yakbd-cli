@@ -38,6 +38,8 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzBuild` | `installer` | `.kbl.json` bytes | `yakbd installer`'s path: read, lower, compile all five builds, package, write the `setup.exe`; its payload decodes to the packaged builds |
 | `FuzzParseXML` | `apk` | Android binary XML (a runtime APK's manifest) | write → read → write is stable |
 | `FuzzRead` | `format/kcm` | Android `.kcm` bytes | write → read → write is stable with the same character in each of the 64 build states; the import (`convert/kcmkbl`) reports no error, writes as `.kbl.json`, and builds for Android (`target/android/build`) |
+| `FuzzRead` | `format/kmn` | Keyman `.kmn` bytes (UTF-8 or UTF-16) | write → read → write is stable; the import (`convert/kmnkbl`) writes as `.kbl.json` |
+| `FuzzRead` | `format/keymantouch` | `.keyman-touch-layout` JSON | write → read → write is stable; the touch-only import writes as `.kbl.json` |
 
 Seeds come from the repository's test data, read by glob at test time, so new corpus files are picked up: the
 reference specification's `.klc` corpus (`testdata/reference-spec/*/`, also re-encoded as UTF-16LE), every CLDR

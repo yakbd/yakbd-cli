@@ -1,0 +1,11 @@
+# case	taps (key ids of yakbd's touch layout, tapped in the layer the keyboard shows)	expected
+tap-a	T_ka	å
+tap-e	T_ke	ɛ
+dk-entry	T_acute T_ke	ɛ́
+dk-space	T_acute K_SPACE	´ 
+dk-nomatch	T_acute T_kq	´ð
+shift-a	K_SHIFT T_sa	Å
+shift-returns	K_SHIFT T_sa T_ka	Åå
+shift-dk	K_SHIFT T_acute K_SHIFT T_se	Ɛ́
+space-bksp	T_kq K_SPACE K_BKSP T_ka	ðå
+dk-bksp	T_ka T_acute K_BKSP T_ke	åɛ

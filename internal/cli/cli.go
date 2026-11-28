@@ -83,7 +83,7 @@ Run "yakbd <command> -h" for the arguments of a command.
 func formatList(write bool) string {
 	var s []string
 	for _, f := range formats {
-		if (write && f.write == nil) || (!write && f.read == nil) {
+		if (write && f.write == nil) || (!write && f.read == nil && f.readMany == nil) {
 			continue
 		}
 		switch {
@@ -228,6 +228,7 @@ func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
 		r.Errorf("io.format", loss.Where{File: path}, "unknown format (want %s)", extList(false))
 		return nil, r
 	}
+	inputDir = filepath.Dir(path)
 	l, fr := f.read(b, filepath.Base(path))
 	r.Merge(fr)
 	if l == nil {
@@ -259,8 +260,8 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	to := fs.String("to", "", "the output's format by name, for a file without a suffix")
 	variant := fs.String("variant", "", "xkb: the xkb_symbols section to read (default: the file's default section)")
 	compose := fs.String("compose", "", "xkb: the Compose file of the layout's dead keys (read with an XKB input; written with an XKB output, default <output>.XCompose)")
-	include := fs.String("include", "", "xkb: folders of the symbols files an include names, separated by ':' (default: the input's folder)")
-	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); without it every layout is written into the output folder")
+	include := fs.String("include", "", "xkb: folders of the symbols files an include names; kps: folders of the keyboards' .kmn sources; separated by ':' (default: the input's folder)")
+	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); kps: the keyboard ID of a package input; without it every layout is written into the output folder")
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
 		return ExitUsage
@@ -280,6 +281,18 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		if n != "" && formatByName(n) == nil {
 			fmt.Fprintf(stderr, "yakbd convert: unknown format %q (known: %s)\n", n, formatNames())
 			return ExitUsage
+		}
+	}
+	if mf := formatByPath(in); *from != "" || mf != nil {
+		if *from != "" {
+			mf = formatByName(*from)
+		}
+		if mf != nil && mf.readMany != nil {
+			o := manyOptions{}
+			if *include != "" {
+				o.dirs = filepath.SplitList(*include)
+			}
+			return convertMany(mf, in, outPath, *to, *layoutFlag, o, &rf, stdout, stderr)
 		}
 	}
 	forcedFormat.path, forcedFormat.name = in, *from

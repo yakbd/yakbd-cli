@@ -702,6 +702,37 @@ sources read 2026-11-28, facts only:
   3 and 4, messages ended by a NUL byte): from general knowledge of the public protocol; the run checks every call.
 - Debian trixie package metadata (`apt-cache policy`, `dpkg -l`: ibus-keyman, keyman, libkeymancore2 18.0.235).
 
+### The Keyman target (2026-11-28)
+
+`target/keyman` (the Keyman copy of a layout, the package source writer, the kmc runner), the `ImpliedFormPositions`
+helper of `format/cldr`, `docs/keyman.md` and the changed `tools/keyman-check/` scripts are our own code and text,
+written from kbl-spec `targets/keyman.md` (spec-0.3, D190–D194). No code or prose was copied. Public sources read
+2026-11-28, facts only (all at keymanapp/keyman tag `release@18.0.255`, MIT):
+- `developer/src/kmc-ldml/src/compiler/ldml-compiler-messages.ts` and `keys.ts`: the LDML compiler's message codes
+  (KM0000D version, KM00009 scan codes, KM0000A custom forms, KM00011 keys without output), which keys it checks;
+- `common/web/types/src/consts/virtual-key-constants.ts`: the scan codes a CLDR form may hold;
+- `developer/src/kmc-package/src/compiler/package-compiler-messages.ts`: the package-name convention (KM0400E);
+- the LDML keyboard project template of `developer/src/kmc-generate` (`keyboard.kps`): the members of a package
+  source and the `source/` and `build/` folders. Our `.kps` is written from understanding, not from the template.
+- kmc 18.0.255 run in the keyman-check image: what it prints (`<file> - <severity> KM<code>: <text>`), that it writes
+  a `.kvk` beside every `.kmx` of a CLDR keyboard, and that it refuses every `<special>` element with content.
+### The Keyman formats kmn and keymantouch, and the route B check case (2026-11-28)
+
+`format/kmn` (reader and writer of the keyboard language and of a package source's keyboard list),
+`format/keymantouch`, `convert/kmnkbl`, the `.kps` conversion in `internal/cli`, the `kmnb` harness kind and the
+case `tools/keyman-check/cases/kmnb-touch/` are our own code and text; no code or prose was copied. Public sources
+read 2026-11-28, facts only (kbl-spec coverage/kmn.md, D250-D253):
+- Keyman's language reference, https://github.com/keymanapp/help.keyman.com folder `developer/language`
+  (commit `30cb1e7d056b6b9214d1daa2d79b61ea3496bf71`, MIT): the guides on rules, strings, constants, virtual keys,
+  groups, stores and multi-platform keyboards, and the reference page of every statement and system store (syntax,
+  rule order, `$keyman:` prefixes, ranges, modifier names, the common virtual-key table and its US characters).
+- https://github.com/keymanapp/keyboards (commit `46980ce`, MIT): which statements, stores and touch members the 948
+  sources use (counts), the layout of multi-keyboard packages; 23 sources and one package copied unchanged as test
+  fixtures (NOTICE §9).
+- Measured with the touch venue (kmc 18.0.255, KeymanWeb 18.0.255): a key without a rule types its US character, a
+  `T_` key carries its layer's modifiers, a deadkey without a matching rule is passed over, Backspace after a deadkey
+  leaves it pending.
+
 ## kbdgen
 
 ### The kbdgen bundle format (2026-11-28)
@@ -720,17 +751,3 @@ only, no code copied:
 - The YAML 1.2.2 specification (https://yaml.org/spec/1.2.2/): block and flow collections, scalar styles, block
   scalar headers and folding, double-quoted escapes.
 - The 78 giellalt/keyboard-* repositories (MIT): their bundles' shapes and YAML features; twelve are fixtures.
-### The Keyman target (2026-11-28)
-
-`target/keyman` (the Keyman copy of a layout, the package source writer, the kmc runner), the `ImpliedFormPositions`
-helper of `format/cldr`, `docs/keyman.md` and the changed `tools/keyman-check/` scripts are our own code and text,
-written from kbl-spec `targets/keyman.md` (spec-0.3, D190–D194). No code or prose was copied. Public sources read
-2026-11-28, facts only (all at keymanapp/keyman tag `release@18.0.255`, MIT):
-- `developer/src/kmc-ldml/src/compiler/ldml-compiler-messages.ts` and `keys.ts`: the LDML compiler's message codes
-  (KM0000D version, KM00009 scan codes, KM0000A custom forms, KM00011 keys without output), which keys it checks;
-- `common/web/types/src/consts/virtual-key-constants.ts`: the scan codes a CLDR form may hold;
-- `developer/src/kmc-package/src/compiler/package-compiler-messages.ts`: the package-name convention (KM0400E);
-- the LDML keyboard project template of `developer/src/kmc-generate` (`keyboard.kps`): the members of a package
-  source and the `source/` and `build/` folders. Our `.kps` is written from understanding, not from the template.
-- kmc 18.0.255 run in the keyman-check image: what it prints (`<file> - <severity> KM<code>: <text>`), that it writes
-  a `.kvk` beside every `.kmx` of a CLDR keyboard, and that it refuses every `<special>` element with content.

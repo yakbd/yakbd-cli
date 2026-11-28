@@ -44,7 +44,11 @@ of `metadata.id`); hand-written `.kmn` cases use the case name with `-` → `_`.
 (converted by `yakbd convert`), `cldr` (imported by `yakbd convert -tests`, written back; the original is compiled
 and run beside it as a control), `kmn` (a hand-written Keyman source in `cases/`: `control-kmn` is the ibus venue's
 control, a keyboard whose keys type what US does not; `touch-kmn` the touch venue's keyboard with a
-`.keyman-touch-layout`). Each case folder in `cases/` holds its own `expect.tsv`.
+`.keyman-touch-layout`), `kmnb` (route B: a `.kbl.json` in `cases/` that `yakbd convert` writes as `.kmn` and
+`.keyman-touch-layout` at run time, then compiled and tapped like `kmn`; `kmnb-touch` has outputs unlike its caps and
+US, a dead key with its noMatch and Backspace, and a one-shot Shift layer). Each case folder in `cases/` holds its own
+`expect.tsv`. The route A cases call `compile -target keyman -route ldml`, since a file with touch sets defaults to route
+`kmn`.
 
 For yakbd layouts the ibus expectations are `yakbd compile -target xkb -emit-expectations` of the same `.kbl.json`:
 derived from the model, keyed by XKB key name (`<AC01>`, `+<LFSH>` holds, `-<LFSH>` lets go), pressed by the key
@@ -73,6 +77,8 @@ Through the Keyman target (`compile -target keyman`), one run, all venues: `tota
   - spec-winfeat (4): the example's lone surrogate and marker outputs, and a dead key whose no-match text Keyman
     emits (`´u`) where the model types nothing. That file is "not a usable layout" by design.
 - **touch**: the hand-written `touch_check` keyboard: the keyboard shows and 7/7 tap cases pass.
+- **touch, route B** (2026-11-28, one run with `KEYMAN_CHECK_VENUES="kmc touch"`): yakbd's `.kmn` of `kmnb-touch`
+  compiles to `.js` (no kmc message) and 10/10 tap cases pass, the keyboard shown with 9 keys.
 
 An earlier run the same day found that Keyman for Linux's `km-package-install` stops ("All strings must be XML
 compatible") on a package whose `.kvk` holds a control character, which a `.klc` import's Control layer gives; the
@@ -92,7 +98,7 @@ target now leaves every control-character binding to the system (kbl-spec D195).
   than `simple`, and runs only layouts with a CLDR test file: yakbd's tests by position cannot be written as CLDR
   tests (`general.testsDropped`), so the spec examples and the `.klc` have none there.
 - The touch venue measures KeymanWeb in Chromium, the engine Keyman for Android and iOS run in their web view, not
-  those apps themselves. It taps; long-press, flicks and multitap are not driven yet. Only hand-written `.kmn`
-  keyboards reach it until yakbd writes `.kmn` and `.keyman-touch-layout`.
+  those apps themselves. It taps; long-press, flicks and multitap are not driven yet. yakbd's route B reaches it through the
+  `kmnb` kind.
 - Nothing is signed or published; kmc runs with `--no-error-reporting` and the Keyman tools with
   `KEYMAN_NOSENTRY=1`, so no error reports leave the containers.

@@ -32,7 +32,7 @@ for d in /w/cases/*/; do
     if [ -f "$d/km/$pid/build/$pid.kmp" ]; then r=PASS; else r=FAIL; fi
     echo "kmc $case sources $r $(msgs "$L-sources.log")"
     rm -rf "$d/kmc-run"
-    /w/yakbd compile -q -target keyman -o "$d/kmc-run" "$d/layout.kbl.json" > "$L-yakbd.log" 2>&1
+    /w/yakbd compile -q -target keyman -route ldml -o "$d/kmc-run" "$d/layout.kbl.json" > "$L-yakbd.log" 2>&1
     if [ -f "$d/kmc-run/$pid/build/$pid.kmp" ]; then
       r=PASS; cp "$d/kmc-run/$pid/build/$pid.kmx" "$d/kmc-run/$pid/build/$pid.kvk" "$d/kmc-run/$pid/build/$pid.kmp" "$d/build/"
     else

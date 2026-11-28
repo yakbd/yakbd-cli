@@ -1,0 +1,22 @@
+{
+  "phone": {
+    "layer": [
+      {
+        "id": "default",
+        "row": [
+          { "id": 1, "key": [ { "id": "K_Q", "text": "q" }, { "id": "K_W", "text": "w" }, { "id": "K_E", "text": "e" } ] },
+          { "id": 2, "key": [ { "id": "K_A", "text": "a", "sk": [ { "id": "K_B", "text": "b" } ] }, { "id": "K_B", "text": "b" } ] },
+          { "id": 3, "key": [ { "id": "K_SHIFT", "text": "*Shift*", "sp": 1, "nextlayer": "shift" }, { "id": "K_LOPT", "text": "*Menu*", "sp": 1 }, { "id": "K_SPACE", "text": "", "width": 300 }, { "id": "K_BKSP", "text": "*BkSp*", "sp": 1 }, { "id": "K_ENTER", "text": "*Enter*", "sp": 1 } ] }
+        ]
+      },
+      {
+        "id": "shift",
+        "row": [
+          { "id": 1, "key": [ { "id": "K_Q", "text": "Q" }, { "id": "K_W", "text": "W" }, { "id": "K_E", "text": "E" } ] },
+          { "id": 2, "key": [ { "id": "K_A", "text": "A", "nextlayer": "default" }, { "id": "K_B", "text": "B", "nextlayer": "default" } ] },
+          { "id": 3, "key": [ { "id": "K_SHIFT", "text": "*Shift*", "sp": 2, "nextlayer": "default" }, { "id": "K_LOPT", "text": "*Menu*", "sp": 1 }, { "id": "K_SPACE", "text": "", "width": 300 }, { "id": "K_BKSP", "text": "*BkSp*", "sp": 1 }, { "id": "K_ENTER", "text": "*Enter*", "sp": 1 } ] }
+        ]
+      }
+    ]
+  }
+}

@@ -57,11 +57,19 @@ while IFS=$'\t' read -r case kind src tests steps; do
     kmn) cp "$repo/$src" "$d/$pid.kmn"; cp "$(dirname "$repo/$src")/expect.tsv" "$d/expect.tsv"
          cp "$(dirname "$repo/$src")"/*.keyman-touch-layout "$d/" 2>/dev/null
          say "yakbd $case convert INFO hand-written Keyman source, not from yakbd"; continue ;;
+    kmnb) # route B: yakbd writes the .kmn and its touch layout from a .kbl.json
+         cp "$(dirname "$repo/$src")/expect.tsv" "$d/expect.tsv"
+         if "$Y" convert -q "$repo/$src" "$d/$pid.kmn" > "$log" 2>&1; then
+           say "yakbd $case convert-kmn PASS losses: $(codes "$log")"
+         else
+           say "yakbd $case convert-kmn FAIL $(codes "$log")"
+         fi
+         continue ;;
   esac
   if [ ! -s "$kbl" ]; then say "yakbd $case import FAIL $(codes "$log")"; continue; fi
   # yakbd's Keyman target without kmc (the sources and the kmc commands); the keyboard id it chose is the pid
   rm -rf "$d/km"
-  if "$Y" compile -q -target keyman -kmc off -o "$d/km" "$kbl" >> "$log" 2>&1 && [ "$(ls "$d/km" | wc -l)" = 1 ]; then
+  if "$Y" compile -q -target keyman -route ldml -kmc off -o "$d/km" "$kbl" >> "$log" 2>&1 && [ "$(ls "$d/km" | wc -l)" = 1 ]; then
     pid=$(ls "$d/km"); echo "$pid" > "$d/pid"; cp "$d/km/$pid/source/$pid.xml" "$d/$pid.xml"
     if [ -d "$d/orig" ]; then mv "$d/orig/original.xml" "$d/orig/$pid.xml"; mv "$d/orig/original-test.xml" "$d/orig/$pid-test.xml"; fi
     say "yakbd $case keyman PASS keyboard $pid; losses: $(codes "$log")"

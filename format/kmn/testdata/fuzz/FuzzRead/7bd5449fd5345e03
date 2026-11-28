@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("Begin>use(mAin)\ngroup(mAin)\nC[000]>''")

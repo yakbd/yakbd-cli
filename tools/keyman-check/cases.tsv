@@ -1,7 +1,8 @@
 # case	kind	source (repository path)	CLDR test file or -	harness steps before yakbd (comma-separated) or -
 # kind: kbl (a .kbl.json), klc (converted with yakbd convert), cldr (imported with yakbd convert -tests, written
 # back; the original is compiled beside it as a control), kmn (a hand-written Keyman source: venue control; with
-# a .keyman-touch-layout beside it, compiled to KeymanWeb .js for the touch venue).
+# a .keyman-touch-layout beside it, compiled to KeymanWeb .js for the touch venue), kmnb (a .kbl.json that yakbd
+# convert writes as .kmn and .keyman-touch-layout, route B; compiled and tapped like kmn).
 # yakbd cases go through compile -target keyman as the file stands (no harness steps; the column stays for later use).
 spec-latin	kbl	testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json	-	-
 spec-xkbcaps	kbl	testdata/kbl-spec/examples/xkb-caps-deadkeys.kbl.json	-	-
@@ -14,3 +15,4 @@ cldr-ja	cldr	testdata/third_party/cldr-release-49/keyboards/3.0/ja-Latn.xml	test
 klc-msklc	klc	testdata/klc/msklc-style.klc	-	-
 kmn-control	kmn	tools/keyman-check/cases/control-kmn/control.kmn	-	-
 touch-check	kmn	tools/keyman-check/cases/touch-kmn/touch_check.kmn	-	-
+kmnb-touch	kmnb	tools/keyman-check/cases/kmnb-touch/layout.kbl.json	-	-
