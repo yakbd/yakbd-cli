@@ -89,4 +89,5 @@ Those of coverage/kbdgen.md, and:
   check, and with the input `android` also builds the APK of one export with kbdgen's `android build`.
 - Not checkable at the pinned commit: kbdgen's `svg` step writes no files (a stub), so there are no SVG previews to
   compare; its `chromeos` step fails on the GiellaLT bundles themselves; `macos generate` needs `resources/macos`
-  (the check copies the original's `resources/` into the export).
+  (the check copies the original's `resources/` into the export). Its `.klc` writer has `todo!()` for chained dead keys
+  (a transform tree deeper than one level): such an example passes when kbdgen read the bundle and stopped there.

@@ -180,10 +180,12 @@ func writeBundle(l *model.Layout, out string, extra *model.OnLoss) *loss.Report 
 			"adding it to an existing bundle is the author's step", out)
 		return r
 	}
-	// kbdgen refuses a bundle without a resources folder, even an empty one
-	if err := os.MkdirAll(filepath.Join(out, "resources"), 0o755); err != nil {
-		r.Errorf("io.write", loss.Where{File: out}, "%v", err)
-		return r
+	// kbdgen refuses a bundle without a resources or a targets folder, even an empty one
+	for _, d := range []string{"resources", "targets"} {
+		if err := os.MkdirAll(filepath.Join(out, d), 0o755); err != nil {
+			r.Errorf("io.write", loss.Where{File: out}, "%v", err)
+			return r
+		}
 	}
 	for name, data := range b.Files() {
 		p := filepath.Join(out, filepath.FromSlash(name))

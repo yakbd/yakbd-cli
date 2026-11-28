@@ -130,6 +130,10 @@ func (ex *exporter) layout() *kbdgen.Node {
 	for _, k := range langs {
 		dn.Add(k, kbdgen.S(l.Metadata.LocalizedNames[k]))
 	}
+	// kbdgen's Android build needs an English display name: the layout's name when it has none
+	if len(l.Touch) > 0 && dn.Get("en") == nil {
+		dn.Add("en", kbdgen.S(l.Metadata.Name))
+	}
 	n.Add("displayNames", dn)
 	ex.deadKeyTexts()
 	if hw := ex.hardware(); hw != nil {
