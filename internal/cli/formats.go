@@ -5,15 +5,18 @@ import (
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/convert/dllkbl"
+	"github.com/yakbd/yakbd-cli/convert/kcmkbl"
 	"github.com/yakbd/yakbd-cli/convert/keylayoutkbl"
 	"github.com/yakbd/yakbd-cli/convert/klckbl"
 	"github.com/yakbd/yakbd-cli/format/cldr"
 	"github.com/yakbd/yakbd-cli/format/kbljson"
+	"github.com/yakbd/yakbd-cli/format/kcm"
 	"github.com/yakbd/yakbd-cli/format/keylayout"
 	"github.com/yakbd/yakbd-cli/format/klc"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
+	androidbuild "github.com/yakbd/yakbd-cli/target/android/build"
 	macbuild "github.com/yakbd/yakbd-cli/target/macos/build"
 	"github.com/yakbd/yakbd-cli/target/windows/build"
 )
@@ -46,6 +49,7 @@ var formats = []fileFormat{
 	{name: "cldr", report: "cldr", ext: ".xml", read: readCLDR, write: writeCLDR},
 	{name: "dll", report: "dll", ext: ".dll", read: readDLL},
 	{name: "keylayout", report: "keylayout", ext: ".keylayout", read: readKeylayout, write: writeKeylayout},
+	{name: "kcm", report: "kcm", ext: ".kcm", read: readKCM, write: writeKCM},
 	// XKB symbols files have no suffix: convert names the format with -from / -to (internal/cli/xkb.go)
 	{name: "xkb", report: "xkb", read: readXKB, write: writeXKB},
 }
@@ -164,4 +168,19 @@ func readKeylayout(b []byte, name string) (*model.Layout, *loss.Report) {
 
 func writeKeylayout(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
 	return keylayoutkbl.ToKeylayout(l, macbuild.Options{Policy: o.extra})
+}
+
+func readKCM(b []byte, name string) (*model.Layout, *loss.Report) {
+	f, r := kcm.Read(b, name)
+	if f == nil || r.HasErrors() {
+		return nil, r
+	}
+	l, ir := kcmkbl.FromKCM(f, filepath.Base(name))
+	r.Merge(ir)
+	checked(l, r)
+	return l, r
+}
+
+func writeKCM(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
+	return kcmkbl.ToKCM(l, androidbuild.Options{Policy: o.extra})
 }

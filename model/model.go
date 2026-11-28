@@ -318,9 +318,29 @@ type Targets struct {
 // The 0.3 targets (SPEC §16.6 to §16.10) hold only their loss policy so far; each platform adds its members to
 // its own type, in schema order.
 
-// AndroidTarget is targets.android (physical keyboards, .kcm; SPEC §16.6).
+// AndroidTarget is targets.android (physical keyboards, .kcm; SPEC §16.6, kbl-spec targets/android.md).
 type AndroidTarget struct {
-	OnLoss *OnLoss `json:"onLoss,omitempty"`
+	PackageName        string                     `json:"packageName,omitempty"`
+	Label              string                     `json:"label,omitempty"`
+	LayoutName         string                     `json:"layoutName,omitempty"`
+	KeyboardLocale     []string                   `json:"keyboardLocale,omitempty"`
+	KeyboardLayoutType string                     `json:"keyboardLayoutType,omitempty"`
+	VersionCode        *int                       `json:"versionCode,omitempty"`
+	VersionName        string                     `json:"versionName,omitempty"`
+	Keys               map[string]*AndroidKey     `json:"keys,omitempty"`
+	DeadKeys           map[string]*AndroidDeadKey `json:"deadKeys,omitempty"`
+	OnLoss             *OnLoss                    `json:"onLoss,omitempty"`
+}
+
+// AndroidKey is targets.android.keys.<p>: the position's Android key code (KEYCODE_ name) and Linux scan code.
+type AndroidKey struct {
+	KeyCode  string `json:"keyCode,omitempty"`
+	ScanCode *int   `json:"scanCode,omitempty"`
+}
+
+// AndroidDeadKey is targets.android.deadKeys.<id>: the combining character Android composes the dead key with.
+type AndroidDeadKey struct {
+	Accent string `json:"accent,omitempty"`
 }
 
 // AndroidIMETarget is targets.androidime (the on-screen keyboard app; SPEC §16.7, kbl-spec targets/androidime.md).

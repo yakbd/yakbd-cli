@@ -1,0 +1,9 @@
+# Caps Lock of the yakbd-built layout: its own Caps Lock layer (W types ŵ, not W), then Caps Lock off again.
+kind=uinput
+device=yakbd-check-caps
+vid=0x1209
+pid=0xa012
+select=api
+layout=org.yakbd.androidcheck.yakbd/org.yakbd.androidcheck.yakbd.Layouts/check_yakbd
+keys=CAPSLOCK W Q CAPSLOCK W
+expect=ŵĦw

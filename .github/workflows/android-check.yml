@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,6 +40,8 @@ jobs:
           path: |
             ${{ runner.temp }}/apks/kcm-nocode.apk
             ${{ runner.temp }}/apks/kcm-nodex.apk
+            ${{ runner.temp }}/apks/yakbd-kcm.apk
+            ${{ runner.temp }}/apks/yakbd-kcm.kcm
             ${{ runner.temp }}/apks/app.apk
             ${{ runner.temp }}/apks/build.txt
           if-no-files-found: ignore

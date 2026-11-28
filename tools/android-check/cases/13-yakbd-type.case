@@ -1,0 +1,12 @@
+# The yakbd-built layout types through its .kcm: Q (ħ, Shift Ħ), AltGr+W (ø), S and D swapped by map key lines
+# (S types the binding of KeyS, ś), IntlBackslash through map key 86 PLUS (§), P whose output is two characters
+# (android.outputMultiCharacter: must type nothing), and six dead keys followed by A: the five accents of AOSP's
+# documentation (acute, grave, circumflex, tilde, diaeresis) and caron, one beyond them.
+kind=uinput
+device=yakbd-check-type
+vid=0x1209
+pid=0xa011
+select=api
+layout=org.yakbd.androidcheck.yakbd/org.yakbd.androidcheck.yakbd.Layouts/check_yakbd
+keys=Q LSHIFT+Q RALT+W S D INTL P R A T A Y A U A I A O A
+expect=ħĦøśď§áàâãäǎ

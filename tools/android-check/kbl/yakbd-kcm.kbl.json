@@ -1,0 +1,43 @@
+{
+  "kbl": "0.3",
+  "metadata": {
+    "id": "fo-t-k0-androidcheck",
+    "name": "yakbd check (built by yakbd)",
+    "version": "1.0.0"
+  },
+  "positions": {
+    "KeyQ": {}, "KeyW": {}, "KeyS": {}, "KeyD": {}, "KeyP": {}, "IntlBackslash": {},
+    "KeyR": {}, "KeyT": {}, "KeyY": {}, "KeyU": {}, "KeyI": {}, "KeyO": {}
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [[]],
+        "bindings": {
+          "KeyQ": "ħ", "KeyW": "w", "KeyS": "ś", "KeyD": "ď", "KeyP": "pp", "IntlBackslash": "§",
+          "KeyR": {"deadKey": "acute"}, "KeyT": {"deadKey": "grave"}, "KeyY": {"deadKey": "circumflex"},
+          "KeyU": {"deadKey": "tilde"}, "KeyI": {"deadKey": "diaeresis"}, "KeyO": {"deadKey": "caron"}
+        }
+      },
+      {"modifiers": [["shift"]], "bindings": {"KeyQ": "Ħ", "KeyW": "W", "KeyS": "Ś", "KeyD": "Ď"}},
+      {"modifiers": [["caps"]], "bindings": {"KeyQ": "Ħ", "KeyW": "ŵ", "KeyS": "Ś", "KeyD": "Ď"}},
+      {"modifiers": [["altR"]], "bindings": {"KeyW": "ø"}}
+    ]
+  },
+  "deadKeys": {
+    "acute": {"spacing": "´", "entries": [{"base": "a", "result": "á"}]},
+    "grave": {"spacing": "`", "entries": [{"base": "a", "result": "à"}]},
+    "circumflex": {"spacing": "^", "entries": [{"base": "a", "result": "â"}]},
+    "tilde": {"spacing": "~", "entries": [{"base": "a", "result": "ã"}]},
+    "diaeresis": {"spacing": "¨", "entries": [{"base": "a", "result": "ä"}]},
+    "caron": {"spacing": "ˇ", "entries": [{"base": "a", "result": "ǎ"}]}
+  },
+  "targets": {
+    "android": {
+      "packageName": "org.yakbd.androidcheck.yakbd",
+      "layoutName": "check_yakbd",
+      "keyboardLocale": ["fo"],
+      "keys": {"KeyS": {"keyCode": "KEYCODE_D"}, "KeyD": {"keyCode": "KEYCODE_S"}}
+    }
+  }
+}

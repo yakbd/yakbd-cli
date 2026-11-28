@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the three APKs of the Android check (README.md) into OUTDIR:
+# Builds the four APKs of the Android check (README.md) into OUTDIR:
+#   yakbd-kcm.apk  the keyboard-layout APK yakbd writes from kbl/yakbd-kcm.kbl.json (needs Go);
 #   kcm-nocode.apk, kcm-nodex.apk  keyboard-layout APKs without code (android:hasCode="false", and without
 #                  that attribute), with aapt2, zipalign and apksigner only (no Gradle, no dex);
 #   app.apk  the check app (text field, check keyboard, layout tool), with Gradle.
@@ -43,7 +44,21 @@ layout_apk() { # source folder, APK name
 layout_apk kcm-nocode kcm-nocode
 layout_apk kcm-nodex kcm-nodex
 
+# The layout APK written by yakbd itself (target android, no Android SDK), checked by the SDK's tools first.
+(cd "$HERE/../.." && go run ./cmd/yakbd compile -target android -q -kcm -o "$OUT/yakbd-kcm.apk" tools/android-check/kbl/yakbd-kcm.kbl.json)
+{
+  echo "== yakbd-kcm.apk entries"
+  unzip -l "$OUT/yakbd-kcm.apk"
+  echo "== yakbd-kcm.apk manifest"
+  "$TOOLS/aapt2" dump xmltree --file AndroidManifest.xml "$OUT/yakbd-kcm.apk"
+  "$TOOLS/aapt2" dump xmltree --file res/xml/keyboard_layouts.xml "$OUT/yakbd-kcm.apk"
+  echo "== yakbd-kcm.kcm"
+  cat "$OUT/yakbd-kcm.kcm"
+} >> "$OUT/build.txt" 2>&1
+"$TOOLS/apksigner" verify --verbose "$OUT/yakbd-kcm.apk" >> "$OUT/build.txt" 2>&1
+"$TOOLS/zipalign" -c -p 4 "$OUT/yakbd-kcm.apk"
+
 (cd "$HERE/app" && gradle --no-daemon -q assembleDebug) >> "$OUT/build.txt" 2>&1
 "$TOOLS/apksigner" sign --ks "$OUT/check.jks" --ks-pass pass:checkpass --ks-key-alias check \
   --out "$OUT/app.apk" "$(ls "$HERE"/app/build/outputs/apk/debug/*.apk | head -n 1)"
-echo "built $OUT/kcm-nocode.apk $OUT/kcm-nodex.apk $OUT/app.apk"
+echo "built $OUT/kcm-nocode.apk $OUT/kcm-nodex.apk $OUT/yakbd-kcm.apk $OUT/app.apk"

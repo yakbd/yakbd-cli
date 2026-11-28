@@ -1,0 +1,7 @@
+# The code-free APK written by yakbd itself (not aapt2; kbl/yakbd-kcm.kbl.json) installs, has no HAS_CODE flag, and
+# its layout is listed.
+kind=listed
+apk=yakbd-kcm
+package=org.yakbd.androidcheck.yakbd
+nocode=yes
+expect=org.yakbd.androidcheck.yakbd/org.yakbd.androidcheck.yakbd.Layouts/check_yakbd
