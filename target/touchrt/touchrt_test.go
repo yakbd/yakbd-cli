@@ -379,3 +379,14 @@ func TestSchemaMatchesSpec(t *testing.T) {
 		}
 	}
 }
+
+// TestTransformFromAsWritten: with normalisation on, from keeps a decomposed sequence (D209); to is NFC.
+func TestTransformFromAsWritten(t *testing.T) {
+	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	 "transforms":{"simple":[{"transforms":[{"from":"a\\u{301}","to":"e\\u{301}"}]}]},
+	 "touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`)
+	f := compile(t, l, opts(false)).File
+	if r := f.Transforms.Simple[0][0]; r.From != "á" || r.To != "é" {
+		t.Errorf("rule %+q", r)
+	}
+}

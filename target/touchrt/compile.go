@@ -757,13 +757,14 @@ func (c *compiler) groups(gs []*model.TransformGroup, path string) [][]Rule {
 		}
 		var rules []Rule
 		for ti, tr := range g.Transforms {
-			rs, err := transform.Expand(c.l, tr, c.l.Normalizes())
+			// from as written, to in NFC (targets/touch-runtime.md §5, D209)
+			rs, err := transform.Expand(c.l, tr, false)
 			if err != nil {
 				c.lost(c.kind("transformNotCompiled"), fmt.Sprintf("%s/transforms/%d", gp, ti), "the transform is not compiled: %v", err)
 				continue
 			}
 			for _, r := range rs {
-				rules = append(rules, Rule{From: r.From, To: r.To})
+				rules = append(rules, Rule{From: r.From, To: c.nfc(r.To, fmt.Sprintf("%s/transforms/%d/to", gp, ti))})
 			}
 		}
 		if len(rules) > 0 {
