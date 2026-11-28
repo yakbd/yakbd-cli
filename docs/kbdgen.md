@@ -25,7 +25,7 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
   `kbdgen.bundleDataDropped`, naming the file and member, never the value.
 - Export writes a new bundle holding exactly the one layout, with `project.yaml`, `targets/android.yaml`,
   `ios.yaml`, `macos.yaml` (from `targets.androidime`, `targets.ios`, `targets.macos`, when they have a field) and an
-  empty `resources/` (kbdgen refuses a bundle without it). An existing output folder is refused: adding the layout
+  empty `resources/` and `targets/` (kbdgen refuses a bundle without them; a layout with touch sets also gets an `en` display name, its name, which kbdgen's Android build requires). An existing output folder is refused: adding the layout
   to another bundle is the author's step. Values kbdgen requires and the file does not give are written as `''`,
   version `1.0.0` and build `1`.
 - `validate`, `compile`, `pin` read a bundle with one layout directly; with several, convert first.
