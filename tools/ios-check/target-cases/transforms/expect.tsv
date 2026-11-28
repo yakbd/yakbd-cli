@@ -1,0 +1,5 @@
+# name<TAB>steps<TAB>expected (README.md, "Target mode"): transforms that delete what the field already has.
+digraph	c h	č
+inside-character	e acute s	eś
+backspace-rule	c h bksp	c
+combining	e acute	e\u{301}

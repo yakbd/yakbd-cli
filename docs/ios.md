@@ -52,7 +52,8 @@ that signs the app registers those ids. yakbd registers nothing and signs nothin
 
 ### On a Mac
 
-You need a Mac with Xcode (16 or later; the project is Xcode 16's format).
+You need a Mac with Xcode. The project is in the format of Xcode 16 and later (object version 77); builds have been
+measured with Xcode 26.6 only.
 
 - **Without an Apple account**: open `Yakbd.xcodeproj`, choose the scheme `YakbdApp` and an iPhone simulator, and
   run. Or from Terminal, unsigned:
