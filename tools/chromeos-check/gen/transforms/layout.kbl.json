@@ -1,0 +1,68 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
+  "kbl": "0.3",
+  "metadata": {
+    "id": "und-t-k0-chromeostest",
+    "name": "ChromeOS check layout",
+    "version": "1.2.0"
+  },
+  "settings": {
+    "normalization": "disabled",
+    "bidiMarksOnShiftBackspace": true
+  },
+  "positions": {
+    "KeyA": {}, "KeyS": {}, "KeyE": {}, "KeyQ": {}, "KeyC": {}, "KeyX": {}, "Quote": {}, "Backspace": {},
+    "IntlBackslash": {}, "Digit1": {}
+  },
+  "customModifiers": {
+    "fn": { "kind": "held", "positions": ["IntlBackslash"] }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        { "base": "a", "result": "á" },
+        { "base": "e", "result": "é" },
+        { "base": { "deadKey": "acute" }, "result": { "deadKey": "double" } }
+      ]
+    },
+    "double": {
+      "spacing": "˝",
+      "noMatch": "emitText",
+      "entries": [ { "base": "a", "result": "a̋" } ]
+    }
+  },
+  "variables": [
+    { "id": "vowel", "type": "set", "value": "a e" },
+    { "id": "acuteVowel", "type": "set", "value": "á é" }
+  ],
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [[]],
+        "bindings": {
+          "KeyA": "a", "KeyS": "s", "KeyE": "e", "KeyQ": "^", "KeyC": "c", "KeyX": "́",
+          "Quote": { "deadKey": "acute" }, "Backspace": "\b", "Digit1": "1"
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [["shift"], ["caps"]],
+        "bindings": { "KeyA": "A", "KeyS": "S", "KeyE": "E", "KeyC": "C", "Digit1": "!" }
+      },
+      { "id": "altgr", "modifiers": [["altR"]], "bindings": { "KeyA": "æ", "KeyE": "€", "KeyS": { "output": "" } } },
+      { "id": "ctrl", "modifiers": [["ctrl"]], "bindings": { "KeyE": "ə", "KeyA": "\u0001" } },
+      { "id": "fn", "modifiers": [["fn"]], "bindings": { "KeyA": "ā", "KeyE": "ē" } }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      { "transforms": [ { "from": "\\^e", "to": "ê" }, { "from": "\\^a", "to": "â" }, { "from": "ss", "to": "ß" } ] },
+      { "transforms": [ { "from": "($[vowel])\\u{301}", "to": "$[1:acuteVowel]" }, { "from": "a+", "to": "x" } ] }
+    ],
+    "backspace": [
+      { "transforms": [ { "from": "ß", "to": "s" } ] }
+    ]
+  }
+}

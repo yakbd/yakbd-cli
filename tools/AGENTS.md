@@ -34,3 +34,5 @@ executes; nothing here runs on Windows.
 - When the runner reports back, record the run (date, guest, commit, pass counts) in the contract document.
 
 `tools/android-check` is not Go: a code-free layout APK, a small Kotlin check app (Gradle) and shell drivers for the Android emulator on GitHub's Linux runners (workflow `android-check.yml`, `workflow_dispatch` only; contract `tools/android-check/README.md`). Run it once per relevant change, not in loops.
+
+`tools/chromeos-check` is not Go: a Node fake of `chrome.input.ime` (`fake.mjs`) and a shell driver, `tools/chromeos-check/run.sh OUTDIR`, that builds test layouts with yakbd (`compile -target chromeos -emit-expectations`, `installer -target chromeos`) and runs every case in a Node container (contract `tools/chromeos-check/README.md`). Run it once per relevant change, not in loops.

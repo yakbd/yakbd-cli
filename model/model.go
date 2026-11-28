@@ -333,9 +333,21 @@ type IOSTarget struct {
 	OnLoss *OnLoss `json:"onLoss,omitempty"`
 }
 
-// ChromeOSTarget is targets.chromeos (SPEC §16.9).
+// ChromeOSTarget is targets.chromeos (SPEC §16.9, kbl-spec targets/chromeos.md).
 type ChromeOSTarget struct {
-	OnLoss *OnLoss `json:"onLoss,omitempty"`
+	Name         string                  `json:"name,omitempty"`
+	EngineID     string                  `json:"engineId,omitempty"`
+	Version      string                  `json:"version,omitempty"`
+	Language     string                  `json:"language,omitempty"`
+	Description  string                  `json:"description,omitempty"`
+	SystemLayout string                  `json:"systemLayout,omitempty"`
+	Keys         map[string]*ChromeOSKey `json:"keys,omitempty"`
+	OnLoss       *OnLoss                 `json:"onLoss,omitempty"`
+}
+
+// ChromeOSKey is one position of targets.chromeos.keys.
+type ChromeOSKey struct {
+	Code string `json:"code"`
 }
 
 // KeymanTarget is targets.keyman (SPEC §16.10).

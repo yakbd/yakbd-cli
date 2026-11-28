@@ -1,0 +1,6 @@
+latin-altgr-deadkeys
+xkb-caps-deadkeys
+windows-features
+macos-option-deadkeys
+cldr-pt-abnt2
+minimal-qwerty

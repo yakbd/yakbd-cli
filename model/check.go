@@ -236,6 +236,11 @@ func (c *checker) run() {
 			}
 		}
 	}
+	if t := l.Targets; t != nil && t.ChromeOS != nil {
+		for _, p := range sortedIDs(t.ChromeOS.Keys) {
+			c.position(p, "/targets/chromeos/keys/"+p)
+		}
+	}
 }
 
 func (c *checker) touchLayer(id string) bool {

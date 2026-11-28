@@ -1,0 +1,5 @@
+other-with-shift	+ShiftLeft KeyC -ShiftLeft	©
+other-not-with-ctrl	+ControlLeft KeyO -ControlLeft	⟨KeyO⟩
+other-not-with-alt	+AltLeft KeyO -AltLeft	⟨KeyO⟩
+nfc-transform-to	KeyA KeyX	á!
+nfc-from-as-written	KeyE KeyX	è

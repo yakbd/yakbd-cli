@@ -1,0 +1,20 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
+  "kbl": "0.3",
+  "metadata": {
+    "id": "und-t-k0-chromeosnfc",
+    "name": "ChromeOS check, default normalisation"
+  },
+  "positions": { "KeyA": {}, "KeyE": {}, "KeyX": {}, "KeyC": {}, "KeyO": {} },
+  "hardware": {
+    "layers": [
+      { "id": "base", "modifiers": [[]], "bindings": { "KeyA": "a", "KeyE": "e", "KeyX": "́", "KeyC": "c", "KeyO": "o" } },
+      { "id": "rest", "modifiers": [["other"]], "bindings": { "KeyC": "©", "KeyO": "ø" } }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      { "transforms": [ { "from": "a\\u{301}", "to": "á!" }, { "from": "é", "to": "è" } ] }
+    ]
+  }
+}

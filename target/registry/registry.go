@@ -4,6 +4,7 @@ package registry
 
 import (
 	"github.com/yakbd/yakbd-cli/target"
+	"github.com/yakbd/yakbd-cli/target/chromeos"
 	"github.com/yakbd/yakbd-cli/target/macos"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
 	"github.com/yakbd/yakbd-cli/target/xkb"
@@ -17,6 +18,7 @@ var Targets = []target.Target{
 	wintarget.Target{},
 	macos.Target{},
 	xkb.Target{},
+	chromeos.Target{},
 }
 
 // Lookup returns the target called name.

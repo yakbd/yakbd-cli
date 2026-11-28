@@ -549,6 +549,20 @@ sources read 2026-11-28, facts only:
 - `simctl`, `xcodebuild`, XCTest/XCUITest and UIKit calls: from general knowledge of the public tools and SDK; the
   runner's tools and compiler check every call.
 
+## ChromeOS
+
+### The ChromeOS target and its check (2026-11-28)
+
+`target/chromeos` (the build, the runtime `background.js`, the expectations), `transform` (the expansion of CLDR
+transforms into literal rules) and `tools/chromeos-check` (the fake of `chrome.input.ime`) are our own code,
+written from the kbl specification's `targets/chromeos.md`, `coverage/chromeos.md`,
+`targets/chromeos-default-code.tsv` and `targets/touch-runtime.md` §5 (branch `spec-0.3`, this project's own
+repository) and from Chrome's public extension documentation, facts only: the `chrome.input.ime` reference
+(https://developer.chrome.com/docs/extensions/reference/api/input/ime), the manifest pages `input_components`,
+`name`, `version` and `description` (https://developer.chrome.com/docs/extensions/reference/manifest/), the
+extension service-worker lifecycle and the `chrome.storage` reference, read 2026-11-28. No extension's code was
+read or copied.
+
 ## Android
 
 ### The Android emulator check (2026-11-28)

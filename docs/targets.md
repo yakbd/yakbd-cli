@@ -1,7 +1,8 @@
 # Targets: how a platform plugs into the command line
 
 A **target** is a platform a layout is built for. Windows is the first; macOS (`.keylayout` in a `.bundle`) and XKB
-(symbols and Compose files for Wayland and X11) come next. The commands `compile`, `installer`, `pin` and
+(symbols and Compose files for Wayland and X11) come next, then ChromeOS (an input-method extension,
+[chromeos.md](chromeos.md)). The commands `compile`, `installer`, `pin` and
 `validate` work on a target, picked with `-target`:
 
     yakbd compile -target windows layout.kbl.json        # the same as without -target

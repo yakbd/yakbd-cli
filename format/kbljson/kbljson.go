@@ -33,7 +33,7 @@ var Versions = []*Version{
 	{Kbl: "0.2", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.2/kbl.schema.json",
 		SchemaCommit: "886856bc1c2cbf2c9dcc5796a1b2aaa6bf42516d"}, // branch spec-0.2, a draft (COMPATIBILITY.md)
 	{Kbl: "0.3", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
-		SchemaCommit: "be71647f5a3edd935bb827fecf629e0ea88a1234"}, // branch spec-0.3, a draft (COMPATIBILITY.md)
+		SchemaCommit: "fd636f6599a4590bc3d5878f93558935ef8a9f31"}, // branch spec-0.3, a draft (COMPATIBILITY.md)
 }
 
 // SchemaID is the `$id` of the 0.1 schema.

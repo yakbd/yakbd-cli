@@ -1,0 +1,14 @@
+pass-unowned	KeyA ArrowLeft KeyS	a⟨ArrowLeft⟩s
+shortcut-ctrl-control-character	+ControlLeft KeyA -ControlLeft	⟨KeyA⟩
+ctrl-layer	+ControlLeft KeyE -ControlLeft	ə
+altgr-nothing-passed	KeyA +AltRight KeyS -AltRight KeyE	a⟨KeyS⟩e
+fn-held	+IntlBackslash KeyA -IntlBackslash	ā
+dead-then-backspace	KeyA Quote Backspace	a
+dead-chain	Quote Quote KeyA	a̋
+dead-chain-nomatch-emitText	Quote Quote KeyE	e
+transform-window-then-pass	KeyQ ArrowLeft KeyE	^⟨ArrowLeft⟩e
+transform-ss	KeyS KeyS KeyA	ßa
+backspace-transform	KeyS KeyS Backspace	s
+backspace-empty-context	KeyA ArrowLeft Backspace	a
+bidi-left-shift	KeyA +ShiftLeft Backspace -ShiftLeft	a‎
+bidi-right-shift	KeyA +ShiftRight Backspace -ShiftRight	a‏
