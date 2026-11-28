@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -388,5 +389,25 @@ func TestTransformFromAsWritten(t *testing.T) {
 	f := compile(t, l, opts(false)).File
 	if r := f.Transforms.Simple[0][0]; r.From != "á" || r.To != "é" {
 		t.Errorf("rule %+q", r)
+	}
+}
+
+// TestTransformMarkers: markers of transforms are written as the outputs' (touch-runtime.md §5); \m{.} is each one.
+func TestTransformMarkers(t *testing.T) {
+	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	 "keys":{"m":{"output":[{"marker":"hat"}]},"a":{"output":"a"}},
+	 "transforms":{"simple":[{"transforms":[{"from":"\\m{hat}a","to":"â"},{"from":"a\\m{.}","to":"a\\m{tail}"}]}]},
+	 "touch":[{"layers":[{"id":"base","rows":[["m","a"]]}]}]}`)
+	res, r := Compile(l, opts(false))
+	if res == nil {
+		t.Fatal(r.Summary())
+	}
+	valid(t, res.File)
+	if c := codes(r); strings.Contains(c, "transformNotCompiled") {
+		t.Errorf("not compiled: %s", c)
+	}
+	want := []Rule{{From: "﷐a", To: "â"}, {From: "a﷐", To: "a﷑"}, {From: "a﷑", To: "a﷑"}}
+	if g := res.File.Transforms.Simple; len(g) != 1 || !reflect.DeepEqual(g[0], want) {
+		t.Errorf("transforms %q", g)
 	}
 }

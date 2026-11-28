@@ -145,7 +145,8 @@ keyboard target (`targets.android.keys` pins it).
 ### What the touch runtime file cannot hold
 
 Each is a loss in the report (kinds of SPEC §17.3; a file's `onLoss` can make any of them an error): flick paths of
-more than one direction (`androidime.flickPathDropped`); transforms that are not literal after expansion, and
+more than one direction (`androidime.flickPathDropped`); transforms that are not literal after expansion (markers
+`\m{id}` and `\m{.}` are expanded, kbl-spec `targets/touch-runtime.md` §5), and
 `reorders` (`androidime.transformNotCompiled`); more than 32 markers (`androidime.tooManyMarkers`); hardware layers
 the derived touch keyboard leaves out (`androidime.layerNotDerived`); positions without a key code
 (`androidime.keyCodeMissing`); side-specific Control (`androidime.sideModifierWidened`) and custom modifiers

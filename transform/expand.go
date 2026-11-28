@@ -5,7 +5,8 @@
 // ${string variable}, character classes and $[set or uset variable] with finitely many single-character members,
 // and at most one capture group around one such class; a `to` of literal text, \u{…}, ${string variable}, $1 (the
 // captured character) and $[1:set variable] (the member of that set at the index of the captured character in its
-// own class). Markers are reported as such (ErrMarker): a target that compiles them is not served by this package.
+// own class). Markers (\m{id} in from and to, \m{.} in from: each marker) are expanded by ExpandMarked for a runtime
+// that keeps them in its context (touch-runtime.md §5); Expand reports them as ErrMarker (ChromeOS compiles none).
 package transform
 
 import (
@@ -35,15 +36,29 @@ type item struct {
 }
 
 type expander struct {
-	l    *model.Layout
-	vars map[string]*model.Variable
+	l       *model.Layout
+	vars    map[string]*model.Variable
+	markers Markers // nil: a marker is ErrMarker
+}
+
+// Markers is how a runtime writes markers: Rune is the character of the marker id (ok false: the marker is left
+// out and written as nothing: the runtime has too many), All the characters of every marker, for \m{.}.
+type Markers interface {
+	Rune(id string) (rune, bool)
+	All() []rune
 }
 
 // Expand returns the literal rules of one transform, in the order of D202: every combination of the class members,
 // the leftmost class varying slowest. With nfc, every from and to is put in NFC (settings.normalization enabled).
 // The error says why the transform cannot be expanded.
 func Expand(l *model.Layout, t model.Transform, nfc bool) ([]Rule, error) {
-	e := &expander{l: l, vars: map[string]*model.Variable{}}
+	return ExpandMarked(l, t, nfc, nil)
+}
+
+// ExpandMarked is Expand with markers written as m says (nil: ErrMarker). NFC leaves the markers' noncharacters
+// as they are.
+func ExpandMarked(l *model.Layout, t model.Transform, nfc bool, m Markers) ([]Rule, error) {
+	e := &expander{l: l, vars: map[string]*model.Variable{}, markers: m}
 	for _, v := range l.Variables {
 		e.vars[v.ID] = v
 	}
@@ -185,6 +200,13 @@ func (e *expander) from(r []rune) ([]item, error) {
 	for i := 0; i < len(r); {
 		c := r[i]
 		switch {
+		case e.isMarker(r, i):
+			alts, j, err := e.marker(r, i, true)
+			if err != nil {
+				return nil, err
+			}
+			items = append(items, item{alts: alts})
+			i = j
 		case c == '\\':
 			s, j, err := escape(r, i)
 			if err != nil {
@@ -412,6 +434,13 @@ func (e *expander) to(r []rune, captured string, capPos int, hasGroup bool) (str
 	for i := 0; i < len(r); {
 		c := r[i]
 		switch {
+		case e.isMarker(r, i):
+			alts, j, err := e.marker(r, i, false)
+			if err != nil {
+				return "", err
+			}
+			b.WriteString(alts[0])
+			i = j
 		case c == '\\':
 			s, j, err := escape(r, i)
 			if err != nil {
@@ -457,4 +486,34 @@ func (e *expander) to(r []rune, captured string, capPos int, hasGroup bool) (str
 		}
 	}
 	return b.String(), nil
+}
+
+// isMarker reports whether r[i] starts a marker \m{…} that e writes (it has Markers).
+func (e *expander) isMarker(r []rune, i int) bool {
+	return e.markers != nil && r[i] == '\\' && i+2 < len(r) && r[i+1] == 'm' && r[i+2] == '{'
+}
+
+// marker reads \m{id} at r[i] and returns its character; with each, \m{.} is every marker's character.
+func (e *expander) marker(r []rune, i int, each bool) ([]string, int, error) {
+	id, j, err := name(r, i+3, '}')
+	if err != nil {
+		return nil, 0, err
+	}
+	if id == "." {
+		if !each {
+			return nil, 0, errors.New("\\m{.} in a to")
+		}
+		var out []string
+		for _, m := range e.markers.All() {
+			out = append(out, string(m))
+		}
+		if len(out) == 0 {
+			return nil, 0, errors.New("\\m{.} and the layout has no markers")
+		}
+		return out, j, nil
+	}
+	if m, ok := e.markers.Rune(id); ok {
+		return []string{string(m)}, j, nil
+	}
+	return []string{""}, j, nil
 }

@@ -2,6 +2,7 @@ package touchrt
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
@@ -749,6 +750,7 @@ func (c *compiler) transforms(f *File) {
 
 func (c *compiler) groups(gs []*model.TransformGroup, path string) [][]Rule {
 	out := [][]Rule{}
+	c.numberTransformMarkers(gs, path)
 	for gi, g := range gs {
 		gp := fmt.Sprintf("%s/%d", path, gi)
 		if len(g.Reorders) > 0 {
@@ -757,8 +759,8 @@ func (c *compiler) groups(gs []*model.TransformGroup, path string) [][]Rule {
 		}
 		var rules []Rule
 		for ti, tr := range g.Transforms {
-			// from as written, to in NFC (targets/touch-runtime.md §5, D209)
-			rs, err := transform.Expand(c.l, tr, false)
+			// from as written, to in NFC (targets/touch-runtime.md §5, D209); markers as the outputs'
+			rs, err := transform.ExpandMarked(c.l, tr, false, transformMarkers{c})
 			if err != nil {
 				c.lost(c.kind("transformNotCompiled"), fmt.Sprintf("%s/transforms/%d", gp, ti), "the transform is not compiled: %v", err)
 				continue
@@ -808,5 +810,45 @@ func sortedKeys[V any](m map[string]V) []string {
 		out = append(out, k)
 	}
 	sort.Strings(out)
+	return out
+}
+
+var reMarker = regexp.MustCompile(`\\m\{([^}]*)\}`)
+
+// numberTransformMarkers numbers the markers the transforms of gs name, in the order of their first use (after
+// those of the outputs), before any is expanded: \m{.} stands for every marker.
+func (c *compiler) numberTransformMarkers(gs []*model.TransformGroup, path string) {
+	for gi, g := range gs {
+		for ti, tr := range g.Transforms {
+			p := fmt.Sprintf("%s/%d/transforms/%d", path, gi, ti)
+			texts := []string{tr.From}
+			if tr.To != nil {
+				texts = append(texts, *tr.To)
+			}
+			for _, s := range texts {
+				for _, m := range reMarker.FindAllStringSubmatch(s, -1) {
+					if m[1] != "." {
+						c.marker(m[1], p)
+					}
+				}
+			}
+		}
+	}
+}
+
+// transformMarkers writes a transform's markers as the outputs' (package transform).
+type transformMarkers struct{ c *compiler }
+
+func (m transformMarkers) Rune(id string) (rune, bool) {
+	r, ok := m.c.markers[id]
+	return r, ok
+}
+
+func (m transformMarkers) All() []rune {
+	var out []rune
+	for _, r := range m.c.markers {
+		out = append(out, r)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
 	return out
 }

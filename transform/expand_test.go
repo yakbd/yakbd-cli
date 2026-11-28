@@ -64,3 +64,32 @@ func TestExpand(t *testing.T) {
 		t.Errorf("marker: %v", err)
 	}
 }
+
+type markers map[string]rune
+
+func (m markers) Rune(id string) (rune, bool) { r, ok := m[id]; return r, ok }
+func (m markers) All() []rune                 { return []rune{0xFDD0, 0xFDD1} }
+
+func TestExpandMarked(t *testing.T) {
+	m := markers{"a": 0xFDD0, "b": 0xFDD1}
+	s := func(v string) *string { return &v }
+	cases := []struct {
+		from string
+		to   *string
+		want []Rule
+	}{
+		{"\\m{a}e", s("ê"), []Rule{{"﷐e", "ê"}}},
+		{"e", s("e\\m{b}"), []Rule{{"e", "e﷑"}}},
+		{"\\m{.}x", s("y"), []Rule{{"﷐x", "y"}, {"﷑x", "y"}}},
+		{"\\m{gone}x", s("\\m{gone}y"), []Rule{{"x", "y"}}}, // left out: written as nothing
+	}
+	for _, c := range cases {
+		got, err := ExpandMarked(&model.Layout{}, model.Transform{From: c.from, To: c.to}, true, m)
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %q %v, want %q", c.from, got, err, c.want)
+		}
+	}
+	if _, err := ExpandMarked(&model.Layout{}, model.Transform{From: "x", To: s("\\m{.}")}, false, m); err == nil {
+		t.Error(`\m{.} in a to expanded`)
+	}
+}
