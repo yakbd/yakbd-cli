@@ -196,8 +196,14 @@ func FromKCM(f *kcm.File, name string) (*model.Layout, *loss.Report) {
 		if dropped {
 			im.lost("android.kcmModifierDropped", k.Line, "key %s types something with right Shift, Meta, Sym, Fn, Num Lock, Scroll Lock or both Control or both Alt keys that the layout file cannot hold: those behaviours are not imported", k.KeyCode)
 		}
-		if lb := k.Label(); lb != 0 && lb != labelOf(kc.cells[0]) {
-			im.lost("android.kcmLabelDropped", k.Line, "key %s: the label is not imported (a build derives it from the base character)", k.KeyCode)
+		hasNumber := false
+		for _, line := range k.Lines {
+			for _, n := range line.Names {
+				hasNumber = hasNumber || n == "number"
+			}
+		}
+		if lb := k.Label(); hasNumber || lb != 0 && lb != labelOf(kc.cells[0]) {
+			im.lost("android.kcmLabelDropped", k.Line, "key %s: the label and number are not imported (a build derives the label from the base character; Android derives the number)", k.KeyCode)
 		}
 		for _, c := range kc.cells {
 			if kcm.IsCombining(c) {

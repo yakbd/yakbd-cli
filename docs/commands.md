@@ -6,7 +6,7 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 
 | command | what it does |
 |---|---|
-| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout` and XKB symbols, and reads a Windows layout DLL back |
+| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm` and XKB symbols, and reads a Windows layout DLL back |
 | [`validate`](#validate) | checks a layout file and, with `-target`, that it builds for a platform |
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
@@ -22,6 +22,7 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 | `windows` (the default) | layout DLLs for x64, WOW64, x86 and ARM64; one `-setup.exe` | [Moving from MSKLC](migrating-from-msklc.md) |
 | `macos` | a `.keylayout` in a `.bundle`; a `.zip` with the bundle and install steps | [macOS](macos.md) |
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
+| `android` | one code-free Android APK with a key character map (`.kcm`) for physical keyboards, signed with your key (`-key`); `installer` writes the same APK | [Android](android.md) |
 | `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
@@ -32,7 +33,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 |---|---|
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
-| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidimeDefault.*`) |
+| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`) |
 | `-accept KINDS` | `compile`, `installer`: comma-separated loss kinds (or `prefix.*`) to accept for this run |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
@@ -41,13 +42,13 @@ Exit codes: `0` success; `1` the input has errors or the operation failed: no ou
 ## convert
 
     yakbd convert in.klc out.kbl.json              # the format comes from the suffix, in both directions
-    yakbd convert layout.kbl.json out.keylayout    # .kbl.json, .klc, CLDR .xml, .keylayout
+    yakbd convert layout.kbl.json out.keylayout    # .kbl.json, .klc, CLDR .xml, .keylayout, .kcm
     yakbd convert -from xkb symbols out.kbl.json   # XKB symbols files have no suffix: -from / -to xkb
     yakbd convert kbdmine.dll out.kbl.json         # read an installed Windows layout DLL back
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `xkb` |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `xkb` |
 | `-o FILE` | the output file, instead of the second argument |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
@@ -73,22 +74,25 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
     yakbd compile -target macos layout.kbl.json          # <bundleName>.bundle
     yakbd compile -target xkb -o out layout.kbl.json     # out/xkb/ and out/compose/
     yakbd compile -target androidime -runtime runtime.apk -key key.pem layout.kbl.json   # <packageName>.apk
+    yakbd compile -target android -key key.pem layout.kbl.json   # <packageName>.apk (physical keyboards)
 
 | flag | meaning |
 |---|---|
-| `-o DIR` | output folder (default `.`; `androidime`: the APK file, default `<packageName>.apk`) |
+| `-o DIR` | output folder (default `.`; `android`, `androidime`: the APK file, default `<packageName>.apk`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
 | `-langid XXXX` | Windows: LANGID for a file without one |
 | `-emit-expectations` | also write what every key types, for the test runners |
 | `-runtime FILE` | `androidime`: the YAKBD runtime APK the keyboard is built on (required) |
-| `-key FILE` | `androidime`: your signing key (PEM, PKCS #8); without it a test key and a warning |
+| `-key FILE` | `android`, `androidime`: your signing key (PEM, PKCS #8); without it a test key and a warning |
 | `-touch-file FILE` | `androidime`: also write the touch runtime file the APK carries |
+| `-kcm` | `android`: also write the key character map next to the APK (`<file>.kcm`) |
 
 ## installer
 
     yakbd installer layout.kbl.json                  # <name>-setup.exe for every Windows architecture
     yakbd installer -target macos layout.kbl.json    # <bundleName>.zip: the bundle and a README
     yakbd installer -target xkb layout.kbl.json      # <name>.tar.gz: the files, install.sh and a README
+    yakbd installer -target android layout.kbl.json  # <packageName>.apk: the same APK as compile, its own installer
 
 | flag | meaning |
 |---|---|

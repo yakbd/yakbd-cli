@@ -1,5 +1,58 @@
 # Android
 
+yakbd builds two kinds of Android keyboard from one `.kbl.json` file, each one APK for that one layout: a layout for
+physical keyboards (target `android`, below) and an on-screen keyboard (target `androidime`). Both APKs of one
+layout have different package names and install side by side. Signing keys and developer verification work the
+same for both: [Your signing key](#your-signing-key) and [Developer verification](#developer-verification).
+
+## Physical keyboards (target `android`)
+
+A hardware keyboard on Android (USB, Bluetooth, a laptop running Android) types through a *key character map*
+(`.kcm`), which an app can ship. yakbd writes the `.kcm` and wraps it in an APK without code. What every choice means
+is the kbl specification's `targets/android.md` and `coverage/kcm.md`, in
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (branch `spec-0.3` while format 0.3 is a draft).
+
+### Build
+
+    yakbd compile -target android -key mykey.pem layout.kbl.json   # <packageName>.apk
+    yakbd compile -target android -kcm -o out/fo.apk layout.kbl.json   # a test key, with a warning; also out/fo.kcm
+    yakbd installer -target android layout.kbl.json   # the same APK: it is its own installer
+    yakbd validate -target android layout.kbl.json    # the build's report, nothing written
+    yakbd pin -target android layout.kbl.json pinned.kbl.json
+    yakbd convert layout.kbl.json fo.kcm              # the .kcm alone; and back: yakbd convert fo.kcm fo.kbl.json
+
+The build needs no Android SDK. Every key and modifier state (Shift, Caps Lock, left and right Control and Alt)
+types what the file's layers say; keys the file does not bind keep Android's generic map, and system keys (Enter,
+Backspace, Tab, Escape, modifiers, arrows, function keys) keep their own behaviour. A position can be moved to
+another key code (`targets.android.keys.<p>.keyCode`, for example a Dvorak layout that keeps Ctrl+C on its C, or
+Caps Lock as Escape): the build then writes a `map key` line. Defaults, each in the report as
+`androidDefault.<rule>`: the package name `org.yakbd.keyboard.<id>.kcm`, the layout's name in the settings
+(`metadata.name`), its locale (the language of `metadata.id`, then `metadata.locales`), the version (from
+`metadata.version`), the key codes and scan codes of the position table, and the accent of each dead key.
+
+### What a key character map cannot do
+
+- One character per key and state: an output of several characters (`android.outputMultiCharacter`) or outside
+  the BMP (`android.outputOutsideBmp`) types nothing.
+- Dead keys only through Android's own accents (grave, acute, circumflex, tilde, diaeresis, caron, ring, cedilla,
+  ogonek and about twenty more); Android composes them by Unicode, so a dead key's entries that compose otherwise
+  are reported (`android.deadKeyEntryDiffers`), and a dead key with no Android accent types its spacing character
+  (`android.deadKeyNoAccent`).
+- No custom modifiers (`android.modifierUnmapped`), no transforms (`android.transformNotCompiled`).
+- The on-screen keyboard target `androidime` with its physical-key mode lifts these limits for users who install it.
+
+### Install and select
+
+    adb install fo.apk
+
+or open the APK on the device and allow installs from that source. Then connect the keyboard and choose the layout:
+Settings › System › Keyboard › Physical keyboard › your keyboard › the layout's name. Android 15 and later remember
+the choice per keyboard and on-screen keyboard language, and may pick the layout by itself when its locale matches
+the on-screen keyboard's language.
+
+Tested on Android 15 and 16 (API 35, 36; emulator, `tools/android-check`). On Android 14 (API 34) the APK installs
+and its layout is listed, but in measurement no chosen layout was ever applied: treat Android 14 as not working.
+
 ## On-screen keyboard (target `androidime`)
 
 yakbd builds an Android on-screen keyboard from one `.kbl.json` file: one input-method APK for that one layout, with
@@ -68,7 +121,8 @@ start in 2026 covered installs from participating stores only; Google has announ
 with dates per region not yet published; see developer.android.com/developer-verification). YAKBD registers
 nothing and signs nothing for anyone. What it means for you:
 
-- **An organisation** publishing keyboards sets its own reverse-DNS `targets.androidime.packageName`, verifies
+- **An organisation** publishing keyboards sets its own reverse-DNS `targets.androidime.packageName` (and
+  `targets.android.packageName` for the physical-keyboard APK), verifies
   itself in the Android Developer Console (or the Play Console), and registers each package name with its key's
   fingerprint (both in the build report). Its APKs then install like any other app. The Play Store needs an
   Android App Bundle, which yakbd does not write yet.

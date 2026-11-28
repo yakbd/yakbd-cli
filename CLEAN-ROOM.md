@@ -637,6 +637,24 @@ into `target/touchrt/schema/`), and this repository's `apk` package and `tools/a
 "R.attr"; read 2026-11-28), and their resource ids from the table of the `apk` package (public-final.xml, above).
 No code of an input method was read for the CLI.
 
+### The physical-keyboard target android and the .kcm format (2026-11-28)
+
+`format/kcm`, `convert/kcmkbl`, `target/android` (with `build` and `keycode`) and the cases 12 to 14 of
+`tools/android-check` are our own code, written from the kbl specification (`targets/android.md`,
+`coverage/kcm.md`, `targets/android-default-keycode.tsv`, copied unchanged into `target/android/keycode/`) and these
+public sources, read 2026-11-28 for facts only (Apache-2.0), no code copied:
+- AOSP `frameworks/native` `libs/input/KeyCharacterMap.cpp` and `include/input/KeyCharacterMap.h` at the tag
+  `android-15.0.0_r1` and `main` 4f463a6b1de9: the grammar and every refusal of the parser, the lookup of a
+  behaviour (last declared first, subset match, Control/Alt/Meta exact with the side rules), overlays replacing
+  whole keys; `libs/input/InputEventLabels.cpp` and `include/android/keycodes.h` (same tag): the key code names
+  (`format/kcm/labels.go`, names only) and the meta-state bits.
+- AOSP `frameworks/base` at `android-15.0.0_r1` and `main` 1cdfff555f4a: `core/java/android/view/KeyCharacterMap.java`
+  (the combining accents and their spacing forms, `getDeadChar`, the stroke pairs, `normalizeMetaState`),
+  `core/java/android/text/method/QwertyKeyListener.java` (how a text field composes), `data/keyboards/Generic.kl`,
+  `Generic.kcm` (the fallbacks the build writes back), `packages/InputDevices/res/raw/*.kcm` (the fixtures) and
+  `res/xml/keyboard_layouts.xml`, `core/res/res/values/attrs.xml` (`keyboardLayoutType` values),
+  `services/core/java/com/android/server/input/KeyboardLayoutManager.java` (`keyboardLocale` split at `|`).
+
 ## Keyman
 
 ### The Keyman venues check (2026-11-28)

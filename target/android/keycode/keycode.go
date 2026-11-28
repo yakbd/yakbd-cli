@@ -15,7 +15,7 @@ import (
 var table string
 
 // SpecCommit is the kbl-spec commit (branch spec-0.3) the embedded table was copied from.
-const SpecCommit = "SPECCOMMIT"
+const SpecCommit = "46b510ac6b4a08d85988eedb39b3479b40eb3563"
 
 // Row is one row of the table.
 type Row struct {

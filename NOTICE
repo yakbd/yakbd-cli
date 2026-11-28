@@ -189,3 +189,20 @@ files under sun_vndr/ also carry Oracle's notice in their headers.
 tools/xkb-check/gen/gen-corpus/layout.kbl.json is symbols/fo (section basic) of the same xkeyboard-config release
 with the files it includes, converted to .kbl.json by yakbd, with its names changed for the check; xkeyboard-config's
 COPYING is beside it.
+
+
+8. Android: key character maps used as test fixtures, and key code names
+------------------------------------------------------------------------
+
+testdata/third_party/aosp-kcm/ holds unmodified copies of the 50 keyboard layouts of the Android Open Source
+Project's frameworks/base packages/InputDevices/res/raw/ and of data/keyboards/Generic.kcm and Virtual.kcm, at
+commit 1cdfff555f4a21f71ccc978290e2e212e2f8b168 (https://android.googlesource.com/platform/frameworks/base),
+fetched 2026-11-28, used only as test fixtures. They are licensed under the Apache License, Version 2.0 (the text is
+beside them, testdata/third_party/aosp-kcm/LICENSE); each keeps its copyright line, for example:
+
+    Copyright (C) 2012 The Android Open Source Project
+
+The key code names in format/kcm/labels.go are the names of AOSP frameworks/native libs/input/InputEventLabels.cpp
+at the tag android-15.0.0_r1 (Apache License, Version 2.0, Copyright (C) The Android Open Source Project), and the
+rows of target/android/keycode/android-default-keycode.tsv cite AOSP's Generic.kl; both are facts (names and
+values), not code.

@@ -36,6 +36,7 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzDecode` | `installer/toolsetup` | tool payload manifest JSON and file bytes | as `installer/payload`'s, format 2 (components, DEFLATE-compressed files): no decoded path that `CheckPath` refuses and no settings location that `CheckUserData` refuses; files inflated only within the budget; decode → inflate → encode → decode is stable |
 | `FuzzBuild` | `installer` | `.kbl.json` bytes | `yakbd installer`'s path: read, lower, compile all five builds, package, write the `setup.exe`; its payload decodes to the packaged builds |
 | `FuzzParseXML` | `apk` | Android binary XML (a runtime APK's manifest) | write → read → write is stable |
+| `FuzzRead` | `format/kcm` | Android `.kcm` bytes | write → read → write is stable with the same character in each of the 64 build states; the import (`convert/kcmkbl`) reports no error, writes as `.kbl.json`, and builds for Android (`target/android/build`) |
 
 Seeds come from the repository's test data, read by glob at test time, so new corpus files are picked up: the
 reference specification's `.klc` corpus (`testdata/reference-spec/*/`, also re-encoded as UTF-16LE), every CLDR
@@ -107,3 +108,6 @@ kept as a seed in `installer/toolsetup/testdata/fuzz`.
 
 apk `FuzzParseXML` (added 2026-11-28 with the apk package, docs/apk.md) ran 2 minutes with `-parallel 4
 -fuzzminimizetime=10s`: 1 111 365 executions, no finding.
+
+kcm `FuzzRead` (added 2026-11-28 with the Android target) ran 2 minutes with `-parallel 4`: 587 381 executions, no
+finding.
