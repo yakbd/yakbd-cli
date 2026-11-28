@@ -183,7 +183,7 @@ func TestPin(t *testing.T) {
 	if p.PackageName != "org.yakbd.keyboard.en_t_k0_kblmin.ime" || p.PopupColumns != 8 || len(p.SystemRow) != 4 || len(pinned.Touch) != 1 {
 		t.Fatalf("pins %+v", p)
 	}
-	// the pinned file builds with no default rule but keyCode (the android target's table is not here yet)
+	// the pinned file builds with no default rule but keyCode (pinned into targets.android, not here)
 	data, wr := kbljson.Write(pinned)
 	if wr.HasErrors() {
 		t.Fatal(wr.Summary())

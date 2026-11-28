@@ -9,6 +9,7 @@ import (
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
+	"github.com/yakbd/yakbd-cli/target/android/keycode"
 	"github.com/yakbd/yakbd-cli/target/touchrt"
 )
 
@@ -169,11 +170,14 @@ func VersionName(v string) string {
 
 // KeyCode is rule keyCode: the Android key code of position p, its pin targets.android.keys.<p>, else the table of
 // the android target. fromRule is true when the table decided it.
-//
-// The pin and the table belong to the android target (targets/android.md); until they are in this tool every
-// position has no key code (androidime.keyCodeMissing).
 func KeyCode(l *model.Layout, p string) (code string, fromRule, ok bool) {
-	return "", false, false
+	if l.Targets != nil && l.Targets.Android != nil {
+		if k := l.Targets.Android.Keys[p]; k != nil && k.KeyCode != "" {
+			return k.KeyCode, false, true
+		}
+	}
+	code, ok = keycode.Of(p)
+	return code, ok, ok
 }
 
 // Pin returns a copy of l whose targets.androidime holds every value the rules decided; a derived touch layout
@@ -193,6 +197,28 @@ func Pin(l *model.Layout, opt Options) (*model.Layout, *loss.Report) {
 		pins.OnLoss = l.Targets.AndroidIME.OnLoss
 	}
 	t.AndroidIME = &pins
+	if len(res.Touch.KeyCodes) > 0 {
+		// rule keyCode pins into targets.android.keys (targets/androidime.md §6)
+		a := model.AndroidTarget{}
+		if t.Android != nil {
+			a = *t.Android
+		}
+		keys := map[string]*model.AndroidKey{}
+		for p, k := range a.Keys {
+			keys[p] = k
+		}
+		for p, code := range res.Touch.KeyCodes {
+			if k := keys[p]; k == nil || k.KeyCode == "" {
+				nk := model.AndroidKey{KeyCode: code}
+				if k != nil {
+					nk.ScanCode = k.ScanCode
+				}
+				keys[p] = &nk
+			}
+		}
+		a.Keys = keys
+		t.Android = &a
+	}
 	out.Targets = &t
 	if d := res.Touch.Derived; d != nil {
 		out.Touch = []*model.TouchLayerSet{d}
