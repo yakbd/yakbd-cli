@@ -136,3 +136,6 @@ that key, so no later build can update the installed package. Neither entry chan
 An `androidime` build also adds a `diagnostic` entry of kind `androidime.runtime`, severity `info`, `where.path` the
 runtime APK given with `-runtime`, `detail.version` the runtime's own version and `detail.touchRuntime` the touch
 runtime file version the build wrote.
+
+An `ios` build adds the same entry as kind `ios.runtime`, `where.path` the runtime source folder given with
+`-runtime`.

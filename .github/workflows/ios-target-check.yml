@@ -1,0 +1,60 @@
+# iOS keyboard check, target mode (tools/ios-check/README.md, "Target mode"): yakbd compile -target ios on a runtime
+# source folder, the generated project built unsigned, installed, enabled and typed with in a simulator. In this
+# public repository the runtime is the check's own stub (tools/ios-check/stub-runtime), which types text keys only,
+# so the default case list keeps the lines the stub can type. Manual only.
+name: ios-target-check
+on:
+  workflow_dispatch:
+    inputs:
+      runtimes:
+        description: "iOS runtimes to test, separated by spaces"
+        type: string
+        default: '26.5'
+      only:
+        description: "expect.tsv lines to keep (all: every line)"
+        type: string
+        default: 'remap plain backspace symbols digits space-backspace'
+permissions:
+  contents: read
+concurrency:
+  group: ios-target-check-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.8'
+      - name: yakbd
+        run: go build -o "$RUNNER_TEMP/yakbd" ./cmd/yakbd
+      - name: xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: command -v xcodegen || brew install xcodegen
+      - name: check
+        env:
+          YAKBD: ${{ runner.temp }}/yakbd
+          IOS_CHECK_RUNTIME_DIR: tools/ios-check/stub-runtime
+          IOS_CHECK_XCODE: latest
+          IOS_CHECK_RUNTIMES: ${{ inputs.runtimes }}
+          IOS_CHECK_ONLY: ${{ inputs.only }}
+        run: tools/ios-check/run-target.sh "$RUNNER_TEMP/ios-target"
+      - name: summary
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/ios-target/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-target-check
+          path: |
+            ${{ runner.temp }}/ios-target/*.txt
+            ${{ runner.temp }}/ios-target/*.json
+            ${{ runner.temp }}/ios-target/*.pbxproj
+            ${{ runner.temp }}/ios-target/*/
+            !${{ runner.temp }}/ios-target/build/
+          if-no-files-found: ignore

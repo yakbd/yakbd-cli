@@ -71,6 +71,12 @@ enum CheckCases {
         return text.unicodeScalars.map { String(format: "U+%04X", $0.value) }.joined(separator: " ")
     }
 
+    // An INFO line for the summary.
+    static func info(_ check: String, _ detail: String) {
+        print("YAKCASE INFO \(check) : \(detail)")
+        fflush(stdout)
+    }
+
     // The marker line the driver collects into summary.txt.
     static func report(_ pass: Bool, _ check: String, _ detail: String) {
         print("YAKCASE \(pass ? "PASS" : "FAIL") \(check) : \(detail)")

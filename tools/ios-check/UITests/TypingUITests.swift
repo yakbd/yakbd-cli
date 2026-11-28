@@ -47,6 +47,8 @@ final class TypingUITests: XCTestCase {
             return
         }
         CheckCases.report(true, "reach", "after \(switches) keyboard switches")
+        // A yakbd keyboard hides its next-keyboard key (placement @nextKeyboard) when the system shows its own.
+        CheckCases.info("next-keyboard-key", app.buttons["@nextKeyboard"].exists ? "shown" : "not shown")
         attachScreenshot("reached")
 
         let clear = app.buttons["clear-button"]

@@ -1,0 +1,5 @@
+# name<TAB>steps<TAB>expected (README.md, "Target mode"): a file without touch layers, rule touchFromHardware.
+plain	@hw.base.KeyH @hw.base.KeyI	hi
+shift	@hw.shift @hw.shift.KeyH @hw.base.KeyI	Hi
+digits	@hw.base.Digit4 @hw.base.Digit2	42
+space-backspace	@hw.base.KeyA @space @hw.base.KeyB @hw.backspace	a\s

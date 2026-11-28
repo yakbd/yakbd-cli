@@ -1,0 +1,13 @@
+# name<TAB>steps<TAB>expected (README.md, "Target mode"). Steps are placement ids of the touch runtime file;
+# long-press choices are lp:<KeyId>. oSlash types ø where the system keyboard has no key, so the first step proves
+# the yakbd keyboard is up. A pending dead key shows nothing.
+remap	oSlash	ø
+plain	q w e	qwe
+shift	shift A s	As
+dead	acute a	á
+dead-space	acute @space	´
+dead-other	acute s	´s
+longpress	long:a=lp:aeLig	ø
+backspace	q w bksp	q
+symbols	@layerSwitch.symbols 1 toLetters q	1q
+mixed	shift A acute e @space long:a=lp:aRing bksp oSlash	Aé\sø

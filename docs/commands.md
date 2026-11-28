@@ -24,6 +24,7 @@ flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may co
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
 | `android` | one code-free Android APK with a key character map (`.kcm`) for physical keyboards, signed with your key (`-key`); `installer` writes the same APK | [Android](android.md) |
 | `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
+| `ios` | one folder with an Xcode project for one app with one keyboard extension per layout, from a YAKBD iOS runtime source folder (`-runtime`); `-team` for your Apple team | [iOS](ios.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
 

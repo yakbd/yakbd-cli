@@ -554,6 +554,20 @@ Measured on GitHub's `macos-15` and `macos-26` arm64 runners, workflow runs 4613
 that the `AppleKeyboards` default written after the install and a reboot enable it on iOS 18.5 to 26.5, and that
 taps on its keys type the expected text into another app's field.
 
+### The ios target and the check's target mode (2026-11-28)
+
+`target/ios/` (rules, the Xcode project and scheme writer, Info.plists), `internal/cli/ios_test.go`, `docs/ios.md`,
+`tools/ios-check/run-target.sh`, `target/project.yml`, `target-cases/`, `stub-runtime/` and
+`.github/workflows/ios-target-check.yml` are our own code and text; no code was copied. Sources, facts only:
+- The `project.pbxproj` that XcodeGen 2.48 wrote for the check in run 46132884885 (the job's artifact; a generated
+  file, read for its structure): the sections and members of an object-version-77 project with an application
+  target that embeds an app-extension target (container item proxy, target dependency, a copy-files phase with
+  `dstSubfolderSpec` 13, configuration lists). The writer produces that structure from its own code; the shared
+  scheme's elements are the public `.xcscheme` format, from general knowledge.
+- kbl-spec `targets/ios.md` and `targets/touch-runtime.md` (this project's own specification).
+- The layouts of `target-cases/` are copies of the specification's MIT-0 examples `touch-onscreen-targets` and
+  `minimal-qwerty`.
+
 ## ChromeOS
 
 ### The ChromeOS target and its check (2026-11-28)

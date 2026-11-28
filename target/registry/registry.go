@@ -7,6 +7,7 @@ import (
 	"github.com/yakbd/yakbd-cli/target/android"
 	"github.com/yakbd/yakbd-cli/target/androidime"
 	"github.com/yakbd/yakbd-cli/target/chromeos"
+	"github.com/yakbd/yakbd-cli/target/ios"
 	"github.com/yakbd/yakbd-cli/target/macos"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
 	"github.com/yakbd/yakbd-cli/target/xkb"
@@ -23,6 +24,7 @@ var Targets = []target.Target{
 	androidime.Target{},
 	xkb.Target{},
 	chromeos.Target{},
+	ios.Target{},
 }
 
 // Lookup returns the target called name.

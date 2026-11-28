@@ -106,3 +106,35 @@ artifact (`objectVersion` 77; 4 native targets, 3 target dependencies with conta
 phase that embeds the `.appex` in `PlugIns`, sources and resources phases, 10 build configurations, a shared
 scheme). For the yakbd iOS target a `.pbxproj` and `.xcscheme` writer in Go, modelled on that output, keeps
 builders free of extra tools; it has not been tried yet, and XcodeGen is the fallback.
+
+## Target mode
+
+`run-target.sh OUTDIR` checks what `yakbd compile -target ios` writes (docs/ios.md), on a YAKBD iOS runtime source
+folder (`IOS_CHECK_RUNTIME_DIR`) with a yakbd binary (`YAKBD`). The workflow `.github/workflows/ios-target-check.yml`
+(manual only, one `macos-26` job) runs it in this repository on `stub-runtime/`: a stub of a runtime, our own code,
+that places the keys of the touch runtime file and types text keys, backspace and layer switches, nothing else. The
+YAKBD runtime itself runs the same script from its own repository.
+
+Per case of `target-cases/<case>/` (`layout.kbl.json`, `expect.tsv`):
+1. `compile`: yakbd writes the project folder (report and `project.pbxproj` kept in the artifact).
+2. `build`: `xcodebuild build` of the scheme `YakbdApp`, unsigned as in `run.sh`; `embedded`: the app holds
+   `PlugIns/YakbdKeyboard.appex` with the keyboard extension point (bundle ids, name and language from the built
+   Info.plists); `no-full-access`: `RequestsOpenAccess` is false.
+3. `check-build`: this check's own host app (`App/`, its text field), the UI test (`UITests/`) and, when the runtime
+   has a `HostedTests/` folder, a unit-test bundle hosted in the app that compiles the runtime's `Keyboard/` and
+   `Engine/` sources from the generated folder with its hosted tests, `Shared/CheckCases.swift`, the touch runtime
+   file and `expect.tsv` (XcodeGen, `target/project.yml`).
+4. Once, for the first case: the generated project with the extension's bundle id changed to one that does not
+   begin with the app's (`unprefixed/build`, and the install of that app per runtime): INFO lines with what Xcode and
+   the simulator did.
+
+Then per iOS runtime one simulator; per case one after another: both apps installed, `unit-weaker:<name>` (the
+runtime's hosted test, the weaker level), the keyboard enabled alone (`AppleKeyboards`: the system's US keyboard and
+this one), a reboot, the UI test (`reach`, an INFO line `next-keyboard-key` saying whether the keyboard showed its
+own next-keyboard key, and `ui:<name>`).
+
+In `expect.tsv` a step is a placement id of the touch runtime file (the runtime's accessibility identifiers;
+`targets/touch-runtime.md` §3.1), a long press is `long:<placement id>=lp:<KeyId>` (the runtime's popup choices are
+`lp:<KeyId>`). A pending dead key shows nothing in the field. The first step of the first line must be a key
+that shows the yakbd keyboard is up. `IOS_CHECK_ONLY` keeps only the named lines (the workflow keeps those the stub
+can type); `IOS_CHECK_CASES` the named case folders.
