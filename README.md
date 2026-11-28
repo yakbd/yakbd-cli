@@ -9,7 +9,10 @@ format, checks them, and builds layouts that install like any other, on any comp
 | Windows (`.klc`, layout DLLs, one installer for x64, x86 and ARM64) | available |
 | macOS (`.keylayout` bundle) | available |
 | Linux (XKB, Wayland and X11) | available |
-| Android, iOS, ChromeOS, Keyman | planned |
+| ChromeOS (input-method extension) | in the next release |
+| Android (`.kcm` APK for physical keyboards, on-screen keyboard APK) | in the next release |
+| iOS (Xcode project for a keyboard app, built on a Mac) | in the next release |
+| Keyman (`.kmp` package, `.kmn` and touch layouts) | in the next release |
 
 ## Get it
 
@@ -21,14 +24,15 @@ format, checks them, and builds layouts that install like any other, on any comp
 
 ```
 yakbd convert my-layout.klc my-layout.kbl.json   # into the open format, with a report of every change
-yakbd installer my-layout.kbl.json               # a Windows installer; -target macos or xkb for the others
+yakbd installer my-layout.kbl.json               # a Windows installer; -target names the others (macos, xkb, ...)
 ```
 
 ## Documentation
 
 - [Install](https://yakbd.github.io/guide/) and [quick start](https://yakbd.github.io/guide/quick-start)
 - [Moving from MSKLC](https://yakbd.github.io/guide/migrating-from-msklc), [recovering a layout](https://yakbd.github.io/guide/recover-a-layout)
-- [Windows](https://yakbd.github.io/guide/windows), [macOS](https://yakbd.github.io/guide/macos) and [Linux](https://yakbd.github.io/guide/linux)
+- [Windows](https://yakbd.github.io/guide/windows), [macOS](https://yakbd.github.io/guide/macos), [Linux](https://yakbd.github.io/guide/linux),
+  [ChromeOS](https://yakbd.github.io/guide/chromeos), [Android](https://yakbd.github.io/guide/android), [iOS](https://yakbd.github.io/guide/ios) and [Keyman](https://yakbd.github.io/guide/keyman)
 - [Command reference](https://yakbd.github.io/cli/)
 - [What's new](https://yakbd.github.io/releases)
 
