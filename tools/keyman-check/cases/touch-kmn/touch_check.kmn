@@ -1,0 +1,12 @@
+c A hand-written Keyman keyboard with a touch layout, for the touch venue of keyman-check (MIT-0). Its keys type
+c what neither a US layout nor the key caps' own text would, so a passing case proves the rules ran.
+store(&VERSION) '10.0'
+store(&NAME) 'keyman-check touch'
+store(&TARGETS) 'web'
+store(&LAYOUTFILE) 'touch_check.keyman-touch-layout'
+begin Unicode > use(main)
+group(main) using keys
++ [K_A] > U+00E5
++ [SHIFT K_A] > U+00C5
++ [K_Q] > U+00F0
++ [K_W] > U+00F8 U+00F8

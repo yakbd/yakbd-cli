@@ -1,0 +1,11 @@
+c A hand-written Keyman keyboard for the venue control of keyman-check (MIT-0): three keys that a US layout
+c types differently, so a passing case proves that the Keyman engine, not the X keymap, produced the text.
+store(&VERSION) '10.0'
+store(&NAME) 'keyman-check control'
+store(&TARGETS) 'linux windows macosx'
+begin Unicode > use(main)
+group(main) using keys
++ [K_A] > U+00E5
++ [SHIFT K_A] > U+00C5
++ [K_Q] > U+00F0
++ [K_COLON] > U+00F8

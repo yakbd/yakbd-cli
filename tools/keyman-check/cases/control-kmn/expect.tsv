@@ -1,0 +1,6 @@
+# case	layout	compose	keys	expected
+kmn-a	control	build	<AC01>	å
+kmn-shift-a	control	build	+<LFSH> <AC01> -<LFSH>	Å
+kmn-q	control	build	<AD01>	ð
+kmn-semicolon	control	build	<AC10>	ø
+kmn-b	control	build	<AB05>	b

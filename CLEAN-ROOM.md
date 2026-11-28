@@ -607,3 +607,36 @@ code or long prose was copied. Written from these (all read 2026-11-28):
   build tools in CI; two IME APKs from F-Droid (Simple Keyboard, Apache-2.0; Fossify Keyboard, GPL-3.0) as rewrite
   inputs on the developer machine only, never committed.
 - The spec branch `spec-0.3` (be71647): schema 0.3, SPEC §1.1, §8, §9.4, §17.3, §19 for the 0.3 reader.
+
+## Keyman
+
+### The Keyman venues check (2026-11-28)
+
+`tools/keyman-check/` (the case table, the two hand-written Keyman keyboards and their touch layout, the stage
+scripts, `run.sh`, the Dockerfiles, and the Go programs `kmprep` and `kmwtouch`) is our own text and code; no code
+or prose was copied. The X11 helpers are tools/xkb-check's. Keyman's tools (kmc, Keyman Core, ibus-keyman,
+km-package-install, KeymanWeb) run unmodified as outside tools in containers; nothing of them is committed. Public
+sources read 2026-11-28, facts only:
+- Keyman (https://github.com/keymanapp/keyman, tag `release@18.0.255`, MIT unless named): `core/meson.build`,
+  `core/build.sh` (the copied `resources/meson.build`, the `--no-tests` switch), `core/tests/unit/meson.build`
+  (node required; the kmx fixtures built with hextobin at configure time), `core/tests/unit/ldml/meson.build`,
+  `keyboards/meson.build` (test keyboards and `kmc build ldml-test-data` at configure time), `ldml.cpp` (the
+  runner's arguments; the test file `<stem>-test.json` next to the `.kmx`; the two normalisation modes),
+  `ldml_test_source.cpp` (the JSON fields; keystrokes go through the keyboard's hardware key map; repertoire tests
+  other than `simple` are skipped), `common/schemas/keyman-touch-layout/keyman-touch-layout.spec.json` and one
+  test touch layout (`common/test/keyboards/caps_lock_layer_3620`) for the shape of a touch layout,
+  `linux/ibus-keyman/tests/README.md` and `tests/scripts/test-helper.inc.sh` (GPL-2.0, ibus-keyman's own test
+  set-up: ibus-daemon on a private address with the panel off), `linux/keyman-config/keyman_config/ibus_util.py`
+  and `sentry_handling.py` (MIT; the `pkg_resources` import, the `KEYMAN_NOSENTRY` variable), and the installed
+  `/usr/share/ibus/component/keyman.xml` (engines listed by `ibus-engine-keyman --xml`).
+- kmc 18.0.255 (npm `@keymanapp/kmc`, MIT): `kmc --help` and the messages it prints; the package's
+  `package.json` (`main`).
+- KeymanWeb 18.0.255 (https://s.keyman.com/kmw/engine/18.0.255/, MIT): run only; the file names it loads were
+  taken from its requests, the key elements' ids (`<layer>-<key id>`, class `kmw-key`) from the page at run time;
+  the page API (`keyman.init`, `addKeyboards`, `setActiveKeyboard`, `resetContext`) from general knowledge of
+  KeymanWeb's public API (https://help.keyman.com/developer/engine/web/, not re-read); the run checks every call.
+- Chrome DevTools Protocol (https://chromedevtools.github.io/devtools-protocol/): `Target.attachToTarget`
+  (flatten), `Runtime.evaluate`, `Emulation.setDeviceMetricsOverride`, `setTouchEmulationEnabled`,
+  `setUserAgentOverride`, `Input.dispatchTouchEvent`, and Chromium's `--remote-debugging-pipe` (file descriptors
+  3 and 4, messages ended by a NUL byte): from general knowledge of the public protocol; the run checks every call.
+- Debian trixie package metadata (`apt-cache policy`, `dpkg -l`: ibus-keyman, keyman, libkeymancore2 18.0.235).

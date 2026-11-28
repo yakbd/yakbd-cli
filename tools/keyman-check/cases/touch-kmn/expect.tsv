@@ -1,0 +1,8 @@
+# case	taps (key ids, tapped in the layer the keyboard shows)	expected
+tap-a	K_A	å
+tap-q	K_Q	ð
+tap-w	K_W	øø
+tap-e	K_E	e
+tap-shift-a	K_SHIFT K_A	Å
+tap-shift-a-back	K_SHIFT K_A K_A	Åå
+tap-space-bksp	K_Q K_SPACE K_BKSP K_A	ðå
