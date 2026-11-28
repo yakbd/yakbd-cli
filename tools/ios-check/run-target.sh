@@ -209,7 +209,7 @@ for casedir in "$here"/target-cases/*/; do
 			line INFO unprefixed/build : "Xcode built an extension id without the app's id as prefix"
 			printf '%s\n' "$u/dd/Build/Products/Debug-iphonesimulator/YakbdApp.app" >"$out/unprefixed-app.txt"
 		else
-			line INFO unprefixed/build : "Xcode refused: $(grep -iE 'prefix|error:' "$out/unprefixed-build.txt" | head -2 | tr '\n' ' ')"
+			line INFO unprefixed/build : "Xcode refused: $(grep -E '^error:' "$out/unprefixed-build.txt" | head -2 | tr '\n' ' ')"
 		fi
 	fi
 done

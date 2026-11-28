@@ -138,3 +138,11 @@ In `expect.tsv` a step is a placement id of the touch runtime file (the runtime'
 `lp:<KeyId>`). A pending dead key shows nothing in the field. The first step of the first line must be a key
 that shows the yakbd keyboard is up. `IOS_CHECK_ONLY` keeps only the named lines (the workflow keeps those the stub
 can type); `IOS_CHECK_CASES` the named case folders.
+
+Runs of the target mode (2026-11-28, `macos-26`, Xcode 26.6, iOS 26.5 on an iPhone 11 simulator, unsigned):
+- 46178236316 (commit 4b85c8b, stub runtime, the stub's lines): every check PASS. The projects yakbd writes build in
+  16 to 25 s, embed the extension, install, are listed by `pluginkit`, are enabled by the default and reached with
+  one tap on the system next-keyboard key; taps type the expected text. The keyboard's own next-keyboard key was not
+  shown (`needsInputModeSwitchKey` false on this device). An extension bundle id without the app's id as prefix:
+  Xcode refuses the build in its `ValidateEmbeddedBinary` step ("Embedded binary's bundle identifier is not prefixed
+  with the parent app's bundle identifier"), also without signing. 13 minutes for the runtime's part.
