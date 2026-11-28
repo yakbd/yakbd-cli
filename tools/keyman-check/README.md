@@ -1,7 +1,7 @@
 # keyman-check: do yakbd's layouts work in Keyman?
 
-`tools/keyman-check/` takes the layouts of `cases.tsv` through yakbd's CLDR keyboard writer into Keyman's own
-tools and checks them in four venues, all in rootless Docker (no root, no KVM, no GPU):
+`tools/keyman-check/` takes the layouts of `cases.tsv` through yakbd's Keyman target (`compile -target keyman`,
+[docs/keyman.md](../../docs/keyman.md)) into Keyman's own tools and checks them in four venues, all in rootless Docker (no root, no KVM, no GPU):
 
     tools/keyman-check/run.sh OUTDIR                          # builds yakbd and the images, runs everything
     KEYMAN_CHECK_VENUES="kmc core" tools/keyman-check/run.sh OUTDIR   # a subset (kmc always runs first)
@@ -15,7 +15,7 @@ almost all of it in the ibus venue (one key-press run per case); the first image
 
 | venue | image | what runs | what it proves |
 |---|---|---|---|
-| `kmc` | `kmc` (Node 22, npm `@keymanapp/kmc` 18.0.255) | `kmc build` of yakbd's CLDR XML as written, then of a normalised copy (below), then a `.kps` with that one keyboard → `.kmp`; the imported CLDR original as a control; `.kmn` sources → `.kmx`, or → KeymanWeb `.js` when they name a touch layout | what kmc accepts; its message codes (future `keyman.*` loss kinds) |
+| `kmc` | `kmc` (Node 22, npm `@keymanapp/kmc` 18.0.255) | `sources`: the two `kmc` commands yakbd prints for the sources it wrote with `-kmc off`; `yakbd-compile`: `yakbd compile -target keyman` with kmc on `PATH` (yakbd runs kmc), whose `.kmp` the later venues use; the imported CLDR original as a control; `.kmn` sources → `.kmx` (packaged by the harness), or → KeymanWeb `.js` when they name a touch layout | kmc builds what yakbd writes, both ways; its message codes |
 | `core` | `core` (Debian trixie; Keyman Core and its LDML unit runner built from tag `release@18.0.255`) | `kmc build ldml-test-data` of the layout's CLDR test file, then `core/tests/unit/ldml/ldml` on the `.kmx` | Keyman Core types the layout's CLDR tests (hardware key map) |
 | `ibus` | `ibus` (Debian trixie: ibus 1.5.32, ibus-keyman / keyman / libkeymancore 18.0.235) | `km-package-install` of the `.kmp`, ibus-daemon + ibus-engine-keyman, the engine selected with `ibus engine`, XTest key presses by key code into Xvfb, read back from a GTK 4 window (GTK_IM_MODULE=ibus) | **the bar on Linux**: the package installs, is selected and types the expected text from key codes |
 | `touch` | `touch` (Debian trixie Chromium, KeymanWeb 18.0.255 engine files, SHA-256 checked) | `kmwtouch` loads the `.js` keyboard in a page under phone emulation, taps the text area, then taps each key's rectangle with `Input.dispatchTouchEvent` and reads the text back | KeymanWeb's touch keyboard types the expected text from touch events at key positions |
@@ -24,25 +24,19 @@ The image of the core venue builds only Keyman Core and the `ldml` runner: the n
 for the `developer/src/kmc` source folder, and the other unit-test folders (which build fixtures with more of the
 developer tree at configure time) are left out.
 
-### Normalising steps (kmc venue)
+### What the Keyman target changes (kmc venue)
 
-kmc 18.0's LDML schema rejects some of what yakbd writes. `kmc.sh` removes it in a copy and names each step on the
-`normalised` line, so the `as-written` line shows the raw result and the `normalised` line what is left:
-
-- `strip-kbl-special`: yakbd's `<special xmlns:kbl=…>` element (the round-trip data) — KM01001
-  "/keyboard3/special/0: type: must be string". Every yakbd output has it.
-- `strip-draft`: `draft="…"` on `<keyboard3>` — KM01001 additionalProperty "draft".
-- `strip-info-attribution`: `attribution` on `<info>` — KM01001 additionalProperty "attribution".
-- `semver-version`: a `<version number>` with fewer than three parts — KM0000D.
+kmc 18.0's LDML schema refuses parts of what yakbd's CLDR conversion writes: the kbl `<special>` element
+(KM01001, every yakbd output has it), `draft` on `<keyboard3>` and `attribution` on `<info>` (KM01001), and a
+`<version number>` with fewer than three parts (KM0000D). An earlier version of this check removed them from a copy
+with sed; the Keyman target now writes its source without them (kbl-spec `targets/keyman.md` §3) and leaves the keys
+a CLDR form has no place for (Backspace, Enter, Tab, the number pad) to the system, so the cases run as the files
+stand.
 
 Other messages seen, not errors: KM0002B (a string neither NFC nor NFD), KM00001 (`normalization="disabled"` not
-recommended), KM00008 (locale not minimal, e.g. `en-US`), KM04015 (package), KM02093 (a touch layer lacks
-`K_LOPT`/`K_ENTER`). A package id must be lower case letters, digits and `_` (KM0400E), so the harness uses the
-case name with `-` → `_`.
-
-Harness step before yakbd (`cases.tsv`): `accept-nonform` sets `cldr.positionNotInForm` to "warning" in a copy of
-the layout, because yakbd's CLDR writer stops on keys such as Backspace, Enter, Tab and the number pad, which a
-CLDR form has no place for.
+recommended), KM00008 (locale not minimal, e.g. `en-US`), KM04015 and KM0400C (package language tags), KM02093 (a
+touch layer lacks `K_LOPT`/`K_ENTER`). The case's keyboard id is the one the target chose (`yakbd_` and a slug
+of `metadata.id`); hand-written `.kmn` cases use the case name with `-` → `_`.
 
 ## Cases
 
@@ -64,24 +58,26 @@ One line per step and case: `VENUE CASE STEP PASS|FAIL|SKIP|INFO reason`, one `v
 
 ## Results (2026-11-28)
 
-One run, all venues: `total PASS=1082 FAIL=52` (the 9 FAIL lines of `kmc … as-written` included).
+Through the Keyman target (`compile -target keyman`), one run, all venues: `total PASS=1085 FAIL=40`.
 
-- **kmc**: all nine yakbd outputs fail as written (KM01001, the kbl `<special>`); all nine build after the
-  normalising steps, and every `.kmp` builds. The five CLDR originals build too (bn with KM0002B in both).
+- **kmc**: all nine yakbd layouts build as the files stand, both from the sources with the printed commands and with
+  yakbd running kmc (18/18); the five CLDR originals build too (bn with KM0002B in both).
 - **core**: the five CLDR corpus keyboards (bn, fr-t-k0-test, ja-Latn, pcm, pt-t-k0-abnt2), round-tripped through
-  yakbd: every test passes in both normalisation modes, as for the originals beside them (2+3+3+3+5 tests).
-- **ibus**: 1029 of 1072 typed cases pass, including the controls (US through the same path: 3/3; the `.kmn`
-  control: 5/5). The failures are known losses, not venue faults:
-  - `IntlRo` (the JIS key left of right Shift; cldr-ja 2, cldr-pt 3) types nothing: ibus-keyman maps no
-    virtual key to that key code.
-  - klc-msklc (34): the number pad and `IntlBackslash`, which yakbd's CLDR writer drops
-    (`cldr.positionNotInForm`, accepted by the harness step); Keyman then types the US key or nothing.
-  - spec-winfeat (4): the example's lone surrogate and marker outputs (U+FFFD and a private-use value expected),
-    and a dead key whose no-match text Keyman emits (`´u`) where the model types nothing. That file is "not a
-    usable layout" by design.
-- **touch**: the hand-written `touch_check` keyboard: the touch keyboard shows (10 keys), and 7/7 tap cases type
-  what the rules say (layer switch with Shift and back via `nextlayer`, space and backspace included).
+  yakbd: every test passes in both normalisation modes, as for the originals beside them.
+- **ibus**: 1032 of 1072 typed cases pass, including the controls (US: 3/3; the `.kmn` control: 5/5). Every package
+  installs and is selected. The failures are known limits, not venue faults:
+  - `IntlRo` (cldr-ja 2, cldr-pt 3) types nothing: ibus-keyman maps no virtual key to that key code.
+  - klc-msklc (31): the number pad and two cells of `IntlBackslash`/`NumpadDivide`, which the target leaves to the
+    system (`keyman.positionUnreachable`); Xvfb starts with Num Lock off, so the system's number pad navigates and
+    the text read back is off for a few cases after it.
+  - spec-winfeat (4): the example's lone surrogate and marker outputs, and a dead key whose no-match text Keyman
+    emits (`´u`) where the model types nothing. That file is "not a usable layout" by design.
+- **touch**: the hand-written `touch_check` keyboard: the keyboard shows and 7/7 tap cases pass.
 
+An earlier run the same day found that Keyman for Linux's `km-package-install` stops ("All strings must be XML
+compatible") on a package whose `.kvk` holds a control character, which a `.klc` import's Control layer gives; the
+target now leaves every control-character binding to the system (kbl-spec D195). The run before the target existed
+(the sed-normalised copies) gave `total PASS=1082 FAIL=52`.
 
 ## Limits
 

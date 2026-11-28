@@ -394,9 +394,16 @@ type ChromeOSKey struct {
 	Code string `json:"code"`
 }
 
-// KeymanTarget is targets.keyman (SPEC §16.10).
+// KeymanTarget is targets.keyman (SPEC §16.10, kbl-spec targets/keyman.md).
 type KeymanTarget struct {
-	OnLoss *OnLoss `json:"onLoss,omitempty"`
+	KeyboardID string   `json:"keyboardId,omitempty"`
+	PackageID  string   `json:"packageId,omitempty"`
+	Name       string   `json:"name,omitempty"`
+	Version    string   `json:"version,omitempty"`
+	Copyright  string   `json:"copyright,omitempty"`
+	Languages  []string `json:"languages,omitempty"`
+	KMCVersion string   `json:"kmcVersion,omitempty"`
+	OnLoss     *OnLoss  `json:"onLoss,omitempty"`
 }
 
 // KLCTarget is SPEC §16.2.

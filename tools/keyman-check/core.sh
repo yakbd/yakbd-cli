@@ -23,7 +23,7 @@ run() { # run CASE LABEL XML KMX TESTXML
 for d in /w/cases/*/; do
   d=${d%/}; case=$(basename "$d"); pid=$(cat "$d/pid")
   if [ -f "$d/$pid-test.xml" ]; then
-    run "$case" yakbd "$d/norm/$pid.xml" "$d/build/$pid.kmx" "$d/$pid-test.xml"
+    run "$case" yakbd "$d/$pid.xml" "$d/build/$pid.kmx" "$d/$pid-test.xml"
   elif [ -f "$d/$pid.xml" ]; then
     echo "core $case yakbd SKIP the layout has no tests (CLDR test files cannot hold tests by position)"
   fi

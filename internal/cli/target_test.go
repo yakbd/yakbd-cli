@@ -176,3 +176,24 @@ func TestTouchTarget(t *testing.T) {
 		t.Errorf("macos: %d %s", code, se)
 	}
 }
+
+// TestKeyman runs the Keyman target without kmc: the sources and the kmc commands.
+func TestKeyman(t *testing.T) {
+	const demo = "../../testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json"
+	dir := t.TempDir()
+	code, so, se := run("compile", "-target", "keyman", "-q", "-kmc", "off", "-o", dir, demo)
+	if code != ExitOK || !strings.Contains(so, "kmc build --no-error-reporting source/") {
+		t.Fatalf("compile: %d %s %s", code, so, se)
+	}
+	for _, p := range []string{"source/*.xml", "source/*.kps"} {
+		if m, _ := filepath.Glob(filepath.Join(dir, "yakbd_*", filepath.FromSlash(p))); len(m) != 1 {
+			t.Errorf("%s: %v", p, m)
+		}
+	}
+	if code, so, se := run("validate", "-target", "keyman", demo); code != ExitOK || !strings.Contains(so, "valid") {
+		t.Errorf("validate: %d %s %s", code, so, se)
+	}
+	if code, _, se := run("compile", "-target", "keyman", "-route", "js", demo); code != ExitUsage {
+		t.Errorf("-route js: %d %s", code, se)
+	}
+}

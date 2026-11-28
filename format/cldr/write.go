@@ -465,16 +465,7 @@ func (wr *writer) formOf() (string, [][]string) {
 	if f, ok := l.Forms[id]; ok {
 		return id, f.Rows
 	}
-	rows, _ := impliedFormRows(id)
-	var out [][]string
-	for _, r := range rows {
-		var row []string
-		for _, c := range r {
-			p, _, _ := positionFor(c)
-			row = append(row, p)
-		}
-		out = append(out, row)
-	}
+	out, _ := ImpliedFormPositions(id)
 	return id, out
 }
 

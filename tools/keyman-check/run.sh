@@ -32,15 +32,16 @@ say() { echo "$*" >> "$summary"; }
 codes() { grep -o '\[[a-zA-Z]*\.[a-zA-Z.]*\]' "$1" 2>/dev/null | tr -d '[]' | sort -u | tr '\n' ' ' | sed 's/ $//'; }
 
 # 1. yakbd and kmprep (host Go)
-if ! (cd "$repo" && go build -o "$w/yakbd" ./cmd/yakbd && go build -o "$w/kmprep" ./tools/keyman-check/kmprep &&
+if ! (cd "$repo" && CGO_ENABLED=0 go build -o "$w/yakbd" ./cmd/yakbd && go build -o "$w/kmprep" ./tools/keyman-check/kmprep &&
        CGO_ENABLED=0 go build -o "$w/kmwtouch" ./tools/keyman-check/kmwtouch) \
      > "$out/logs/go-build.log" 2>&1; then
   say "prepare - - FAIL go build failed, see logs/go-build.log"; cat "$summary"; exit 1
 fi
 Y=$w/yakbd
 
-# 2. cases: OUTDIR/work/cases/<case>/ holds pid (the Keyman id: lower case, '_' for '-'), <pid>.xml (yakbd's CLDR
-# keyboard as written), <pid>-test.xml (the CLDR test file yakbd writes from the layout's tests), orig/ (cldr kind:
+# 2. cases: OUTDIR/work/cases/<case>/ holds pid (the Keyman keyboard id: the one yakbd's Keyman target chose;
+# for the kmn kind the case name, lower case, '_' for '-'), km/<pid>/ (what compile -target keyman -kmc off writes),
+# <pid>.xml (its CLDR keyboard source), <pid>-test.xml (the CLDR test file yakbd writes from the layout's tests), orig/ (cldr kind:
 # the original pair), <pid>.kmn (kmn kind), expect.tsv (what the layout types, from yakbd compile -target xkb
 # -emit-expectations: the model, keyed by position).
 while IFS=$'\t' read -r case kind src tests steps; do
@@ -52,19 +53,20 @@ while IFS=$'\t' read -r case kind src tests steps; do
     kbl) cp "$repo/$src" "$kbl" ;;
     klc) "$Y" convert -q "$repo/$src" "$kbl" > "$log" 2>&1 ;;
     cldr) "$Y" convert -q -tests "$repo/$tests" "$repo/$src" "$kbl" > "$log" 2>&1
-          mkdir -p "$d/orig"; cp "$repo/$src" "$d/orig/$pid.xml"; cp "$repo/$tests" "$d/orig/$pid-test.xml" ;;
+          mkdir -p "$d/orig"; cp "$repo/$src" "$d/orig/original.xml"; cp "$repo/$tests" "$d/orig/original-test.xml" ;;
     kmn) cp "$repo/$src" "$d/$pid.kmn"; cp "$(dirname "$repo/$src")/expect.tsv" "$d/expect.tsv"
          cp "$(dirname "$repo/$src")"/*.keyman-touch-layout "$d/" 2>/dev/null
          say "yakbd $case convert INFO hand-written Keyman source, not from yakbd"; continue ;;
   esac
   if [ ! -s "$kbl" ]; then say "yakbd $case import FAIL $(codes "$log")"; continue; fi
-  if printf ',%s,' "$steps" | grep -q ',accept-nonform,'; then
-    "$w/kmprep" -warn cldr.positionNotInForm "$kbl" "$kbl.tmp" >> "$log" 2>&1 && mv "$kbl.tmp" "$kbl"
-  fi
-  if "$Y" convert -q "$kbl" "$d/$pid.xml" >> "$log" 2>&1; then
-    say "yakbd $case convert PASS ${steps/#-/no harness steps}; losses: $(codes "$log")"
+  # yakbd's Keyman target without kmc (the sources and the kmc commands); the keyboard id it chose is the pid
+  rm -rf "$d/km"
+  if "$Y" compile -q -target keyman -kmc off -o "$d/km" "$kbl" >> "$log" 2>&1 && [ "$(ls "$d/km" | wc -l)" = 1 ]; then
+    pid=$(ls "$d/km"); echo "$pid" > "$d/pid"; cp "$d/km/$pid/source/$pid.xml" "$d/$pid.xml"
+    if [ -d "$d/orig" ]; then mv "$d/orig/original.xml" "$d/orig/$pid.xml"; mv "$d/orig/original-test.xml" "$d/orig/$pid-test.xml"; fi
+    say "yakbd $case keyman PASS keyboard $pid; losses: $(codes "$log")"
   else
-    rm -f "$d/$pid.xml"; say "yakbd $case convert FAIL $(codes "$log")"; continue
+    say "yakbd $case keyman FAIL $(codes "$log")"; continue
   fi
   [ "$tests" != - ] && "$w/kmprep" -tests "$d/$pid-test.xml" "$kbl" >> "$log" 2>&1
   if "$Y" compile -q -target xkb -emit-expectations -max-expectations "$max" -o "$d/xkb" "$kbl" >> "$log" 2>&1; then

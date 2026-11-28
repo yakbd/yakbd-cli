@@ -8,6 +8,7 @@ import (
 	"github.com/yakbd/yakbd-cli/target/androidime"
 	"github.com/yakbd/yakbd-cli/target/chromeos"
 	"github.com/yakbd/yakbd-cli/target/ios"
+	"github.com/yakbd/yakbd-cli/target/keyman"
 	"github.com/yakbd/yakbd-cli/target/macos"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
 	"github.com/yakbd/yakbd-cli/target/xkb"
@@ -22,6 +23,7 @@ var Targets = []target.Target{
 	macos.Target{},
 	android.Target{},
 	androidime.Target{},
+	keyman.Target{},
 	xkb.Target{},
 	chromeos.Target{},
 	ios.Target{},

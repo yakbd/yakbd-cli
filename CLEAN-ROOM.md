@@ -720,3 +720,17 @@ only, no code copied:
 - The YAML 1.2.2 specification (https://yaml.org/spec/1.2.2/): block and flow collections, scalar styles, block
   scalar headers and folding, double-quoted escapes.
 - The 78 giellalt/keyboard-* repositories (MIT): their bundles' shapes and YAML features; twelve are fixtures.
+### The Keyman target (2026-11-28)
+
+`target/keyman` (the Keyman copy of a layout, the package source writer, the kmc runner), the `ImpliedFormPositions`
+helper of `format/cldr`, `docs/keyman.md` and the changed `tools/keyman-check/` scripts are our own code and text,
+written from kbl-spec `targets/keyman.md` (spec-0.3, D190–D194). No code or prose was copied. Public sources read
+2026-11-28, facts only (all at keymanapp/keyman tag `release@18.0.255`, MIT):
+- `developer/src/kmc-ldml/src/compiler/ldml-compiler-messages.ts` and `keys.ts`: the LDML compiler's message codes
+  (KM0000D version, KM00009 scan codes, KM0000A custom forms, KM00011 keys without output), which keys it checks;
+- `common/web/types/src/consts/virtual-key-constants.ts`: the scan codes a CLDR form may hold;
+- `developer/src/kmc-package/src/compiler/package-compiler-messages.ts`: the package-name convention (KM0400E);
+- the LDML keyboard project template of `developer/src/kmc-generate` (`keyboard.kps`): the members of a package
+  source and the `source/` and `build/` folders. Our `.kps` is written from understanding, not from the template.
+- kmc 18.0.255 run in the keyman-check image: what it prints (`<file> - <severity> KM<code>: <text>`), that it writes
+  a `.kvk` beside every `.kmx` of a CLDR keyboard, and that it refuses every `<special>` element with content.

@@ -88,3 +88,22 @@ func impliedFormRows(id string) ([][]string, bool) {
 	}
 	return nil, false
 }
+
+// ImpliedFormPositions returns the positions of an implied form (us, iso, abnt2, jis, ks), row by row, as the
+// writer places them; false for any other id.
+func ImpliedFormPositions(id string) ([][]string, bool) {
+	rows, ok := impliedFormRows(id)
+	if !ok {
+		return nil, false
+	}
+	var out [][]string
+	for _, r := range rows {
+		var row []string
+		for _, c := range r {
+			p, _, _ := positionFor(c)
+			row = append(row, p)
+		}
+		out = append(out, row)
+	}
+	return out, true
+}
