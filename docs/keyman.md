@@ -118,6 +118,7 @@ other rule is reported (`kmn.ruleNotExpressible`). A `.kps` with several keyboar
 Over the 948 sources of keymanapp/keyboards (commit `46980ce`) all import (none fails); the kinds reported
 most often are `kmn.storeDropped` (presentation stores), `kmn.passThroughKeys`, `kmn.languageUnknown` (a source alone
 names no language), `keymantouch.presentationDropped`, `keymantouch.noOutput` (touch keys that type nothing),
-`kmn.contextRuleAsTransform` and `kmn.ruleNotExpressible` (236 sources). 23 of them, and one package of three
+`kmn.contextRuleAsTransform` and `kmn.ruleNotExpressible` (219 sources); every import also writes as `.kmn` and
+reads back. 23 of them, and one package of three
 keyboards, are test fixtures (`testdata/third_party/keymanapp-keyboards/`): each imports, writes as `.kmn` and reads
 back typing the same.

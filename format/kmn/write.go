@@ -93,7 +93,7 @@ func RuleString(r *Rule) string {
 		}
 	}
 	out := Items(r.Output)
-	if out == "" {
+	if out == "" || out == "''" {
 		out = "nul"
 	}
 	return lhs + " > " + out
@@ -107,10 +107,12 @@ func Items(items []Item) string {
 	flush := func() {
 		if pending {
 			q := quote(text.String())
-			if q == "" {
-				q = "''"
+			if q == "" && len(items) == 1 {
+				q = "''" // an empty store; an empty run among other items is left out (kmc refuses '', KM02017)
 			}
-			parts = append(parts, q)
+			if q != "" {
+				parts = append(parts, q)
+			}
 			text.Reset()
 			pending = false
 		}

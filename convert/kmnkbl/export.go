@@ -434,6 +434,16 @@ func (w *writer) hardware() {
 				"position %s has no Keyman virtual key", p)
 			continue
 		}
+		// kmc wants every rule of a key to name Caps Lock once one does (KM020AD): split all states of the key then
+		split := false
+		for _, k := range keys {
+			m := sets[k]
+			a := w.natural(row, w.inputOf(w.l.Resolve(p, m.state(false)), ""))
+			b := w.natural(row, w.inputOf(w.l.Resolve(p, m.state(true)), ""))
+			if !a.equal(b) {
+				split = true
+			}
+		}
 		for _, k := range keys {
 			m := sets[k]
 			path := fmt.Sprintf("/hardware(%s %s)", p, k)
@@ -446,7 +456,7 @@ func (w *writer) hardware() {
 			}
 			in0, in1 := w.natural(row, raw0), w.natural(row, raw1)
 			nul := m.textState() && row.charKey()
-			if in0.equal(in1) {
+			if in0.equal(in1) && !split {
 				w.slots = append(w.slots, slot{mods: m.names(""), code: row.k, in: in0, nul: nul, platform: plat})
 				continue
 			}
@@ -886,6 +896,14 @@ func (w *writer) platform(s *model.TouchLayerSet, path string, withRules bool) *
 		}
 	}
 	geometry := false
+	capsLayer := false
+	for _, ly := range s.Layers {
+		for _, c := range layerModifiers(ids[ly.ID]) {
+			if c == "caps" {
+				capsLayer = true
+			}
+		}
+	}
 	for li, ly := range s.Layers {
 		kl := &keymantouch.Layer{ID: ids[ly.ID]}
 		if len(ly.RowHeights) > 0 {
@@ -895,6 +913,9 @@ func (w *writer) platform(s *model.TouchLayerSet, path string, withRules bool) *
 		var kmods []string
 		for _, c := range sortComps(append([]string(nil), mods...)) {
 			kmods = append(kmods, kmnMods[c])
+		}
+		if capsLayer && !strings.Contains(strings.Join(kmods, " "), "CAPS") {
+			kmods = append([]string{"NCAPS"}, kmods...) // kmc wants every rule of a key to name Caps Lock (KM020AD)
 		}
 		for ri, row := range ly.Rows {
 			kr := &keymantouch.Row{ID: keymantouch.Number(ri + 1)}
