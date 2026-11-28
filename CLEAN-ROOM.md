@@ -549,6 +549,11 @@ sources read 2026-11-28, facts only:
 - `simctl`, `xcodebuild`, XCTest/XCUITest and UIKit calls: from general knowledge of the public tools and SDK; the
   runner's tools and compiler check every call.
 
+Measured on GitHub's `macos-15` and `macos-26` arm64 runners, workflow runs 46132884885 and 46150978533
+(2026-11-28; results in `tools/ios-check/README.md`): that the unsigned app installs and its extension is listed,
+that the `AppleKeyboards` default written after the install and a reboot enable it on iOS 18.5 to 26.5, and that
+taps on its keys type the expected text into another app's field.
+
 ## ChromeOS
 
 ### The ChromeOS target and its check (2026-11-28)
