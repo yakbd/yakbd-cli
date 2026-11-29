@@ -185,9 +185,9 @@ func (im *importer) metadata() {
 		fields = fields[1:]
 	}
 	if m.ID == "" {
-		m.ID = "und"
+		m.ID = privateID(strings.TrimSuffix(im.name, ".kmn"), m.Name)
 		im.r.Lost(loss.Warning, "kmn.languageUnknown", loss.Where{File: im.name},
-			"the source names no language (&ETHNOLOGUECODE) and no package gives one: metadata.id is \"und\"")
+			"the source names no language (&ETHNOLOGUECODE) and no package gives one: metadata.id is %q", m.ID)
 	}
 	m.Locales = append(append([]string(nil), im.o.Locales...), lower(fields)...)
 	var dropped, caps []string
@@ -216,6 +216,25 @@ func (im *importer) metadata() {
 	if len(caps) > 0 {
 		im.r.Lost(loss.Warning, "kmn.capsRuleDropped", loss.Where{File: im.name}, "Caps Lock rules not kept: %s", strings.Join(caps, ", "))
 	}
+}
+
+// privateID is the metadata.id of a source without a language (coverage/kmn.md): "und-x-" and the keyboard's id
+// (its file name), else its name, as private-use subtags (letters and digits, at most 8 each); "und" when neither
+// has a letter or digit.
+func privateID(stem, name string) string {
+	for _, s := range []string{stem, name} {
+		var parts []string
+		for _, p := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9') }) {
+			if len(p) > 8 {
+				p = p[:8]
+			}
+			parts = append(parts, p)
+		}
+		if len(parts) > 0 {
+			return "und-x-" + strings.Join(parts, "-")
+		}
+	}
+	return "und"
 }
 
 func lower(s []string) []string {
@@ -956,7 +975,7 @@ func (im *importer) hardware() {
 	im.l.Hardware = h
 	im.l.Positions = map[string]*model.Position{}
 	for p := range used {
-		pos := &model.Position{ScanCode: scanCodes[p]}
+		pos := &model.Position{ScanCode: model.ScanCodeOf(p)}
 		if numpad(p) {
 			t := true
 			pos.NumLock = &t

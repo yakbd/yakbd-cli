@@ -160,3 +160,12 @@ func TestRoundTrip(t *testing.T) {
 		t.Errorf("T_ka = %+v", k)
 	}
 }
+
+func TestPrivateID(t *testing.T) {
+	for _, c := range [][3]string{{"basic_kbdfr", "", "und-x-basic-kbdfr"}, {"sil_devanagari_phonetic", "", "und-x-sil-devanaga-phonetic"},
+		{"_", "French Basic", "und-x-french-basic"}, {"_", "", "und"}} {
+		if got := privateID(c[0], c[1]); got != c[2] {
+			t.Errorf("%q %q: %s, want %s", c[0], c[1], got, c[2])
+		}
+	}
+}

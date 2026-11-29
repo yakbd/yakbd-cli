@@ -50,6 +50,11 @@ func checkRoundTrip(t *testing.T, b *kbdgen.Bundle, tag, name string, kinds map[
 	t.Helper()
 	l, r := FromBundle(b, tag, name)
 	r.Merge(l.Check())
+	for id, p := range l.Positions {
+		if p.ScanCode == "" {
+			t.Errorf("%s/%s: position %s has no scan code (Appendix A; a Windows build needs one)", name, tag, id)
+		}
+	}
 	for _, e := range r.Entries {
 		if kinds != nil {
 			kinds[e.Code]++

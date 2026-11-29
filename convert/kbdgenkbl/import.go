@@ -555,7 +555,7 @@ func (im *importer) hardware(n *kbdgen.Node) {
 				continue
 			}
 			pos := iso[i]
-			im.l.Positions[pos] = &model.Position{}
+			im.l.Positions[pos] = &model.Position{ScanCode: model.ScanCodeOf(pos)}
 			if c.dead {
 				hl.Bindings[pos] = &model.Binding{Kind: model.BindDeadKey, DeadKey: im.deadKey(c.text)}
 			} else {
@@ -568,7 +568,7 @@ func (im *importer) hardware(n *kbdgen.Node) {
 				"%d key(s) beyond kbdgen's ISO order (E00 to B10) are left out", len(ly.keys)-len(iso))
 		}
 		if t, ok := macSpace[ly.name]; ok && t != "" {
-			im.l.Positions["Space"] = &model.Position{}
+			im.l.Positions["Space"] = &model.Position{ScanCode: model.ScanCodeOf("Space")}
 			hl.Bindings["Space"] = model.TextBinding(t)
 		}
 		hw.Layers = append(hw.Layers, hl)

@@ -123,7 +123,11 @@ their US English character, as in Keyman, and are written as bindings), rules af
 rules with a context and `match > use()` groups become transforms. Options are read at their initial value; every
 other rule is reported (`kmn.ruleNotExpressible`). A `.kps` with several keyboards gives one `.kbl.json` and, with
 `-report DIR`, one report per keyboard; each keyboard's `.kmn` is looked for next to the `.kps` and in the
-`-include` folders, its languages come from the package. A compiled package (`.kmp`) holds no source and is not read.
+`-include` folders, its languages come from the package. `validate`, `compile`, `installer` and `pin` read a `.kps`
+of one keyboard directly (its `.kmn` beside it); a package of several is converted first. A `.kmn` read without its
+package and without `&ETHNOLOGUECODE` gets `und-x-` and its keyboard id (the file name, letters and digits, at most
+8 per subtag) as `metadata.id`, reported as `kmn.languageUnknown`: set `metadata.id` to the language.
+A compiled package (`.kmp`) holds no source and is not read.
 
 Over the 948 sources of keymanapp/keyboards (commit `46980ce`) all import (none fails); the kinds reported
 most often are `kmn.storeDropped` (presentation stores), `kmn.passThroughKeys`, `kmn.languageUnknown` (a source alone

@@ -227,6 +227,13 @@ func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
 	if forcedFormat.path == path && forcedFormat.name != "" {
 		f = formatByName(forcedFormat.name)
 	}
+	if f != nil && f.read == nil && f.readMany != nil {
+		if testsPath != "" {
+			r.Errorf("io.tests", loss.Where{File: testsPath}, "-tests is for a CLDR input")
+			return nil, r
+		}
+		return readOneOfMany(f, path)
+	}
 	if f == nil || f.read == nil {
 		r.Errorf("io.format", loss.Where{File: path}, "unknown format (want %s)", extList(false))
 		return nil, r
@@ -301,7 +308,7 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	forcedFormat.path, forcedFormat.name = in, *from
 	bundleLayout = *layoutFlag
 	defer func() { bundleLayout = "" }()
-	if isBundle(in) && *layoutFlag == "" {
+	if isBundle(in) && *layoutFlag == "" && !oneLayoutBundle(in) {
 		var f *fileFormat
 		if *to != "" {
 			f = formatByName(*to)

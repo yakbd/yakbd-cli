@@ -14,8 +14,9 @@ import (
 	"github.com/yakbd/yakbd-cli/policy"
 )
 
-// A kbdgen bundle is a folder (docs/kbdgen.md): convert reads it with readBundle, one layout per output, and
-// writes one with writeBundle. Every other command reads a bundle that holds one layout (or the -layout one).
+// A kbdgen bundle is a folder (docs/kbdgen.md): convert reads a bundle of several layouts with convertBundle, one
+// output file per layout in a folder, and writes one with writeBundle. A bundle of one layout (or convert's -layout
+// one) reads like a file, in every command.
 
 // bundleLayout is the layout of a bundle input that convert's -layout names ("" for none).
 var bundleLayout string
@@ -86,6 +87,13 @@ func readBundleLayout(path string) (*model.Layout, *loss.Report) {
 	return l, r
 }
 
+// oneLayoutBundle reports whether a bundle input holds exactly one layout: convert writes it to the output file
+// like any other input, without a folder.
+func oneLayoutBundle(path string) bool {
+	b, _ := readBundle(path)
+	return b != nil && len(b.Layouts) == 1
+}
+
 func tags(b *kbdgen.Bundle) string {
 	var s []string
 	for _, l := range b.Layouts {
@@ -94,7 +102,7 @@ func tags(b *kbdgen.Bundle) string {
 	return strings.Join(s, ", ")
 }
 
-// convertBundle is convert of a bundle input without -layout: every layout to <out>/<tag><suffix> in the output
+// convertBundle is convert of a bundle input of several layouts without -layout: every layout to <out>/<tag><suffix> in the output
 // format f (by -to, default .kbl.json), and with -report one report per layout, <report>/<tag>.report.json.
 func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOptions, stdout, stderr io.Writer) int {
 	b, r := readBundle(in)

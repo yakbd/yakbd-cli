@@ -169,3 +169,20 @@ func convertMany(f *fileFormat, in, outPath, to, pick string, o manyOptions, rf 
 	}
 	return code
 }
+
+// readOneOfMany is readLayout of an input that holds several layouts (a .kps) outside convert: its only layout, the
+// .kmn sources found next to it. Several layouts are an error, as for a kbdgen bundle (readBundleLayout).
+func readOneOfMany(f *fileFormat, path string) (*model.Layout, *loss.Report) {
+	items := f.readMany(path, manyOptions{})
+	if len(items) == 1 {
+		return items[0].l, items[0].r
+	}
+	var ids []string
+	for _, it := range items {
+		ids = append(ids, it.id)
+	}
+	r := &loss.Report{}
+	r.Errorf("io.layout", loss.Where{File: path}, "the package holds %d keyboards (%s): name one with convert's -layout, "+
+		"or convert the package to one file per keyboard first", len(items), strings.Join(ids, ", "))
+	return nil, r
+}

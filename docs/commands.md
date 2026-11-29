@@ -77,6 +77,10 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 
 `-windows` is the same as `-target windows`.
 
+A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is read like a file by `validate`,
+`compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`); one of several layouts is an error
+(`io.layout`): convert the one you want first (`convert -layout`).
+
 ## compile
 
     yakbd compile layout.kbl.json                        # Windows DLLs, one folder per build

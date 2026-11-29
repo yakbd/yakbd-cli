@@ -8,7 +8,8 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
 
 ## 1. Commands
 
-    yakbd convert sme.kbdgen out                 # every layout: out/<tag>.kbl.json, one report each
+    yakbd convert sme.kbdgen out                 # several layouts: out/<tag>.kbl.json, one report each
+    yakbd convert fao.kbdgen fo.kmn              # one layout: the output file, in its format
     yakbd convert -report reports sme.kbdgen out # and reports/<tag>.report.json
     yakbd convert -layout se-NO sme.kbdgen se-NO.kbl.json   # one layout, one report
     yakbd convert -layout se-NO sme.kbdgen se-NO.klc        # any output format
@@ -16,8 +17,8 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
     yakbd validate one-layout.kbdgen             # a bundle with one layout reads like a file
 
 - A bundle is named by the suffix `.kbdgen`, or by `-from kbdgen` / `-to kbdgen` for a folder named otherwise.
-- **One layout per file.** A `.kbl.json` describes one layout. Without `-layout`, the output is always a folder (also
-  for a bundle with one layout, so that a script does not break when a bundle gains a layout), with
+- **One layout per file.** A `.kbl.json` describes one layout. A bundle of one layout converts like a file: the output
+  is the file named, in its format. Without `-layout`, a bundle of several layouts gives a folder with
   `<tag>.kbl.json` per layout (`-to klc` and the other file formats give `<tag>.klc`, ...), and `-report` names a
   folder of `<tag>.report.json`. Each report has `input.layout` (docs/report-file.md §2).
 - Data of the bundle that has a home is copied into every layout's file; data without one (signing and store data,
@@ -28,7 +29,8 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
   empty `resources/` and `targets/` (kbdgen refuses a bundle without them; a layout with touch sets also gets an `en` display name, its name, which kbdgen's Android build requires). An existing output folder is refused: adding the layout
   to another bundle is the author's step. Values kbdgen requires and the file does not give are written as `''`,
   version `1.0.0` and build `1`.
-- `validate`, `compile`, `pin` read a bundle with one layout directly; with several, convert first.
+- `validate`, `compile`, `pin` read a bundle with one layout directly; with several, convert first. Positions get
+  their scan codes from SPEC Appendix A (kbdgen names keys by ISO position only), so an import builds for Windows.
 
 ## 2. YAML
 

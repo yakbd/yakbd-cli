@@ -130,20 +130,5 @@ var kmnMods = map[string]string{"shift": "SHIFT", "ctrl": "CTRL", "ctrlL": "LCTR
 // modOrder is the order modifier names are written in.
 var modOrder = []string{"ncaps", "caps", "ctrl", "ctrlL", "ctrlR", "alt", "altL", "altR", "shift"}
 
-// scanCodes are the scan codes of the table's positions (kbl-spec Appendix A), written into an imported layout's
-// positions.
-var scanCodes = map[string]string{"Escape": "01", "Digit1": "02", "Digit2": "03", "Digit3": "04", "Digit4": "05",
-	"Digit5": "06", "Digit6": "07", "Digit7": "08", "Digit8": "09", "Digit9": "0A", "Digit0": "0B", "Minus": "0C",
-	"Equal": "0D", "Backspace": "0E", "Tab": "0F", "KeyQ": "10", "KeyW": "11", "KeyE": "12", "KeyR": "13",
-	"KeyT": "14", "KeyY": "15", "KeyU": "16", "KeyI": "17", "KeyO": "18", "KeyP": "19", "BracketLeft": "1A",
-	"BracketRight": "1B", "Enter": "1C", "KeyA": "1E", "KeyS": "1F", "KeyD": "20", "KeyF": "21", "KeyG": "22",
-	"KeyH": "23", "KeyJ": "24", "KeyK": "25", "KeyL": "26", "Semicolon": "27", "Quote": "28", "Backquote": "29",
-	"Backslash": "2B", "KeyZ": "2C", "KeyX": "2D", "KeyC": "2E", "KeyV": "2F", "KeyB": "30", "KeyN": "31",
-	"KeyM": "32", "Comma": "33", "Period": "34", "Slash": "35", "NumpadMultiply": "37", "Space": "39",
-	"Numpad7": "47", "Numpad8": "48", "Numpad9": "49", "NumpadSubtract": "4A", "Numpad4": "4B", "Numpad5": "4C",
-	"Numpad6": "4D", "NumpadAdd": "4E", "Numpad1": "4F", "Numpad2": "50", "Numpad3": "51", "Numpad0": "52",
-	"NumpadDecimal": "53", "IntlBackslash": "56", "IntlRo": "73", "NumpadEnter": "E01C", "NumpadDivide": "E035",
-	"Delete": "E053"}
-
 // numpad reports a number-pad position (subject to Num Lock, SPEC §6.1).
 func numpad(pos string) bool { return strings.HasPrefix(pos, "Numpad") && pos != "NumpadEnter" }
