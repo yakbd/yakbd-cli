@@ -26,7 +26,8 @@ plugin, the package rewrite is complete, and the engine passes its tests. It doe
 `.github/workflows/androidime-check.yml` (`workflow_dispatch` only, inputs `cases` and `apis`, default API 35 and
 36; run once per release): the build half, then per API level an emulator and `run.sh OUTDIR APKDIR`, which runs
 every case of `cases/*.case` (`key=value` lines) and writes one line per case to `summary.txt`. The input method of
-host `<p>` is `<p>/<p>.ime.YakbdIme`.
+host `<p>` is `<p>/.ime.YakbdIme`: Android names an input method by the short component name
+(`ime list -s`), and `ime enable`/`ime set` accept only that form.
 
 | kind | what it checks |
 |---|---|

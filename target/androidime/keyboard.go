@@ -158,7 +158,9 @@ func readme(res *Result, n Names) string {
 	b.WriteString("```\n\n")
 	fmt.Fprintf(&b, "3. Build your app. After installing it, the user enables the keyboard in the system settings "+
 		"(Languages & input, On-screen keyboard); its subtype language is `%s`. For a test without the settings: "+
-		"`adb shell ime enable <your applicationId>/%s` and `adb shell ime set <your applicationId>/%s`.\n\n",
+		"`adb shell ime enable <your applicationId>/%s` and `adb shell ime set <your applicationId>/%s` "+
+		"(`adb shell ime list -a -s` prints the exact id: Android shortens it when the package starts with "+
+		"your applicationId).\n\n",
 		res.Pins.Language, n.Service, n.Service)
 	b.WriteString("## What it needs\n\n")
 	fmt.Fprintf(&b, "- Kotlin (the Kotlin Android Gradle plugin) and nothing else: no libraries, no permissions, no "+

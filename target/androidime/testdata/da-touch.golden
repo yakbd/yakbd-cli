@@ -47,7 +47,7 @@ The YAKBD on-screen keyboard for the layout `da-t-k0-kbltouch`, as sources to bu
 </service>
 ```
 
-3. Build your app. After installing it, the user enables the keyboard in the system settings (Languages & input, On-screen keyboard); its subtype language is `da`. For a test without the settings: `adb shell ime enable <your applicationId>/org.example.keyboards.da_touch.YakbdIme` and `adb shell ime set <your applicationId>/org.example.keyboards.da_touch.YakbdIme`.
+3. Build your app. After installing it, the user enables the keyboard in the system settings (Languages & input, On-screen keyboard); its subtype language is `da`. For a test without the settings: `adb shell ime enable <your applicationId>/org.example.keyboards.da_touch.YakbdIme` and `adb shell ime set <your applicationId>/org.example.keyboards.da_touch.YakbdIme` (`adb shell ime list -a -s` prints the exact id: Android shortens it when the package starts with your applicationId).
 
 ## What it needs
 

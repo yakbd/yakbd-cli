@@ -96,6 +96,9 @@ Settings › System › Keyboard › On-screen keyboard; headless, for tests:
     adb shell ime enable <your applicationId>/<package>.YakbdIme
     adb shell ime set <your applicationId>/<package>.YakbdIme
 
+When `<package>` starts with your applicationId, Android shortens the id to
+`<your applicationId>/.<rest of the package>.YakbdIme`; `adb shell ime list -a -s` prints the exact id.
+
 Everything the file does not state comes from a default rule, each listed in the report as
 `androidimeDefault.<rule>`: the Kotlin package `org.yakbd.keyboard.<id>.ime` (from `metadata.id`; `-package`
 sets another), the language (the language subtag of `metadata.id`), the system row (layer switch, next keyboard,

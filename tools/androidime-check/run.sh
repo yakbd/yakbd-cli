@@ -2,7 +2,7 @@
 # Emulator driver of the androidime cases (README.md). Runs every case of tools/androidime-check/cases/
 # against the one running emulator and writes OUTDIR/summary.txt: one line per case, "PASS name", "FAIL name:
 # reason" or "SKIP name: reason", then the API level and timings. It never stops at a failed case.
-#   run.sh OUTDIR APKDIR        APKDIR: the output of build.sh (the input method of app <p> is <p>/<p>.ime.YakbdIme)
+#   run.sh OUTDIR APKDIR        APKDIR: the output of build.sh (the input method of app <p> is <p>/.ime.YakbdIme, the short form Android lists)
 # Environment: EMU_CASES (case names separated by spaces; empty: all), EMU_T0 (epoch seconds of the job start).
 set -uo pipefail
 OUT=${1:?usage: run.sh OUTDIR APKDIR}
@@ -50,12 +50,12 @@ select_ime() { # package
   sh_ am force-stop "$CHECK" >> "$LOG"
   other=$(awk -v p="$1" '$2 != p { print $2; exit }' "$APKS/packages.txt")
   if [ -n "$other" ]; then
-    sh_ ime enable "$other/$other.ime.YakbdIme" >> "$LOG"
-    sh_ ime set "$other/$other.ime.YakbdIme" >> "$LOG"
+    sh_ ime enable "$other/.ime.YakbdIme" >> "$LOG"
+    sh_ ime set "$other/.ime.YakbdIme" >> "$LOG"
     sleep 1
   fi
-  sh_ ime enable "$1/$1.ime.YakbdIme" >> "$LOG"
-  sh_ ime set "$1/$1.ime.YakbdIme" >> "$LOG"
+  sh_ ime enable "$1/.ime.YakbdIme" >> "$LOG"
+  sh_ ime set "$1/.ime.YakbdIme" >> "$LOG"
   sh_ logcat -c >> "$LOG"
   sh_ am force-stop "$CHECK" >> "$LOG"
   sh_ am start -W -n "$CHECK/.MainActivity" >> "$LOG"
@@ -126,7 +126,7 @@ while read -r n p; do
 done < "$APKS/packages.txt"
 for i in $(seq 1 30); do
   all=1
-  while read -r n p; do adb shell ime list -a -s < /dev/null 2>/dev/null | tr -d "\r" | grep -qxF "$p/$p.ime.YakbdIme" || all=0; done < "$APKS/packages.txt"
+  while read -r n p; do adb shell ime list -a -s < /dev/null 2>/dev/null | tr -d "\r" | grep -qxF "$p/.ime.YakbdIme" || all=0; done < "$APKS/packages.txt"
   [ $all = 1 ] && break
   sleep 2
 done
@@ -152,7 +152,7 @@ for cf in "$HERE"/cases/*.case; do
       for n in $layouts; do
         p=$(pkg_of "$n")
         grep -q Success "$OUT/install-$n.txt" || { reason="$n.apk did not install: $(tr '\n' ' ' < "$OUT/install-$n.txt")"; break; }
-        adb shell ime list -a -s | tr -d '\r' | grep -qxF "$p/$p.ime.YakbdIme" || { reason="$p/$p.ime.YakbdIme is not an input method"; break; }
+        adb shell ime list -a -s | tr -d '\r' | grep -qxF "$p/.ime.YakbdIme" || { reason="$p/.ime.YakbdIme is not an input method"; break; }
       done
       ;;
     subtype)
@@ -166,7 +166,7 @@ for cf in "$HERE"/cases/*.case; do
     selected)
       select_ime "$pkg"
       cur=$(adb shell settings get secure default_input_method | tr -d '\r')
-      [ "$cur" = "$pkg/$pkg.ime.YakbdIme" ] || reason="the current input method is $cur"
+      [ "$cur" = "$pkg/.ime.YakbdIme" ] || reason="the current input method is $cur"
       [ -n "$reason" ] || [ -n "$(keys_now | grep '^key ')" ] || reason="the keyboard reported no keys (not shown?)"
       keys_now > "$OUT/cases/$name.keys.txt"
       snap "$name"
