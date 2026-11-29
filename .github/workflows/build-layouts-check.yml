@@ -1,0 +1,48 @@
+# Check of the reusable workflow build-layouts.yml as a caller uses it: three spec examples (one
+# named by a glob) x four targets (android has no installer command, so it gets its compile folder), then
+# the artifact's tree. Manual only (docs/github-actions.md §5).
+name: build-layouts check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/build-layouts.yml
+    with:
+      layouts: |
+        testdata/kbl-spec/examples/minimal-qwerty.kbl.json
+        testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json
+        testdata/kbl-spec/examples/windows-*.kbl.json
+      targets: windows, macos, xkb, android
+      artifact-name: layouts-check
+      retention-days: 1
+
+  check:
+    needs: build
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: out
+      - name: artifact tree
+        env:
+          FAILED: ${{ needs.build.outputs.failed }}
+        run: |
+          set -euo pipefail
+          test "$FAILED" = 0
+          cd out
+          find . | LC_ALL=C sort
+          for l in minimal-qwerty latin-altgr-deadkeys windows-features; do
+            d="testdata/kbl-spec/examples/$l"
+            for t in windows macos xkb android; do
+              test -s "$d/$t.report.json"
+              jq -e '.format == 1 and .command != null' "$d/$t.report.json" >/dev/null
+            done
+            ls "$d"/windows/*-setup.exe "$d"/macos/*.zip "$d"/xkb/*.tar.gz >/dev/null
+            test -d "$(echo "$d"/android/*-android)"
+            test "$(jq -r .command "$d/android.report.json")" = compile
+            test "$(jq -r .command "$d/windows.report.json")" = installer
+          done
+          echo "artifact tree as documented: 3 layouts x 4 targets" >> "$GITHUB_STEP_SUMMARY"

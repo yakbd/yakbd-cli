@@ -10,6 +10,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 | `report-file.md` | `/cli/report-file` | public contract for programs: additive changes only |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
 | `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen` | reference |
+| `github-actions.md` | `/cli/github-actions` | the reusable workflow `build-layouts.yml` for users |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md` | `/guide/<name>` | platform guides |
 | `arm64x.md`, `fuzzing.md` | none (GitHub only) | developer notes |

@@ -1,0 +1,230 @@
+# Reusable workflow for repositories that keep keyboard layouts: builds every layout file the `layouts` patterns
+# match for every target in `targets`, in ONE job (one runner start, the cheapest bill), with the released yakbd,
+# then uploads one artifact <layout path>/<target>/... with a JSON report per build and writes a summary table.
+# Call it from a job of your own workflow:
+#
+#   jobs:
+#     layouts:
+#       uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v<version>
+#       with:
+#         targets: windows macos xkb
+#
+# Inputs, outputs and a release example: docs/github-actions.md (https://yakbd.github.io/cli/github-actions).
+name: build layouts
+on:
+  workflow_call:
+    inputs:
+      layouts:
+        description: 'Layout files to build: one path or glob per line (** matches folders), relative to the repository root'
+        type: string
+        default: '**/*.kbl.json'
+      targets:
+        description: 'Targets, separated by spaces, commas or new lines (yakbd targets lists them: windows, macos, xkb, chromeos, keyman, android, androidime, ios)'
+        type: string
+        default: 'windows macos xkb'
+      command:
+        description: 'installer (one ready-to-install file per target; a target without one gets its compile folder) or compile (the platform files)'
+        type: string
+        default: 'installer'
+      accept:
+        description: 'Loss kinds to accept for this run (yakbd -accept: comma-separated, prefix.* allowed); empty: only what each file accepts'
+        type: string
+        default: ''
+      strict-defaults:
+        description: 'Make every choice taken from a default rule an error (yakbd -strict-defaults)'
+        type: boolean
+        default: false
+      version:
+        description: 'yakbd release to build with, such as 0.3.0-preview.2, or latest. The default is the release of the tag you call this workflow at'
+        type: string
+        default: '0.3.0-preview.1' # the tool's version at this commit (internal/cli VersionString; go test ./tools/release checks it)
+      artifact-name:
+        description: 'Name of the uploaded artifact'
+        type: string
+        default: 'keyboard-layouts'
+      retention-days:
+        description: 'Days to keep the artifact (0: the repository default)'
+        type: number
+        default: 0
+      runs-on:
+        description: 'Runner label: ubuntu-slim (1 CPU, cheapest, jobs end after 15 minutes) or another Linux runner such as ubuntu-latest or ubuntu-24.04-arm'
+        type: string
+        default: 'ubuntu-slim'
+    outputs:
+      artifact-name:
+        description: 'Name of the uploaded artifact'
+        value: ${{ inputs.artifact-name }}
+      artifact-id:
+        description: 'ID of the uploaded artifact'
+        value: ${{ jobs.build.outputs.artifact-id }}
+      failed:
+        description: 'Number of builds that failed (the job fails when it is not 0)'
+        value: ${{ jobs.build.outputs.failed }}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 14 # under ubuntu-slim's 15-minute cap, so a stuck build still reports
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      failed: ${{ steps.build.outputs.failed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: get yakbd
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGETS: ${{ inputs.targets }}
+          JOB: ${{ toJSON(job) }}
+        run: |
+          set -euo pipefail
+          echo "workflow: $(jq -r '.workflow_ref // "?"' <<<"$JOB")"
+          releases=https://github.com/yakbd/yakbd-cli/releases
+          if [ "$VERSION" = latest ]; then
+            url="$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "$releases/latest")"
+            VERSION="${url##*/tag/v}"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::version '$VERSION' is not a yakbd version such as 0.3.0-preview.2 (no leading v), or latest"; exit 1
+          fi
+          case "$(uname -m)" in
+            x86_64) asset=yakbd-linux-amd64.tar.gz ;;
+            aarch64 | arm64) asset=yakbd-linux-arm64.tar.gz ;;
+            *) echo "::error::no yakbd release for $(uname -m): use a Linux x64 or arm64 runner"; exit 1 ;;
+          esac
+          bin="$RUNNER_TEMP/yakbd-bin"
+          mkdir -p "$bin"
+          cd "$bin"
+          for f in "$asset" SHA256SUMS; do
+            if ! curl -fsSL --retry 3 -o "$f" "$releases/download/v$VERSION/$f"; then
+              echo "::error::cannot download $f of yakbd $VERSION: is there a release v$VERSION on $releases ?"; exit 1
+            fi
+          done
+          grep -E "^[0-9a-f]{64}  $asset\$" SHA256SUMS | sha256sum -c -
+          tar -xzf "$asset" yakbd
+          test "$(./yakbd version)" = "yakbd $VERSION"
+          echo "$bin" >> "$GITHUB_PATH"
+          # The keyman target builds its package with Keyman's compiler kmc (an npm package; docs/keyman.md).
+          if [[ " $(tr ',\n' '  ' <<<"$TARGETS") " == *" keyman "* ]]; then
+            npm install --prefix "$RUNNER_TEMP/kmc" --no-audit --no-fund --loglevel=error @keymanapp/kmc@18.0.255
+            echo "$RUNNER_TEMP/kmc/node_modules/.bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: build
+        id: build
+        env:
+          LAYOUTS: ${{ inputs.layouts }}
+          TARGETS: ${{ inputs.targets }}
+          COMMAND: ${{ inputs.command }}
+          ACCEPT: ${{ inputs.accept }}
+          STRICT_DEFAULTS: ${{ inputs.strict-defaults }}
+          OUT: ${{ runner.temp }}/yakbd-out
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          yakbd version
+          mkdir -p "$OUT"
+          case "$COMMAND" in installer | compile) ;; *) echo "::error::command must be installer or compile, not '$COMMAND'"; exit 1 ;; esac
+
+          # Targets, and the command each one runs: a target without an installer command gets compile.
+          known="$(yakbd targets -json)"
+          read -ra targets <<<"$(tr ',\n' '  ' <<<"$TARGETS")"
+          if [ "${#targets[@]}" -eq 0 ]; then echo "::error::no target given"; exit 1; fi
+          declare -A cmd
+          for t in "${targets[@]}"; do
+            if ! jq -e --arg t "$t" 'any(.targets[]; .name == $t)' <<<"$known" >/dev/null; then
+              echo "::error::unknown target '$t'; yakbd $(yakbd version | cut -d' ' -f2) has: $(jq -r '[.targets[].name] | join(", ")' <<<"$known")"; exit 1
+            fi
+            cmd[$t]="$COMMAND"
+            if ! jq -e --arg t "$t" --arg c "$COMMAND" '.targets[] | select(.name == $t) | .commands | has($c)' <<<"$known" >/dev/null; then
+              cmd[$t]=compile
+            fi
+          done
+
+          # Layout files: one path or glob per line; a line that matches nothing is an error.
+          files=()
+          declare -A seen
+          while IFS= read -r line || [ -n "$line" ]; do
+            line="${line#"${line%%[![:space:]]*}"}"
+            line="${line%"${line##*[![:space:]]}"}"
+            [ -n "$line" ] || continue
+            # Globbing without word splitting (IFS empty), so a path may hold spaces.
+            ifs="$IFS"
+            IFS=
+            # shellcheck disable=SC2206
+            matches=( $line )
+            IFS="$ifs"
+            if [ "${#matches[@]}" -eq 0 ] || { [ "${#matches[@]}" -eq 1 ] && [ ! -f "${matches[0]}" ]; }; then
+              echo "::error::no layout file matches '$line' (one path or glob per line)"; exit 1
+            fi
+            for f in "${matches[@]}"; do
+              [ -f "$f" ] || continue
+              f="${f#./}"
+              if [ -z "${seen[$f]:-}" ]; then seen[$f]=1; files+=("$f"); fi
+            done
+          done <<<"$LAYOUTS"
+          echo "${#files[@]} layout file(s) x ${#targets[@]} target(s)"
+
+          flags=()
+          if [ -n "$ACCEPT" ]; then flags+=(-accept "$ACCEPT"); fi
+          if [ "$STRICT_DEFAULTS" = true ]; then flags+=(-strict-defaults); fi
+
+          # Every layout for every target; a failed build does not stop the others.
+          failed=0
+          rows=()
+          for f in "${files[@]}"; do
+            name="${f%.kbl.json}"
+            for t in "${targets[@]}"; do
+              dir="$OUT/$name/$t"
+              report="$OUT/$name/$t.report.json"
+              mkdir -p "$dir"
+              echo "::group::$f: ${cmd[$t]} -target $t"
+              status=0
+              (cd "$dir" && yakbd "${cmd[$t]}" -target "$t" -report "$report" "${flags[@]}" "$GITHUB_WORKSPACE/$f") || status=$?
+              echo "::endgroup::"
+              errors=0 warnings=0 losses=0
+              if [ -f "$report" ]; then
+                read -r errors warnings losses < <(jq -r '[([.entries[] | select(.severity == "error")] | length),
+                  ([.entries[] | select(.severity == "warning")] | length),
+                  ([.entries[] | select(.class == "loss")] | length)] | @tsv' "$report")
+              fi
+              if [ "$status" -eq 0 ]; then
+                result=ok
+              else
+                result="**failed** (exit $status, $errors error(s))"
+                failed=$((failed + 1))
+                echo "::error file=$f::${cmd[$t]} -target $t failed (exit $status): see the step log"
+                rmdir "$dir" 2>/dev/null || true
+              fi
+              rows+=("| \`$f\` | $t | ${cmd[$t]} | $result | $warnings | $losses |")
+            done
+          done
+
+          {
+            echo "### Keyboard layouts: $(yakbd version)"
+            echo
+            echo "| layout | target | command | result | warnings | losses |"
+            echo "|---|---|---|---|---|---|"
+            printf '%s\n' "${rows[@]}"
+            echo
+            echo "$(( ${#rows[@]} - failed )) of ${#rows[@]} builds ok. Artifact: \`<layout>/<target>/\` holds the files, \`<layout>/<target>.report.json\` the report of each build."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: upload
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ runner.temp }}/yakbd-out/
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: warn
+
+      - name: result
+        env:
+          FAILED: ${{ steps.build.outputs.failed }}
+        run: |
+          if [ "$FAILED" != 0 ]; then echo "::error::$FAILED build(s) failed: see the summary"; exit 1; fi

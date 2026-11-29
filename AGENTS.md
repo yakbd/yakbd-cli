@@ -23,6 +23,10 @@ OS/arch pairs plus `cmd/yakbd-wincheck` for windows/amd64 and 386) runs only on 
 a path in its `paths` filter changes: a push that touches only Markdown starts no run. Keep it that way (owner
 rule: no `pull_request` trigger, no runner matrix). Push in batches, after vet and test pass locally.
 
+`.github/workflows/build-layouts.yml` is a reusable workflow for users (`on: workflow_call`, docs/github-actions.md),
+not this repository's CI; `build-layouts-check.yml` calls it, by hand only. Lint workflow changes with actionlint
+(with shellcheck on `PATH`) before pushing.
+
 GitHub API: the rate limit is shared. Never poll `gh` in a loop; wait for a run with one
 `gh run watch <id> --interval 120 --exit-status` in the background, or check at most every 2 to 3 minutes. On 403
 or "rate limit", wait for the reset time from `gh api rate_limit` instead of retrying. GitHub code search always
@@ -45,6 +49,8 @@ with `--repo <named repo>`.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
   `go test ./format/klc -update`. Of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails
   `convert/cldrconf` (docs/cldr.md §3): `go test ./convert/cldrconf -update`. Review the diff of `testdata/` and say in the commit which layouts changed.
+- The default of the `version` input of `.github/workflows/build-layouts.yml` is the tool's version
+  (`TestReusableWorkflowDefaultIsToolVersion` in `tools/release`): a version change sets both (docs/release.md §2).
 - `installer/cmdline` tests read their tables from `docs/installer-cli.md`: editing that document's tables changes
   the tests. Run `go test ./installer/...` after editing it.
 

@@ -41,7 +41,11 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
 ## 2. How a release is made
 
 1. Set the tool's version in `internal/cli/cli.go` (`Version`, the numbers, and `PreRelease`, the suffix after `-`
-   or empty) to the release's version, commit and push to `main`, and wait for CI to pass.
+   or empty) to the release's version, and the same version as the default of the `version` input of
+   [`build-layouts.yml`](../.github/workflows/build-layouts.yml) (a caller at the tag gets that release,
+   [github-actions.md](github-actions.md); `go test ./tools/release` fails until both match) and in the examples of
+   `github-actions.md`. Commit and push to `main`, and wait for CI to pass. Between this push and publishing, callers
+   of the workflow at `@main` get a release that does not exist yet.
 2. Start the workflow: in the repository, Actions > release > Run workflow, or
 
        gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.3.0-preview.1
