@@ -107,6 +107,8 @@ jobs:
           tar -xzf "$asset" yakbd
           test "$(./yakbd version)" = "yakbd $VERSION"
           echo "$bin" >> "$GITHUB_PATH"
+          # No update notice in the build log (docs/updates.md); yakbd skips it under CI anyway.
+          echo "YAKBD_NO_UPDATE_CHECK=1" >> "$GITHUB_ENV"
           # The keyman target builds its package with Keyman's compiler kmc (an npm package; docs/keyman.md).
           if [[ " $(tr ',\n' '  ' <<<"$TARGETS") " == *" keyman "* ]]; then
             npm install --prefix "$RUNNER_TEMP/kmc" --no-audit --no-fund --loglevel=error @keymanapp/kmc@18.0.255

@@ -1,7 +1,8 @@
 // Command release builds every asset of a release into one folder (docs/release.md). Run from the repository root:
 //
-//	go run ./tools/release -version 0.1.0-preview.3 -o DIR
-//	go run ./tools/release -version 0.1.0-preview.3 -check   # only the version rules below
+//	go run ./tools/release -version 0.4.0 -o DIR
+//	go run ./tools/release -version 0.4.0 -check   # only the version rules below
+//	go run ./tools/release -manifest DIR -product yakbd-gui -version 0.4.0   # only DIR/release.json, for the editor's release
 //
 // It writes, for version V:
 //
@@ -9,12 +10,15 @@
 //	yakbd-linux-amd64.tar.gz      yakbd for Linux on x86-64, LICENSE, NOTICE
 //	yakbd-linux-arm64.tar.gz      the same for Linux on ARM64
 //	yakbd-macos.tar.gz            yakbd for macOS as one universal binary (x86-64 and arm64; macho.go), LICENSE, NOTICE
-//	SHA256SUMS                    one "<sha256>  <name>" line per file above, sorted by name
+//	release.json                  the release manifest of the update check (internal/update, docs/updates.md): version, tag and
+//	                              the size and SHA-256 of every file above
+//	SHA256SUMS                    one "<sha256>  <name>" line per file above, release.json included, sorted by name
 //
 // Every build has fixed flags and environment (internal/relbuild) and the archives have fixed times, owners and modes, so
 // two runs on the same commit with the same Go give the same bytes, in any folder; the release workflow checks it.
-// V is a semantic version without "v". It must equal the tool's own version (internal/cli VersionString, e.g.
-// 0.1.0-preview.3), except for a rehearsal (V contains "-rehearsal."), which may be anything.
+// V has no "v" and one of two forms: major.minor.patch (a release; it must equal the tool's own version, internal/cli
+// VersionString), or major.minor.patch-rehearsal.N (a trial run of the release workflow, any numbers). A release never
+// has another suffix.
 package main
 
 import (
@@ -27,25 +31,22 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/yakbd/yakbd-cli/internal/cli"
 	"github.com/yakbd/yakbd-cli/internal/relbuild"
+	"github.com/yakbd/yakbd-cli/internal/semver"
+	"github.com/yakbd/yakbd-cli/internal/update"
 )
-
-// versionRE is a semantic version (https://semver.org) without build metadata.
-var versionRE = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$`)
 
 // checkVersion applies the rules of the package comment.
 func checkVersion(v string) error {
-	if !versionRE.MatchString(v) {
-		return fmt.Errorf("version %q is not a semantic version such as 0.2.0 or 0.2.0-preview.1 (no leading v)", v)
-	}
-	if strings.Contains(v, "-rehearsal.") {
+	if semver.IsRehearsal(v) {
 		return nil
+	}
+	if !semver.IsRelease(v) {
+		return fmt.Errorf("version %q is neither major.minor.patch such as 0.4.0 nor a rehearsal such as 0.4.0-rehearsal.1 (no leading v, no other suffix)", v)
 	}
 	if tool := cli.VersionString(); v != tool {
 		return fmt.Errorf("version %s is not the tool's own version %s (internal/cli Version, PreRelease): change one of them", v, tool)
@@ -139,15 +140,27 @@ func Assets(root, v string) (map[string][]byte, error) {
 		}
 		assets["yakbd-"+name+".tar.gz"] = a // version-free names: docs link releases/latest/download/<name>
 	}
+	if assets[update.ManifestName], err = update.NewManifest("yakbd", v, assets); err != nil {
+		return nil, err
+	}
 	assets["SHA256SUMS"] = sums(assets)
 	return assets, nil
 }
 
 func main() {
-	version := flag.String("version", "", "release version without v, e.g. 0.2.0 or 0.2.0-preview.1")
+	version := flag.String("version", "", "release version without v: 0.4.0, or 0.4.0-rehearsal.1 for a trial run")
 	out := flag.String("o", "", "output folder (created; must not exist)")
 	check := flag.Bool("check", false, "only check the version")
+	manifest := flag.String("manifest", "", "only write release.json into this folder of release files (-product, -version)")
+	product := flag.String("product", "yakbd", "with -manifest: yakbd or yakbd-gui")
 	flag.Parse()
+	if *manifest != "" {
+		if err := writeManifest(*manifest, *product, *version); err != nil {
+			fmt.Fprintln(os.Stderr, "release:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *check {
 		if err := checkVersion(*version); err != nil {
 			fmt.Fprintln(os.Stderr, "release:", err)
@@ -178,4 +191,28 @@ func main() {
 		os.Exit(1)
 	}
 	os.Stdout.Write(assets["SHA256SUMS"])
+}
+
+// writeManifest writes dir/release.json for the release files in dir (every regular file but SHA256SUMS and an
+// earlier release.json) of product at version v. The editor's release workflow runs it on its own files from a
+// checkout of the CLI's release tag; it writes SHA256SUMS afterwards, so that SHA256SUMS lists release.json.
+func writeManifest(dir, product, v string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	files := map[string][]byte{}
+	for _, e := range entries {
+		if !e.Type().IsRegular() || e.Name() == "SHA256SUMS" || e.Name() == update.ManifestName {
+			continue
+		}
+		if files[e.Name()], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil {
+			return err
+		}
+	}
+	b, err := update.NewManifest(product, v, files)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, update.ManifestName), b, 0o644)
 }

@@ -6,14 +6,15 @@ workflow leaves a **draft** release; a maintainer reads it and publishes it.
 
 ## 1. What a release contains
 
-For version `V` (for example `0.1.0-preview.3`; the tag is `vV`):
+For version `V` (for example `0.4.0`; the tag is `vV`):
 
 | file | what it is |
 |---|---|
 | `yakbd-cli-setup.exe` | the Windows installer of YAKBD CLI: one 32-bit program carrying `yakbd.exe` for x86, x64 and arm64; it installs the one for the PC into `Program Files\YAKBD\CLI` and, by default, adds it to the PATH ([`installer-cli.md`](installer-cli.md) §12). The editor's release has `yakbd-gui-setup.exe`, made from this release with the same tool |
 | `yakbd-linux-amd64.tar.gz`, `yakbd-linux-arm64.tar.gz` | `yakbd` for Linux on x86-64 or ARM64, `LICENSE`, `NOTICE` |
 | `yakbd-macos.tar.gz` | `yakbd` for macOS as one universal binary (x86-64 and arm64 slices, each the plain Go build), `LICENSE`, `NOTICE` |
-| `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` |
+| `release.json` | the release manifest the update check reads ([updates.md](updates.md)): product, version, tag, release page, and the size and SHA-256 of every file but `SHA256SUMS` and itself. The editor's release has one too, written with `go run ./tools/release -manifest DIR -product yakbd-gui -version V` |
+| `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` | (`release.json` included)
 
 Every archive unpacks into the current folder (`tar -xzf FILE`) with `yakbd` executable. There is no Windows archive
 of `yakbd.exe` (maintainer decision, from 0.1.0-preview.3 on): `yakbd-cli-setup.exe` is the Windows download, and the
@@ -40,18 +41,19 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
 
 ## 2. How a release is made
 
-1. Set the tool's version in `internal/cli/cli.go` (`Version`, the numbers, and `PreRelease`, the suffix after `-`
-   or empty) to the release's version, and the same version as the default of the `version` input of
+1. Set the tool's version in `internal/cli/cli.go` (`Version`, the numbers, and `PreRelease`, empty for
+   a release; a suffix only between releases) to the release's version, and the same version as the default of the `version` input of
    [`build-layouts.yml`](../.github/workflows/build-layouts.yml) (a caller at the tag gets that release,
    [github-actions.md](github-actions.md); `go test ./tools/release` fails until both match) and in the examples of
    `github-actions.md`. Commit and push to `main`, and wait for CI to pass. Between this push and publishing, callers
    of the workflow at `@main` get a release that does not exist yet.
 2. Start the workflow: in the repository, Actions > release > Run workflow, or
 
-       gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.3.0-preview.2
+       gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.4.0
 
-   Inputs: `version` (required; it must equal the tool's own version, `0.3.0-preview.2` today, which `go run ./tools/release -version V
-   -check` checks; a version containing `-rehearsal.` is exempt, for trying the workflow out).
+   Inputs: `version` (required): either `X.Y.Z`, which must equal the tool's own version, or `X.Y.Z-rehearsal.N`
+   (any numbers), for trying the workflow out; `go run ./tools/release -version V -check` checks it. A release has no
+   other suffix: a development build's version may have one (`0.4.0-dev`), a release never.
 3. The workflow, in three jobs:
    - **build**: checks that the tag does not exist yet; `gofmt`, `go vet`, `go test`; checks that the committed
      installer stub `installer/stub-386.exe` equals a fresh build ([`installer.md`](installer.md) §6); builds every
@@ -60,14 +62,12 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
    - **macos**: runs the universal macOS binary on a macOS runner (§1);
    - **release**: writes `SHA256SUMS`, creates the build
      provenance attestation for every file (`actions/attest-build-provenance`), pushes the tag `vV` on the built
-     commit and creates the draft release with all files. A preview (`x.y.z-preview.N`) is a normal release, not a
-     pre-release (maintainer decision: a GitHub pre-release is not shown as the release on the repository page, and
-     the previews are what people should download); it is made the latest release when it is published (step 4). A
-     rehearsal (`-rehearsal.N`) and any other suffix are marked as a pre-release.
+     commit and creates the draft release with all files. A release (`X.Y.Z`) is a normal release, made the latest
+     release when it is published (step 4); a rehearsal (`-rehearsal.N`) is marked as a pre-release, so that
+     `releases/latest` and the update check ([updates.md](updates.md)) never see it.
 4. Check the draft's files. Its notes are a few lines from the workflow (the site's What's new page, the downloads, how to
    check them): add one or two lines on what is new at the top, and the release's entry on
-   https://yakbd.github.io/releases (repository `yakbd/yakbd.github.io`). Then publish it, as the latest release for a
-   preview or final version:
+   https://yakbd.github.io/releases (repository `yakbd/yakbd.github.io`). Then publish it, as the latest release:
 
        gh release edit vV -R yakbd/yakbd-cli --draft=false --latest
 

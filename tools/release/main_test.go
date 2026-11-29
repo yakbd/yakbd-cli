@@ -10,14 +10,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yakbd/yakbd-cli/internal/cli"
 	"github.com/yakbd/yakbd-cli/internal/relbuild"
 )
 
 func TestCheckVersion(t *testing.T) {
-	for v, ok := range map[string]bool{
-		"0.3.0-preview.2": true, "0.3.0": false, "0.3.0-preview.1": false, "0.2.0-preview.1": false, "0.0.0-rehearsal.1": true, "9.9.9-rehearsal.2": true,
-		"0.1.0-preview.3": false, "v0.3.0-preview.1": false, "0.2": false, "0.1.0+build": false, "0.1.0-": false, "01.2.0": false,
-	} {
+	tool := cli.VersionString()
+	cases := map[string]bool{
+		tool:                cli.PreRelease == "", // a release is plain major.minor.patch; the tool is stamped so before one
+		"0.0.0-rehearsal.1": true, "9.9.9-rehearsal.2": true, "99.0.0": false, "0.4.0-preview.1": false, "0.4.0-rc.1": false,
+		"0.4.0-rehearsal.x": false, "v0.4.0": false, "0.4": false, "0.1.0+build": false, "0.1.0-": false, "01.2.0": false,
+	}
+	for v, ok := range cases {
 		if err := checkVersion(v); (err == nil) != ok {
 			t.Errorf("%s: %v", v, err)
 		}

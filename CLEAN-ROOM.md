@@ -805,3 +805,15 @@ only, no code copied:
 - The YAML 1.2.2 specification (https://yaml.org/spec/1.2.2/): block and flow collections, scalar styles, block
   scalar headers and folding, double-quoted escapes.
 - The 78 giellalt/keyboard-* repositories (MIT): their bundles' shapes and YAML features; twelve are fixtures.
+
+## Update check (2026-11-29)
+
+`internal/update`, `internal/semver` and `docs/updates.md` are our own code and text. The design follows these public
+sources, read 2026-11-29 for facts only, no code copied: the GitHub CLI's update notifier (https://github.com/cli/cli,
+`internal/update/update.go` and `internal/ghcmd/cmd.go`, MIT: once a day, a state file, skipped in CI and without a
+terminal) and its environment page (https://cli.github.com/manual/gh_help_environment); npm's update-notifier
+README (https://github.com/yeoman/update-notifier: `NO_UPDATE_NOTIFIER`, skipped in CI); GitHub Docs "Rate limits for
+the REST API", "Best practices for using the REST API" and "Get the latest release"
+(https://docs.github.com/en/rest); the Go documentation of `net/http` (`ProxyFromEnvironment`, `Client.CheckRedirect`)
+and `os.UserCacheDir`; Semantic Versioning 2.0.0 §11 (https://semver.org/). The headers of a
+`releases/latest/download/` request were measured with curl (docs/updates.md).

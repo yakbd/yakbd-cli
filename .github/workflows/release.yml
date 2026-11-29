@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version without "v": the tool own version (internal/cli VersionString, e.g. 0.1.0-preview.3), or x.y.z-rehearsal.N'
+        description: 'Version without "v": the tool own version (internal/cli VersionString, e.g. 0.4.0), or x.y.z-rehearsal.N for a trial run'
         required: true
         type: string
 concurrency:
@@ -102,6 +102,9 @@ jobs:
       - name: SHA256SUMS
         run: |
           cd dist
+          # release.json (the update check's manifest, docs/updates.md) is one of the files: SHA256SUMS lists it, it
+          # lists every file but SHA256SUMS and itself.
+          grep -q "\"version\": \"$VERSION\"" release.json
           find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
           cat SHA256SUMS
       - name: attest build provenance
@@ -114,13 +117,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A release is x.y.z, a normal release; a rehearsal (x.y.z-rehearsal.N) is a pre-release, so that
+          # releases/latest and the update check never see it. No other suffix gets this far (tools/release -check).
+          # The latest mark is given when the draft is published (gh release edit --draft=false --latest,
+          # docs/release.md §2).
+          mark=""
+          case "$VERSION" in
+            *-rehearsal.*) mark="--prerelease" ;;
+            *-*) echo "::error::version $VERSION has a suffix other than -rehearsal.N"; exit 1 ;;
+          esac
           git tag "v$VERSION" "$GITHUB_SHA"
           git push origin "refs/tags/v$VERSION"
-          # A preview (x.y.z-preview.N) is a normal release, not a pre-release: the repository page does not show a
-          # pre-release as its release. A rehearsal and any other suffix stay pre-releases. The latest mark is
-          # given when the draft is published (gh release edit --draft=false --latest, docs/release.md §2).
-          mark=""
-          case "$VERSION" in *-rehearsal.*) mark="--prerelease" ;; *-preview.*) ;; *-*) mark="--prerelease" ;; esac
           # Short notes (docs/release.md §2): what's new lives on the site; the maintainer adds one or two lines
           # at the top before publishing.
           dl="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download"

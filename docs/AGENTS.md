@@ -8,6 +8,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 | `commands.md` | `/cli/` | every command and its main flags, and the JSON of `targets -json` (a contract for programs such as the editor: additive changes only); update with any command or flag change |
 | `targets.md` | `/cli/targets` | `-target` and the target interface |
 | `report-file.md` | `/cli/report-file` | public contract for programs: additive changes only |
+| `updates.md` | `/guide/updates` | update checks: what is asked and sent, when, how to turn them off; the JSON Schema of `release.json` (its `json` block is read by `go test ./tools/release`) |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
 | `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen` | reference |
 | `github-actions.md` | `/cli/github-actions` | the reusable workflow `build-layouts.yml` for users |
