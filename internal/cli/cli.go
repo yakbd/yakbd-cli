@@ -21,11 +21,11 @@ import (
 )
 
 // Version of the tool: the numbers (what DLL and installer version resources carry, which hold four numbers) and the
-// pre-release suffix of a semantic version; VersionString joins them ("0.3.0-preview.1").
+// pre-release suffix of a semantic version; VersionString joins them ("0.3.0-preview.2").
 var Version = [4]uint16{0, 3, 0, 0}
 
 // PreRelease is the semantic-version pre-release suffix after "-", or empty for a final release.
-const PreRelease = "preview.1"
+const PreRelease = "preview.2"
 
 // VersionString is the tool's semantic version, major.minor.patch[-pre-release].
 func VersionString() string {
