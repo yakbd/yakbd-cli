@@ -3,7 +3,7 @@
 [kbdgen](https://github.com/divvun/kbdgen) (Divvun) builds keyboards from a **bundle**: a folder `<name>.kbdgen`
 with `project.yaml`, `targets/<target>.yaml`, one `layouts/<tag>.yaml` per layout and `resources/`. yakbd reads and
 writes bundles with `convert`. What each member becomes, and what is lost, is the spec's
-[coverage/kbdgen.md](https://github.com/yakbd/kbl-spec/blob/spec-0.3/coverage/kbdgen.md) (format 0.3, kbdgen
+[coverage/kbdgen.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/kbdgen.md) (format 0.3, kbdgen
 3.0.0-beta.5 at commit `7a93e95`); the loss kinds are `kbdgen.*` (SPEC §17.3).
 
 ## 1. Commands

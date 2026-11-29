@@ -9,10 +9,10 @@ format, checks them, and builds layouts that install like any other, on any comp
 | Windows (`.klc`, layout DLLs, one installer for x64, x86 and ARM64) | available |
 | macOS (`.keylayout` bundle) | available |
 | Linux (XKB, Wayland and X11) | available |
-| ChromeOS (input-method extension) | in the next release |
-| Android (physical-keyboard `.kcm` layout and on-screen keyboard, as sources for your own app) | in the next release |
-| iOS (keyboard extension sources to add to your own app) | in the next release |
-| Keyman (`.kmp` package, `.kmn` and touch layouts) | in the next release |
+| ChromeOS (input-method extension) | available |
+| Android (physical-keyboard `.kcm` layout and on-screen keyboard, as sources for your own app) | available |
+| iOS (keyboard extension sources to add to your own app) | available |
+| Keyman (`.kmp` package, `.kmn` and touch layouts) | available |
 
 ## Get it
 

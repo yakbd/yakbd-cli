@@ -20,7 +20,7 @@ of `yakbd.exe` (maintainer decision, from 0.1.0-preview.3 on): `yakbd-cli-setup.
 `yakbd.exe` it installs is the release build. To check that the editor's `yakbd-gui-setup.exe` carries the released
 `yakbd.exe`, see [`installer-cli.md`](installer-cli.md) §12.1. Up to 0.1.0-preview.2 a release had
 zips of `yakbd.exe` and four bare Linux and macOS binaries instead of the archives, and up to 0.1.0-preview.3
-the archives had the version in their names (`yakbd-V-macos.tar.gz`); from the next release on every file name is
+the archives had the version in their names (`yakbd-V-macos.tar.gz`); from 0.2.0-preview.1 on every file name is
 version-free, so `releases/latest/download/<name>` always gets the newest. `go run ./tools/instbundle -assets DIR`
 then needs `-version V`.
 
@@ -44,9 +44,9 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
    or empty) to the release's version, commit and push to `main`, and wait for CI to pass.
 2. Start the workflow: in the repository, Actions > release > Run workflow, or
 
-       gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.1.0-preview.3
+       gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.3.0-preview.1
 
-   Inputs: `version` (required; it must equal the tool's own version, `0.1.0-preview.3` today, which `go run ./tools/release -version V
+   Inputs: `version` (required; it must equal the tool's own version, `0.3.0-preview.1` today, which `go run ./tools/release -version V
    -check` checks; a version containing `-rehearsal.` is exempt, for trying the workflow out).
 3. The workflow, in three jobs:
    - **build**: checks that the tag does not exist yet; `gofmt`, `go vet`, `go test`; checks that the committed
