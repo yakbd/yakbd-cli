@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Emulator driver of the androidime cases (README.md). Runs every case of tools/androidime-check/cases/
 # against the one running emulator and writes OUTDIR/summary.txt: one line per case, "PASS name", "FAIL name:
-# reason" or "SKIP name: reason", then the API level and timings. It never stops at a failed case.
+# reason" or "SKIP name: reason", then the API level and timings. It never stops at a failed case, and exits 1
+# at the end when any case failed (so the workflow job fails).
 #   run.sh OUTDIR APKDIR        APKDIR: the output of build.sh (the input method of app <p> is <p>/.ime.YakbdIme, the short form Android lists)
 # Environment: EMU_CASES (case names separated by spaces; empty: all), EMU_T0 (epoch seconds of the job start).
 set -uo pipefail
@@ -262,4 +263,5 @@ T0=${EMU_T0:-$T1}
 adb logcat -d > "$OUT/logcat.txt" 2>&1
 adb shell "pkill -f 'sleep 86400'" > /dev/null 2>&1
 cat "$SUMMARY"
+if grep -q "^FAIL " "$SUMMARY"; then exit 1; fi
 exit 0
