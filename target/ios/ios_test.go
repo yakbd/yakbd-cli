@@ -46,7 +46,7 @@ func TestDefaults(t *testing.T) {
 		t.Fatal(n)
 	}
 	p := res.Pins
-	if p.Language != "en" || p.AppName != "" || p.BundleID != "" {
+	if p.Language != "en" {
 		t.Errorf("pins %+v", p)
 	}
 	for _, k := range []string{"iosDefault.language", "iosDefault.returnKeyLabels", "iosDefault.popupColumns"} {
@@ -74,17 +74,6 @@ func TestPinnedAndLosses(t *testing.T) {
 	}
 	if res.Pins.PopupColumns != 6 {
 		t.Errorf("pins %+v", res.Pins)
-	}
-	if n["ios.appFieldNotUsed"] != 4 {
-		t.Errorf("app fields set but not used: %d entries, want the four app fields", n["ios.appFieldNotUsed"])
-	}
-	// The app fields are not used (compile writes no app); pin carries them through.
-	l.Targets.IOS.ExtensionBundleID = "org.example.other.keyboard"
-	if n, res := codes(t, l); res == nil || n["ios.extensionBundleIdNotPrefixed"] != 0 {
-		t.Errorf("app fields: %v", n)
-	}
-	if pinned, r := Pin(l, Options{}); pinned == nil || pinned.Targets.IOS.ExtensionBundleID != "org.example.other.keyboard" {
-		t.Errorf("pin dropped a field: %v", r.Summary())
 	}
 }
 

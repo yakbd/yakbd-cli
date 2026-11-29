@@ -10,6 +10,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/kbdgen"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	androidbuild "github.com/yakbd/yakbd-cli/target/android/build"
 )
 
 // FromBundle imports the layout tag (its file layouts/<tag>.yaml) of a bundle as one layout, with its report:
@@ -116,7 +117,6 @@ var (
 	androidPackageRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$`)
 	reverseDNSRE     = regexp.MustCompile(`^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$`)
 	bundleVersionRE  = regexp.MustCompile(`^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$`)
-	versionNameRE    = regexp.MustCompile(`^[^\x00-\x1f\x7f]{1,64}$`)
 	macFileNameRE    = regexp.MustCompile(`^[^/:\x00-\x1f\x7f]{1,128}$`)
 )
 
@@ -220,34 +220,9 @@ func (im *importer) target(name string, n *kbdgen.Node) {
 		kept := false
 		switch name + "." + p.Key {
 		case "android.packageId":
-			if androidPackageRE.MatchString(v) && len(v) <= 255 {
+			if androidPackageRE.MatchString(v) && len(v) <= 255 && androidbuild.SourcePackage(v) == nil {
 				t.AndroidIME = orNew(t.AndroidIME)
 				t.AndroidIME.PackageName, kept = v, true
-			}
-		case "android.version":
-			if versionNameRE.MatchString(v) {
-				t.AndroidIME = orNew(t.AndroidIME)
-				t.AndroidIME.VersionName, kept = v, true
-			}
-		case "android.build":
-			if c, err := strconv.Atoi(v); err == nil && c >= 1 && c <= 2100000000 {
-				t.AndroidIME = orNew(t.AndroidIME)
-				t.AndroidIME.VersionCode, kept = c, true
-			}
-		case "ios.packageId":
-			if reverseDNSRE.MatchString(v) && len(v) <= 155 {
-				t.IOS = orNew(t.IOS)
-				t.IOS.BundleID, kept = v, true
-			}
-		case "ios.bundleName":
-			if v != "" {
-				t.IOS = orNew(t.IOS)
-				t.IOS.AppName, kept = v, true
-			}
-		case "ios.version":
-			if bundleVersionRE.MatchString(v) {
-				t.IOS = orNew(t.IOS)
-				t.IOS.BundleVersion, kept = v, true
 			}
 		case "macos.packageId":
 			if reverseDNSRE.MatchString(v) && len(v) <= 255 {

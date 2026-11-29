@@ -544,10 +544,7 @@
   "targets": {
     "androidime": {
       "packageName": "org.example.keyboards.da_touch",
-      "appName": "Dansk (eksempel)",
       "language": "da",
-      "versionCode": 20001,
-      "versionName": "0.2.1",
       "physicalKeys": true,
       "returnKeyLabels": {
         "default": "↵",
@@ -569,11 +566,7 @@
       ]
     },
     "ios": {
-      "appName": "Dansk (eksempel)",
-      "bundleId": "org.example.keyboards.da-touch",
-      "extensionBundleId": "org.example.keyboards.da-touch.keyboard",
       "language": "da",
-      "bundleVersion": "0.2.1",
       "returnKeyLabels": {
         "default": "↵",
         "go": "Gå",

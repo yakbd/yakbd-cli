@@ -50,7 +50,7 @@ func TestBuild(t *testing.T) {
 			t.Errorf("no %s in %s", k, r.Summary())
 		}
 	}
-	if res.Pins.PackageName != "org.yakbd.keyboard.fo_t_k0_test.kcm" || res.Pins.VersionCode != nil ||
+	if res.Pins.PackageName != "org.yakbd.keyboard.fo_t_k0_test.kcm" ||
 		res.Pins.LayoutName != "fo_t_k0_test" || strings.Join(res.Pins.KeyboardLocale, ",") != "fo" {
 		t.Errorf("pins %+v", res.Pins)
 	}

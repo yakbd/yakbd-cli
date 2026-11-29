@@ -2570,10 +2570,10 @@
               "type": "string",
               "maxLength": 255,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
-              "description": "The APK's package name, the application id a builder registers (rule packageName)."
+              "description": "The Java package of the layout's receiver class (rule packageName)."
             },
             "label": {
-              "description": "The layout's name in the physical-keyboard settings, also the app's label (rule label).",
+              "description": "The layout's name in the physical-keyboard settings (rule label).",
               "$ref": "#/$defs/Text"
             },
             "layoutName": {
@@ -2605,17 +2605,6 @@
                 "extended"
               ],
               "description": "android:keyboardLayoutType (no default: not written)."
-            },
-            "versionCode": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2100000000,
-              "description": "android:versionCode; a newer build of the same package needs a higher one (rule versionCode)."
-            },
-            "versionName": {
-              "type": "string",
-              "pattern": "^[^\\x00-\\x1f\\x7f]{1,64}$",
-              "description": "android:versionName, shown to users (rule versionName)."
             },
             "keys": {
               "type": "object",
@@ -2676,27 +2665,12 @@
               "type": "string",
               "maxLength": 255,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
-              "description": "The APK's package name, the application id a builder registers (rule packageName)."
-            },
-            "appName": {
-              "description": "The app label and the input method's name in the system settings (rule appName).",
-              "$ref": "#/$defs/Text"
+              "description": "The Kotlin package of the input method's sources (rule packageName)."
             },
             "language": {
               "type": "string",
               "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
               "description": "The language of the input method's one subtype, a BCP 47 tag (rule language)."
-            },
-            "versionCode": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2100000000,
-              "description": "android:versionCode; a newer build of the same package needs a higher one (rule versionCode)."
-            },
-            "versionName": {
-              "type": "string",
-              "pattern": "^[^\\x00-\\x1f\\x7f]{1,64}$",
-              "description": "android:versionName, shown to users (rule versionName)."
             },
             "physicalKeys": {
               "type": "boolean",
@@ -2773,31 +2747,10 @@
         "ios": {
           "type": "object",
           "properties": {
-            "appName": {
-              "description": "CFBundleDisplayName of the app and of the keyboard extension, the keyboard's name in Settings (rule appName).",
-              "$ref": "#/$defs/Text"
-            },
-            "bundleId": {
-              "type": "string",
-              "maxLength": 155,
-              "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
-              "description": "The app's CFBundleIdentifier (rule bundleId)."
-            },
-            "extensionBundleId": {
-              "type": "string",
-              "maxLength": 155,
-              "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
-              "description": "The keyboard extension's CFBundleIdentifier; begins with bundleId and a dot (rule extensionBundleId)."
-            },
             "language": {
               "type": "string",
               "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
               "description": "PrimaryLanguage of the keyboard extension, a BCP 47 tag (rule language)."
-            },
-            "bundleVersion": {
-              "type": "string",
-              "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,2}$",
-              "description": "CFBundleShortVersionString and CFBundleVersion of app and extension (rule bundleVersion)."
             },
             "returnKeyLabels": {
               "type": "object",
@@ -3517,8 +3470,6 @@
               "androidDefault.layoutName",
               "androidDefault.packageName",
               "androidDefault.scanCode",
-              "androidDefault.versionCode",
-              "androidDefault.versionName",
               "androidime.*",
               "androidime.flickPathDropped",
               "androidime.keyCodeMissing",
@@ -3531,7 +3482,6 @@
               "androidime.tooManyMarkers",
               "androidime.transformNotCompiled",
               "androidimeDefault.*",
-              "androidimeDefault.appName",
               "androidimeDefault.keyCode",
               "androidimeDefault.language",
               "androidimeDefault.packageName",
@@ -3540,10 +3490,7 @@
               "androidimeDefault.returnKeyLabels",
               "androidimeDefault.systemRow",
               "androidimeDefault.touchFromHardware",
-              "androidimeDefault.versionCode",
-              "androidimeDefault.versionName",
               "ios.*",
-              "ios.extensionBundleIdNotPrefixed",
               "ios.flickPathDropped",
               "ios.functionNotSupported",
               "ios.hardwareDropped",
@@ -3553,10 +3500,6 @@
               "ios.tooManyMarkers",
               "ios.transformNotCompiled",
               "iosDefault.*",
-              "iosDefault.appName",
-              "iosDefault.bundleId",
-              "iosDefault.bundleVersion",
-              "iosDefault.extensionBundleId",
               "iosDefault.language",
               "iosDefault.nextKeyboardKey",
               "iosDefault.popupColumns",

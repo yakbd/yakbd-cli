@@ -1,5 +1,5 @@
 general.metadataDropped 1
-kbdgen.bundleDataDropped 3
+kbdgen.bundleDataDropped 4
 kbdgen.hardwareSectionsDiffer 1
 kbdgen.layerUnreachable 3
 kbdgen.layoutDataDropped 5

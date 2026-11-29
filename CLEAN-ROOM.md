@@ -630,7 +630,7 @@ Public sources read 2026-11-28, facts only (Apache-2.0 unless named):
   `run-as`, `abx2xml`/`xml2abx` shell commands: from general knowledge of the public SDK; the compiler and the
   emulator check every call.
 
-### The apk package, the 0.3 reader and the target interface for on-screen keyboards (2026-11-28)
+### The apk package (removed 2026-11-29), the 0.3 reader and the target interface for on-screen keyboards (2026-11-28)
 
 Rule (c) of the organisation's clean-room record applies: public sources of any licence were read for facts; no
 code or long prose was copied. Written from these (all read 2026-11-28):

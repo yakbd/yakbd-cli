@@ -47,8 +47,8 @@ func TestTargetsJSON(t *testing.T) {
 	}
 }
 
-// TestTargetOutputs: what each target says its commands write (target.Output) agrees with their -o and -runtime
-// flags, so the list cannot go stale.
+// TestTargetOutputs: what each target says its commands write (target.Output) agrees with their -o flag,
+// so the list cannot go stale; no command takes -runtime any more (the keyboard sources are part of yakbd).
 func TestTargetOutputs(t *testing.T) {
 	for _, tg := range registry.Targets {
 		for _, cmd := range targetCommands {
@@ -56,7 +56,7 @@ func TestTargetOutputs(t *testing.T) {
 			c := tg.Command(cmd, fs)
 			o := tg.Output(cmd)
 			where := tg.Name() + " " + cmd
-			of, rf := fs.Lookup("o"), fs.Lookup("runtime")
+			of := fs.Lookup("o")
 			if c == nil || of == nil {
 				if o != (target.Output{}) {
 					t.Errorf("%s: an Output %+v without -o", where, o)
@@ -80,11 +80,8 @@ func TestTargetOutputs(t *testing.T) {
 			default:
 				t.Errorf("%s: kind %q", where, o.Kind)
 			}
-			switch {
-			case rf == nil && o.Runtime != "", rf != nil && o.Runtime == "":
-				t.Errorf("%s: runtime %q, flag %v", where, o.Runtime, rf != nil)
-			case rf != nil && (o.Runtime == "folder") != strings.Contains(rf.Usage, "folder"):
-				t.Errorf("%s: runtime %q, -runtime %q", where, o.Runtime, rf.Usage)
+			if fs.Lookup("runtime") != nil {
+				t.Errorf("%s: a -runtime flag", where)
 			}
 		}
 	}

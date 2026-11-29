@@ -4,10 +4,7 @@
 package target
 
 import (
-	"errors"
 	"flag"
-	"fmt"
-	"os"
 	"sort"
 
 	"github.com/yakbd/yakbd-cli/loss"
@@ -35,12 +32,10 @@ type Output struct {
 	// Kind is "dir" (-o names a folder the build is written into), "folder" (-o names the folder the build becomes)
 	// or "file" (-o names the file).
 	Kind string
-	// Default is -o's default as its help names it ("." or "<packageName>.apk").
+	// Default is -o's default as its help names it (".", "<slug>-ios").
 	Default string
-	// Suffix is a file's name suffix (".apk", ".tar.gz"); empty for a folder.
+	// Suffix is a file's name suffix (".tar.gz", ".kmp"); empty for a folder.
 	Suffix string
-	// Runtime is what -runtime names: "file", "folder", or empty when the command has no -runtime.
-	Runtime string
 }
 
 // Dir is the Output of a command that writes into the folder -o names (default ".").
@@ -145,29 +140,4 @@ func LayersOf(t Target) Layers {
 // and no touch layers.
 func DeriveTouch(t Target, l *model.Layout) bool {
 	return LayersOf(t) == TouchOrDerived && len(l.Touch) == 0 && l.Hardware != nil
-}
-
-// RuntimeFlag registers -runtime on fs: the prebuilt runtime a target builds on (an APK for androidime, a
-// source folder for ios; docs/targets.md §5). what says which, for the help text. The command's Check calls
-// CheckRuntime.
-func RuntimeFlag(fs *flag.FlagSet, what string) *string {
-	return fs.String("runtime", "", "the runtime to build on: "+what+" (required)")
-}
-
-// CheckRuntime is the usage check of -runtime: given, and an existing file (dir false) or folder (dir true).
-func CheckRuntime(path string, dir bool) error {
-	if path == "" {
-		return errors.New("-runtime is required: the runtime this target builds on")
-	}
-	fi, err := os.Stat(path)
-	if err != nil {
-		return fmt.Errorf("-runtime: %v", err)
-	}
-	if fi.IsDir() != dir {
-		if dir {
-			return fmt.Errorf("-runtime %s: not a folder", path)
-		}
-		return fmt.Errorf("-runtime %s: not a file", path)
-	}
-	return nil
 }

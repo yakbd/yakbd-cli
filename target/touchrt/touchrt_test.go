@@ -362,14 +362,14 @@ func TestUnresolvedSystemRowKey(t *testing.T) {
 	}
 }
 
-// TestSchemaMatchesSpec compares the copied touch runtime schemas with the specification's (YAKBD_SPEC_DIR or a
+// TestSchemaMatchesSpec compares the copied touch runtime schema with the specification's (YAKBD_SPEC_DIR or a
 // sibling checkout on spec-0.3) and runs its schema cases through the reference rules where they apply.
 func TestSchemaMatchesSpec(t *testing.T) {
 	dir := os.Getenv("YAKBD_SPEC_DIR")
 	if dir == "" {
 		dir = "../../../kbl-spec"
 	}
-	for _, p := range []string{"touch-runtime/1/touch-runtime.schema.json", "touch-runtime/runtime-manifest.schema.json"} {
+	for _, p := range []string{"touch-runtime/1/touch-runtime.schema.json"} {
 		want, err := os.ReadFile(filepath.Join(dir, "schema", p))
 		if err != nil {
 			t.Skipf("specification not found (%v); set YAKBD_SPEC_DIR", err)

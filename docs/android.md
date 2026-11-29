@@ -36,8 +36,8 @@ arrows, function keys) keep their own behaviour. A position can be moved to anot
 Escape): the build then writes a `map key` line. Defaults, each in the report as `androidDefault.<rule>`: the Java
 package of the receiver class `org.yakbd.keyboard.<id>.kcm` (`-package` sets another), the layout's name in the
 settings (`metadata.name`), its locale (the language of `metadata.id`, then `metadata.locales`), the key codes and
-scan codes of the position table, and the accent of each dead key. `targets.android.versionCode` and `versionName`
-are not used (`android.settingNotCompiled`): the version is your app's.
+scan codes of the position table, and the accent of each dead key. The version is your app's: `targets.android` has
+no version fields.
 
 ### What a key character map cannot do
 
@@ -102,8 +102,8 @@ sets another), the language (the language subtag of `metadata.id`), the system r
 space, Return) of touch sets that ask for one, the Return key's labels, the long-press popup's columns, and, for a
 file without touch layers, a touch keyboard derived from its hardware layers (rule `touchFromHardware`: the four
 letter and digit rows of the layers without modifiers and with Shift). Put the real choices into
-`targets.androidime`, or run `pin` to write every decided value into the file. `targets.androidime.appName`,
-`versionCode` and `versionName` are not used (`androidime.settingNotCompiled`): they are your app's.
+`targets.androidime`, or run `pin` to write every decided value into the file. The app's name and version are
+yours: `targets.androidime` has no app fields.
 
 The keyboard asks for no permission: no network, no contacts, no data collection.
 

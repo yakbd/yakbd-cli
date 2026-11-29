@@ -137,7 +137,6 @@ var kindDefaults = map[string]string{
 	"androidime.sideModifierWidened":       "warning",
 	"androidime.tooManyMarkers":            "warning",
 	"androidime.transformNotCompiled":      "warning",
-	"ios.extensionBundleIdNotPrefixed":     "error",
 	"ios.flickPathDropped":                 "warning",
 	"ios.functionNotSupported":             "warning",
 	"ios.hardwareDropped":                  "accept",

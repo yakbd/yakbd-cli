@@ -141,9 +141,8 @@ commands. `-json` prints one object, for programs such as the editor that would 
 | `tool` | the tool's version, as `yakbd version` prints it |
 | `defaultTarget` | the target without `-target`: `windows` |
 | `targets[]` | `name`, `defaultsKind` (the prefix `-strict-defaults` makes an error), `layers` (`hardware`, `touch` or `touchOrDerived`: what it builds from, [targets.md](targets.md) §5), `commands` |
-| `commands.<command>` | one entry per command the target has (`compile`, `installer`, `pin`, `validate`): `output`, `default`, `suffix`, `runtime`, `flags` |
+| `commands.<command>` | one entry per command the target has (`compile`, `installer`, `pin`, `validate`): `output`, `default`, `suffix`, `flags` |
 | `output` | what `-o` names: `dir` (a folder the build is written into), `folder` (the folder the build becomes) or `file`; absent without `-o` |
-| `default`, `suffix` | `-o`'s default as its help says (`.`, `<packageName>.apk`), and a file's suffix (`.apk`, `.tar.gz`) |
-| `runtime` | `file` or `folder` when the command takes `-runtime`; absent otherwise |
-| `flags[]` | the target's own flags of that command, `name` and `usage` (`runtime`, `key`, `team`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
+| `default`, `suffix` | `-o`'s default as its help says (`.`, `<packageId>.kmp`), and a file's suffix (`.kmp`, `.tar.gz`) |
+| `flags[]` | the target's own flags of that command, `name` and `usage` (`package`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
 | `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`) |

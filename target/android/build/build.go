@@ -207,7 +207,7 @@ func (b *builder) drops() {
 	m := l.Metadata
 	if m.Description != "" || len(m.Authors) > 0 || m.Attribution != "" || m.LayoutPattern != "" ||
 		m.Indicator != "" || m.License != "" || m.Copyright != "" || m.Organization != "" || m.Draft != "" || m.Provenance != nil {
-		b.lost("general.metadataDropped", "/metadata", "metadata beyond the names, locales and version is not part of an Android layout")
+		b.lost("general.metadataDropped", "/metadata", "metadata beyond the names and locales is not part of an Android layout")
 	}
 	if t := l.Transforms; t != nil {
 		for i := range t.Simple {
@@ -276,14 +276,6 @@ func (b *builder) names() {
 		b.defaulted("keyboardLocale", tp+"keyboardLocale", p.KeyboardLocale, "keyboard locales %v from metadata.id and metadata.locales", p.KeyboardLocale)
 	}
 	p.KeyboardLayoutType = f.KeyboardLayoutType
-	// The layout is built into the developer's app: the app's version is the developer's.
-	p.VersionCode, p.VersionName = f.VersionCode, f.VersionName
-	if f.VersionCode != nil {
-		b.lost("android.settingNotCompiled", tp+"versionCode", "versionCode is not used: the layout is built into your app, whose version is its own")
-	}
-	if f.VersionName != "" {
-		b.lost("android.settingNotCompiled", tp+"versionName", "versionName is not used: the layout is built into your app, whose version is its own")
-	}
 }
 
 // PackageSlug is the slug of rules packageName and layoutName: metadata.id in lower case, every run of characters

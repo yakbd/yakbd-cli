@@ -325,8 +325,6 @@ type AndroidTarget struct {
 	LayoutName         string                     `json:"layoutName,omitempty"`
 	KeyboardLocale     []string                   `json:"keyboardLocale,omitempty"`
 	KeyboardLayoutType string                     `json:"keyboardLayoutType,omitempty"`
-	VersionCode        *int                       `json:"versionCode,omitempty"`
-	VersionName        string                     `json:"versionName,omitempty"`
 	Keys               map[string]*AndroidKey     `json:"keys,omitempty"`
 	DeadKeys           map[string]*AndroidDeadKey `json:"deadKeys,omitempty"`
 	OnLoss             *OnLoss                    `json:"onLoss,omitempty"`
@@ -343,13 +341,10 @@ type AndroidDeadKey struct {
 	Accent string `json:"accent,omitempty"`
 }
 
-// AndroidIMETarget is targets.androidime (the on-screen keyboard app; SPEC §16.7, kbl-spec targets/androidime.md).
+// AndroidIMETarget is targets.androidime (the on-screen keyboard; SPEC §16.7, kbl-spec targets/androidime.md).
 type AndroidIMETarget struct {
 	PackageName     string            `json:"packageName,omitempty"`
-	AppName         string            `json:"appName,omitempty"`
 	Language        string            `json:"language,omitempty"`
-	VersionCode     int               `json:"versionCode,omitempty"`
-	VersionName     string            `json:"versionName,omitempty"`
 	PhysicalKeys    *bool             `json:"physicalKeys,omitempty"`
 	ReturnKeyLabels map[string]string `json:"returnKeyLabels,omitempty"`
 	PopupColumns    int               `json:"popupColumns,omitempty"`
@@ -366,15 +361,11 @@ type SystemRowItem struct {
 
 // IOSTarget is targets.ios (SPEC §16.8, kbl-spec targets/ios.md).
 type IOSTarget struct {
-	AppName           string            `json:"appName,omitempty"`
-	BundleID          string            `json:"bundleId,omitempty"`
-	ExtensionBundleID string            `json:"extensionBundleId,omitempty"`
-	Language          string            `json:"language,omitempty"`
-	BundleVersion     string            `json:"bundleVersion,omitempty"`
-	ReturnKeyLabels   map[string]string `json:"returnKeyLabels,omitempty"`
-	PopupColumns      int               `json:"popupColumns,omitempty"`
-	SystemRow         []SystemRowItem   `json:"systemRow,omitempty"`
-	OnLoss            *OnLoss           `json:"onLoss,omitempty"`
+	Language        string            `json:"language,omitempty"`
+	ReturnKeyLabels map[string]string `json:"returnKeyLabels,omitempty"`
+	PopupColumns    int               `json:"popupColumns,omitempty"`
+	SystemRow       []SystemRowItem   `json:"systemRow,omitempty"`
+	OnLoss          *OnLoss           `json:"onLoss,omitempty"`
 }
 
 // ChromeOSTarget is targets.chromeos (SPEC §16.9, kbl-spec targets/chromeos.md).

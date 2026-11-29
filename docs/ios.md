@@ -34,9 +34,8 @@ rule, each listed in the report as `iosDefault.<rule>`: the language (the langua
 system row (layer switch, next keyboard, space, Return) of touch sets that ask for one, a next-keyboard key in sets
 without one, the Return key's labels, the long-press popup's columns, and, for a file without touch layers, a touch
 keyboard derived from its hardware layers (rule `touchFromHardware`). Put the real choices into `targets.ios`, or run
-`pin` to write every decided value into the file. The app fields of `targets.ios` (`appName`, `bundleId`,
-`extensionBundleId`, `bundleVersion`) are not used (each one set is reported as `ios.appFieldNotUsed`, info) and
-`pin` keeps them as they are; the keyboard's name is `metadata.name`.
+`pin` to write every decided value into the file. The keyboard's name is `metadata.name`; `targets.ios` has no
+app fields (format 0.3 has no `appName`, bundle ids or version: those are your app's).
 
 ### Add it to your app
 

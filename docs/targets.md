@@ -99,17 +99,6 @@ signed by the builder (Android). What they share:
   says that it builds an on-screen keyboard.
 - **One layout per build.** Every building command takes exactly one layout file and writes one installable
   keyboard for the target; there is no list or set input.
-- **`-runtime <file|dir>`.** No target takes a prebuilt runtime any more: the keyboards' sources are part of this
-  repository (`runtime/android`, `runtime/ios`, embedded with `go:embed`). `target.RuntimeFlag` and
-  `target.CheckRuntime` remain for a target that would need one.
-- **`-key <file.pem>`.** A target that signs an APK registers `-key` (no target does since the Android targets
-  write folders for the developer's app) with `apk.KeyFlag(fs)` and gets its signer from
-  `apk.SignerFor(path)`: the builder's own key (PEM: a PKCS #8 private key, RSA 2048 or more or EC P-256, and
-  optionally its certificate; an RSA key without one gets a certificate derived from the key alone, the same on
-  every build; an EC key needs its certificate), or without `-key` a generated test key. It reports each APK with
-  `apk.ReportSigned`: an info entry `apk.signed` with the package name and the certificate's SHA-256 fingerprint (what
-  a builder registers for Android developer verification), and with a test key a warning `apk.testKey` (a later
-  build cannot update that APK). The package itself is described in [apk.md](apk.md).
-
-`-runtime` and `-key` are conventions, not names the command line reserves: only targets that need them register
-them, always through these helpers, so the flags mean the same on every target.
+- **No apps, no runtimes, no signing.** The on-screen and Android targets write the keyboard's sources for a
+  developer's own app; their code is part of this repository (`runtime/android`, `runtime/ios`, embedded with
+  `go:embed`), so no target takes a prebuilt runtime (`-runtime`) or a signing key (`-key`).

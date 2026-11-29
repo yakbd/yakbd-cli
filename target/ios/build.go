@@ -49,15 +49,7 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 			Where: loss.Where{Path: tp + field}, Message: fmt.Sprintf(format, args...), Detail: map[string]any{"value": value}})
 	}
 	m := l.Metadata
-	// The fields of the keyboard's app are the developer's app's: compile writes no app, so they are not used
-	// (pin carries them through). The keyboard's name is metadata.name.
-	for _, u := range []struct{ field, value string }{{"appName", f.AppName}, {"bundleId", f.BundleID},
-		{"extensionBundleId", f.ExtensionBundleID}, {"bundleVersion", f.BundleVersion}} {
-		if u.value != "" {
-			r.Append(loss.Entry{Severity: loss.Info, Code: "ios.appFieldNotUsed", Where: loss.Where{Path: tp + u.field},
-				Message: fmt.Sprintf("targets.ios.%s is not used: yakbd writes the keyboard, the app and its ids are yours", u.field)})
-		}
-	}
+	// The keyboard's name is metadata.name; the app, its ids and version are the developer's (kbl-spec D277).
 	pv := *f
 	pv.OnLoss = nil
 	p := &pv

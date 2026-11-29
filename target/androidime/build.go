@@ -67,17 +67,6 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	if err := CheckPackage(p.PackageName); err != nil {
 		r.Errorf("androidime.settingNotCompiled", loss.Where{Path: tp + "packageName"}, "packageName: %v", err)
 	}
-	// The keyboard is sources for the developer's app: the app's name and version are the developer's.
-	p.AppName, p.VersionCode, p.VersionName = f.AppName, f.VersionCode, f.VersionName
-	for _, s := range []struct {
-		field string
-		set   bool
-	}{{"appName", f.AppName != ""}, {"versionCode", f.VersionCode != 0}, {"versionName", f.VersionName != ""}} {
-		if s.set {
-			r.Lost(loss.Warning, "androidime.settingNotCompiled", loss.Where{Path: tp + s.field},
-				"%s is not used: the keyboard is built into your app, whose name and version are its own", s.field)
-		}
-	}
 	if p.Language = f.Language; p.Language == "" {
 		p.Language = LanguageOf(m.ID)
 		def("language", "language", p.Language, "subtype language %s from metadata.id", p.Language)

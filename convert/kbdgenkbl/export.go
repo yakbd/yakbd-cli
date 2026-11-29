@@ -97,17 +97,9 @@ func (ex *exporter) targets(b *kbdgen.Bundle) {
 		}
 		return s
 	}
-	if a := t.AndroidIME; a != nil && (a.PackageName != "" || a.VersionName != "" || a.VersionCode != 0) {
-		code := a.VersionCode
-		if code == 0 {
-			code = 1
-		}
-		b.Targets["android"] = kbdgen.M("packageId", a.PackageName, "version", or(a.VersionName, "1.0.0"),
-			"build", kbdgen.I(code))
-	}
-	if i := t.IOS; i != nil && (i.BundleID != "" || i.AppName != "" || i.BundleVersion != "") {
-		b.Targets["ios"] = kbdgen.M("packageId", i.BundleID, "bundleName", or(i.AppName, ex.l.Metadata.Name),
-			"version", or(i.BundleVersion, "1.0.0"), "build", kbdgen.I(1))
+	if a := t.AndroidIME; a != nil && a.PackageName != "" {
+		// The version is the developer's app's (kbl D277): kbdgen needs one, so the export writes 1.0.0, build 1.
+		b.Targets["android"] = kbdgen.M("packageId", a.PackageName, "version", "1.0.0", "build", kbdgen.I(1))
 	}
 	if m := t.MacOS; m != nil && (m.BundleID != "" || m.BundleName != "" || m.BundleVersion != "") {
 		b.Targets["macos"] = kbdgen.M("packageId", m.BundleID, "bundleName", or(m.BundleName, ex.l.Metadata.Name),

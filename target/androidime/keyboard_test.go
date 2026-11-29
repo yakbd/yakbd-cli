@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/yakbd/yakbd-cli/loss"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden file of testdata/")
@@ -20,16 +18,6 @@ func TestKeyboard(t *testing.T) {
 	res, r := Build(l, Options{})
 	if res == nil {
 		t.Fatal(r.Summary())
-	}
-	// appName, versionCode and versionName are the app's, not the keyboard's
-	var unused []string
-	for _, e := range r.Entries {
-		if e.Code == "androidime.settingNotCompiled" && e.Severity == loss.Warning {
-			unused = append(unused, e.Where.Path)
-		}
-	}
-	if strings.Join(unused, " ") != "/targets/androidime/appName /targets/androidime/versionCode /targets/androidime/versionName" {
-		t.Errorf("unused fields %v", unused)
 	}
 	files, err := Keyboard(res)
 	if err != nil {

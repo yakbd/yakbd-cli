@@ -41,7 +41,6 @@ type CommandInfo struct {
 	Output  string     `json:"output,omitempty"` // "dir", "folder" or "file" (target.Output)
 	Default string     `json:"default,omitempty"`
 	Suffix  string     `json:"suffix,omitempty"`
-	Runtime string     `json:"runtime,omitempty"` // "file" or "folder" when -runtime applies
 	Flags   []FlagInfo `json:"flags"`
 }
 
@@ -87,7 +86,7 @@ func capabilities() Capabilities {
 				continue
 			}
 			o := t.Output(cmd)
-			ti.Commands[cmd] = CommandInfo{Output: o.Kind, Default: o.Default, Suffix: o.Suffix, Runtime: o.Runtime, Flags: flagsOf(fs)}
+			ti.Commands[cmd] = CommandInfo{Output: o.Kind, Default: o.Default, Suffix: o.Suffix, Flags: flagsOf(fs)}
 		}
 		c.Targets = append(c.Targets, ti)
 	}
@@ -139,9 +138,6 @@ func targetsCmd(args []string, stdout, stderr io.Writer) int {
 				s += ": a folder " + ci.Default
 			case "file":
 				s += ": " + ci.Default
-			}
-			if ci.Runtime != "" {
-				s += ", -runtime " + ci.Runtime
 			}
 			parts = append(parts, s)
 		}
