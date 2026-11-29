@@ -22,10 +22,11 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
   `<tag>.kbl.json` per layout (`-to klc` and the other file formats give `<tag>.klc`, ...), and `-report` names a
   folder of `<tag>.report.json`. Each report has `input.layout` (docs/report-file.md §2).
 - Data of the bundle that has a home is copied into every layout's file; data without one (signing and store data,
-  kbdgen's installer data, `dependencies`, `resources/`) is reported in **every** layout's report as
+  app versions and iOS app ids, kbdgen's installer data, `dependencies`, `resources/`; kbl-spec D278) is reported in **every** layout's report as
   `kbdgen.bundleDataDropped`, naming the file and member, never the value.
-- Export writes a new bundle holding exactly the one layout, with `project.yaml`, `targets/android.yaml`,
-  `ios.yaml`, `macos.yaml` (from `targets.androidime`, `targets.ios`, `targets.macos`, when they have a field) and an
+- Export writes a new bundle holding exactly the one layout, with `project.yaml`, `targets/android.yaml`
+  (from `targets.androidime.packageName`, version `1.0.0`, build `1`) and `macos.yaml` (from `targets.macos`), each
+  when the file has its field, no `ios.yaml` (`targets.ios` holds no app data), and an
   empty `resources/` and `targets/` (kbdgen refuses a bundle without them; a layout with touch sets also gets an `en` display name, its name, which kbdgen's Android build requires). An existing output folder is refused: adding the layout
   to another bundle is the author's step. Values kbdgen requires and the file does not give are written as `''`,
   version `1.0.0` and build `1`.
