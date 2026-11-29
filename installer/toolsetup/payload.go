@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/installer/payload"
+	"github.com/yakbd/yakbd-cli/internal/semver"
 )
 
 // Magic starts a tool payload; the layout installers' payload has payload.Magic.
@@ -211,7 +212,7 @@ func (m *Manifest) check() error {
 		if i > 0 && c.ID == CLI {
 			return errors.New("tool payload: the CLI comes first")
 		}
-		if !versionRE(c.Version) {
+		if !semver.Valid(c.Version) {
 			return fmt.Errorf("tool payload component %s: version %q is not a semantic version", c.ID, c.Version)
 		}
 		builds := map[string]bool{}

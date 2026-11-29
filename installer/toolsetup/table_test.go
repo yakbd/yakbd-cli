@@ -2,13 +2,13 @@ package toolsetup
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 	"testing"
 
 	"github.com/yakbd/yakbd-cli/installer/cmdline"
 	"github.com/yakbd/yakbd-cli/installer/payload"
 	"github.com/yakbd/yakbd-cli/installer/setup"
+	"github.com/yakbd/yakbd-cli/internal/semver"
 )
 
 const code = "{11111111-2222-5333-8444-555555555555}"
@@ -239,7 +239,7 @@ func expect(ms mstate, gui bool, build string, req Request) outcome {
 			continue
 		}
 		v := ms.has[id]
-		if carries[id] && (legacy || v == "" || CompareVersions(mine[id], v) >= 0) {
+		if carries[id] && (legacy || v == "" || semver.Compare(mine[id], v) >= 0) {
 			v = mine[id]
 		}
 		o.final[id] = v
@@ -711,28 +711,6 @@ func TestPayloadRefusals(t *testing.T) {
 	m.Shortcuts = []Shortcut{{Name: "x", Component: Editor, Target: "missing.exe"}}
 	if _, err := Encode(m, []ComponentInput{cliComp("1.0.0"), editorComp("1.0.0")}); err == nil {
 		t.Error("a shortcut to a missing file accepted")
-	}
-}
-
-func TestCompareVersions(t *testing.T) {
-	order := []string{"0.1.0-preview.2", "0.1.0-preview.3", "0.1.0-preview.10", "0.1.0-rc.1", "0.1.0", "0.1.1", "0.2.0"}
-	for i := range order {
-		for j := range order {
-			want := 0
-			if i < j {
-				want = -1
-			} else if i > j {
-				want = 1
-			}
-			if got := CompareVersions(order[i], order[j]); got != want {
-				t.Errorf("%s vs %s: %d, want %d", order[i], order[j], got, want)
-			}
-		}
-	}
-	vs := append([]string(nil), order...)
-	sort.Slice(vs, func(i, j int) bool { return CompareVersions(vs[i], vs[j]) < 0 })
-	if strings.Join(vs, " ") != strings.Join(order, " ") {
-		t.Error(vs)
 	}
 }
 

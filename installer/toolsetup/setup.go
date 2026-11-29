@@ -10,6 +10,7 @@ import (
 
 	"github.com/yakbd/yakbd-cli/installer/cmdline"
 	"github.com/yakbd/yakbd-cli/installer/setup"
+	"github.com/yakbd/yakbd-cli/internal/semver"
 )
 
 // System is what the installers need from Windows (a subset of installer/setup's System, plus the native Program
@@ -448,7 +449,7 @@ func (s *Setup) Decide(st *State, build string, req Request) (*Plan, error) {
 		switch {
 		case final[id] && s.P.Supports(id, build):
 			mine := s.P.Manifest.Component(id).Version
-			switch c := CompareVersions(mine, st.Installed[id].Version); {
+			switch c := semver.Compare(mine, st.Installed[id].Version); {
 			case !inNew:
 				p.Comp[id] = Install
 			case c > 0:

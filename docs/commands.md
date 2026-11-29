@@ -13,7 +13,7 @@ come before or after the file names.
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
 | [`pin`](#pin) | writes every default choice of a target into the `.kbl.json` file |
 | [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` for programs |
-| `version` | prints `yakbd` and its version |
+| [`version`](#version) | prints `yakbd` and its version; `-check` asks whether a newer release exists |
 
 ## Targets
 
@@ -146,3 +146,45 @@ commands. `-json` prints one object, for programs such as the editor that would 
 | `default`, `suffix` | `-o`'s default as its help says (`.`, `<packageId>.kmp`), and a file's suffix (`.kmp`, `.tar.gz`) |
 | `flags[]` | the target's own flags of that command, `name` and `usage` (`package`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
 | `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`) |
+
+## version
+
+    yakbd version                                   # yakbd 0.4.0
+    yakbd version -check                            # asks whether a newer release exists
+    yakbd version -check -json                      # the same for programs
+    yakbd version -check -json -product editor -current 0.4.0   # for the editor: its own release
+
+`version` prints `yakbd` and the tool's version. With `-check` it fetches the small file `release.json` of the newest
+release ([updates.md](updates.md): the address, what is sent, and how the automatic notice is turned off) and prints
+one line on stdout, `yakbd 0.4.1 is available: <release page>` or `yakbd 0.4.0 is up to date`. When the file cannot
+be fetched or read (offline, a proxy, a timeout of 3 seconds), it prints one line on stderr. The exit code is 0
+either way: a failed check is not an error of the tool.
+
+| flag | meaning |
+|---|---|
+| `-check` | check now, also in a development or rehearsal build, which never checks by itself |
+| `-json` | print one JSON object (below) instead of the line |
+| `-product P` | `yakbd` (the default) or `editor`: whose newest release to ask for |
+| `-current V` | the version to compare with (a semantic version such as `0.4.0`); the default is the tool's own version with `-product yakbd`, and it is required with `-product editor` |
+
+`-json`, `-product` and `-current` need `-check`. `-json` prints one object on stdout, a contract for programs such
+as the editor (additive changes only):
+
+| member | meaning |
+|---|---|
+| `product` | `yakbd` or `editor`, as asked |
+| `current` | the version compared with (`-current` or the tool's own) |
+| `latest` | the newest release's version, `major.minor.patch`; absent when the check failed |
+| `page` | the newest release's page on GitHub, `https://github.com/yakbd/<repo>/releases/tag/v<latest>`, built by the tool from the constant repository and the checked version, never taken from the downloaded file; absent when the check failed |
+| `newer` | `true` when `latest` is above `current` (semantic-version precedence, numbers compared as integers, a pre-release below its release); `false` otherwise and when the check failed |
+| `error` | present only when the check failed: one line saying why (the same line is printed on stderr) |
+
+    {"product":"yakbd","current":"0.4.0","latest":"0.4.1","page":"https://github.com/yakbd/yakbd-cli/releases/tag/v0.4.1","newer":true}
+    {"product":"editor","current":"0.4.0","newer":false,"error":"fetching the editor's release.json: timeout after 3s"}
+
+`-product editor` asks for `yakbd/yakbd-gui`; `<repo>` is `yakbd-cli` for `yakbd`. A newest release whose
+`release.json` has a pre-release version, another product or another format is not used: the check fails with an
+`error`.
+
+Every other command may print one more line on stderr after it finishes, at most once a day, when a newer yakbd
+exists; see [updates.md](updates.md) for when and how to turn it off. It never changes the exit code or stdout.
