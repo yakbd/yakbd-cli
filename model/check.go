@@ -29,6 +29,17 @@ func (c *checker) unresolved(path, format string, args ...any) {
 		Where: loss.Where{Path: path}, Message: fmt.Sprintf(format, args...)})
 }
 
+// unresolved03 is a reference rule new in 0.3 that applies to files of every version (kbl D266): an error in a 0.3
+// file, a warning in a 0.1 or 0.2 file.
+func (c *checker) unresolved03(path, format string, args ...any) {
+	sev := loss.Error
+	if c.l.Kbl == "0.1" || c.l.Kbl == "0.2" {
+		sev = loss.Warning
+	}
+	c.r.Append(loss.Entry{Class: loss.Loss, Severity: sev, Code: "general.unresolvedReference",
+		Where: loss.Where{Path: path}, Message: fmt.Sprintf(format, args...)})
+}
+
 func (c *checker) diag(code, path, format string, args ...any) {
 	kinds := map[string]string{"longPressDefault": "general.longPressDefaultInvalid", "multiTapSelf": "general.multiTapSelf",
 		"scanCodeDuplicate": "general.duplicateScanCode", "bindingOnModifier": "general.bindingOnModifier",
@@ -187,9 +198,13 @@ func (c *checker) run() {
 			if r := layer.ReturnLayerID; r != "" && !inSet[r] {
 				c.unresolved(lp+"/returnLayerId", "layer %q is not a layer of this touch set", r)
 			}
-			for _, row := range layer.Rows {
-				for _, k := range row {
+			for ri, row := range layer.Rows {
+				for ki, k := range row {
 					c.key(k, fmt.Sprintf("/touch/%d/layers/%s", i, layer.ID))
+					// a placed key switches to a layer of this set (SPEC §19 item 1, kbl D266)
+					if kk := l.Keys[k]; kk != nil && kk.LayerID != "" && !inSet[kk.LayerID] {
+						c.unresolved03(fmt.Sprintf("%s/rows/%d/%d", lp, ri, ki), "key %q switches to layer %q, which is not a layer of this touch set", k, kk.LayerID)
+					}
 				}
 			}
 		}
@@ -240,6 +255,24 @@ func (c *checker) run() {
 		for _, p := range sortedIDs(t.ChromeOS.Keys) {
 			c.position(p, "/targets/chromeos/keys/"+p)
 		}
+	}
+	// systemRow keyIds name a defined or implied key (SPEC §19 item 1, kbl D266)
+	systemRow := func(name string, items []SystemRowItem) {
+		for i, it := range items {
+			if it.KeyID != "" {
+				if _, ok := c.l.Keys[it.KeyID]; !ok {
+					if _, ok := ImpliedKey(it.KeyID); !ok {
+						c.unresolved03(fmt.Sprintf("/targets/%s/systemRow/%d/keyId", name, i), "key %q is not defined", it.KeyID)
+					}
+				}
+			}
+		}
+	}
+	if t := l.Targets; t != nil && t.AndroidIME != nil {
+		systemRow("androidime", t.AndroidIME.SystemRow)
+	}
+	if t := l.Targets; t != nil && t.IOS != nil {
+		systemRow("ios", t.IOS.SystemRow)
 	}
 }
 

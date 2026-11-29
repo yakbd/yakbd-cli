@@ -1,6 +1,7 @@
 package model
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -78,5 +79,33 @@ func TestCheckTouch03(t *testing.T) {
 	}
 	if got["/touch/0/layers/0/rowHeights"] != "general.rowHeightsMismatch" || got["/touch/1/layers/0/returnLayerId"] != "general.unresolvedReference" || len(got) != 2 {
 		t.Errorf("entries: %v", got)
+	}
+}
+
+// TestCheckTouchReferences: a placed key switches to a layer of its own set, and a systemRow keyId names a key
+// (SPEC §19 item 1, kbl D266). Long-press keys are not placed.
+func TestCheckTouchReferences(t *testing.T) {
+	l := &Layout{Kbl: "0.3", Keys: map[string]*Key{"a": {LongPressKeyIDs: []string{"sym"}}, "sym": {LayerID: "symbols"}},
+		Touch: []*TouchLayerSet{
+			{Layers: []*TouchLayer{{ID: "base", Rows: [][]string{{"a", "sym"}}}, {ID: "symbols", Rows: [][]string{{"a"}}}}},
+			{Layers: []*TouchLayer{{ID: "base", Rows: [][]string{{"a"}, {"sym"}}}}},
+		},
+		Targets: &Targets{AndroidIME: &AndroidIMETarget{SystemRow: []SystemRowItem{{Name: "space"}, {KeyID: "a"}, {KeyID: "nope"}}},
+			IOS: &IOSTarget{SystemRow: []SystemRowItem{{KeyID: "nope"}}}}}
+	got := map[string]string{}
+	for _, e := range l.Check().Entries {
+		got[e.Where.Path] = e.Code
+	}
+	want := map[string]string{"/touch/1/layers/0/rows/1/0": "general.unresolvedReference",
+		"/targets/androidime/systemRow/2/keyId": "general.unresolvedReference", "/targets/ios/systemRow/0/keyId": "general.unresolvedReference"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("entries: %v", got)
+	}
+	if r := l.Check(); !r.HasErrors() {
+		t.Error("a 0.3 file: no error")
+	}
+	l.Kbl = "0.2"
+	if r := l.Check(); r.HasErrors() || len(r.Entries) != 3 {
+		t.Errorf("a 0.2 file: %s", r.Summary())
 	}
 }

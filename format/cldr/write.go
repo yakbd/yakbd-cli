@@ -666,8 +666,14 @@ func (wr *writer) keys() {
 	w.tag("keys", nil, false)
 	for _, id := range sortedKeys(all) {
 		k := all[id]
-		if k.Hint != "" || k.Function == "nextKeyboard" {
-			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: a hint and the function nextKeyboard have no CLDR attribute", id)
+		// a hint and every function: one entry per key (kbl D267); a key with only a function is written as a gap
+		switch {
+		case k.Function != "" && k.Hint != "":
+			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its hint and its function %s have no CLDR attribute", id, k.Function)
+		case k.Function != "":
+			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its function %s has no CLDR attribute", id, k.Function)
+		case k.Hint != "":
+			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its hint has no CLDR attribute", id)
 		}
 		a := []kv{{"id", id}, {"flickId", k.FlickID}}
 		if k.Gap {
@@ -689,7 +695,6 @@ func (wr *writer) keys() {
 			a = append(a, kv{"width", strconv.FormatFloat(*k.Width, 'f', -1, 64)})
 		}
 		if k.Function != "" && k.Output == nil && k.DeadKey == "" && !k.Gap && k.LayerID == "" {
-			wr.lost("cldr.windowsOnlyDropped", "/keys/"+model.Escape(id)+"/function", nil, "key %s has only a function, which CLDR cannot express", id)
 			a = append(a, kv{"gap", "true"})
 		}
 		w.tag("key", a, true)

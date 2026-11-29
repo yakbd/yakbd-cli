@@ -525,3 +525,30 @@ func TestMarkerCatchAll(t *testing.T) {
 		}
 	}
 }
+
+// TestFunctionsReported: every key function is one cldr.touchDataDropped entry (kbl D267); a key with only a
+// function is written as a gap.
+func TestFunctionsReported(t *testing.T) {
+	l, r := kbljson.Read([]byte(`{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	 "keys":{"bs":{"function":"backspace"},"nk":{"function":"nextKeyboard","hint":"globe"},"a":{"output":"a"}},
+	 "touch":[{"layers":[{"id":"base","rows":[["bs","nk","a"]]}]}]}`), "t.kbl.json")
+	if r.HasErrors() {
+		t.Fatal(r.Summary())
+	}
+	data, wr := Write(l)
+	n := 0
+	for _, e := range wr.Entries {
+		if e.Code == "cldr.touchDataDropped" && strings.HasPrefix(e.Where.Path, "/keys/") {
+			n++
+		}
+		if e.Code == "cldr.windowsOnlyDropped" && strings.Contains(e.Where.Path, "/keys/") {
+			t.Errorf("windowsOnlyDropped for a key: %s", e.String())
+		}
+	}
+	if n != 2 {
+		t.Errorf("%d key entries: %s", n, wr.Summary())
+	}
+	if !strings.Contains(string(data), `<key id="bs" gap="true"`) {
+		t.Errorf("bs not a gap:\n%s", data)
+	}
+}
