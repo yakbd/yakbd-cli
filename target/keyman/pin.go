@@ -56,7 +56,7 @@ func Pin(l *model.Layout, opt Options) (*model.Layout, *loss.Report) {
 	t.Keyman = k
 	out.Targets = &t
 	if route == "ldml" && l.Hardware != nil && l.Hardware.FormID == "" && len(l.Forms) != 1 {
-		if cldr.InlineImpliedForm(&out, p.Form) {
+		if _, own := l.Forms[p.Form]; own || cldr.InlineImpliedForm(&out, p.Form) {
 			h := *l.Hardware
 			h.FormID = p.Form
 			out.Hardware = &h
