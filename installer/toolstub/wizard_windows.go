@@ -19,9 +19,13 @@ import (
 // and hiding controls. It draws toolsetup.Wizard and turns clicks into its Toggle; every rule is there. Keyboard
 // navigation by IsDialogMessage (Tab between controls, Space ticks a box, Enter is the main button, Esc cancels);
 // visual styles by the manifest's dependency on Common Controls 6 (installer/exeres); per-monitor DPI by the
-// manifest's PerMonitorV2, the layout scaled by GetDpiForWindow and laid out again on WM_DPICHANGED.
+// manifest's PerMonitorV2, the layout scaled by GetDpiForWindow and laid out again on WM_DPICHANGED. The look follows
+// Windows 11 dialogs: a white page (COLOR_WINDOW) above a command band (COLOR_BTNFACE) with a separator line, the
+// Windows 11 type ramp (body 14/20 px, title 20/28 px semibold) in Segoe UI Variable when Windows has it, else the
+// system's message font face, and spacing on an 8 DIP grid. System colours only, so high contrast themes apply.
 //
-// Microsoft Learn: Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow. The other functions'
+// Microsoft Learn: Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow, Typography in Windows
+// (type ramp, Segoe UI Variable), WM_CTLCOLORSTATIC, GetTextFaceW, NONCLIENTMETRICSW. The other functions'
 // signatures, the constants' values and the field order of WNDCLASSEXW, MSG and INITCOMMONCONTROLSEX: Microsoft's
 // windows crate 0.61.3
 // (NOTICE). user32, gdi32 and comctl32 are loaded by name: winhost's init limits the search to System32, and the name
@@ -88,6 +92,17 @@ var (
 	pLoadImageW               = user32w.NewProc("LoadImageW")
 	pGetSystemMetrics         = user32w.NewProc("GetSystemMetrics")
 	pRtlMoveMemory            = kernel32w.NewProc("RtlMoveMemory")
+	pGetSysColor              = user32w.NewProc("GetSysColor")
+	pGetSysColorBrush         = user32w.NewProc("GetSysColorBrush")
+	pFillRect                 = user32w.NewProc("FillRect")
+	pGetClientRect            = user32w.NewProc("GetClientRect")
+	pInvalidateRect           = user32w.NewProc("InvalidateRect")
+	pSetTextColor             = gdi32w.NewProc("SetTextColor")
+	pSetBkColor               = gdi32w.NewProc("SetBkColor")
+	pGetTextFaceW             = gdi32w.NewProc("GetTextFaceW")
+	pCreateCompatibleDC       = gdi32w.NewProc("CreateCompatibleDC")
+	pDeleteDC                 = gdi32w.NewProc("DeleteDC")
+	pSelectObject             = gdi32w.NewProc("SelectObject")
 )
 
 const (
@@ -121,6 +136,18 @@ const (
 	cwUseDefault     = 0x80000000
 	iccProgressClass = 0x20
 	colorBtnFace     = 15
+	colorWindow      = 5
+	colorWindowText  = 8
+	colorGrayText    = 17
+	color3DLight     = 22
+	wmEraseBkgnd     = 0x0014
+	wmSysColorChange = 0x0015
+	wmCtlColorBtn    = 0x0135
+	wmCtlColorStatic = 0x0138
+	wmPrintClient    = 0x0318
+	spiGetNCMetrics  = 0x0029
+	spiGetHighContr  = 0x0042
+	hcfHighContrast  = 1
 	fwNormal         = 400
 	fwSemiBold       = 600
 	defaultCharset   = 1
@@ -175,7 +202,20 @@ func w16(s string) *uint16 {
 // geometry is one control's place in device-independent pixels (96 DPI), in a client area of clientW x clientH.
 type geometry struct{ x, y, w, h int32 }
 
-const clientW, clientH = 560, 420
+// The page: 24 DIP margins, a command band of bandH at the bottom (32 DIP buttons with 24 DIP around them), 8 DIP
+// between buttons; a text box is as high as its lines (20 DIP per body line, 28 for the title).
+const (
+	clientW, clientH = 600, 440
+	margin           = 24
+	bandH            = 80
+	contentW         = clientW - 2*margin
+	btnW, btnH, gap  = 96, 32, 8
+	btnY             = clientH - bandH + margin
+	topText          = 64  // the first text below the title
+	bodyTop          = 120 // below the title and the two "is installed" lines
+	bodyBottom       = clientH - bandH - margin
+	noteIndent       = 17 // a note starts under its box's label, past the check mark (measured at 100 and 150 %)
+)
 
 // The pages.
 const (
@@ -192,6 +232,7 @@ type control struct {
 	g      geometry
 	pages  []int // shown on these pages (and when its box is visible)
 	bold   bool
+	note   bool // secondary text, in grey
 	hwnd   uintptr
 	boxID  string // the model's box
 	noteOf string // a note of this box
@@ -246,7 +287,7 @@ func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []s
 		return r
 	}
 	wc := wndClassEx{lpfnWndProc: syscall.NewCallback(wndProc), hInstance: inst, hCursor: cursor,
-		hbrBackground: colorBtnFace + 1, lpszClassName: w16(WizardClass),
+		hbrBackground: colorWindow + 1, lpszClassName: w16(WizardClass),
 		hIcon: icon(smCXIcon, smCYIcon), hIconSm: icon(smCXSmIcon, smCYSmIcon)}
 	wc.cbSize = uint32(unsafe.Sizeof(wc))
 	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
@@ -294,25 +335,25 @@ func (u *wizardUI) build(inst uintptr) {
 	all := []int{pageChoose, pageReady, pageProgress, pageFinish}
 	choose := []int{pageChoose}
 	u.ctrls = []*control{
-		{id: idTitle, class: "STATIC", style: st, g: geometry{24, 16, 512, 30}, pages: all, bold: true},
-		{id: idInstalled, class: "STATIC", style: st, g: geometry{24, 52, 512, 40}, pages: []int{pageChoose, pageReady}},
+		{id: idTitle, class: "STATIC", style: st, g: geometry{margin, margin, contentW, 28}, pages: all, bold: true},
+		{id: idInstalled, class: "STATIC", style: st, g: geometry{margin, topText, contentW, 40}, pages: []int{pageChoose, pageReady}},
 	}
 	// The boxes in the model's order (creation order is Tab order), each with its note; reflow sets their y.
 	for _, r := range toolsetup.Rows {
-		x := int32(24 + 20*r.Indent)
-		u.ctrls = append(u.ctrls, &control{id: idOfBox[r.Box], class: "BUTTON", style: cb, g: geometry{x, 0, 536 - x, 22}, pages: choose, boxID: r.Box})
+		x := int32(margin + 20*r.Indent)
+		u.ctrls = append(u.ctrls, &control{id: idOfBox[r.Box], class: "BUTTON", style: cb, g: geometry{x, 0, clientW - margin - x, 24}, pages: choose, boxID: r.Box})
 		if n, ok := noteOfBox[r.Box]; ok {
-			u.ctrls = append(u.ctrls, &control{id: n, class: "STATIC", style: st, g: geometry{x + 20, 0, 516 - x, 18}, pages: choose, noteOf: r.Box})
+			u.ctrls = append(u.ctrls, &control{id: n, class: "STATIC", style: st, g: geometry{x + noteIndent, 0, clientW - margin - noteIndent - x, 20}, pages: choose, noteOf: r.Box, note: true})
 		}
 	}
 	u.ctrls = append(u.ctrls, []*control{
-		{id: idSummary, class: "STATIC", style: st, g: geometry{24, 104, 512, 240}, pages: []int{pageReady}},
-		{id: idProgressText, class: "STATIC", style: st, g: geometry{24, 104, 512, 40}, pages: []int{pageProgress}},
-		{id: idProgress, class: "msctls_progress32", style: pbsMarquee, g: geometry{24, 152, 512, 18}, pages: []int{pageProgress}},
-		{id: idFinish, class: "STATIC", style: st, g: geometry{24, 104, 512, 250}, pages: []int{pageFinish}},
-		{id: idBack, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{256, 374, 92, 28}, pages: []int{pageChoose, pageReady}},
-		{id: idMain, class: "BUTTON", style: wsTabStop | bsDefPushButton, g: geometry{356, 374, 92, 28}, pages: all},
-		{id: idCancel, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{456, 374, 80, 28}, pages: []int{pageChoose, pageReady, pageProgress}},
+		{id: idSummary, class: "STATIC", style: st, g: geometry{margin, bodyTop, contentW, bodyBottom - bodyTop}, pages: []int{pageReady}},
+		{id: idProgressText, class: "STATIC", style: st, g: geometry{margin, topText, contentW, 20}, pages: []int{pageProgress}},
+		{id: idProgress, class: "msctls_progress32", style: pbsMarquee, g: geometry{margin, topText + 32, contentW, 8}, pages: []int{pageProgress}},
+		{id: idFinish, class: "STATIC", style: st, g: geometry{margin, topText, contentW, bodyBottom - topText}, pages: []int{pageFinish}},
+		{id: idBack, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{clientW - margin - 3*btnW - 2*gap, btnY, btnW, btnH}, pages: []int{pageChoose, pageReady}},
+		{id: idMain, class: "BUTTON", style: wsTabStop | bsDefPushButton, g: geometry{clientW - margin - 2*btnW - gap, btnY, btnW, btnH}, pages: all},
+		{id: idCancel, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{clientW - margin - btnW, btnY, btnW, btnH}, pages: []int{pageChoose, pageReady, pageProgress}},
 	}...)
 	for _, c := range u.ctrls {
 		c.hwnd, _, _ = pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(w16(c.class))), uintptr(unsafe.Pointer(w16(""))),
@@ -323,10 +364,45 @@ func (u *wizardUI) build(inst uintptr) {
 
 func scale(v int32, dpi uint32) int32 { return int32((int64(v)*int64(dpi) + 48) / 96) }
 
-// layout places the window and the controls for the window's DPI and sets the fonts (Segoe UI 9 pt, the title
-// semibold 12 pt; DEFAULT_QUALITY, so the text is smoothed as the user set it, as in the system's own dialogs: a fixed
-// CLEARTYPE_QUALITY drew colour fringes even with font smoothing off or set to greyscale). first centres the window on
-// the work area.
+// faces picks the body and title faces once: Segoe UI Variable's Text and Display optical sizes (Windows 11), else the
+// face of the system's message font (Segoe UI on Windows 10 and 7), else "Segoe UI". GDI substitutes a missing face
+// silently, so a face counts only when a font made with it reports that face back (GetTextFaceW).
+func faces() (body, title string) {
+	fallback := "Segoe UI"
+	var ncm [504]byte // NONCLIENTMETRICSW; lfMessageFont's face name at offset 408+28
+	*(*uint32)(unsafe.Pointer(&ncm[0])) = uint32(len(ncm))
+	if r, _, _ := pSystemParametersInfoW.Call(spiGetNCMetrics, uintptr(len(ncm)), uintptr(unsafe.Pointer(&ncm[0])), 0); r != 0 {
+		if f := syscall.UTF16ToString(unsafe.Slice((*uint16)(unsafe.Pointer(&ncm[408+28])), 32)); f != "" {
+			fallback = f
+		}
+	}
+	dc, _, _ := pCreateCompatibleDC.Call(0)
+	defer pDeleteDC.Call(dc)
+	has := func(face string) bool {
+		f, _, _ := pCreateFontW.Call(^uintptr(13), 0, 0, 0, fwNormal, 0, 0, 0, defaultCharset, 0, 0, defaultQuality, 0, uintptr(unsafe.Pointer(w16(face))))
+		if f == 0 {
+			return false
+		}
+		old, _, _ := pSelectObject.Call(dc, f)
+		var got [32]uint16
+		pGetTextFaceW.Call(dc, uintptr(len(got)), uintptr(unsafe.Pointer(&got[0])))
+		pSelectObject.Call(dc, old)
+		pDeleteObject.Call(f)
+		return strings.EqualFold(syscall.UTF16ToString(got[:]), face)
+	}
+	body, title = fallback, fallback
+	if has("Segoe UI Variable Text") && has("Segoe UI Variable Display") {
+		body, title = "Segoe UI Variable Text", "Segoe UI Variable Display"
+	}
+	return body, title
+}
+
+var bodyFace, titleFace string
+
+// layout places the window and the controls for the window's DPI and sets the fonts (the Windows 11 type ramp: body
+// 14 px, the title 20 px semibold; DEFAULT_QUALITY, so the text is smoothed as the user set it, as in the system's own
+// dialogs: a fixed CLEARTYPE_QUALITY drew colour fringes even with font smoothing off or set to greyscale). first
+// centres the window on the work area.
 func (u *wizardUI) layout(first bool) {
 	dpi := uintptr(96) // GetDpiForWindow is Windows 10 1607 and later; before it, 96
 	if pGetDpiForWindow.Find() == nil {
@@ -339,12 +415,15 @@ func (u *wizardUI) layout(first bool) {
 		pDeleteObject.Call(u.font)
 		pDeleteObject.Call(u.bold)
 	}
-	font := func(pt int32, weight uintptr) uintptr {
-		h := -int32((int64(pt)*int64(u.dpi) + 36) / 72)
-		f, _, _ := pCreateFontW.Call(uintptr(h), 0, 0, 0, weight, 0, 0, 0, defaultCharset, 0, 0, defaultQuality, 0, uintptr(unsafe.Pointer(w16("Segoe UI"))))
+	if bodyFace == "" {
+		bodyFace, titleFace = faces()
+	}
+	font := func(px int32, weight uintptr, face string) uintptr {
+		h := -scale(px, u.dpi) // negative: the character height, without internal leading
+		f, _, _ := pCreateFontW.Call(uintptr(h), 0, 0, 0, weight, 0, 0, 0, defaultCharset, 0, 0, defaultQuality, 0, uintptr(unsafe.Pointer(w16(face))))
 		return f
 	}
-	u.font, u.bold = font(9, fwNormal), font(12, fwSemiBold)
+	u.font, u.bold = font(14, fwNormal, bodyFace), font(20, fwSemiBold, titleFace)
 	if first {
 		r := rect{0, 0, scale(clientW, u.dpi), scale(clientH, u.dpi)}
 		if pAdjustWindowRectExForDpi.Find() == nil {
@@ -359,8 +438,7 @@ func (u *wizardUI) layout(first bool) {
 		pSetWindowPos.Call(u.hwnd, 0, uintptr(x), uintptr(y), uintptr(ww), uintptr(wh), swpNoZOrder|swpNoActivate)
 	}
 	for _, c := range u.ctrls {
-		g := c.g
-		pSetWindowPos.Call(c.hwnd, 0, uintptr(scale(g.x, u.dpi)), uintptr(scale(g.y, u.dpi)), uintptr(scale(g.w, u.dpi)), uintptr(scale(g.h, u.dpi)), swpNoZOrder|swpNoActivate)
+		u.place(c)
 		f := u.font
 		if c.bold {
 			f = u.bold
@@ -370,9 +448,9 @@ func (u *wizardUI) layout(first bool) {
 }
 
 // reflow stacks the choose page's rows from the top: a hidden box or an empty note takes no space, a note sits under
-// its box (26 DIP below its top), and the next row 10 DIP below the note.
+// its box (24 DIP below its top), the next row 12 DIP below the note or 32 DIP below a box without one.
 func (u *wizardUI) reflow() {
-	y := int32(100)
+	y, afterBox := int32(bodyTop), false
 	for _, c := range u.ctrls {
 		if c.boxID == "" && c.noteOf == "" {
 			continue
@@ -380,14 +458,24 @@ func (u *wizardUI) reflow() {
 		if !c.shown {
 			continue
 		}
+		if c.boxID != "" && afterBox {
+			y += 8 // the box above has no note
+		}
 		c.g.y = y
 		if c.noteOf != "" {
-			y += c.g.h + 10
+			y += c.g.h + 12
 		} else {
-			y += 26
+			y += c.g.h
 		}
-		pSetWindowPos.Call(c.hwnd, 0, uintptr(scale(c.g.x, u.dpi)), uintptr(scale(c.g.y, u.dpi)), uintptr(scale(c.g.w, u.dpi)), uintptr(scale(c.g.h, u.dpi)), swpNoZOrder|swpNoActivate)
+		afterBox = c.boxID != ""
+		u.place(c)
 	}
+}
+
+// place moves a control to its geometry at the window's DPI.
+func (u *wizardUI) place(c *control) {
+	g := c.g
+	pSetWindowPos.Call(c.hwnd, 0, uintptr(scale(g.x, u.dpi)), uintptr(scale(g.y, u.dpi)), uintptr(scale(g.w, u.dpi)), uintptr(scale(g.h, u.dpi)), swpNoZOrder|swpNoActivate)
 }
 
 func setText(hwnd uintptr, s string) { pSetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(w16(s)))) }
@@ -432,9 +520,20 @@ func (u *wizardUI) show() {
 		pShowWindow.Call(c.hwnd, map[bool]uintptr{true: swShow, false: swHide}[visible])
 	}
 	u.reflow()
-	main := map[int]string{pageChoose: "&Next >", pageReady: "&" + u.verb, pageProgress: u.verb, pageFinish: "&Close"}[u.page]
+	main := map[int]string{pageChoose: "&Next", pageReady: "&" + u.verb, pageProgress: u.verb, pageFinish: "&Close"}[u.page]
 	setText(u.item(idMain), main)
-	setText(u.item(idBack), "< &Back")
+	// Close stands alone on the finish page, in Cancel's place at the right.
+	mx := int32(clientW - margin - 2*btnW - gap)
+	if u.page == pageFinish {
+		mx = clientW - margin - btnW
+	}
+	for _, c := range u.ctrls {
+		if c.id == idMain && c.g.x != mx {
+			c.g.x = mx
+			u.place(c)
+		}
+	}
+	setText(u.item(idBack), "&Back")
 	setText(u.item(idCancel), "Cancel")
 	pEnableWindow.Call(u.item(idBack), boolArg(u.page == pageReady))
 	ok := true
@@ -444,7 +543,7 @@ func (u *wizardUI) show() {
 	if u.page == pageReady {
 		_, err := u.w.Plan()
 		ok = err == nil
-		setText(u.item(idSummary), strings.Join(u.w.Summary(), "\r\n\r\n"))
+		setText(u.item(idSummary), strings.Join(u.w.Summary(), "\r\n"))
 	}
 	pEnableWindow.Call(u.item(idMain), boolArg(ok && u.page != pageProgress))
 	pEnableWindow.Call(u.item(idCancel), boolArg(u.page != pageProgress))
@@ -477,6 +576,23 @@ var noteOfBox = map[string]int{toolsetup.BoxEditor: idEditorNote, toolsetup.BoxC
 func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 	u := ui
 	switch m {
+	case wmEraseBkgnd, wmPrintClient: // PRINTCLIENT: themed controls draw their parent's background through it
+		paintBackground(hwnd, wp)
+		return 1
+	case wmCtlColorStatic: // texts and check boxes, all on the white page
+		if u != nil && u.isNote(lp) && !highContrast() {
+			pSetTextColor.Call(wp, sysColor(colorGrayText))
+		} else {
+			pSetTextColor.Call(wp, sysColor(colorWindowText))
+		}
+		pSetBkColor.Call(wp, sysColor(colorWindow))
+		r, _, _ := pGetSysColorBrush.Call(colorWindow)
+		return r
+	case wmCtlColorBtn: // the push buttons, on the band
+		r, _, _ := pGetSysColorBrush.Call(colorBtnFace)
+		return r
+	case wmSysColorChange:
+		pInvalidateRect.Call(hwnd, 0, 1)
 	case dmGetDefID:
 		return dcHasDefID<<16 | idMain // Enter presses the main button (IsDialogMessage asks the window for it)
 	case wmCommand:
@@ -512,6 +628,8 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 		text := strings.Join(r.notes, "\r\n\r\n")
 		if r.code == cmdline.UserExit {
 			text = "Nothing was changed: Windows did not give the installer administrator rights."
+		} else if text == "" && cmdline.Succeeded(r.code) {
+			text = "You can close this window."
 		}
 		setText(u.item(idFinish), strings.TrimSpace(text))
 		u.show()
@@ -523,6 +641,7 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 		pSetWindowPos.Call(hwnd, 0, uintptr(r.left), uintptr(r.top), uintptr(r.right-r.left), uintptr(r.bottom-r.top), swpNoZOrder|swpNoActivate)
 		if u.hwnd != 0 {
 			u.layout(false)
+			pInvalidateRect.Call(hwnd, 0, 1)
 		}
 		return 0
 	case wmClose:
@@ -537,6 +656,50 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 	}
 	r, _, _ := pDefWindowProcW.Call(hwnd, m, wp, lp)
 	return r
+}
+
+// paintBackground draws the white page, the command band at the bottom and the line between them.
+func paintBackground(hwnd, dc uintptr) {
+	var r rect
+	pGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&r)))
+	dpi := uint32(96)
+	if ui != nil && ui.dpi != 0 {
+		dpi = ui.dpi
+	}
+	fill := func(r rect, color uintptr) {
+		b, _, _ := pGetSysColorBrush.Call(color)
+		pFillRect.Call(dc, uintptr(unsafe.Pointer(&r)), b)
+	}
+	top := r.bottom - scale(bandH, dpi)
+	line := max(1, scale(1, dpi))
+	fill(rect{r.left, r.top, r.right, top}, colorWindow)
+	fill(rect{r.left, top, r.right, top + line}, color3DLight)
+	fill(rect{r.left, top + line, r.right, r.bottom}, colorBtnFace)
+}
+
+func sysColor(i uintptr) uintptr {
+	c, _, _ := pGetSysColor.Call(i)
+	return c
+}
+
+// highContrast: a high contrast theme is on (then every text keeps the theme's text colour).
+func highContrast() bool {
+	var hc struct {
+		cbSize, dwFlags uint32
+		scheme          uintptr
+	}
+	hc.cbSize = uint32(unsafe.Sizeof(hc))
+	r, _, _ := pSystemParametersInfoW.Call(spiGetHighContr, uintptr(hc.cbSize), uintptr(unsafe.Pointer(&hc)), 0)
+	return r != 0 && hc.dwFlags&hcfHighContrast != 0
+}
+
+func (u *wizardUI) isNote(hwnd uintptr) bool {
+	for _, c := range u.ctrls {
+		if c.hwnd == hwnd {
+			return c.note
+		}
+	}
+	return false
 }
 
 func finishTitle(verb string, code int) string {

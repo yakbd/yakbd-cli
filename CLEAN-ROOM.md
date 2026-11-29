@@ -347,6 +347,28 @@ the shortcut facts above, and the earlier installer's own record and the three p
   LoadImage loads an icon of a given size from an EXE; the icon itself is the project's own drawing (yakbd-gui,
   MIT-0). LoadImageW, GetSystemMetrics and their constants: the `windows` crate.
 
+### The wizard's look (2026-11-29)
+
+Public sources read 2026-11-29, facts only:
+- Microsoft Learn: Typography in Windows
+  (https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography: Segoe UI Variable is the
+  Windows 11 system font; the type ramp, body 14/20 px "Text", subtitle 20/28 px "Display semibold"; regular for
+  text, semibold for titles); WM_CTLCOLORSTATIC (https://learn.microsoft.com/en-us/windows/win32/controls/wm-ctlcolorstatic:
+  the parent sets the text and background colours on the DC and returns the background brush; a system brush from
+  GetSysColorBrush needs no freeing); GetTextFaceW (https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gettextfacew:
+  the face name of the font selected into a DC); DrawThemeParentBackground
+  (https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-drawthemeparentbackground: themed controls
+  draw the parent's background under them).
+- Signatures, constants (WM_ERASEBKGND, WM_PRINTCLIENT, WM_CTLCOLORBTN, WM_CTLCOLORSTATIC, WM_SYSCOLORCHANGE, the
+  COLOR_* indexes, SPI_GETNONCLIENTMETRICS, SPI_GETHIGHCONTRAST, HCF_HIGHCONTRASTON) and the field order of
+  NONCLIENTMETRICSW, LOGFONTW and HIGHCONTRASTW: Microsoft's `windows-sys` crate 0.61.2 (NOTICE).
+- Measured on a Windows 11 25H2 guest (our own test program): GDI lists Segoe UI Variable as the families "Segoe UI
+  Variable Text", "Display" and "Small" (regular and bold) plus separate light, semilight and semibold families; a font
+  asked for as "Segoe UI Variable Display" at weight 600 draws the semibold; a missing face is substituted (Arial for
+  "Segoe UI Variable") and GetTextFaceW then names the substitute; the message font is Segoe UI, 9 pt; check boxes take
+  their background from WM_CTLCOLORSTATIC and push buttons draw the parent's background (the wizard's page and band
+  show through without seams); the wizard keeps its light look in dark app mode.
+
 ## macOS
 
 ### The macOS layout check (2026-11-28)

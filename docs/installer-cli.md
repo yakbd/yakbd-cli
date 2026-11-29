@@ -461,9 +461,12 @@ ids: CLEAN-ROOM.md.
 ### 12.5 The wizard
 
 One window (class `YakbdSetupWizard`, title "YAKBD Setup", the installer's icon) with standard controls, Common Controls 6 visual styles
-(the manifest's dependency), per-monitor DPI (PerMonitorV2; laid out again on WM_DPICHANGED), Segoe UI smoothed as the
-user set font smoothing (default quality, as the system's dialogs), keyboard
-navigation by IsDialogMessage (Tab, Space ticks, Enter is the main button, Esc cancels). Pages: **choose**
+(the manifest's dependency), per-monitor DPI (PerMonitorV2; laid out again on WM_DPICHANGED), keyboard
+navigation by IsDialogMessage (Tab, Space ticks, Enter is the main button, Esc cancels). The look follows Windows 11
+dialogs: a white page above a command band with a separator line (system colours, so high contrast themes apply), the
+Windows 11 type ramp (body 14 px, title 20 px semibold, notes in grey) in Segoe UI Variable when Windows has it and
+otherwise the face of the system's message font (Segoe UI), smoothed as the user set font smoothing (default quality,
+as the system's dialogs), 24 DIP margins and an 8 DIP grid. It stays light in dark app mode (measured on Windows 11). Pages: **choose**
 (what is installed, the boxes, stacked from the top: a hidden box or note takes no space; Next), **ready** (what will happen, line by line; Back, Install/Change/Remove),
 **progress** (Windows may ask for permission), **finish** (the result and notes; Close). Cancel exits with 1602,
 nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window only draws it.
