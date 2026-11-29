@@ -46,8 +46,8 @@ fails, the report has `keyman.compilerRejected` with `kmc`'s messages and nothin
 version than `targets.keyman.kmcVersion` (default 18.0.255) builds with the warning `keyman.kmcVersionUntested`.
 
 `pin -target keyman` writes the values of those rules into `targets.keyman`, the route included (`route`, below).
-Two rules stay defaults: the form, because `hardware.formId` must name a form the file defines, and an empty
-copyright (`metadata.copyright` empty).
+The form goes into `hardware.formId`, with the form itself added to `forms` (and its keys to `positions`), since a
+file names only forms it defines. One rule stays a default: an empty copyright (`metadata.copyright` empty).
 
 `installer -target keyman` runs the same build with `kmc` and writes only the package, `<packageId>.kmp` (or
 `-o FILE`). It needs `kmc`: without it the command fails, writes nothing and says so; `compile -kmc off` writes the

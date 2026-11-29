@@ -6,6 +6,8 @@ import (
 	"path"
 	"strconv"
 	"strings"
+
+	"github.com/yakbd/yakbd-cli/model"
 )
 
 // appendixA maps scan codes to position names: the table of SPEC Appendix A (W3C UI Events code values).
@@ -106,4 +108,37 @@ func ImpliedFormPositions(id string) ([][]string, bool) {
 		out = append(out, row)
 	}
 	return out, true
+}
+
+// InlineImpliedForm adds an implied form to a layout as SPEC §6.2 asks of a file that names one: the form's rows in
+// forms, and each of its positions not yet defined in positions with its scan code. False for any other id.
+func InlineImpliedForm(l *model.Layout, id string) bool {
+	rows, ok := impliedFormRows(id)
+	if !ok {
+		return false
+	}
+	positions := map[string]*model.Position{}
+	for p, v := range l.Positions {
+		positions[p] = v
+	}
+	f := &model.Form{}
+	for _, r := range rows {
+		var row []string
+		for _, c := range r {
+			p, scan, _ := positionFor(c)
+			if _, ok := positions[p]; !ok {
+				positions[p] = &model.Position{ScanCode: scan}
+			}
+			row = append(row, p)
+		}
+		f.Rows = append(f.Rows, row)
+	}
+	forms := map[string]*model.Form{id: f}
+	for k, v := range l.Forms {
+		if k != id {
+			forms[k] = v
+		}
+	}
+	l.Positions, l.Forms = positions, forms
+	return true
 }

@@ -10,7 +10,8 @@ import (
 	"github.com/yakbd/yakbd-cli/target"
 )
 
-// TestPin: a pinned file, written and read back, builds on the same route with no default left.
+// TestPin: a pinned file, written and read back, builds on the same route with no default left (route ldml: the
+// same CLDR source; the form is pinned as hardware.formId with the implied form inlined).
 func TestPin(t *testing.T) {
 	for _, c := range []struct{ file, route string }{{"minimal-qwerty.kbl.json", "ldml"}, {"touch-qwerty.kbl.json", "kmn"}} {
 		l := read(t, c.file)
@@ -38,8 +39,15 @@ func TestPin(t *testing.T) {
 			t.Fatal(ar.Summary())
 		}
 		for _, e := range ar.Entries {
-			if strings.HasPrefix(e.Code, "keymanDefault.") && e.Code != "keymanDefault.form" {
+			if strings.HasPrefix(e.Code, "keymanDefault.") {
 				t.Errorf("%s: still defaulted after pin: %s", c.file, e.String())
+			}
+		}
+		if c.route == "ldml" {
+			before, _ := Build(l, Options{})
+			after, _ := Build(back, Options{})
+			if before == nil || after == nil || string(before.XML) != string(after.XML) {
+				t.Errorf("%s: the pinned form changes the CLDR source", c.file)
 			}
 		}
 	}
