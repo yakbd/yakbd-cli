@@ -33,14 +33,24 @@ type Wizard struct {
 	hasUserData bool
 }
 
-// Box ids, the order of the wizard's controls.
+// Box ids.
 const (
-	BoxEditor     = "editor"
 	BoxCLI        = "cli"
+	BoxEditor     = "editor"
 	BoxPath       = "path"
 	BoxSettings   = "settings"
 	BoxPathRemove = "pathremove"
 )
+
+// Row is one box of the choose page and its indent, in steps of about a check box's width.
+type Row struct {
+	Box    string
+	Indent int
+}
+
+// Rows is the order of the boxes on the choose page, top to bottom, and so the order of Tab: YAKBD CLI first, YAKBD
+// Editor below it indented one step, a passive sign that the editor needs the CLI, then the PATH and settings boxes.
+var Rows = []Row{{BoxCLI, 0}, {BoxEditor, 1}, {BoxPath, 0}, {BoxSettings, 0}, {BoxPathRemove, 0}}
 
 // NewWizard makes the wizard for a machine: the install (or change) wizard, or the uninstall wizard. hasUserData
 // tells whether the starting user has the editor's settings (HasUserData).

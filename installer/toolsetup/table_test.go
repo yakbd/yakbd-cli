@@ -494,6 +494,47 @@ func TestWizardBoxes(t *testing.T) {
 	}
 }
 
+// TestWizardOrder: the CLI is listed above the editor, which is indented below it, on the choose page (every box once)
+// and in the wizard's text (what is installed, the summary).
+func TestWizardOrder(t *testing.T) {
+	var got []string
+	seen := map[string]bool{}
+	for _, r := range Rows {
+		got = append(got, fmt.Sprintf("%s/%d", r.Box, r.Indent))
+		if seen[r.Box] || (&Wizard{}).box(r.Box) == nil {
+			t.Errorf("row %q: repeated or not a box", r.Box)
+		}
+		seen[r.Box] = true
+	}
+	if want := "cli/0 editor/1 path/0 settings/0 pathremove/0"; strings.Join(got, " ") != want {
+		t.Errorf("rows %s, want %s", strings.Join(got, " "), want)
+	}
+	f := newFake()
+	s := guiSetup(t, f, "0.1.0-preview.3", "0.1.0-preview.3")
+	st, _ := s.Detect()
+	w, _ := NewWizard(s, st, BuildX64, false, false)
+	if sum := w.Summary(); len(sum) < 2 || !strings.HasPrefix(sum[0], "YAKBD CLI ") || !strings.HasPrefix(sum[1], "YAKBD Editor ") {
+		t.Errorf("summary %q: the CLI first, then the editor", sum)
+	}
+	if _, err := s.Apply(st, mustPlan(t, s, st)); err != nil {
+		t.Fatal(err)
+	}
+	st, _ = s.Detect()
+	w, _ = NewWizard(s, st, BuildX64, false, false)
+	if in := w.Installed(); len(in) != 2 || !strings.HasPrefix(in[0], "YAKBD CLI ") || !strings.HasPrefix(in[1], "YAKBD Editor ") {
+		t.Errorf("installed %q: the CLI first, then the editor", in)
+	}
+}
+
+func mustPlan(t *testing.T, s *Setup, st *State) *Plan {
+	t.Helper()
+	p, err := s.Decide(st, BuildX64, Request{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
 // TestPropsAndChildArgs: the installers' properties out of a command line, and back for the elevated copy without
 // REMOVEUSERDATA.
 func TestPropsAndChildArgs(t *testing.T) {

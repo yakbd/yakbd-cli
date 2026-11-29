@@ -296,13 +296,16 @@ func (u *wizardUI) build(inst uintptr) {
 	u.ctrls = []*control{
 		{id: idTitle, class: "STATIC", style: st, g: geometry{24, 16, 512, 30}, pages: all, bold: true},
 		{id: idInstalled, class: "STATIC", style: st, g: geometry{24, 52, 512, 40}, pages: []int{pageChoose, pageReady}},
-		{id: idEditor, class: "BUTTON", style: cb, g: geometry{24, 104, 512, 22}, pages: choose, boxID: toolsetup.BoxEditor},
-		{id: idEditorNote, class: "STATIC", style: st, g: geometry{44, 127, 492, 18}, pages: choose, noteOf: toolsetup.BoxEditor},
-		{id: idCLI, class: "BUTTON", style: cb, g: geometry{24, 152, 512, 22}, pages: choose, boxID: toolsetup.BoxCLI},
-		{id: idCLINote, class: "STATIC", style: st, g: geometry{44, 175, 492, 18}, pages: choose, noteOf: toolsetup.BoxCLI},
-		{id: idPath, class: "BUTTON", style: cb, g: geometry{24, 208, 512, 22}, pages: choose, boxID: toolsetup.BoxPath},
-		{id: idSettings, class: "BUTTON", style: cb, g: geometry{24, 208, 512, 22}, pages: choose, boxID: toolsetup.BoxSettings},
-		{id: idPathRemove, class: "BUTTON", style: cb, g: geometry{24, 236, 512, 22}, pages: choose, boxID: toolsetup.BoxPathRemove},
+	}
+	// The boxes in the model's order (creation order is Tab order), each with its note; reflow sets their y.
+	for _, r := range toolsetup.Rows {
+		x := int32(24 + 20*r.Indent)
+		u.ctrls = append(u.ctrls, &control{id: idOfBox[r.Box], class: "BUTTON", style: cb, g: geometry{x, 0, 536 - x, 22}, pages: choose, boxID: r.Box})
+		if n, ok := noteOfBox[r.Box]; ok {
+			u.ctrls = append(u.ctrls, &control{id: n, class: "STATIC", style: st, g: geometry{x + 20, 0, 516 - x, 18}, pages: choose, noteOf: r.Box})
+		}
+	}
+	u.ctrls = append(u.ctrls, []*control{
 		{id: idSummary, class: "STATIC", style: st, g: geometry{24, 104, 512, 240}, pages: []int{pageReady}},
 		{id: idProgressText, class: "STATIC", style: st, g: geometry{24, 104, 512, 40}, pages: []int{pageProgress}},
 		{id: idProgress, class: "msctls_progress32", style: pbsMarquee, g: geometry{24, 152, 512, 18}, pages: []int{pageProgress}},
@@ -310,7 +313,7 @@ func (u *wizardUI) build(inst uintptr) {
 		{id: idBack, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{256, 374, 92, 28}, pages: []int{pageChoose, pageReady}},
 		{id: idMain, class: "BUTTON", style: wsTabStop | bsDefPushButton, g: geometry{356, 374, 92, 28}, pages: all},
 		{id: idCancel, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{456, 374, 80, 28}, pages: []int{pageChoose, pageReady, pageProgress}},
-	}
+	}...)
 	for _, c := range u.ctrls {
 		c.hwnd, _, _ = pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(w16(c.class))), uintptr(unsafe.Pointer(w16(""))),
 			wsChild|c.style, 0, 0, 10, 10, u.hwnd, uintptr(c.id), inst, 0)
@@ -457,6 +460,17 @@ func boolArg(b bool) uintptr {
 
 var boxOfID = map[int]string{idEditor: toolsetup.BoxEditor, idCLI: toolsetup.BoxCLI, idPath: toolsetup.BoxPath,
 	idSettings: toolsetup.BoxSettings, idPathRemove: toolsetup.BoxPathRemove}
+
+var idOfBox = func() map[string]int {
+	m := map[string]int{}
+	for id, b := range boxOfID {
+		m[b] = id
+	}
+	return m
+}()
+
+// noteOfBox: the boxes with a note under them, and the note's control id.
+var noteOfBox = map[string]int{toolsetup.BoxEditor: idEditorNote, toolsetup.BoxCLI: idCLINote}
 
 func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 	u := ui

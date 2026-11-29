@@ -467,9 +467,12 @@ navigation by IsDialogMessage (Tab, Space ticks, Enter is the main button, Esc c
 **progress** (Windows may ask for permission), **finish** (the result and notes; Close). Cancel exits with 1602,
 nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window only draws it.
 
-- **Install / change** (no `/x`): "YAKBD Editor" (shown by the editor installer, or when the editor is installed;
-  ticked by default; greyed and unticked on 32-bit Windows with "The editor needs 64-bit Windows."), "YAKBD CLI"
-  (ticked; locked on while the editor is ticked), "Add YAKBD CLI to PATH" (ticked as §12.3 decides). The title is
+- **Order** (`toolsetup.Rows`, also the Tab order): "YAKBD CLI" first, "YAKBD Editor" below it indented one step (20 DIP), a
+  passive sign that the editor needs the CLI, each with its note under it; then the PATH and settings boxes. The
+  ready page and the "is installed" lines name the CLI before the editor too.
+- **Install / change** (no `/x`): "YAKBD CLI" (ticked; locked on while the editor is ticked), "YAKBD Editor" (shown
+  by the editor installer, or when the editor is installed; ticked by default; greyed and unticked on 32-bit Windows
+  with "The editor needs 64-bit Windows."), "Add YAKBD CLI to PATH" (ticked as §12.3 decides). The title is
   "Change YAKBD" when YAKBD is installed.
 - **Uninstall** (`/x`, the entry's Uninstall): "YAKBD CLI" and "YAKBD Editor" ticked; the editor box is locked on
   while the CLI box is ticked ("Removed with YAKBD CLI, which it needs."); unticking the CLI removes the editor only.
