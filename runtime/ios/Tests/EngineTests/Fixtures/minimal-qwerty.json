@@ -1,0 +1,1069 @@
+{
+ "touchRuntime": 1,
+ "target": "ios",
+ "layout": {
+  "id": "en-t-k0-kblmin",
+  "name": "Minimal QWERTY (example)",
+  "language": "en",
+  "version": "0.1.0"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "continue": "Continue",
+   "default": "⏎",
+   "done": "Done",
+   "emergencyCall": "Emergency",
+   "go": "Go",
+   "google": "Google",
+   "join": "Join",
+   "next": "Next",
+   "route": "Route",
+   "search": "Search",
+   "send": "Send",
+   "yahoo": "Yahoo"
+  },
+  "popupColumns": 8
+ },
+ "keys": {
+  "@enter": {
+   "function": "enter",
+   "input": {
+    "action": "enter"
+   }
+  },
+  "@hw.backspace": {
+   "function": "backspace",
+   "input": {
+    "action": "backspace"
+   }
+  },
+  "@hw.base.Digit0": {
+   "label": "0",
+   "input": {
+    "text": "0"
+   }
+  },
+  "@hw.base.Digit1": {
+   "label": "1",
+   "input": {
+    "text": "1"
+   }
+  },
+  "@hw.base.Digit2": {
+   "label": "2",
+   "input": {
+    "text": "2"
+   }
+  },
+  "@hw.base.Digit3": {
+   "label": "3",
+   "input": {
+    "text": "3"
+   }
+  },
+  "@hw.base.Digit4": {
+   "label": "4",
+   "input": {
+    "text": "4"
+   }
+  },
+  "@hw.base.Digit5": {
+   "label": "5",
+   "input": {
+    "text": "5"
+   }
+  },
+  "@hw.base.Digit6": {
+   "label": "6",
+   "input": {
+    "text": "6"
+   }
+  },
+  "@hw.base.Digit7": {
+   "label": "7",
+   "input": {
+    "text": "7"
+   }
+  },
+  "@hw.base.Digit8": {
+   "label": "8",
+   "input": {
+    "text": "8"
+   }
+  },
+  "@hw.base.Digit9": {
+   "label": "9",
+   "input": {
+    "text": "9"
+   }
+  },
+  "@hw.base.KeyA": {
+   "label": "a",
+   "input": {
+    "text": "a"
+   }
+  },
+  "@hw.base.KeyB": {
+   "label": "b",
+   "input": {
+    "text": "b"
+   }
+  },
+  "@hw.base.KeyC": {
+   "label": "c",
+   "input": {
+    "text": "c"
+   }
+  },
+  "@hw.base.KeyD": {
+   "label": "d",
+   "input": {
+    "text": "d"
+   }
+  },
+  "@hw.base.KeyE": {
+   "label": "e",
+   "input": {
+    "text": "e"
+   }
+  },
+  "@hw.base.KeyF": {
+   "label": "f",
+   "input": {
+    "text": "f"
+   }
+  },
+  "@hw.base.KeyG": {
+   "label": "g",
+   "input": {
+    "text": "g"
+   }
+  },
+  "@hw.base.KeyH": {
+   "label": "h",
+   "input": {
+    "text": "h"
+   }
+  },
+  "@hw.base.KeyI": {
+   "label": "i",
+   "input": {
+    "text": "i"
+   }
+  },
+  "@hw.base.KeyJ": {
+   "label": "j",
+   "input": {
+    "text": "j"
+   }
+  },
+  "@hw.base.KeyK": {
+   "label": "k",
+   "input": {
+    "text": "k"
+   }
+  },
+  "@hw.base.KeyL": {
+   "label": "l",
+   "input": {
+    "text": "l"
+   }
+  },
+  "@hw.base.KeyM": {
+   "label": "m",
+   "input": {
+    "text": "m"
+   }
+  },
+  "@hw.base.KeyN": {
+   "label": "n",
+   "input": {
+    "text": "n"
+   }
+  },
+  "@hw.base.KeyO": {
+   "label": "o",
+   "input": {
+    "text": "o"
+   }
+  },
+  "@hw.base.KeyP": {
+   "label": "p",
+   "input": {
+    "text": "p"
+   }
+  },
+  "@hw.base.KeyQ": {
+   "label": "q",
+   "input": {
+    "text": "q"
+   }
+  },
+  "@hw.base.KeyR": {
+   "label": "r",
+   "input": {
+    "text": "r"
+   }
+  },
+  "@hw.base.KeyS": {
+   "label": "s",
+   "input": {
+    "text": "s"
+   }
+  },
+  "@hw.base.KeyT": {
+   "label": "t",
+   "input": {
+    "text": "t"
+   }
+  },
+  "@hw.base.KeyU": {
+   "label": "u",
+   "input": {
+    "text": "u"
+   }
+  },
+  "@hw.base.KeyV": {
+   "label": "v",
+   "input": {
+    "text": "v"
+   }
+  },
+  "@hw.base.KeyW": {
+   "label": "w",
+   "input": {
+    "text": "w"
+   }
+  },
+  "@hw.base.KeyX": {
+   "label": "x",
+   "input": {
+    "text": "x"
+   }
+  },
+  "@hw.base.KeyY": {
+   "label": "y",
+   "input": {
+    "text": "y"
+   }
+  },
+  "@hw.base.KeyZ": {
+   "label": "z",
+   "input": {
+    "text": "z"
+   }
+  },
+  "@hw.shift": {
+   "function": "shift",
+   "layer": "shift"
+  },
+  "@hw.shift.Digit0": {
+   "label": ")",
+   "input": {
+    "text": ")"
+   }
+  },
+  "@hw.shift.Digit1": {
+   "label": "!",
+   "input": {
+    "text": "!"
+   }
+  },
+  "@hw.shift.Digit2": {
+   "label": "@",
+   "input": {
+    "text": "@"
+   }
+  },
+  "@hw.shift.Digit3": {
+   "label": "#",
+   "input": {
+    "text": "#"
+   }
+  },
+  "@hw.shift.Digit4": {
+   "label": "$",
+   "input": {
+    "text": "$"
+   }
+  },
+  "@hw.shift.Digit5": {
+   "label": "%",
+   "input": {
+    "text": "%"
+   }
+  },
+  "@hw.shift.Digit6": {
+   "label": "^",
+   "input": {
+    "text": "^"
+   }
+  },
+  "@hw.shift.Digit7": {
+   "label": "&",
+   "input": {
+    "text": "\u0026"
+   }
+  },
+  "@hw.shift.Digit8": {
+   "label": "*",
+   "input": {
+    "text": "*"
+   }
+  },
+  "@hw.shift.Digit9": {
+   "label": "(",
+   "input": {
+    "text": "("
+   }
+  },
+  "@hw.shift.KeyA": {
+   "label": "A",
+   "input": {
+    "text": "A"
+   }
+  },
+  "@hw.shift.KeyB": {
+   "label": "B",
+   "input": {
+    "text": "B"
+   }
+  },
+  "@hw.shift.KeyC": {
+   "label": "C",
+   "input": {
+    "text": "C"
+   }
+  },
+  "@hw.shift.KeyD": {
+   "label": "D",
+   "input": {
+    "text": "D"
+   }
+  },
+  "@hw.shift.KeyE": {
+   "label": "E",
+   "input": {
+    "text": "E"
+   }
+  },
+  "@hw.shift.KeyF": {
+   "label": "F",
+   "input": {
+    "text": "F"
+   }
+  },
+  "@hw.shift.KeyG": {
+   "label": "G",
+   "input": {
+    "text": "G"
+   }
+  },
+  "@hw.shift.KeyH": {
+   "label": "H",
+   "input": {
+    "text": "H"
+   }
+  },
+  "@hw.shift.KeyI": {
+   "label": "I",
+   "input": {
+    "text": "I"
+   }
+  },
+  "@hw.shift.KeyJ": {
+   "label": "J",
+   "input": {
+    "text": "J"
+   }
+  },
+  "@hw.shift.KeyK": {
+   "label": "K",
+   "input": {
+    "text": "K"
+   }
+  },
+  "@hw.shift.KeyL": {
+   "label": "L",
+   "input": {
+    "text": "L"
+   }
+  },
+  "@hw.shift.KeyM": {
+   "label": "M",
+   "input": {
+    "text": "M"
+   }
+  },
+  "@hw.shift.KeyN": {
+   "label": "N",
+   "input": {
+    "text": "N"
+   }
+  },
+  "@hw.shift.KeyO": {
+   "label": "O",
+   "input": {
+    "text": "O"
+   }
+  },
+  "@hw.shift.KeyP": {
+   "label": "P",
+   "input": {
+    "text": "P"
+   }
+  },
+  "@hw.shift.KeyQ": {
+   "label": "Q",
+   "input": {
+    "text": "Q"
+   }
+  },
+  "@hw.shift.KeyR": {
+   "label": "R",
+   "input": {
+    "text": "R"
+   }
+  },
+  "@hw.shift.KeyS": {
+   "label": "S",
+   "input": {
+    "text": "S"
+   }
+  },
+  "@hw.shift.KeyT": {
+   "label": "T",
+   "input": {
+    "text": "T"
+   }
+  },
+  "@hw.shift.KeyU": {
+   "label": "U",
+   "input": {
+    "text": "U"
+   }
+  },
+  "@hw.shift.KeyV": {
+   "label": "V",
+   "input": {
+    "text": "V"
+   }
+  },
+  "@hw.shift.KeyW": {
+   "label": "W",
+   "input": {
+    "text": "W"
+   }
+  },
+  "@hw.shift.KeyX": {
+   "label": "X",
+   "input": {
+    "text": "X"
+   }
+  },
+  "@hw.shift.KeyY": {
+   "label": "Y",
+   "input": {
+    "text": "Y"
+   }
+  },
+  "@hw.shift.KeyZ": {
+   "label": "Z",
+   "input": {
+    "text": "Z"
+   }
+  },
+  "@hw.unshift": {
+   "function": "shift",
+   "layer": "base"
+  },
+  "@nextKeyboard": {
+   "function": "nextKeyboard",
+   "input": {
+    "action": "nextKeyboard"
+   }
+  },
+  "@space": {
+   "function": "space",
+   "input": {
+    "text": " "
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.base.Digit1",
+         "key": "@hw.base.Digit1",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit2",
+         "key": "@hw.base.Digit2",
+         "x": 0.1,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit3",
+         "key": "@hw.base.Digit3",
+         "x": 0.2,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit4",
+         "key": "@hw.base.Digit4",
+         "x": 0.3,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit5",
+         "key": "@hw.base.Digit5",
+         "x": 0.4,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit6",
+         "key": "@hw.base.Digit6",
+         "x": 0.5,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit7",
+         "key": "@hw.base.Digit7",
+         "x": 0.6,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit8",
+         "key": "@hw.base.Digit8",
+         "x": 0.7,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit9",
+         "key": "@hw.base.Digit9",
+         "x": 0.8,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.Digit0",
+         "key": "@hw.base.Digit0",
+         "x": 0.9,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.2,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.base.KeyQ",
+         "key": "@hw.base.KeyQ",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyW",
+         "key": "@hw.base.KeyW",
+         "x": 0.1,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyE",
+         "key": "@hw.base.KeyE",
+         "x": 0.2,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyR",
+         "key": "@hw.base.KeyR",
+         "x": 0.3,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyT",
+         "key": "@hw.base.KeyT",
+         "x": 0.4,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyY",
+         "key": "@hw.base.KeyY",
+         "x": 0.5,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyU",
+         "key": "@hw.base.KeyU",
+         "x": 0.6,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyI",
+         "key": "@hw.base.KeyI",
+         "x": 0.7,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyO",
+         "key": "@hw.base.KeyO",
+         "x": 0.8,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyP",
+         "key": "@hw.base.KeyP",
+         "x": 0.9,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.4,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.base.KeyA",
+         "key": "@hw.base.KeyA",
+         "x": 0.05,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyS",
+         "key": "@hw.base.KeyS",
+         "x": 0.15,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyD",
+         "key": "@hw.base.KeyD",
+         "x": 0.25,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyF",
+         "key": "@hw.base.KeyF",
+         "x": 0.35,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyG",
+         "key": "@hw.base.KeyG",
+         "x": 0.45,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyH",
+         "key": "@hw.base.KeyH",
+         "x": 0.55,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyJ",
+         "key": "@hw.base.KeyJ",
+         "x": 0.65,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyK",
+         "key": "@hw.base.KeyK",
+         "x": 0.75,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyL",
+         "key": "@hw.base.KeyL",
+         "x": 0.85,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.6,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.shift",
+         "key": "@hw.shift",
+         "x": 0,
+         "w": 0.15
+        },
+        {
+         "id": "@hw.base.KeyZ",
+         "key": "@hw.base.KeyZ",
+         "x": 0.15,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyX",
+         "key": "@hw.base.KeyX",
+         "x": 0.25,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyC",
+         "key": "@hw.base.KeyC",
+         "x": 0.35,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyV",
+         "key": "@hw.base.KeyV",
+         "x": 0.45,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyB",
+         "key": "@hw.base.KeyB",
+         "x": 0.55,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyN",
+         "key": "@hw.base.KeyN",
+         "x": 0.65,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.base.KeyM",
+         "key": "@hw.base.KeyM",
+         "x": 0.75,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.backspace",
+         "key": "@hw.backspace",
+         "x": 0.85,
+         "w": 0.15
+        }
+       ]
+      },
+      {
+       "y": 0.8,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@nextKeyboard",
+         "key": "@nextKeyboard",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@space",
+         "key": "@space",
+         "x": 0.1,
+         "w": 0.75
+        },
+        {
+         "id": "@enter",
+         "key": "@enter",
+         "x": 0.85,
+         "w": 0.15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shift",
+     "returnLayer": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.shift.Digit1",
+         "key": "@hw.shift.Digit1",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit2",
+         "key": "@hw.shift.Digit2",
+         "x": 0.1,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit3",
+         "key": "@hw.shift.Digit3",
+         "x": 0.2,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit4",
+         "key": "@hw.shift.Digit4",
+         "x": 0.3,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit5",
+         "key": "@hw.shift.Digit5",
+         "x": 0.4,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit6",
+         "key": "@hw.shift.Digit6",
+         "x": 0.5,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit7",
+         "key": "@hw.shift.Digit7",
+         "x": 0.6,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit8",
+         "key": "@hw.shift.Digit8",
+         "x": 0.7,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit9",
+         "key": "@hw.shift.Digit9",
+         "x": 0.8,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.Digit0",
+         "key": "@hw.shift.Digit0",
+         "x": 0.9,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.2,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.shift.KeyQ",
+         "key": "@hw.shift.KeyQ",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyW",
+         "key": "@hw.shift.KeyW",
+         "x": 0.1,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyE",
+         "key": "@hw.shift.KeyE",
+         "x": 0.2,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyR",
+         "key": "@hw.shift.KeyR",
+         "x": 0.3,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyT",
+         "key": "@hw.shift.KeyT",
+         "x": 0.4,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyY",
+         "key": "@hw.shift.KeyY",
+         "x": 0.5,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyU",
+         "key": "@hw.shift.KeyU",
+         "x": 0.6,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyI",
+         "key": "@hw.shift.KeyI",
+         "x": 0.7,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyO",
+         "key": "@hw.shift.KeyO",
+         "x": 0.8,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyP",
+         "key": "@hw.shift.KeyP",
+         "x": 0.9,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.4,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.shift.KeyA",
+         "key": "@hw.shift.KeyA",
+         "x": 0.05,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyS",
+         "key": "@hw.shift.KeyS",
+         "x": 0.15,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyD",
+         "key": "@hw.shift.KeyD",
+         "x": 0.25,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyF",
+         "key": "@hw.shift.KeyF",
+         "x": 0.35,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyG",
+         "key": "@hw.shift.KeyG",
+         "x": 0.45,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyH",
+         "key": "@hw.shift.KeyH",
+         "x": 0.55,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyJ",
+         "key": "@hw.shift.KeyJ",
+         "x": 0.65,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyK",
+         "key": "@hw.shift.KeyK",
+         "x": 0.75,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyL",
+         "key": "@hw.shift.KeyL",
+         "x": 0.85,
+         "w": 0.1
+        }
+       ]
+      },
+      {
+       "y": 0.6,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@hw.unshift",
+         "key": "@hw.unshift",
+         "x": 0,
+         "w": 0.15
+        },
+        {
+         "id": "@hw.shift.KeyZ",
+         "key": "@hw.shift.KeyZ",
+         "x": 0.15,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyX",
+         "key": "@hw.shift.KeyX",
+         "x": 0.25,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyC",
+         "key": "@hw.shift.KeyC",
+         "x": 0.35,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyV",
+         "key": "@hw.shift.KeyV",
+         "x": 0.45,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyB",
+         "key": "@hw.shift.KeyB",
+         "x": 0.55,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyN",
+         "key": "@hw.shift.KeyN",
+         "x": 0.65,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.shift.KeyM",
+         "key": "@hw.shift.KeyM",
+         "x": 0.75,
+         "w": 0.1
+        },
+        {
+         "id": "@hw.backspace",
+         "key": "@hw.backspace",
+         "x": 0.85,
+         "w": 0.15
+        }
+       ]
+      },
+      {
+       "y": 0.8,
+       "h": 0.2,
+       "keys": [
+        {
+         "id": "@nextKeyboard",
+         "key": "@nextKeyboard",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "@space",
+         "key": "@space",
+         "x": 0.1,
+         "w": 0.75
+        },
+        {
+         "id": "@enter",
+         "key": "@enter",
+         "x": 0.85,
+         "w": 0.15
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [],
+  "backspace": []
+ }
+}

@@ -2,83 +2,83 @@
 
 ## On-screen keyboard (target `ios`)
 
-yakbd builds an iOS on-screen keyboard from one `.kbl.json` file: an Xcode project for one app that carries one
-keyboard extension for that one layout, with the app's own name and bundle ids, so keyboards for several layouts
-install side by side. What every choice means is the kbl specification's `targets/ios.md` and
-`targets/touch-runtime.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (branch `spec-0.3` while
-format 0.3 is a draft). iOS has no third-party layouts for physical keyboards: this target builds the touch layers
-only.
+yakbd builds an iOS on-screen keyboard from one `.kbl.json` file: the sources of one keyboard extension for that
+one layout, for a developer to add to their own iOS app. yakbd writes no app, no Xcode project and no bundle ids,
+and signs nothing: the app, its ids and its signing are the developer's. What every choice means is the kbl
+specification's `targets/ios.md` and `targets/touch-runtime.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec)
+(branch `spec-0.3` while format 0.3 is a draft). iOS has no third-party layouts for physical keyboards: this target
+builds the touch layers only.
 
 ### Build
 
-    yakbd compile -target ios -runtime <runtime folder> layout.kbl.json                 # writes <slug>-ios/
-    yakbd compile -target ios -runtime <runtime folder> -team ABCDE12345 -o da-ios layout.kbl.json
+    yakbd compile -target ios layout.kbl.json                 # writes <slug>-ios/
+    yakbd compile -target ios -o da-ios layout.kbl.json
     yakbd validate -target ios layout.kbl.json        # the build's report, nothing written
     yakbd pin -target ios layout.kbl.json pinned.kbl.json
 
 The build needs no Mac. It compiles the layout into a *touch runtime file* (the keys, their positions, labels,
-long-press and multi-tap choices, flicks, dead keys and literal transforms) and writes a folder with
+long-press and multi-tap choices, flicks, dead keys and literal transforms) and writes a folder:
 
-- the YAKBD iOS runtime's Swift sources, copied from the runtime source folder named with `-runtime` (its `App/`,
-  `Keyboard/` and `Engine/` folders, `LICENSE`, `NOTICE` and its manifest `yakbd-runtime.json`);
-- the touch runtime file at the place the runtime's manifest names (`Keyboard/layout.json`), a resource of the
-  keyboard extension;
-- `Plists/App-Info.plist` and `Plists/Keyboard-Info.plist`: the app's and the keyboard's display name, version,
-  the keyboard's primary language, and `RequestsOpenAccess` false (the keyboard never asks for full access);
-- `Yakbd.xcodeproj` with the targets `YakbdApp` (the app) and `YakbdKeyboard` (the extension, embedded in the
-  app) and the shared scheme `YakbdApp`; the bundle ids are in its build settings, and with `-team` your Apple
-  team id is too;
-- `README.txt`: these steps for the folder at hand.
+- `Keyboard/`: everything that goes into the keyboard extension target:
+  - `KeyboardViewController.swift` and `Engine/`: the YAKBD iOS keyboard, Swift with UIKit and Foundation only. Its
+    sources are part of yakbd (`runtime/ios/` in this repository) and are copied as they are;
+  - `layout.json`: the touch runtime file, a resource of the extension;
+  - `Info.plist`: the extension's plist: the keyboard's name (`metadata.name`), its primary language,
+    `RequestsOpenAccess` false (the keyboard never asks for full access) and the principal class
+    `$(PRODUCT_MODULE_NAME).KeyboardViewController`. The bundle id and the version are the target's build settings
+    (`PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`).
+- `README.md`: how to add it to an app, for the folder at hand.
 
-yakbd itself contains no runtime; the builder names it. A runtime declares the touch runtime file versions it
-reads, and yakbd refuses one that does not read the version it writes. The report names the runtime's version
-(`ios.runtime`). The names inside the project are fixed; only the Info.plists and the bundle ids carry the
-layout's names, so every generated project builds the same way.
+The report names the keyboard's version (`ios.runtime`). Everything the file does not state comes from a default
+rule, each listed in the report as `iosDefault.<rule>`: the language (the language subtag of `metadata.id`), the
+system row (layer switch, next keyboard, space, Return) of touch sets that ask for one, a next-keyboard key in sets
+without one, the Return key's labels, the long-press popup's columns, and, for a file without touch layers, a touch
+keyboard derived from its hardware layers (rule `touchFromHardware`). Put the real choices into `targets.ios`, or run
+`pin` to write every decided value into the file. The app fields of `targets.ios` (`appName`, `bundleId`,
+`extensionBundleId`, `bundleVersion`) are not used (each one set is reported as `ios.appFieldNotUsed`, info) and
+`pin` keeps them as they are; the keyboard's name is `metadata.name`.
 
-Everything the file does not state comes from a default rule, each listed in the report as `iosDefault.<rule>`:
-the app name (`metadata.name`), the bundle id `org.yakbd.keyboard.<slug of metadata.id>`, the extension's bundle id
-(the app's with `.extension`), the language (the language subtag of `metadata.id`), the version (from
-`metadata.version`), the system row (layer switch, next keyboard, space, Return) of touch sets that ask for one, a
-next-keyboard key in sets without one, the Return key's labels, the long-press popup's columns, and, for a file
-without touch layers, a touch keyboard derived from its hardware layers (rule `touchFromHardware`). Put the real
-choices into `targets.ios`, or run `pin` to write every decided value into the file. An extension bundle id that
-does not begin with the app's bundle id and a dot is an error (`ios.extensionBundleIdNotPrefixed`).
+### Add it to your app
 
-### Bundle ids belong to an Apple team
+On a Mac with Xcode 16 or later:
 
-The default `org.yakbd.keyboard.` ids are for your own builds and tests. An organisation that publishes keyboards
-sets its own reverse-DNS `targets.ios.bundleId` (and `extensionBundleId` if it wants another one); the Apple team
-that signs the app registers those ids. yakbd registers nothing and signs nothing.
+1. In your app's project: File, New, Target, Custom Keyboard Extension. Xcode makes a folder for the new target with
+   its own `KeyboardViewController.swift` and `Info.plist`.
+2. Delete those two files and copy the contents of the generated `Keyboard/` folder into the target's folder. The
+   Swift files are compiled into the extension; `layout.json` must be in its Copy Bundle Resources (the runtime
+   loads it from the extension's bundle; Xcode 16's folders add it by themselves); `Info.plist` takes the place of
+   Xcode's.
+3. Build and run your app, then turn the keyboard on: Settings, General, Keyboard, Keyboards, Add New Keyboard, the
+   keyboard's name; switch to it with the globe key. iOS gives secure text fields and phone-number fields its own
+   keyboard.
 
-### On a Mac
+The extension's bundle id begins with your app's and a dot (Xcode refuses an embedded extension whose id does not,
+also without signing). Without an Apple account the app runs in the simulator; with a free Apple ID on your own
+devices for 7 days; with a paid Apple Developer Program membership also through TestFlight and the App Store,
+signed by your own team.
 
-You need a Mac with Xcode. The project is in the format of Xcode 16 and later (object version 77); builds have been
-measured with Xcode 26.6 only.
+### The keyboard's sources
 
-- **Without an Apple account**: open `Yakbd.xcodeproj`, choose the scheme `YakbdApp` and an iPhone simulator, and
-  run. Or from Terminal, unsigned:
+`runtime/ios/` holds the Swift sources compile copies (`Engine/`, `Keyboard/`) and their tests: `Engine/` is plain
+Swift with Foundation only, so its tests run on Linux:
 
-      xcodebuild build -project Yakbd.xcodeproj -scheme YakbdApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+    docker run --rm -v "$PWD/runtime/ios":/src:ro -w /src swift:6.1-noble swift test --scratch-path /tmp/build
 
-  then `xcrun simctl install booted <the built YakbdApp.app>`.
-- **With a free Apple ID** (added in Xcode, Settings, Accounts): choose your personal team for both targets
-  (Signing & Capabilities) or build with `-team <your team id>`, connect your iPhone or iPad and run. The app runs
-  on your own devices for 7 days, after which you build and install it again.
-- **With a paid Apple Developer Program membership** (your own or your organisation's): installs that do not
-  expire, TestFlight and the App Store, each under your own team and your own bundle ids.
-
-Then turn the keyboard on: Settings, General, Keyboard, Keyboards, Add New Keyboard, your keyboard's name; switch
-to it with the globe key. iOS gives secure text fields and phone-number fields its own keyboard.
+`KeyboardViewController` draws one button per placed key (its accessibility identifier the placement id), shows
+long-press choices (`lp:<KeyId>`) inside the keyboard's own view, shows its next-keyboard key only when
+`needsInputModeSwitchKey` is true, and types through the text document proxy. Text is compared as Unicode scalars,
+never as Swift strings.
 
 ### What has been tested
 
-The check `tools/ios-check` ([README](../tools/ios-check/README.md), "Target mode") builds the projects this target
-writes, unsigned, on GitHub's Mac runners, installs them in a simulator, enables the keyboard and types with it by
-taps at its keys. Device installs, TestFlight and the App Store need an Apple account and have not been tested by
-the project.
+- Locally on every change: the Go tests (the folder holds the embedded sources byte for byte, the plist never asks
+  for full access and names no app) and the engine's Swift tests on Linux.
+- The check `tools/ios-check` ([README](../tools/ios-check/README.md), "Target mode") builds a test-only host app
+  around the folder this target writes, unsigned, installs it in a simulator, enables the keyboard and types with
+  it by taps at its keys. It runs on GitHub's Mac runners by hand, once per release, not per change.
 
-With the YAKBD runtime (iPhone 11 simulator, iOS 26.5, Xcode 26.6; 2026-11-29) taps, long press, multi-tap, flicks
-and transforms type their expected text, with two known issues of the runtime prototype: a transform whose match
-ends inside a character of the field (a base and a combining mark) deletes the whole character, and a flick
-released outside the key types nothing (a sideways drag past the key's side; shorter flicks type). Not tested: iPad,
-landscape, a device with a home button, Return in a single-line field. Details: kbl-spec `targets/ios.md` §7.
+With the same Swift sources inside a generated app (iPhone 11 simulator, iOS 26.5, Xcode 26.6; 2026-11-29), taps,
+long press, multi-tap, flicks and transforms typed their expected text. The host-app form of the check has not run
+yet. Device installs, TestFlight and the App Store need an Apple account and have not been tested by the project.
+Not tested: iPad, landscape, a device with a home button, Return in a single-line field. Details: kbl-spec
+`targets/ios.md` §7.

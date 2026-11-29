@@ -11,7 +11,7 @@ format, checks them, and builds layouts that install like any other, on any comp
 | Linux (XKB, Wayland and X11) | available |
 | ChromeOS (input-method extension) | in the next release |
 | Android (`.kcm` APK for physical keyboards, on-screen keyboard APK) | in the next release |
-| iOS (Xcode project for a keyboard app, built on a Mac) | in the next release |
+| iOS (keyboard extension sources to add to your own app) | in the next release |
 | Keyman (`.kmp` package, `.kmn` and touch layouts) | in the next release |
 
 ## Get it

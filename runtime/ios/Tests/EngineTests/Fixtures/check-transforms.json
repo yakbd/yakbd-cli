@@ -1,0 +1,185 @@
+{
+ "touchRuntime": 1,
+ "target": "ios",
+ "layout": {
+  "id": "en-t-k0-yakcheck",
+  "name": "YAKBD check transforms",
+  "language": "en",
+  "version": "0.1.0"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "continue": "Continue",
+   "default": "⏎",
+   "done": "Done",
+   "emergencyCall": "Emergency",
+   "go": "Go",
+   "google": "Google",
+   "join": "Join",
+   "next": "Next",
+   "route": "Route",
+   "search": "Search",
+   "send": "Send",
+   "yahoo": "Yahoo"
+  },
+  "popupColumns": 8
+ },
+ "keys": {
+  "@enter": {
+   "function": "enter",
+   "input": {
+    "action": "enter"
+   }
+  },
+  "@nextKeyboard": {
+   "function": "nextKeyboard",
+   "input": {
+    "action": "nextKeyboard"
+   }
+  },
+  "@space": {
+   "function": "space",
+   "input": {
+    "text": " "
+   }
+  },
+  "acute": {
+   "label": "◌́",
+   "input": {
+    "text": "́"
+   }
+  },
+  "bksp": {
+   "function": "backspace",
+   "input": {
+    "action": "backspace"
+   }
+  },
+  "c": {
+   "label": "c",
+   "input": {
+    "text": "c"
+   }
+  },
+  "e": {
+   "label": "e",
+   "input": {
+    "text": "e"
+   }
+  },
+  "h": {
+   "label": "h",
+   "input": {
+    "text": "h"
+   }
+  },
+  "s": {
+   "label": "s",
+   "input": {
+    "text": "s"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 0.5,
+       "keys": [
+        {
+         "id": "c",
+         "key": "c",
+         "x": 0.1,
+         "w": 0.133333
+        },
+        {
+         "id": "h",
+         "key": "h",
+         "x": 0.233333,
+         "w": 0.133333
+        },
+        {
+         "id": "e",
+         "key": "e",
+         "x": 0.366667,
+         "w": 0.133333
+        },
+        {
+         "id": "s",
+         "key": "s",
+         "x": 0.5,
+         "w": 0.133333
+        },
+        {
+         "id": "acute",
+         "key": "acute",
+         "x": 0.633333,
+         "w": 0.133333
+        },
+        {
+         "id": "bksp",
+         "key": "bksp",
+         "x": 0.766667,
+         "w": 0.133333
+        }
+       ]
+      },
+      {
+       "y": 0.5,
+       "h": 0.5,
+       "keys": [
+        {
+         "id": "@nextKeyboard",
+         "key": "@nextKeyboard",
+         "x": 0,
+         "w": 0.133333
+        },
+        {
+         "id": "@space",
+         "key": "@space",
+         "x": 0.133333,
+         "w": 0.666667
+        },
+        {
+         "id": "@enter",
+         "key": "@enter",
+         "x": 0.8,
+         "w": 0.2
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [
+   [
+    {
+     "from": "ch",
+     "to": "č"
+    },
+    {
+     "from": "́s",
+     "to": "ś"
+    }
+   ]
+  ],
+  "backspace": [
+   [
+    {
+     "from": "č",
+     "to": "c"
+    }
+   ]
+  ]
+ }
+}

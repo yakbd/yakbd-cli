@@ -26,7 +26,7 @@ come before or after the file names.
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
 | `android` | one code-free Android APK with a key character map (`.kcm`) for physical keyboards, signed with your key (`-key`); `installer` writes the same APK | [Android](android.md) |
 | `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
-| `ios` | one folder with an Xcode project for one app with one keyboard extension per layout, from a YAKBD iOS runtime source folder (`-runtime`); `-team` for your Apple team | [iOS](ios.md) |
+| `ios` | one folder with the sources of one keyboard extension per layout (Swift, `layout.json`, `Info.plist`), to add to your own app | [iOS](ios.md) |
 | `chromeos` | a ChromeOS input-method extension (Manifest V3) in a folder; a `.zip` of it | [ChromeOS](chromeos.md) |
 | `keyman` | a Keyman package folder (sources, and with Keyman's compiler `kmc` the `.kmp`); `installer` writes the `.kmp` alone | [Keyman](keyman.md) |
 

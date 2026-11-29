@@ -2,13 +2,11 @@ package ios
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
-	"github.com/yakbd/yakbd-cli/target/macos/build"
 	"github.com/yakbd/yakbd-cli/target/touchrt"
 )
 
@@ -46,42 +44,33 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	if l.Targets != nil && l.Targets.IOS != nil {
 		f = l.Targets.IOS
 	}
-	p := &model.IOSTarget{}
 	def := func(rule string, field string, value any, format string, args ...any) {
 		r.Append(loss.Entry{Class: loss.Defaulted, Severity: loss.Accepted, Code: "iosDefault." + rule,
 			Where: loss.Where{Path: tp + field}, Message: fmt.Sprintf(format, args...), Detail: map[string]any{"value": value}})
 	}
 	m := l.Metadata
-	if p.AppName = f.AppName; p.AppName == "" {
-		p.AppName = m.Name
-		def("appName", "appName", p.AppName, "app name %q from metadata.name", p.AppName)
+	// The fields of the keyboard's app are the developer's app's: compile writes no app, so they are not used
+	// (pin carries them through). The keyboard's name is metadata.name.
+	for _, u := range []struct{ field, value string }{{"appName", f.AppName}, {"bundleId", f.BundleID},
+		{"extensionBundleId", f.ExtensionBundleID}, {"bundleVersion", f.BundleVersion}} {
+		if u.value != "" {
+			r.Append(loss.Entry{Severity: loss.Info, Code: "ios.appFieldNotUsed", Where: loss.Where{Path: tp + u.field},
+				Message: fmt.Sprintf("targets.ios.%s is not used: yakbd writes the keyboard, the app and its ids are yours", u.field)})
+		}
 	}
-	if p.BundleID = f.BundleID; p.BundleID == "" {
-		p.BundleID = "org.yakbd.keyboard." + build.Slug(m.ID)
-		def("bundleId", "bundleId", p.BundleID, "bundle id %s (an Apple team registers the ids of the apps it signs: set your own to publish)", p.BundleID)
-	}
-	if p.ExtensionBundleID = f.ExtensionBundleID; p.ExtensionBundleID == "" {
-		p.ExtensionBundleID = p.BundleID + ".extension"
-		def("extensionBundleId", "extensionBundleId", p.ExtensionBundleID, "keyboard extension bundle id %s", p.ExtensionBundleID)
-	} else if !strings.HasPrefix(p.ExtensionBundleID, p.BundleID+".") {
-		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "ios.extensionBundleIdNotPrefixed",
-			Where:   loss.Where{Path: tp + "extensionBundleId"},
-			Message: fmt.Sprintf("the extension bundle id %s does not begin with the app's bundle id %s and a dot", p.ExtensionBundleID, p.BundleID)})
-	}
+	pv := *f
+	pv.OnLoss = nil
+	p := &pv
 	if p.Language = f.Language; p.Language == "" {
 		p.Language, _, _ = strings.Cut(m.ID, "-")
 		p.Language = strings.ToLower(p.Language)
 		def("language", "language", p.Language, "primary language %s from metadata.id", p.Language)
 	}
-	if p.BundleVersion = f.BundleVersion; p.BundleVersion == "" {
-		p.BundleVersion = BundleVersion(m.Version)
-		def("bundleVersion", "bundleVersion", p.BundleVersion, "bundle version %s", p.BundleVersion)
-	}
 	if len(l.Touch) > 0 && l.Hardware != nil && len(l.Hardware.Layers) > 0 {
 		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Accepted, Code: "ios.hardwareDropped", Where: loss.Where{Path: "/hardware"},
 			Message: "an iOS keyboard extension serves only the screen: the hardware layers are not built"})
 	}
-	tr, tr2 := touchrt.Compile(l, touchrt.Options{Target: "ios", AppName: p.AppName, Language: p.Language, Version: m.Version,
+	tr, tr2 := touchrt.Compile(l, touchrt.Options{Target: "ios", AppName: m.Name, Language: p.Language, Version: m.Version,
 		SystemRow: f.SystemRow, ReturnKeyLabels: f.ReturnKeyLabels, ReturnKeyDefaults: ReturnKeyDefaults,
 		ReturnKeyOrder: ReturnKeyOrder, PopupColumns: f.PopupColumns, NextKeyboardKey: true})
 	r.Merge(tr2)
@@ -111,16 +100,6 @@ func escapes(f *touchrt.File, r *loss.Report) {
 				Message: fmt.Sprintf("the key %s sends Escape, which an iOS keyboard extension cannot: it does nothing", id)})
 		}
 	}
-}
-
-var versionRE = regexp.MustCompile(`^[0-9]{1,9}(\.[0-9]{1,9}){0,2}`)
-
-// BundleVersion is rule bundleVersion: the leading a, a.b or a.b.c digits of metadata.version, "1.0" without.
-func BundleVersion(v string) string {
-	if m := versionRE.FindString(v); m != "" {
-		return m
-	}
-	return "1.0"
 }
 
 // Pin returns a copy of l whose targets.ios holds every value the rules decided; a derived touch layout (rule

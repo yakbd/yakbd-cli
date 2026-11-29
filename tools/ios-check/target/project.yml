@@ -1,8 +1,10 @@
-# XcodeGen spec of the check's target mode (README.md, "Target mode"): the check's host app with its text field, the
-# UI-test target that types with the keyboard yakbd built (a separate app, installed next to this one), and a
-# unit-test target hosted in the app that compiles the runtime's keyboard and engine sources and its hosted test
-# (the weaker level). run-target.sh copies App/, UITests/, Shared/, this file, the case's expect.tsv and the
-# touch runtime file (Case/), and the runtime's Swift sources (Runtime/) into a build folder.
+# XcodeGen spec of the check's target mode (README.md, "Target mode"): a TEST-ONLY host app around what
+# `yakbd compile -target ios` writes. The app (its text field) embeds a keyboard extension target whose folder is
+# compile's Keyboard/ as it is (Swift sources, Engine/, layout.json, Info.plist), the way a developer adds it to
+# their own app (the output's README.md). A UI-test target types with that keyboard, and a unit-test target hosted
+# in the app compiles the same sources with the runtime's hosted test (the weaker level). run-target.sh copies
+# App/, UITests/, Shared/, Plists/, hosted/, this file, the case's expect.tsv (Case/) and compile's Keyboard/ into a
+# build folder.
 name: YakCheck
 options:
   deploymentTarget:
@@ -12,6 +14,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: NO
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
 targets:
   YakCheck:
     type: application
@@ -23,6 +27,22 @@ targets:
         PRODUCT_NAME: YakCheck
         PRODUCT_BUNDLE_IDENTIFIER: org.yakbd.check
         INFOPLIST_FILE: Plists/App-Info.plist
+    dependencies:
+      - target: YakCheckKeyboard
+        embed: true
+  YakCheckKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_NAME: YakCheckKeyboard
+        PRODUCT_BUNDLE_IDENTIFIER: org.yakbd.check.keyboard
+        INFOPLIST_FILE: Keyboard/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
   YakCheckUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -43,9 +63,10 @@ targets:
     platform: iOS
     sources:
       - Shared
-      - Runtime
-      - path: Case/layout.json
-        buildPhase: resources
+      - hosted
+      - path: Keyboard
+        excludes:
+          - "Info.plist"
       - path: Case/expect.tsv
         buildPhase: resources
     dependencies:

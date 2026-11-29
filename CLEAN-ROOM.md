@@ -557,7 +557,7 @@ taps on its keys type the expected text into another app's field.
 ### The ios target and the check's target mode (2026-11-28)
 
 `target/ios/` (rules, the Xcode project and scheme writer, Info.plists), `internal/cli/ios_test.go`, `docs/ios.md`,
-`tools/ios-check/run-target.sh`, `target/project.yml`, `target-cases/`, `stub-runtime/` and
+`tools/ios-check/run-target.sh`, `target/project.yml`, `target-cases/` and
 `.github/workflows/ios-target-check.yml` are our own code and text; no code was copied. Sources, facts only:
 - The `project.pbxproj` that XcodeGen 2.48 wrote for the check in run 46132884885 (the job's artifact; a generated
   file, read for its structure): the sections and members of an object-version-77 project with an application
@@ -567,6 +567,21 @@ taps on its keys type the expected text into another app's field.
 - kbl-spec `targets/ios.md` and `targets/touch-runtime.md` (this project's own specification).
 - The layouts of `target-cases/` are copies of the specification's MIT-0 examples `touch-onscreen-targets` and
   `minimal-qwerty`.
+
+### The iOS keyboard's sources and the keyboard-only output (2026-11-29)
+
+`runtime/ios/` (`Engine/`, `Keyboard/`, `Tests/`, `Package.swift`) and `tools/ios-check/hosted/` are our own code,
+written for YAKBD's iOS keyboard and moved here without history from the project's own runtime prototype, whose
+clean-room record they keep: facts from kbl-spec `targets/touch-runtime.md`, `targets/ios.md` and SPEC §14 (MIT-0),
+from what `tools/ios-check` measured (above), and from Apple's public UIKit documentation from general knowledge,
+no page opened (`UIInputViewController`, `needsInputModeSwitchKey`, `handleInputModeList(from:with:)`,
+`advanceToNextInputMode()`, `UITextDocumentProxy` with `insertText`, `deleteBackward`, `documentContextBeforeInput`
+and `returnKeyType`, `UIReturnKeyType`). giellakbd-ios (https://github.com/divvun/giellakbd-ios) was not read.
+The test fixtures `runtime/ios/Tests/EngineTests/Fixtures/*.json` are touch runtime files yakbd compiled from the
+specification's MIT-0 examples `touch-onscreen-targets`, `touch-qwerty` and `minimal-qwerty` and from
+`tools/ios-check/target-cases/transforms`. The keyboard-only output of `target/ios/keyboard.go` (the extension's
+Info.plist with build-setting values, the README's steps for Xcode's Custom Keyboard Extension target) is from the
+same general knowledge of Xcode and the extension's plist keys.
 
 ## ChromeOS
 

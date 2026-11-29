@@ -1,15 +1,17 @@
 package ios
 
 import (
+	"bytes"
 	"encoding/json"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/yakbd/yakbd-cli/format/kbljson"
 	"github.com/yakbd/yakbd-cli/model"
+	iosruntime "github.com/yakbd/yakbd-cli/runtime/ios"
 )
 
 func readLayout(t *testing.T, path string) *model.Layout {
@@ -25,35 +27,7 @@ func readLayout(t *testing.T, path string) *model.Layout {
 	return l
 }
 
-const (
-	examples = "../../testdata/kbl-spec/examples/"
-	manifest = `{"touchRuntime":[1],"target":"ios","version":"0.1.0","layoutPath":"Keyboard/layout.json"}`
-)
-
-// fakeRuntime writes a runtime source folder of the YAKBD runtime's shape.
-func fakeRuntime(t *testing.T, manifest string) string {
-	t.Helper()
-	dir := t.TempDir()
-	for name, text := range map[string]string{
-		ManifestName:                            manifest,
-		"LICENSE":                               "MIT-0\n",
-		"App/HostApp.swift":                     "// app\n",
-		"Keyboard/KeyboardViewController.swift": "// keyboard\n",
-		"Keyboard/View/KeyView.swift":           "// view\n",
-		"Engine/Engine.swift":                   "// engine\n",
-		"Engine/.hidden.swift":                  "// not copied\n",
-		"Tests/EngineTests.swift":               "// not copied\n",
-	} {
-		p := filepath.Join(dir, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return dir
-}
+const examples = "../../testdata/kbl-spec/examples/"
 
 func codes(t *testing.T, l *model.Layout) (map[string]int, *Result) {
 	t.Helper()
@@ -72,12 +46,10 @@ func TestDefaults(t *testing.T) {
 		t.Fatal(n)
 	}
 	p := res.Pins
-	if p.BundleID != "org.yakbd.keyboard.en-t-k0-kbltouch" || p.ExtensionBundleID != p.BundleID+".extension" ||
-		p.AppName != "Touch QWERTY (example)" || p.Language != "en" || p.BundleVersion != "0.1.0" {
+	if p.Language != "en" || p.AppName != "" || p.BundleID != "" {
 		t.Errorf("pins %+v", p)
 	}
-	for _, k := range []string{"iosDefault.appName", "iosDefault.bundleId", "iosDefault.extensionBundleId",
-		"iosDefault.language", "iosDefault.bundleVersion", "iosDefault.returnKeyLabels", "iosDefault.popupColumns"} {
+	for _, k := range []string{"iosDefault.language", "iosDefault.returnKeyLabels", "iosDefault.popupColumns"} {
 		if n[k] != 1 {
 			t.Errorf("%s reported %d times", k, n[k])
 		}
@@ -97,20 +69,22 @@ func TestPinnedAndLosses(t *testing.T) {
 	if res == nil {
 		t.Fatal(n)
 	}
-	if n["ios.hardwareDropped"] != 1 || n["iosDefault.bundleId"] != 0 || n["iosDefault.appName"] != 0 {
+	if n["ios.hardwareDropped"] != 1 {
 		t.Errorf("codes %v", n)
 	}
-	if res.Pins.ExtensionBundleID != "org.example.keyboards.da-touch.keyboard" || res.Pins.PopupColumns != 6 {
+	if res.Pins.PopupColumns != 6 {
 		t.Errorf("pins %+v", res.Pins)
 	}
-
-	l.Targets.IOS.ExtensionBundleID = "org.example.other.keyboard"
-	if n, res := codes(t, l); res != nil || n["ios.extensionBundleIdNotPrefixed"] != 1 {
-		t.Errorf("unprefixed extension id: %v", n)
+	if n["ios.appFieldNotUsed"] != 4 {
+		t.Errorf("app fields set but not used: %d entries, want the four app fields", n["ios.appFieldNotUsed"])
 	}
-	l.Targets.IOS.ExtensionBundleID = "org.example.keyboards.da-touchy"
-	if n, res := codes(t, l); res != nil || n["ios.extensionBundleIdNotPrefixed"] != 1 {
-		t.Errorf("prefix without a dot: %v", n)
+	// The app fields are not used (compile writes no app); pin carries them through.
+	l.Targets.IOS.ExtensionBundleID = "org.example.other.keyboard"
+	if n, res := codes(t, l); res == nil || n["ios.extensionBundleIdNotPrefixed"] != 0 {
+		t.Errorf("app fields: %v", n)
+	}
+	if pinned, r := Pin(l, Options{}); pinned == nil || pinned.Targets.IOS.ExtensionBundleID != "org.example.other.keyboard" {
+		t.Errorf("pin dropped a field: %v", r.Summary())
 	}
 }
 
@@ -145,7 +119,7 @@ func TestEscapeAndNextKeyboard(t *testing.T) {
 			}
 		}
 	}
-	if n, res := codes(t, pinned); res == nil || n["iosDefault.nextKeyboardKey"] != 0 || n["iosDefault.bundleId"] != 0 {
+	if n, res := codes(t, pinned); res == nil || n["iosDefault.nextKeyboardKey"] != 0 {
 		t.Errorf("pinned file still uses rules: %v", n)
 	}
 	// The original layout is unchanged.
@@ -165,113 +139,72 @@ func TestDerived(t *testing.T) {
 	}
 }
 
-func TestManifest(t *testing.T) {
-	for _, m := range []string{
-		`{"touchRuntime":[1],"target":"androidime","version":"1","layoutPath":"Keyboard/layout.json"}`,
-		`{"touchRuntime":[2],"target":"ios","version":"1","layoutPath":"Keyboard/layout.json"}`,
-		`{"touchRuntime":[1],"target":"ios","version":"1","layoutPath":"App/layout.json"}`,
-		`{"touchRuntime":[1],"target":"ios","version":"1","layoutPath":"Keyboard/../x.json"}`,
-		`{"touchRuntime":[1],"target":"ios","version":"1","layoutPath":"Keyboard/l.json","extra":1}`,
-	} {
-		if _, err := ReadManifest(fakeRuntime(t, m)); err == nil {
-			t.Errorf("accepted %s", m)
-		}
-	}
-	if _, err := ReadManifest(t.TempDir()); err == nil {
-		t.Error("accepted a folder without a manifest")
-	}
-}
-
-var idRE = regexp.MustCompile(`\b[0-9A-F]{24}\b`)
-
-func TestProject(t *testing.T) {
+// TestFiles: the keyboard folder holds the embedded runtime byte for byte, the touch runtime file and a plist
+// that never asks for full access and names no app; nothing of an app or an Xcode project.
+func TestFiles(t *testing.T) {
 	l := readLayout(t, examples+"touch-onscreen-targets.kbl.json")
 	res, r := Build(l, Options{})
 	if res == nil {
 		t.Fatal(r.Summary())
 	}
-	files, m, err := Project(fakeRuntime(t, manifest), res, ProjectOptions{Team: "ABCDE12345"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m.Version != "0.1.0" {
-		t.Errorf("manifest %+v", m)
-	}
+	files := Files(res)
 	got := map[string][]byte{}
 	for _, f := range files {
 		got[f.Path] = f.Data
 	}
-	for _, p := range []string{"App/HostApp.swift", "Keyboard/KeyboardViewController.swift", "Keyboard/View/KeyView.swift",
-		"Engine/Engine.swift", "Keyboard/layout.json", "LICENSE", ManifestName, "Plists/App-Info.plist",
-		"Plists/Keyboard-Info.plist", "Yakbd.xcodeproj/project.pbxproj",
-		"Yakbd.xcodeproj/xcshareddata/xcschemes/YakbdApp.xcscheme", "README.txt"} {
+	n := 0
+	err := fs.WalkDir(iosruntime.Files, ".", func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		want, _ := iosruntime.Files.ReadFile(p)
+		if !strings.HasPrefix(p, "Keyboard/") {
+			p = "Keyboard/" + p
+		}
+		if !bytes.Equal(got[p], want) {
+			t.Errorf("%s is not the runtime's", p)
+		}
+		n++
+		return nil
+	})
+	if err != nil || n < 4 {
+		t.Fatalf("runtime files %d: %v", n, err)
+	}
+	if len(files) != n+3 {
+		t.Errorf("%d files, want the %d runtime files, layout.json, Info.plist and README.md", len(files), n)
+	}
+	for _, p := range []string{LayoutPath, PlistPath, "README.md", "Keyboard/KeyboardViewController.swift",
+		"Keyboard/Engine/KeyboardEngine.swift"} {
 		if got[p] == nil {
 			t.Errorf("no %s", p)
 		}
 	}
-	for _, p := range []string{"Engine/.hidden.swift", "Tests/EngineTests.swift", "NOTICE"} {
-		if got[p] != nil {
-			t.Errorf("%s copied", p)
-		}
-	}
-	if string(got["Keyboard/layout.json"]) != string(res.JSON) {
+	if !bytes.Equal(got[LayoutPath], res.JSON) {
 		t.Error("layout.json is not the touch runtime file")
 	}
-
-	kb := string(got["Plists/Keyboard-Info.plist"])
+	for p := range got {
+		if strings.Contains(p, "xcodeproj") || strings.HasPrefix(p, "App/") || !(strings.HasPrefix(p, "Keyboard/") || p == "README.md") {
+			t.Errorf("unexpected file %s", p)
+		}
+	}
+	kb := string(got[PlistPath])
 	if !regexp.MustCompile(`<key>RequestsOpenAccess</key>\s*<false/>`).MatchString(kb) || strings.Contains(kb, "<true/>") {
 		t.Error("the keyboard asks for full access")
 	}
 	for _, want := range []string{"<string>com.apple.keyboard-service</string>", "<string>da</string>",
-		"<string>Dansk (eksempel)</string>", "<string>0.2.1</string>"} {
+		"<string>" + res.Touch.File.Layout.Name + "</string>", "<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>",
+		"<string>$(MARKETING_VERSION)</string>", "<string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>"} {
 		if !strings.Contains(kb, want) {
 			t.Errorf("keyboard plist lacks %s", want)
 		}
 	}
-
-	pbx := string(got["Yakbd.xcodeproj/project.pbxproj"])
-	// Every object is defined once; every id used is defined; every object but the root is used.
-	defs := regexp.MustCompile(`(?m)^\t\t([0-9A-F]{24})\b`).FindAllStringSubmatch(pbx, -1)
-	defined := map[string]int{}
-	for _, d := range defs {
-		defined[d[1]]++
+	if strings.Contains(kb, "org.example") || strings.Contains(string(got["README.md"]), "org.example") {
+		t.Error("a bundle id in the output")
 	}
-	used := map[string]int{}
-	for _, id := range idRE.FindAllString(pbx, -1) {
-		used[id]++
-	}
-	for id, n := range defined {
-		if n != 1 {
-			t.Errorf("%s defined %d times", id, n)
-		}
-		if used[id] < 2 && !strings.Contains(pbx, "rootObject = "+id) {
-			t.Errorf("%s is never referenced", id)
-		}
-	}
-	for id := range used {
-		if defined[id] == 0 {
-			t.Errorf("%s referenced but not defined", id)
-		}
-	}
-	for _, want := range []string{`PRODUCT_BUNDLE_IDENTIFIER = "org.example.keyboards.da-touch";`,
-		`PRODUCT_BUNDLE_IDENTIFIER = "org.example.keyboards.da-touch.keyboard";`, "DEVELOPMENT_TEAM = ABCDE12345;",
-		"KeyView.swift in Sources", "HostApp.swift in Sources", "layout.json in Resources", "dstSubfolderSpec = 13;"} {
-		if !strings.Contains(pbx, want) {
-			t.Errorf("project lacks %q", want)
-		}
-	}
-	// Balanced braces and parentheses.
-	if strings.Count(pbx, "{") != strings.Count(pbx, "}") || strings.Count(pbx, "(") != strings.Count(pbx, ")") {
-		t.Error("unbalanced project file")
-	}
-	scheme := string(got["Yakbd.xcodeproj/xcshareddata/xcschemes/YakbdApp.xcscheme"])
-	if !strings.Contains(scheme, objID("target:"+AppTarget)) {
-		t.Error("the scheme does not name the app target")
-	}
-	// The same input gives the same project.
-	files2, _, _ := Project(fakeRuntime(t, manifest), res, ProjectOptions{Team: "ABCDE12345"})
+	// The same input gives the same folder.
+	files2 := Files(res)
 	for i := range files {
-		if files[i].Path != files2[i].Path || string(files[i].Data) != string(files2[i].Data) {
+		if files[i].Path != files2[i].Path || !bytes.Equal(files[i].Data, files2[i].Data) {
 			t.Errorf("%s differs between two builds", files[i].Path)
 		}
 	}

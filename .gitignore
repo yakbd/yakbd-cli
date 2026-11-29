@@ -3,3 +3,5 @@
 /yakbd
 /yakbd.exe
 /dist/
+/runtime/ios/.build/
+/runtime/ios/.swiftpm/

@@ -1,7 +1,6 @@
-# iOS keyboard check, target mode (tools/ios-check/README.md, "Target mode"): yakbd compile -target ios on a runtime
-# source folder, the generated project built unsigned, installed, enabled and typed with in a simulator. In this
-# public repository the runtime is the check's own stub (tools/ios-check/stub-runtime), which types text keys only,
-# so the default case list keeps the lines the stub can type. Manual only.
+# iOS keyboard check, target mode (tools/ios-check/README.md, "Target mode"): yakbd compile -target ios writes
+# the keyboard folder; a test-only host app is built around it unsigned, installed, the keyboard enabled and typed
+# with in a simulator. Manual only; not run per change (the project runs it once at a release).
 name: ios-target-check
 on:
   workflow_dispatch:
@@ -13,7 +12,7 @@ on:
       only:
         description: "expect.tsv lines to keep (all: every line)"
         type: string
-        default: 'remap plain backspace symbols digits space-backspace'
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -38,7 +37,6 @@ jobs:
       - name: check
         env:
           YAKBD: ${{ runner.temp }}/yakbd
-          IOS_CHECK_RUNTIME_DIR: tools/ios-check/stub-runtime
           IOS_CHECK_XCODE: latest
           IOS_CHECK_RUNTIMES: ${{ inputs.runtimes }}
           IOS_CHECK_ONLY: ${{ inputs.only }}
@@ -55,6 +53,7 @@ jobs:
             ${{ runner.temp }}/ios-target/*.txt
             ${{ runner.temp }}/ios-target/*.json
             ${{ runner.temp }}/ios-target/*.pbxproj
+            ${{ runner.temp }}/ios-target/*.plist
             ${{ runner.temp }}/ios-target/*/
             !${{ runner.temp }}/ios-target/build/
           if-no-files-found: ignore

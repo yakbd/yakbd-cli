@@ -137,5 +137,8 @@ An `androidime` build also adds a `diagnostic` entry of kind `androidime.runtime
 runtime APK given with `-runtime`, `detail.version` the runtime's own version and `detail.touchRuntime` the touch
 runtime file version the build wrote.
 
-An `ios` build adds the same entry as kind `ios.runtime`, `where.path` the runtime source folder given with
-`-runtime`.
+An `ios` build adds the same entry as kind `ios.runtime`, without `where.path`: the keyboard's Swift sources are
+part of yakbd, and `detail.version` is their version.
+An `ios` build also adds a `diagnostic` entry of kind `ios.appFieldNotUsed`, severity `info`, for each of
+`targets.ios.appName`, `bundleId`, `extensionBundleId` and `bundleVersion` the file sets (`where.path` the field):
+the build writes the keyboard only, the app and its ids are the developer's.

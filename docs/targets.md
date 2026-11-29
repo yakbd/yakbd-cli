@@ -3,7 +3,7 @@
 A **target** is a platform a layout is built for: `windows` (layout DLLs and an installer, the default), `macos`
 (`.keylayout` in a `.bundle`, [macos.md](macos.md)), `xkb` (symbols and Compose files for Wayland and X11,
 [linux.md](linux.md)), `android` (a code-free APK with a key character map for physical keyboards) and `androidime`
-(an on-screen keyboard APK, both [android.md](android.md)), `ios` (an Xcode project with a keyboard extension,
+(an on-screen keyboard APK, both [android.md](android.md)), `ios` (the sources of a keyboard extension,
 [ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)) and `keyman` (a `.kmp` package
 built with Keyman's compiler, [keyman.md](keyman.md)). `yakbd targets` lists them with their commands and outputs
 (`-json` for programs, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
@@ -98,10 +98,10 @@ signed by the builder (Android). What they share:
   says that it builds an on-screen keyboard.
 - **One layout per build.** Every building command takes exactly one layout file and writes one installable
   keyboard for the target; there is no list or set input.
-- **`-runtime <file|dir>`.** A target built on a prebuilt runtime (the Android IME APK for `androidime`, the
-  runtime's source folder for `ios`) registers `-runtime` with `target.RuntimeFlag(fs, what)` and checks it in
-  `Check` with `target.CheckRuntime(path, dir)`: required, and an existing file or folder (else exit 2). The
-  public tool never embeds a runtime: the builder names it.
+- **`-runtime <file|dir>`.** A target built on a prebuilt runtime (the Android IME APK for `androidime`) registers
+  `-runtime` with `target.RuntimeFlag(fs, what)` and checks it in `Check` with `target.CheckRuntime(path, dir)`:
+  required, and an existing file or folder (else exit 2). The builder names that runtime. `ios` has no `-runtime`:
+  its keyboard's Swift sources are part of this repository (`runtime/ios`, embedded with `go:embed`).
 - **`-key <file.pem>`.** An Android target registers `-key` with `apk.KeyFlag(fs)` and gets its signer from
   `apk.SignerFor(path)`: the builder's own key (PEM: a PKCS #8 private key, RSA 2048 or more or EC P-256, and
   optionally its certificate; an RSA key without one gets a certificate derived from the key alone, the same on

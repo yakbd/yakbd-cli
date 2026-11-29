@@ -109,29 +109,33 @@ builders free of extra tools; it has not been tried yet, and XcodeGen is the fal
 
 ## Target mode
 
-`run-target.sh OUTDIR` checks what `yakbd compile -target ios` writes (docs/ios.md), on a YAKBD iOS runtime source
-folder (`IOS_CHECK_RUNTIME_DIR`) with a yakbd binary (`YAKBD`). The workflow `.github/workflows/ios-target-check.yml`
-(manual only, one `macos-26` job) runs it in this repository on `stub-runtime/`: a stub of a runtime, our own code,
-that places the keys of the touch runtime file and types text keys, backspace and layer switches, nothing else. The
-YAKBD runtime itself runs the same script from its own repository.
+`run-target.sh OUTDIR` checks what `yakbd compile -target ios` writes (docs/ios.md): the sources of one keyboard
+extension, no app. It needs a yakbd binary (`YAKBD`); the keyboard's Swift sources are inside yakbd
+(`runtime/ios/`). The workflow `.github/workflows/ios-target-check.yml` (manual only, one `macos-26` job) runs it.
+It is not run per change: the project runs it once at a release.
 
 Per case of `target-cases/<case>/` (`layout.kbl.json`, `expect.tsv`):
-1. `compile`: yakbd writes the project folder (report and `project.pbxproj` kept in the artifact).
-2. `build`: `xcodebuild build` of the scheme `YakbdApp`, unsigned as in `run.sh`; `embedded`: the app holds
-   `PlugIns/YakbdKeyboard.appex` with the keyboard extension point (bundle ids, name and language from the built
-   Info.plists); `no-full-access`: `RequestsOpenAccess` is false.
-3. `check-build`: this check's own host app (`App/`, its text field), the UI test (`UITests/`) and, when the runtime
-   has a `HostedTests/` folder, a unit-test bundle hosted in the app that compiles the runtime's `Keyboard/` and
-   `Engine/` sources from the generated folder with its hosted tests, `Shared/CheckCases.swift`, the touch runtime
-   file and `expect.tsv` (XcodeGen, `target/project.yml`).
-4. Once, for the first case: the generated project with the extension's bundle id changed to one that does not
-   begin with the app's (`unprefixed/build`, and the install of that app per runtime): INFO lines with what Xcode and
-   the simulator did.
+1. `compile`: yakbd writes the keyboard folder (report and `Keyboard/Info.plist` kept in the artifact).
+2. A TEST-ONLY host app is generated around it with XcodeGen (`target/project.yml`, its `project.pbxproj` kept): this
+   check's app (`App/`, its text field) embeds a keyboard extension target whose folder is compile's `Keyboard/`
+   as it is, the way the output's README tells a developer to add it (its `Info.plist` as the target's plist,
+   bundle id `org.yakbd.check.keyboard`, version from the build settings); the UI test (`UITests/`); and a
+   unit-test bundle hosted in the app that compiles the same `Keyboard/` sources with the runtime's hosted test
+   (`hosted/`), `Shared/CheckCases.swift`, `layout.json` and `expect.tsv`. The host app is never part of
+   compile's output.
+3. `build`: `xcodebuild build-for-testing`, unsigned as in `run.sh`; `embedded`: the app holds
+   `PlugIns/YakCheckKeyboard.appex` with the keyboard extension point (name, language and principal class from the
+   built plist); `resource`: `layout.json` is in the extension; `no-full-access`: `RequestsOpenAccess` is false.
 
-Then per iOS runtime one simulator; per case one after another: both apps installed, `unit-weaker:<name>` (the
-runtime's hosted test, the weaker level), the keyboard enabled alone (`AppleKeyboards`: the system's US keyboard and
-this one), a reboot, the UI test (`reach`, an INFO line `next-keyboard-key` saying whether the keyboard showed its
-own next-keyboard key, and `ui:<name>`).
+Then per iOS runtime one simulator; per case one after another: the app installed, `unit-weaker:<name>` (the
+hosted test, the weaker level), the keyboard enabled alone (`AppleKeyboards`: the system's US keyboard and this
+one), a reboot, the UI test (`reach`, an INFO line `next-keyboard-key` saying whether the keyboard showed its own
+next-keyboard key, and `ui:<name>`).
+
+What is measured: that compile's folder, added to an app as its README says, builds into an extension Xcode
+accepts, installs, is enabled, and types the expected text when the UI test taps at its keys (the bar), plus the
+hosted level. Not measured: the steps a developer takes in Xcode's own Custom Keyboard Extension template (the
+check builds the same target shape with XcodeGen).
 
 In `expect.tsv` a step is a placement id of the touch runtime file (the runtime's accessibility identifiers;
 `targets/touch-runtime.md` §3.1), a long press is `long:<placement id>=lp:<KeyId>` (the runtime's popup choices are
@@ -139,16 +143,19 @@ In `expect.tsv` a step is a placement id of the touch runtime file (the runtime'
 a drag of 0.8 key heights from the key's centre (`n`, `e`, `s`, `w` and the diagonals). A case folder holds
 `layout.kbl.json`, or a file `source` naming an input of another format in this repository (a kbdgen bundle),
 compiled as it is. A pending dead key shows nothing in the field. The first step of the first line must be a key
-that shows the yakbd keyboard is up. `IOS_CHECK_ONLY` keeps only the named lines (the workflow keeps those the stub
-can type); `IOS_CHECK_CASES` the named case folders.
+that shows the yakbd keyboard is up. `IOS_CHECK_ONLY` keeps only the named lines; `IOS_CHECK_CASES` the named case
+folders.
 
-Runs of the target mode (2026-11-28, `macos-26`, Xcode 26.6, iOS 26.5 on an iPhone 11 simulator, unsigned):
-- 46178236316 (commit 4b85c8b, stub runtime, the stub's lines): every check PASS. The projects yakbd writes build in
-  16 to 25 s, embed the extension, install, are listed by `pluginkit`, are enabled by the default and reached with
-  one tap on the system next-keyboard key; taps type the expected text. The keyboard's own next-keyboard key was not
-  shown (`needsInputModeSwitchKey` false on this device). An extension bundle id without the app's id as prefix:
-  Xcode refuses the build in its `ValidateEmbeddedBinary` step ("Embedded binary's bundle identifier is not prefixed
-  with the parent app's bundle identifier"), also without signing. 13 minutes for the runtime's part.
+The host-app form above has not run yet. The runs below measured the earlier form, in which yakbd wrote a whole
+app (its own Xcode project) around the same keyboard sources.
+
+Runs of the earlier form (2026-11-28, `macos-26`, Xcode 26.6, iOS 26.5 on an iPhone 11 simulator, unsigned):
+- 46178236316 (commit 4b85c8b, a stub keyboard): the generated projects built in 16 to 25 s, embedded the
+  extension, installed, were listed by `pluginkit`, enabled by the default and reached with one tap on the system
+  next-keyboard key; taps typed the expected text. The keyboard's own next-keyboard key was not shown
+  (`needsInputModeSwitchKey` false on this device). An extension bundle id without the app's id as prefix: Xcode
+  refuses the build in its `ValidateEmbeddedBinary` step ("Embedded binary's bundle identifier is not prefixed
+  with the parent app's bundle identifier"), also without signing.
 
 Runs with the YAKBD iOS runtime (simulator runs 46208839569 and 46210388827 of the runtime's repository,
 2026-11-29, yakbd main ea2c83c and 00b8234, the same runner, Xcode and device): cases da-touch 11/11 (with Shift
@@ -162,6 +169,10 @@ runtime has to type; not rerun since). Known issues of the iOS runtime prototype
   `inside-character` of `transforms`; the hosted test with its fake proxy passes);
 - a flick released outside the key's button types nothing: sideways drags of 0.8 key heights on the iPhone 11 (keys
   taller than wide) typed nothing, 0.6 typed the flick; up and down at 0.8 typed.
+
+Both were fixed in the keyboard sources that are now `runtime/ios/`: run 46212941836 (2026-11-29, yakbd 28162c9,
+same runner, Xcode and device) typed gestures 10/10 (sideways flicks at 0.8 key heights) and transforms 4/4
+(`inside-character`: `eś`), hosted level 14/14.
 
 Not run yet: a device with a home button (`needsInputModeSwitchKey` true), iPad, landscape, Xcode 16.4 with iOS 18.5
 and the YAKBD runtime, Return in a single-line field.
