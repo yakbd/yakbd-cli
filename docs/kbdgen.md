@@ -18,7 +18,7 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
 
 - A bundle is named by the suffix `.kbdgen`, or by `-from kbdgen` / `-to kbdgen` for a folder named otherwise.
 - **One layout per file.** A `.kbl.json` describes one layout. A bundle of one layout converts like a file: the output
-  is the file named, in its format. Without `-layout`, a bundle of several layouts gives a folder with
+  is the file named, in its format. An output without a suffix needs `-to`. Without `-layout`, a bundle of several layouts gives a folder with
   `<tag>.kbl.json` per layout (`-to klc` and the other file formats give `<tag>.klc`, ...), and `-report` names a
   folder of `<tag>.report.json`. Each report has `input.layout` (docs/report-file.md §2).
 - Data of the bundle that has a home is copied into every layout's file; data without one (signing and store data,

@@ -13,7 +13,7 @@ import (
 	"github.com/yakbd/yakbd-cli/model"
 )
 
-// manyOptions are convert's options of an input holding several layouts.
+// manyOptions are the options of an input holding several layouts (convert's -include; none outside convert).
 type manyOptions struct {
 	dirs []string // folders searched for the layouts' sources (-include), after the input's folder
 }

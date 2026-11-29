@@ -21,12 +21,15 @@ func TestConvertOneLayoutBundle(t *testing.T) {
 	dir := t.TempDir()
 	for _, out := range []string{"fo.kmn", "fo.kbl.json", "fo.klc"} {
 		p := filepath.Join(dir, out)
-		if code, _, e := run("convert", "-q", faoBundle, p); code != ExitOK {
+		if code, _, e := run("convert", "-q", "-report", p+".report.json", faoBundle, p); code != ExitOK {
 			t.Fatalf("%s: exit %d: %s", out, code, e)
 		}
 		if st, err := os.Stat(p); err != nil || st.IsDir() {
 			t.Errorf("%s: want a file: %v", out, err)
 		}
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "fo.kmn.report.json")); !strings.Contains(string(b), `"layout": "fo"`) {
+		t.Errorf("the report names no input.layout: %.300s", b)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "fo.kmn")); !strings.Contains(string(b), "store(&NAME)") {
 		t.Errorf("fo.kmn is not a Keyman source: %.200s", b)

@@ -271,7 +271,7 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	variant := fs.String("variant", "", "xkb: the xkb_symbols section to read (default: the file's default section)")
 	compose := fs.String("compose", "", "xkb: the Compose file of the layout's dead keys (read with an XKB input; written with an XKB output, default <output>.XCompose)")
 	include := fs.String("include", "", "xkb: folders of the symbols files an include names; kps: folders of the keyboards' .kmn sources; separated by ':' (default: the input's folder)")
-	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); kps: the keyboard ID of a package input; without it every layout is written into the output folder")
+	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); kps: the keyboard ID of a package input; without it an input of several layouts is written into the output folder")
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
 		return ExitUsage
@@ -308,7 +308,14 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	forcedFormat.path, forcedFormat.name = in, *from
 	bundleLayout = *layoutFlag
 	defer func() { bundleLayout = "" }()
-	if isBundle(in) && *layoutFlag == "" && !oneLayoutBundle(in) {
+	if isBundle(in) {
+		// the report names the layout (input.layout) of a bundle converted to one file
+		rf.layout = *layoutFlag
+		if rf.layout == "" {
+			rf.layout = oneLayoutBundle(in)
+		}
+	}
+	if isBundle(in) && rf.layout == "" {
 		var f *fileFormat
 		if *to != "" {
 			f = formatByName(*to)

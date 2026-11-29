@@ -155,7 +155,8 @@ Runs with the YAKBD iOS runtime (simulator runs 46208839569 and 46210388827 of t
 tapped twice for Caps Lock), derived-qwerty 4/4 (rule `touchFromHardware`), kbdgen-fao 6/6 (a bundle compiled as it
 is), gestures 10/10 (long press, multi-tap, flicks in four directions) after the second run, transforms 3/4; the
 hosted unit tests (the weaker level) 35/35. The second run dispatched only `gestures`, after the flick drag was
-shortened from 0.8 to 0.6 key heights. Known issues of the iOS runtime prototype found there:
+shortened from 0.8 to 0.6 key heights (the check drags 0.8 again: that is the case the
+runtime has to type; not rerun since). Known issues of the iOS runtime prototype found there:
 - a transform whose `from` ends inside a character of the field (`e`, U+0301, then `s`, with a rule from U+0301
   `s` to `ś`) deletes the whole character on the real text document proxy: `ś` typed, `eś` expected (line
   `inside-character` of `transforms`; the hosted test with its fake proxy passes);

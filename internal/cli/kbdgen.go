@@ -87,11 +87,13 @@ func readBundleLayout(path string) (*model.Layout, *loss.Report) {
 	return l, r
 }
 
-// oneLayoutBundle reports whether a bundle input holds exactly one layout: convert writes it to the output file
-// like any other input, without a folder.
-func oneLayoutBundle(path string) bool {
-	b, _ := readBundle(path)
-	return b != nil && len(b.Layouts) == 1
+// oneLayoutBundle returns the tag of a bundle input's only layout ("" for a bundle of several, or one that does not
+// read): convert writes that layout to the output file like any other input, without a folder.
+func oneLayoutBundle(path string) string {
+	if b, _ := readBundle(path); b != nil && len(b.Layouts) == 1 {
+		return b.Layouts[0].Tag
+	}
+	return ""
 }
 
 func tags(b *kbdgen.Bundle) string {

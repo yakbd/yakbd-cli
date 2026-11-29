@@ -34,7 +34,7 @@ type fileFormat struct {
 	// format is not written.
 	write func(l *model.Layout, o writeOptions) ([]byte, *loss.Report)
 	// readMany reads a file that holds several layouts (a package): one layout and one report each, convert's
-	// output then names a folder (bundle.go). nil: the format holds one layout.
+	// output then names a folder (bundle.go); the other commands take its only layout (readOneOfMany). nil: the format holds one layout.
 	readMany func(path string, o manyOptions) []bundleItem
 }
 
