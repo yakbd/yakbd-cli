@@ -124,7 +124,7 @@ const (
 	fwNormal         = 400
 	fwSemiBold       = 600
 	defaultCharset   = 1
-	cleartypeQuality = 5
+	defaultQuality   = 0
 	swpNoZOrder      = 0x0004
 	swpNoActivate    = 0x0010
 	spiGetWorkArea   = 0x0030
@@ -324,7 +324,9 @@ func (u *wizardUI) build(inst uintptr) {
 func scale(v int32, dpi uint32) int32 { return int32((int64(v)*int64(dpi) + 48) / 96) }
 
 // layout places the window and the controls for the window's DPI and sets the fonts (Segoe UI 9 pt, the title
-// semibold 12 pt). first centres the window on the work area.
+// semibold 12 pt; DEFAULT_QUALITY, so the text is smoothed as the user set it, as in the system's own dialogs: a fixed
+// CLEARTYPE_QUALITY drew colour fringes even with font smoothing off or set to greyscale). first centres the window on
+// the work area.
 func (u *wizardUI) layout(first bool) {
 	dpi := uintptr(96) // GetDpiForWindow is Windows 10 1607 and later; before it, 96
 	if pGetDpiForWindow.Find() == nil {
@@ -339,7 +341,7 @@ func (u *wizardUI) layout(first bool) {
 	}
 	font := func(pt int32, weight uintptr) uintptr {
 		h := -int32((int64(pt)*int64(u.dpi) + 36) / 72)
-		f, _, _ := pCreateFontW.Call(uintptr(h), 0, 0, 0, weight, 0, 0, 0, defaultCharset, 0, 0, cleartypeQuality, 0, uintptr(unsafe.Pointer(w16("Segoe UI"))))
+		f, _, _ := pCreateFontW.Call(uintptr(h), 0, 0, 0, weight, 0, 0, 0, defaultCharset, 0, 0, defaultQuality, 0, uintptr(unsafe.Pointer(w16("Segoe UI"))))
 		return f
 	}
 	u.font, u.bold = font(9, fwNormal), font(12, fwSemiBold)

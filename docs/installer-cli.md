@@ -461,7 +461,8 @@ ids: CLEAN-ROOM.md.
 ### 12.5 The wizard
 
 One window (class `YakbdSetupWizard`, title "YAKBD Setup", the installer's icon) with standard controls, Common Controls 6 visual styles
-(the manifest's dependency), per-monitor DPI (PerMonitorV2; laid out again on WM_DPICHANGED), Segoe UI, keyboard
+(the manifest's dependency), per-monitor DPI (PerMonitorV2; laid out again on WM_DPICHANGED), Segoe UI smoothed as the
+user set font smoothing (default quality, as the system's dialogs), keyboard
 navigation by IsDialogMessage (Tab, Space ticks, Enter is the main button, Esc cancels). Pages: **choose**
 (what is installed, the boxes, stacked from the top: a hidden box or note takes no space; Next), **ready** (what will happen, line by line; Back, Install/Change/Remove),
 **progress** (Windows may ask for permission), **finish** (the result and notes; Close). Cancel exits with 1602,
