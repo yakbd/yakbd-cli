@@ -157,15 +157,16 @@ jobs:
             # shellcheck disable=SC2206
             matches=( $line )
             IFS="$ifs"
-            if [ "${#matches[@]}" -eq 0 ] || { [ "${#matches[@]}" -eq 1 ] && [ ! -f "${matches[0]}" ]; }; then
-              echo "::error::no layout file matches '$line' (one path or glob per line)"; exit 1
-            fi
+            hits=0
             for f in "${matches[@]}"; do
               [ -f "$f" ] || continue
+              hits=$((hits + 1))
               f="${f#./}"
               if [ -z "${seen[$f]:-}" ]; then seen[$f]=1; files+=("$f"); fi
             done
+            if [ "$hits" -eq 0 ]; then echo "::error::no layout file matches '$line' (one path or glob per line)"; exit 1; fi
           done <<<"$LAYOUTS"
+          if [ "${#files[@]}" -eq 0 ]; then echo "::error::no layout file given (input layouts)"; exit 1; fi
           echo "${#files[@]} layout file(s) x ${#targets[@]} target(s)"
 
           flags=()
@@ -227,4 +228,5 @@ jobs:
         env:
           FAILED: ${{ steps.build.outputs.failed }}
         run: |
+          set -euo pipefail
           if [ "$FAILED" != 0 ]; then echo "::error::$FAILED build(s) failed: see the summary"; exit 1; fi

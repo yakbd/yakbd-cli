@@ -24,8 +24,8 @@ a path in its `paths` filter changes: a push that touches only Markdown starts n
 rule: no `pull_request` trigger, no runner matrix). Push in batches, after vet and test pass locally.
 
 `.github/workflows/build-layouts.yml` is a reusable workflow for users (`on: workflow_call`, docs/github-actions.md),
-not this repository's CI; `build-layouts-check.yml` calls it, by hand only. Lint workflow changes with actionlint
-(with shellcheck on `PATH`) before pushing.
+not this repository's CI; `build-layouts-check.yml` calls it, by hand only. Lint changes of these two files with
+actionlint (with shellcheck on `PATH`) before pushing.
 
 GitHub API: the rate limit is shared. Never poll `gh` in a loop; wait for a run with one
 `gh run watch <id> --interval 120 --exit-status` in the background, or check at most every 2 to 3 minutes. On 403

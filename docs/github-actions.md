@@ -30,8 +30,9 @@ warnings, losses), and the artifact `keyboard-layouts` holds the files.
 
 The tag after `@` is a yakbd release (the [releases page](https://github.com/yakbd/yakbd-cli/releases/latest) names
 the newest). The workflow builds with the yakbd of that same release, so a build at a tag stays the same until you
-move to a newer tag. If your organisation requires actions pinned to a commit, give the tag's full commit SHA instead
-(`@<sha> # v0.3.0-preview.2`): the workflow file at that commit names the same release.
+move to a newer tag. You may also give the tag's full commit SHA (`@<sha> # v0.3.0-preview.2`): the workflow file at
+that commit names the same release. (GitHub's policy that requires actions pinned to a commit lets reusable workflows
+be called by tag; the actions this workflow uses are pinned by commit.)
 
 ## 2. Inputs
 
@@ -54,7 +55,7 @@ built, and the job fails at the end when any build failed. Each failure is shown
 file; the step log has yakbd's full report of every build.
 
 The `keyman` target builds its `.kmp` with Keyman's compiler `kmc` ([keyman.md](keyman.md)): when `keyman` is one of the
-targets, the workflow installs `kmc` 18.0.255 with npm first (about 20 seconds).
+targets, the workflow installs `kmc` 18.0.255 with npm first.
 
 ## 3. Outputs and the artifact
 
@@ -124,7 +125,7 @@ a release: give each layout its own name (`targets.windows.dllName`, `metadata.n
   `ubuntu-slim` is the cheapest runner (a third of the price of `ubuntu-latest`), and GitHub bills each job by the
   started minute, which is why the workflow is one job and not one job per layout or target.
 - If your organisation limits which actions and reusable workflows may run (Settings > Actions > General), allow
-  `yakbd/yakbd-cli/.github/workflows/build-layouts.yml` (for example with the pattern `yakbd/*`) and the actions it uses, `actions/checkout` and
+  `yakbd/yakbd-cli/.github/workflows/build-layouts.yml` (the pattern `yakbd/*` allows it) and the actions it uses, `actions/checkout` and
   `actions/upload-artifact` (both pinned by commit in the workflow; "Allow actions created by GitHub" covers them).
 - The workflow asks for `contents: read` only. It downloads yakbd from this repository's release and checks it
   against the release's `SHA256SUMS` before running it.
