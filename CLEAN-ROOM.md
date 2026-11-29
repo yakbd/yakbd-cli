@@ -358,16 +358,16 @@ Public sources read 2026-11-29, facts only:
   GetSysColorBrush needs no freeing); GetTextFaceW (https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gettextfacew:
   the face name of the font selected into a DC); DrawThemeParentBackground
   (https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-drawthemeparentbackground: themed controls
-  draw the parent's background under them).
+  draws the part of a parent that a partly transparent child control covers).
 - Signatures, constants (WM_ERASEBKGND, WM_PRINTCLIENT, WM_CTLCOLORBTN, WM_CTLCOLORSTATIC, WM_SYSCOLORCHANGE, the
   COLOR_* indexes, SPI_GETNONCLIENTMETRICS, SPI_GETHIGHCONTRAST, HCF_HIGHCONTRASTON) and the field order of
   NONCLIENTMETRICSW, LOGFONTW and HIGHCONTRASTW: Microsoft's `windows-sys` crate 0.61.2 (NOTICE).
 - Measured on a Windows 11 25H2 guest (our own test program): GDI lists Segoe UI Variable as the families "Segoe UI
   Variable Text", "Display" and "Small" (regular and bold) plus separate light, semilight and semibold families; a font
   asked for as "Segoe UI Variable Display" at weight 600 draws the semibold; a missing face is substituted (Arial for
-  "Segoe UI Variable") and GetTextFaceW then names the substitute; the message font is Segoe UI, 9 pt; check boxes take
-  their background from WM_CTLCOLORSTATIC and push buttons draw the parent's background (the wizard's page and band
-  show through without seams); the wizard keeps its light look in dark app mode.
+  "Segoe UI Variable") and GetTextFaceW then names the substitute; the message font is Segoe UI, 9 pt; with the page and
+  band painted on WM_ERASEBKGND and WM_PRINTCLIENT and the WM_CTLCOLORSTATIC and WM_CTLCOLORBTN brushes set, check
+  boxes, texts and push buttons show no seams at 100 and 150 %; the wizard keeps its light look in dark app mode.
 
 ## macOS
 

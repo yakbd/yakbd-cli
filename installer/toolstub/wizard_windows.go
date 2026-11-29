@@ -25,7 +25,8 @@ import (
 // system's message font face, and spacing on an 8 DIP grid. System colours only, so high contrast themes apply.
 //
 // Microsoft Learn: Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow, Typography in Windows
-// (type ramp, Segoe UI Variable), WM_CTLCOLORSTATIC, GetTextFaceW, NONCLIENTMETRICSW. The other functions'
+// (type ramp, Segoe UI Variable), WM_CTLCOLORSTATIC, GetTextFaceW; the look's constants and NONCLIENTMETRICSW,
+// LOGFONTW and HIGHCONTRASTW: the windows-sys crate 0.61.2 (NOTICE). The other functions'
 // signatures, the constants' values and the field order of WNDCLASSEXW, MSG and INITCOMMONCONTROLSEX: Microsoft's
 // windows crate 0.61.3
 // (NOTICE). user32, gdi32 and comctl32 are loaded by name: winhost's init limits the search to System32, and the name

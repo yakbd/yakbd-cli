@@ -468,7 +468,7 @@ Windows 11 type ramp (body 14 px, title 20 px semibold, notes in grey) in Segoe 
 otherwise the face of the system's message font (Segoe UI), smoothed as the user set font smoothing (default quality,
 as the system's dialogs), 24 DIP margins and an 8 DIP grid. It stays light in dark app mode (measured on Windows 11). Pages: **choose**
 (what is installed, the boxes, stacked from the top: a hidden box or note takes no space; Next), **ready** (what will happen, line by line; Back, Install/Change/Remove),
-**progress** (Windows may ask for permission), **finish** (the result and notes; Close). Cancel exits with 1602,
+**progress** (Windows may ask for permission), **finish** (the result and notes, or "You can close this window."; Close alone at the right). Cancel exits with 1602,
 nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window only draws it.
 
 - **Order** (`toolsetup.Rows`, also the Tab order): "YAKBD CLI" first, "YAKBD Editor" below it indented one step (20 DIP), a
@@ -514,7 +514,10 @@ takeover; the shortcut read-back; the settings rules; the payload by `FuzzDecode
 Windows test: `go run ./tools/instbundle -guest w11suite -assets DIR -old DIR [-version V] -o OUT` (the release draft's files,
 the published earlier installers): the clean-machine checks of docs/release.md §3, a silent subset of the state table
 including the takeovers, and the wizard in eight states, each read control by control and photographed. **Not yet
-run on Windows** when written (the wizard window has not been seen on a real Windows yet).
+run on Windows** as a whole when written. The wizard window itself was driven on Windows 11 25H2 x64 (2026-11-29,
+commit bba7737, 100 % and 150 % scaling): every page of yakbd-cli-setup.exe and yakbd-gui-setup.exe (a test editor
+payload) through install, change, uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look
+checked on screen grabs; the fallback font path (Windows without Segoe UI Variable) was not run.
 
 The earlier `yakbd-setup.exe` (0.1.0-preview.1 and preview.2, one folder, one product with an extra payload) was
 verified on Windows 11 x64 (2026-11-26: the command-line bundle `tools/clibundle`, 24 of 24; 2026-11-27: its extra

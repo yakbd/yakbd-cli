@@ -45,6 +45,10 @@ The values of the window, button, static, progress bar, font, message and regist
 of WNDCLASSEXW, MSG and INITCOMMONCONTROLSEX used by the installers' wizard (installer/toolstub) are taken from the
 same `windows` crate, version 0.61.3 (modules Win32::UI::WindowsAndMessaging, Win32::UI::Controls,
 Win32::Graphics::Gdi, Win32::System::Com), with the function descriptions from Microsoft Learn.
+The system colour indexes, the WM_CTLCOLOR*, WM_ERASEBKGND and WM_PRINTCLIENT values, SPI_GETNONCLIENTMETRICS,
+SPI_GETHIGHCONTRAST and the field order of NONCLIENTMETRICSW, LOGFONTW and HIGHCONTRASTW used for the wizard's look come
+from the `windows-sys` crate, version 0.61.2 (modules Win32::UI::WindowsAndMessaging, Win32::Graphics::Gdi,
+Win32::UI::Accessibility), as above.
 
 Only the eight names and their values are used. No header of the Windows SDK or WDK is a source for any name.
 
