@@ -76,3 +76,9 @@ The check `tools/ios-check` ([README](../tools/ios-check/README.md), "Target mod
 writes, unsigned, on GitHub's Mac runners, installs them in a simulator, enables the keyboard and types with it by
 taps at its keys. Device installs, TestFlight and the App Store need an Apple account and have not been tested by
 the project.
+
+With the YAKBD runtime (iPhone 11 simulator, iOS 26.5, Xcode 26.6; 2026-11-29) taps, long press, multi-tap, flicks
+and transforms type their expected text, with two known issues of the runtime prototype: a transform whose match
+ends inside a character of the field (a base and a combining mark) deletes the whole character, and a flick
+released outside the key types nothing (a sideways drag past the key's side; shorter flicks type). Not tested: iPad,
+landscape, a device with a home button, Return in a single-line field. Details: kbl-spec `targets/ios.md` §7.

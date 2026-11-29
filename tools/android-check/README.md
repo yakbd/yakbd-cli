@@ -131,5 +131,12 @@ Cases 01, 02, 06, 09 (controls) and 12 to 14, on main 8115e46:
 - Case 13 failed in the harness, not in the layout: the check keyboard saw only the last five of the 24 keys of the
   one inject burst (`ime-keys.txt`), and those typed right: the dead diaeresis and the dead caron (an accent beyond
   the five of AOSP's documentation) each composed with A (`äǎ`), and on 36 Q typed ħ. `run.sh` now sends one inject
-  per key with a delay; not rerun (one dispatch per agent). The S/D swap by `map key`, `map key 86 PLUS`, AltGr and
-  the two-character loss key remain unmeasured until the round's verification run.
+  per key with a delay; rerun in the verification run below.
+
+### Verification run 46208698532 (2026-11-29, API 35 and 36)
+
+All 15 cases PASS on both levels, on main ea2c83c. Case 13 now types every key: the S/D swap by `map key`,
+`map key 86 PLUS`, AltGr through `ralt`, the six dead accents, and the two-character loss key, which types nothing.
+New cases: 15, a `.kcm` built from the 0.3 spec example, and 16, one built from a `.klc` import.
+
+Not measured: real devices and keyboards; why API 34 never applies a chosen layout; the Settings screens.

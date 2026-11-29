@@ -42,6 +42,10 @@ never reach).
 
 2026-11-28, Node 22 (`node:22-slim`): 8 layouts, 745 cases, 2235 lines PASS, 0 FAIL.
 
+2026-11-29 (verification run, yakbd main ea2c83c): 13 layouts, the spec examples of `examples.txt` (with the 0.3
+example) and the inputs of `sources.txt` (a CLDR keyboard, a `.klc`, a kbdgen bundle, a Keyman source): 5028 lines
+PASS, 0 FAIL.
+
 ## A real Chromebook (not yet done)
 
 1. Build: `yakbd compile -target chromeos -o out tools/chromeos-check/gen/transforms/layout.kbl.json` (and a real

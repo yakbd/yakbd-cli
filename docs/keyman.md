@@ -108,8 +108,9 @@ dead key's no-match result per key, rules per touch layer. What a `.kmn` cannot 
 
 **Measured**: in KeymanWeb 18.0.255 (headless Chromium, touch events at the keys; `tools/keyman-check`, case
 `kmnb-touch`), a layout yakbd wrote types its expected text: outputs, a dead key, its no-match and Backspace, and a
-one-shot Shift layer. Not measured: the `.js` in the Keyman apps for Android and iOS, long-press, flicks and
-multi-tap, the route B `.kmx` on desktop Keyman.
+one-shot Shift layer; long press to a subkey, multi-tap and flicks (case `kmnb-gestures`, 2026-11-29); route B of
+the 0.3 spec example, a kbdgen bundle and a keymanapp keyboard. Not measured: the `.js` in the Keyman apps for
+Android and iOS, the route B `.kmx` on desktop Keyman.
 
 ## Converting Keyman sources
 

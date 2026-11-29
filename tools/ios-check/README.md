@@ -149,3 +149,18 @@ Runs of the target mode (2026-11-28, `macos-26`, Xcode 26.6, iOS 26.5 on an iPho
   shown (`needsInputModeSwitchKey` false on this device). An extension bundle id without the app's id as prefix:
   Xcode refuses the build in its `ValidateEmbeddedBinary` step ("Embedded binary's bundle identifier is not prefixed
   with the parent app's bundle identifier"), also without signing. 13 minutes for the runtime's part.
+
+Runs with the YAKBD iOS runtime (simulator runs 46208839569 and 46210388827 of the runtime's repository,
+2026-11-29, yakbd main ea2c83c and 00b8234, the same runner, Xcode and device): cases da-touch 11/11 (with Shift
+tapped twice for Caps Lock), derived-qwerty 4/4 (rule `touchFromHardware`), kbdgen-fao 6/6 (a bundle compiled as it
+is), gestures 10/10 (long press, multi-tap, flicks in four directions) after the second run, transforms 3/4; the
+hosted unit tests (the weaker level) 35/35. The second run dispatched only `gestures`, after the flick drag was
+shortened from 0.8 to 0.6 key heights. Known issues of the iOS runtime prototype found there:
+- a transform whose `from` ends inside a character of the field (`e`, U+0301, then `s`, with a rule from U+0301
+  `s` to `ś`) deletes the whole character on the real text document proxy: `ś` typed, `eś` expected (line
+  `inside-character` of `transforms`; the hosted test with its fake proxy passes);
+- a flick released outside the key's button types nothing: sideways drags of 0.8 key heights on the iPhone 11 (keys
+  taller than wide) typed nothing, 0.6 typed the flick; up and down at 0.8 typed.
+
+Not run yet: a device with a home button (`needsInputModeSwitchKey` true), iPad, landscape, Xcode 16.4 with iOS 18.5
+and the YAKBD runtime, Return in a single-line field.

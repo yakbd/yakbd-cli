@@ -111,6 +111,10 @@ with the keyboard switch key or the system's keyboard picker. Headless, for test
     adb shell ime enable <package>/org.yakbd.runtime.YakbdIme
     adb shell ime set <package>/org.yakbd.runtime.YakbdIme
 
+Tested on Android 15 and 16 (API 35, 36; emulator, 2026-11-29): several of these keyboards install side by side,
+are selected headless and type by taps, long press, multi-tap, flicks, transforms and physical keys. Not tested:
+real devices, the Settings path, installs by opening the file. Details: kbl-spec `targets/androidime.md` §8.
+
 The keyboard asks for no permission: no network, no contacts, no data collection.
 
 ### Developer verification

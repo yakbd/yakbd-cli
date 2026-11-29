@@ -60,6 +60,14 @@ codes of `tools/xkb-check/keycodes.tsv`. The test file of the core venue is the 
 One line per step and case: `VENUE CASE STEP PASS|FAIL|SKIP|INFO reason`, one `version` line per image and a
 `total` line. Logs are under `OUTDIR/logs/` (`ibus-CASE.typed` holds what each case typed).
 
+## Results (2026-11-29, verification run)
+
+One run of every venue with yakbd main ea2c83c: `total PASS=1133 FAIL=40`. The 40 are the ibus limits below
+(`IntlRo` 5, klc-msklc number pad 31, spec-winfeat 4), as on 2026-11-28. Touch venue 46/46, with the new route B
+cases: `kmnb-gestures` 10 (long press to a subkey, multi-tap, flicks; KeymanWeb starts a flick at 0.75 row heights,
+so the check drags 1.2 key heights), `kmnb-spec` 8 (the 0.3 spec example), `kmnb-fao` 5 (a kbdgen bundle) and
+`kmnb-kbdfr` 4 (a keymanapp keyboard).
+
 ## Results (2026-11-28)
 
 Through the Keyman target (`compile -target keyman`), one run, all venues: `total PASS=1085 FAIL=40`.
