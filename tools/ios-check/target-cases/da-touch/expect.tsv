@@ -11,3 +11,4 @@ longpress	long:a=lp:aeLig	æ
 backspace	q w bksp	q
 symbols	@layerSwitch.symbols 1 toLetters q	1q
 mixed	shift A acute e @space long:a=lp:aRing bksp oSlash	Aé\sø
+capslock	multi:shift=2 A S unshift e	ASe

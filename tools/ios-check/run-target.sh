@@ -133,8 +133,12 @@ for casedir in "$here"/target-cases/*/; do
 	b="$out/build/$case"
 	gen="$b/gen"
 	mkdir -p "$b" "$out/$case"
+	# A case folder holds layout.kbl.json, or a file "source" naming an input of another format in this repository
+	# (a kbdgen bundle, a Keyman .kmn), compiled as it is.
+	src="$casedir/layout.kbl.json"
+	[ -f "$casedir/source" ] && src="$here/../../$(head -n 1 "$casedir/source")"
 	if "$yakbd" compile -target ios -runtime "$rt" -o "$gen" -report "$out/$case-report.json" \
-		"$casedir/layout.kbl.json" >"$out/$case-compile.txt" 2>&1; then
+		"$src" >"$out/$case-compile.txt" 2>&1; then
 		line PASS "$case/compile"
 	else
 		line FAIL "$case/compile" : "$(tail -3 "$out/$case-compile.txt" | tr '\n' ' ')"

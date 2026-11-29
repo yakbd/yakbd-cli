@@ -1,0 +1,8 @@
+# case	steps (key ids of the touch layout yakbd writes; N*id quick taps, ~id=SUB long press to a subkey, id>DIR a flick)	expected
+plain	T_q T_w T_e	qwe
+remap	T_oSlash	ø
+dead	T_acute T_e	é
+shift	K_SHIFT T_A_2 T_s	As
+longpress	~T_a=T_aeLig	æ
+capslock	2*K_SHIFT T_A_2 T_S_2 K_SHIFT T_e	ASe
+symbols	K_NUMERALS T_1 T_toLetters T_q	1q

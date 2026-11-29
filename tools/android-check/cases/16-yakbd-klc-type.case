@@ -1,0 +1,10 @@
+# A .klc file (testdata/klc/msklc-style.klc) built by yakbd for the physical keyboard: AltGr (ralt) on A, E and 1,
+# Shift+AltGr+A, Shift+1, a plain Q.
+kind=uinput
+device=yakbd-check-klc
+vid=0x1209
+pid=0xa014
+select=api
+layout=org.yakbd.keyboard.en_us.kcm/org.yakbd.keyboard.en_us.kcm.Layouts/en_us
+keys=RALT+A RALT+E LSHIFT+RALT+A RALT+1 LSHIFT+1 Q
+expect=áéÁ¡!q

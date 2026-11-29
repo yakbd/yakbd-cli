@@ -1,7 +1,8 @@
 import Foundation
 
-// One line of expect.tsv: name, steps separated by spaces, expected text. A step is a key id (tap it) or
-// "long:<key id>=<choice id>" (hold the key, then tap the choice). In the expected text "\s" is a space,
+// One line of expect.tsv: name, steps separated by spaces, expected text. A step is a key id (tap it),
+// "long:<key id>=<choice id>" (hold the key, then tap the choice), "multi:<key id>=<n>" (n quick taps) or
+// "flick:<key id>=<direction>" (a short drag from the key's centre). In the expected text "\s" is a space,
 // "\\" a backslash and "\u{HEX}" any code point. Lines starting with "#" are comments.
 struct CheckCase {
     let name: String

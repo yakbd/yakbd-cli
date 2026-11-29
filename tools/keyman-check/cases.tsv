@@ -2,8 +2,9 @@
 # kind: kbl (a .kbl.json), klc (converted with yakbd convert), cldr (imported with yakbd convert -tests, written
 # back; the original is compiled beside it as a control), kmn (a hand-written Keyman source: venue control; with
 # a .keyman-touch-layout beside it, compiled to KeymanWeb .js for the touch venue), kmnb (a .kbl.json that yakbd
-# convert writes as .kmn and .keyman-touch-layout, route B; compiled and tapped like kmn).
-# yakbd cases go through compile -target keyman as the file stands (no harness steps; the column stays for later use).
+# convert writes as .kmn and .keyman-touch-layout, route B, or another input yakbd reads; compiled and tapped like
+# kmn; expectations in cases/<case>/expect.tsv or beside the source; the last column holds its convert flags).
+# Other yakbd cases go through compile -target keyman as the file stands (no harness steps).
 spec-latin	kbl	testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json	-	-
 spec-xkbcaps	kbl	testdata/kbl-spec/examples/xkb-caps-deadkeys.kbl.json	-	-
 spec-winfeat	kbl	testdata/kbl-spec/examples/windows-features.kbl.json	-	-
@@ -16,3 +17,7 @@ klc-msklc	klc	testdata/klc/msklc-style.klc	-	-
 kmn-control	kmn	tools/keyman-check/cases/control-kmn/control.kmn	-	-
 touch-check	kmn	tools/keyman-check/cases/touch-kmn/touch_check.kmn	-	-
 kmnb-touch	kmnb	tools/keyman-check/cases/kmnb-touch/layout.kbl.json	-	-
+kmnb-gestures	kmnb	tools/keyman-check/cases/kmnb-gestures/layout.kbl.json	-	-
+kmnb-spec	kmnb	testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json	-	-
+kmnb-fao	kmnb	testdata/third_party/giellalt-keyboards/keyboard-fao/fao.kbdgen	-	-layout,fo
+kmnb-kbdfr	kmnb	testdata/third_party/keymanapp-keyboards/basic_kbdfr/basic_kbdfr.kmn	-	-

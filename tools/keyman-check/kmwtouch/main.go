@@ -8,8 +8,8 @@
 //
 //	kmwtouch -dir DIR -keyboard ID -lang BCP47 -chromium PATH expect.tsv
 //
-// expect.tsv: case, taps (key ids separated by spaces), expected text; '#' lines are comments. Prints
-// "touch KEYBOARD CASE PASS" or "... FAIL expected "X" got "Y"", plus one "touch KEYBOARD osk ..." line.
+// expect.tsv: case, steps (key ids separated by spaces; gestures as runCase says), expected text; '#' lines are
+// comments. Prints "touch KEYBOARD CASE PASS" or "... FAIL expected "X" got "Y"", plus one "touch KEYBOARD osk ..." line.
 //
 // MIT-0.
 package main
@@ -139,6 +139,31 @@ func (c *cdp) tap(x, y float64) error {
 	return nil
 }
 
+// touch sends one touch event of the given type at x, y (touchEnd: no points).
+func (c *cdp) touch(kind string, x, y float64) error {
+	pts := []map[string]any{{"x": x, "y": y, "radiusX": 2, "radiusY": 2, "force": 1, "id": 1}}
+	if kind == "touchEnd" {
+		pts = []map[string]any{}
+	}
+	return c.call("Input.dispatchTouchEvent", map[string]any{"type": kind, "touchPoints": pts}, nil)
+}
+
+// drag moves a held touch from x0, y0 to x1, y1 in steps over about d.
+func (c *cdp) drag(x0, y0, x1, y1 float64, d time.Duration) error {
+	const steps = 8
+	for i := 1; i <= steps; i++ {
+		f := float64(i) / steps
+		if err := c.touch("touchMove", x0+(x1-x0)*f, y0+(y1-y0)*f); err != nil {
+			return err
+		}
+		time.Sleep(d / steps)
+	}
+	return nil
+}
+
+var flickOffset = map[string][2]float64{"n": {0, -1}, "s": {0, 1}, "e": {1, 0}, "w": {-1, 0},
+	"ne": {0.71, -0.71}, "nw": {-0.71, -0.71}, "se": {0.71, 0.71}, "sw": {-0.71, 0.71}}
+
 const page = `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>keyman-check touch</title></head>
@@ -151,15 +176,16 @@ keyman.init({attachType: 'auto'}).then(function () {
 }).then(function () {
   return keyman.setActiveKeyboard('Keyboard_%[1]s', '%[2]s');
 }).then(function () { window.kmcState = 'ready'; }, function (e) { window.kmcState = 'error ' + e; });
-// The visible key of the shown layer with this key id: its centre in page coordinates.
+// The visible key of the shown layer with this key id (or a shown long-press subkey, id popup-<layer>-<key>): its
+// centre and size in page coordinates.
 window.kmcKey = function (id) {
   var els = document.querySelectorAll('.kmw-key');
   for (var i = 0; i < els.length; i++) {
-    var e = els[i], kid = e.id || '';
+    var e = els[i], kid = (e.id || '').replace(/^popup-/, '');
     if (kid.slice(kid.indexOf('-') + 1) !== id) continue;
     var r = e.getBoundingClientRect();
     var vv = window.visualViewport || {offsetLeft: 0, offsetTop: 0};
-    if (r.width > 0 && r.height > 0 && e.offsetParent !== null) return {x: r.left + r.width / 2 - vv.offsetLeft, y: r.top + r.height / 2 - vv.offsetTop, id: kid, vy: vv.offsetTop, sy: window.scrollY};
+    if (r.width > 0 && r.height > 0 && e.offsetParent !== null) return {x: r.left + r.width / 2 - vv.offsetLeft, y: r.top + r.height / 2 - vv.offsetTop, w: r.width, h: r.height, id: kid, vy: vv.offsetTop, sy: window.scrollY};
   }
   return null;
 };
@@ -334,28 +360,99 @@ func setup(c *cdp, url string) error {
 	return nil
 }
 
-// runCase clears the text area, then taps each key id where the keyboard shows it.
+// keyAt is the shown key of the current layer with this key id (or a shown subkey), its centre and size.
+type keyAt struct {
+	X, Y, W, H, Vy, Sy float64
+	ID                 string
+}
+
+func findKey(c *cdp, id string) (*keyAt, string) {
+	var k *keyAt
+	if err := c.eval(fmt.Sprintf("kmcKey(%q)", id), &k); err != nil {
+		return nil, "finding " + id + ": " + err.Error()
+	}
+	if k == nil {
+		var keys string
+		_ = c.eval("kmcKeys()", &keys)
+		return nil, fmt.Sprintf("key %s is not shown (shown: %s)", id, keys)
+	}
+	return k, ""
+}
+
+// runCase clears the text area, then types each step where the keyboard shows the key. A step is a key id (a tap),
+// N*id (N quick taps: multi-tap), ~id=SUB (hold the key, move to the shown subkey SUB, let go: long press) or
+// id>DIR (a flick: a drag of 1.2 key heights towards DIR, n, ne, e, ... nw).
 func runCase(c *cdp, taps string) string {
 	if err := c.eval("(function(){var t=document.getElementById('t');t.value='';if(keyman.resetContext)keyman.resetContext();return true;})()", nil); err != nil {
 		return "clearing the text: " + err.Error()
 	}
 	time.Sleep(100 * time.Millisecond)
-	for _, id := range strings.Fields(taps) {
-		var k *struct {
-			X, Y, Vy, Sy float64
-			ID           string
+	for _, step := range strings.Fields(taps) {
+		id, n, sub, dir := step, 1, "", ""
+		if i := strings.Index(step, "*"); i > 0 && step[0] >= '2' && step[0] <= '9' {
+			n, id = int(step[0]-'0'), step[i+1:]
+		} else if strings.HasPrefix(step, "~") {
+			id, sub, _ = strings.Cut(step[1:], "=")
+		} else if i := strings.LastIndex(step, ">"); i > 0 {
+			id, dir = step[:i], step[i+1:]
 		}
-		if err := c.eval(fmt.Sprintf("kmcKey(%q)", id), &k); err != nil {
-			return "finding " + id + ": " + err.Error()
-		}
+		k, why := findKey(c, id)
 		if k == nil {
-			var keys string
-			_ = c.eval("kmcKeys()", &keys)
-			return fmt.Sprintf("key %s is not shown (shown: %s)", id, keys)
+			return why
 		}
-		fmt.Fprintf(c.log, "tap %s at %.1f,%.1f (visual viewport top %.1f, scrollY %.1f)\n", k.ID, k.X, k.Y, k.Vy, k.Sy)
-		if err := c.tap(k.X, k.Y); err != nil {
-			return err.Error()
+		fmt.Fprintf(c.log, "%s: %s at %.1f,%.1f size %.1fx%.1f (visual viewport top %.1f, scrollY %.1f)\n", step, k.ID, k.X, k.Y, k.W, k.H, k.Vy, k.Sy)
+		switch {
+		case sub != "":
+			if err := c.touch("touchStart", k.X, k.Y); err != nil {
+				return err.Error()
+			}
+			time.Sleep(900 * time.Millisecond)
+			s, why := findKey(c, sub)
+			if s == nil {
+				_ = c.touch("touchEnd", 0, 0)
+				return "after holding " + id + ": " + why
+			}
+			fmt.Fprintf(c.log, "  subkey %s at %.1f,%.1f\n", s.ID, s.X, s.Y)
+			if err := c.drag(k.X, k.Y, s.X, s.Y, 200*time.Millisecond); err != nil {
+				return err.Error()
+			}
+			time.Sleep(100 * time.Millisecond)
+			if err := c.touch("touchEnd", 0, 0); err != nil {
+				return err.Error()
+			}
+			time.Sleep(800 * time.Millisecond)
+		case dir != "":
+			o, ok := flickOffset[dir]
+			if !ok {
+				return "bad flick " + step
+			}
+			d := 1.2 * k.H // KeymanWeb triggers a flick at 0.75 row heights (its flick.triggerDist)
+			if err := c.touch("touchStart", k.X, k.Y); err != nil {
+				return err.Error()
+			}
+			if err := c.drag(k.X, k.Y, k.X+o[0]*d, k.Y+o[1]*d, 120*time.Millisecond); err != nil {
+				return err.Error()
+			}
+			if err := c.touch("touchEnd", 0, 0); err != nil {
+				return err.Error()
+			}
+			time.Sleep(800 * time.Millisecond)
+		case n == 1:
+			if err := c.tap(k.X, k.Y); err != nil {
+				return err.Error()
+			}
+		default:
+			for i := 0; i < n; i++ {
+				if err := c.touch("touchStart", k.X, k.Y); err != nil {
+					return err.Error()
+				}
+				time.Sleep(40 * time.Millisecond)
+				if err := c.touch("touchEnd", 0, 0); err != nil {
+					return err.Error()
+				}
+				time.Sleep(60 * time.Millisecond)
+			}
+			time.Sleep(800 * time.Millisecond)
 		}
 	}
 	time.Sleep(200 * time.Millisecond)

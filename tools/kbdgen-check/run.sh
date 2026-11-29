@@ -13,7 +13,7 @@
 #       writes for every hardware target. The export gets the original's resources/ folder (yakbd reports it as
 #       dropped), so that the macOS step, which needs it, can run.
 #   example/<name>/<step>  every spec example exported: kbdgen's windows step (and android-generate for a layout
-#       with touch sets) exits 0.
+#       with touch sets) exits 0. import/<name>/<step>: the same for a .klc, a CLDR keyboard and a Keyman .kmn.
 #   svg/keyboard-sme  kbdgen's svg step exits 0 (at the pinned commit it writes no files: reported, not checked).
 # android-generate runs only with a giellakbd-android checkout (what kbdgen's own clone step would clone).
 set -u
@@ -99,14 +99,18 @@ for bundle in "$CORPUS"/*/*.kbdgen; do
 	done
 done
 
-for ex in "$ROOT"/testdata/kbl-spec/examples/*.kbl.json; do
-	name=$(basename "$ex" .kbl.json)
-	c=$OUT/example/$name
+for ex in "$ROOT"/testdata/kbl-spec/examples/*.kbl.json "$ROOT"/testdata/klc/msklc-style.klc \
+	"$ROOT"/testdata/third_party/cldr-release-49/keyboards/3.0/fr-t-k0-test.xml \
+	"$ROOT"/testdata/third_party/keymanapp-keyboards/basic_kbdfr/basic_kbdfr.kmn; do
+	name=$(basename "$ex"); name=${name%%.*}
+	kind=example
+	case $ex in *.kbl.json) ;; *) kind=import ;; esac
+	c=$OUT/$kind/$name
 	rm -rf "$c"
 	mkdir -p "$c"
 	exp=$c/$name.kbdgen
 	if ! "$YAKBD" convert -q "$ex" "$exp" > "$c/export.log" 2>&1; then
-		line "FAIL example/$name export: $(tail -1 "$c/export.log")"
+		line "FAIL $kind/$name export: $(tail -1 "$c/export.log")"
 		continue
 	fi
 	es="windows"
@@ -114,12 +118,12 @@ for ex in "$ROOT"/testdata/kbl-spec/examples/*.kbl.json; do
 	for n in $es; do
 		a=$(step "$exp" "$c/e-$n" "$n")
 		if [ "$a" = 0 ]; then
-			line "PASS example/$name/$n exit 0, $(files "$c/e-$n" | grep -c .) file(s)"
+			line "PASS $kind/$name/$n exit 0, $(files "$c/e-$n" | grep -c .) file(s)"
 		elif [ "$n" = windows ] && grep -q 'not yet implemented: Recursion' "$c/e-$n.log"; then
 			# kbdgen's .klc writer has todo!() for chained dead keys (a transform tree deeper than one level)
-			line "PASS example/$name/$n exit $a: kbdgen's .klc writer does not implement chained dead keys (todo!), the bundle read"
+			line "PASS $kind/$name/$n exit $a: kbdgen's .klc writer does not implement chained dead keys (todo!), the bundle read"
 		else
-			line "FAIL example/$name/$n exit $a: $(grep -m1 -E 'panicked|Error' "$c/e-$n.log" | cut -c1-160)"
+			line "FAIL $kind/$name/$n exit $a: $(grep -m1 -E 'panicked|Error' "$c/e-$n.log" | cut -c1-160)"
 		fi
 	done
 done

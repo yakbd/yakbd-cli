@@ -1,0 +1,51 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
+  "kbl": "0.3",
+  "metadata": {
+    "id": "en-t-k0-yakgest",
+    "name": "YAKBD check gestures",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "A check layout for the touch gestures: a long press with a default choice in the middle of a row, multi-tap with two choices, and flicks in four directions.",
+    "authors": [{ "name": "The YAKBD contributors" }]
+  },
+  "keys": {
+    "f": { "output": "f", "longPressKeyIds": ["fHook", "fInsular"], "longPressDefaultKeyId": "fHook", "hint": "ƒ" },
+    "fHook": { "output": "ƒ" },
+    "fInsular": { "output": "ꝼ" },
+    "c": { "output": "c", "multiTapKeyIds": ["cCedilla", "cCaron"] },
+    "cCedilla": { "output": "ç" },
+    "cCaron": { "output": "č" },
+    "n": { "output": "n", "flickId": "nFlicks" },
+    "nTilde": { "output": "ñ" },
+    "nAcute": { "output": "ń" },
+    "nCaron": { "output": "ň" },
+    "nGrave": { "output": "ǹ" },
+    "bksp": { "function": "backspace", "width": 1.5 }
+  },
+  "flicks": {
+    "nFlicks": {
+      "segments": [
+        { "directions": ["n"], "keyId": "nTilde" },
+        { "directions": ["e"], "keyId": "nAcute" },
+        { "directions": ["s"], "keyId": "nCaron" },
+        { "directions": ["w"], "keyId": "nGrave" }
+      ]
+    }
+  },
+  "touch": [
+    {
+      "systemRow": true,
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+            ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+            ["z", "x", "c", "v", "b", "n", "m", "bksp"]
+          ]
+        }
+      ]
+    }
+  ]
+}

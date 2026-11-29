@@ -42,6 +42,10 @@ jobs:
             ${{ runner.temp }}/apks/kcm-nodex.apk
             ${{ runner.temp }}/apks/yakbd-kcm.apk
             ${{ runner.temp }}/apks/yakbd-kcm.kcm
+            ${{ runner.temp }}/apks/yakbd-spec.apk
+            ${{ runner.temp }}/apks/yakbd-spec.kcm
+            ${{ runner.temp }}/apks/yakbd-klc.apk
+            ${{ runner.temp }}/apks/yakbd-klc.kcm
             ${{ runner.temp }}/apks/app.apk
             ${{ runner.temp }}/apks/build.txt
           if-no-files-found: ignore

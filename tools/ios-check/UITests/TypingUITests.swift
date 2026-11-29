@@ -81,8 +81,26 @@ final class TypingUITests: XCTestCase {
     }
 
     private static func keyID(of step: String) -> String {
-        guard step.hasPrefix("long:") else { return step }
-        return String(step.dropFirst(5).split(separator: "=").first ?? "")
+        for prefix in ["long:", "multi:", "flick:"] where step.hasPrefix(prefix) {
+            return String(step.dropFirst(prefix.count).split(separator: "=").first ?? "")
+        }
+        return step
+    }
+
+    // The offset of a flick: a bit more than half the key's height in the direction (targets/touch-runtime.md §4).
+    private static func flickOffset(_ dir: String, height: CGFloat) -> CGVector? {
+        let d = height * 0.8
+        switch dir {
+        case "n": return CGVector(dx: 0, dy: -d)
+        case "s": return CGVector(dx: 0, dy: d)
+        case "e": return CGVector(dx: d, dy: 0)
+        case "w": return CGVector(dx: -d, dy: 0)
+        case "ne": return CGVector(dx: d * 0.71, dy: -d * 0.71)
+        case "nw": return CGVector(dx: -d * 0.71, dy: -d * 0.71)
+        case "se": return CGVector(dx: d * 0.71, dy: d * 0.71)
+        case "sw": return CGVector(dx: -d * 0.71, dy: d * 0.71)
+        default: return nil
+        }
     }
 
     // Returns why the step could not be done, or nil.
@@ -100,6 +118,22 @@ final class TypingUITests: XCTestCase {
                 return "choice \(parts[1]) not shown after holding \(parts[0])"
             }
             choice.tap()
+            return nil
+        }
+        if step.hasPrefix("multi:") || step.hasPrefix("flick:") {
+            // multi:<key id>=<n>: n quick taps (inside the multi-tap window); flick:<key id>=<direction>: a short drag.
+            let parts = step.split(separator: ":", maxSplits: 1)[1].split(separator: "=").map(String.init)
+            guard parts.count == 2 else { return "bad step \(step)" }
+            let key = app.buttons[parts[0]]
+            guard key.waitForExistence(timeout: 5) else { return "key \(parts[0]) not found" }
+            if step.hasPrefix("multi:") {
+                guard let n = Int(parts[1]), n >= 2 else { return "bad step \(step)" }
+                key.tap(withNumberOfTaps: n, numberOfTouches: 1)
+                return nil
+            }
+            guard let offset = Self.flickOffset(parts[1], height: key.frame.height) else { return "bad step \(step)" }
+            let start = key.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(offset))
             return nil
         }
         let key = app.buttons[step]

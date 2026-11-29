@@ -1,0 +1,5 @@
+# case	steps (key ids of the touch layout yakbd writes; N*id quick taps, ~id=SUB long press to a subkey, id>DIR a flick)	expected
+plain	T_u00f0 T_u00e6 T_u00f8	ðæø
+deadkey-nomatch	T_dk0061 T_u00f0	að
+shift	K_SHIFT T_u00d0 T_u00f8	Ðø
+longpress	~T_u00e6=T_u00e4	ä

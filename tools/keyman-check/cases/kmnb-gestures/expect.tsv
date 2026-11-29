@@ -1,0 +1,10 @@
+# case	steps (key ids of the touch layout yakbd writes; N*id quick taps, ~id=SUB long press to a subkey, id>DIR a flick)	expected
+plain	T_f T_n T_c	fnc
+longpress	~T_f=T_fInsular	ꝼ
+longpress-default	~T_f=T_fHook	ƒ
+multitap-2	2*T_c	ç
+multitap-3	3*T_c	č
+flick-n	T_n>n	ñ
+flick-e	T_n>e	ń
+flick-s	T_n>s	ň
+flick-w	T_n>w	ǹ

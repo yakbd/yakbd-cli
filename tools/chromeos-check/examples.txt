@@ -4,3 +4,4 @@ windows-features
 macos-option-deadkeys
 cldr-pt-abnt2
 minimal-qwerty
+touch-onscreen-targets

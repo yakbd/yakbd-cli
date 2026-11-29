@@ -98,7 +98,7 @@ target now leaves every control-character binding to the system (kbl-spec D195).
   than `simple`, and runs only layouts with a CLDR test file: yakbd's tests by position cannot be written as CLDR
   tests (`general.testsDropped`), so the spec examples and the `.klc` have none there.
 - The touch venue measures KeymanWeb in Chromium, the engine Keyman for Android and iOS run in their web view, not
-  those apps themselves. It taps; long-press, flicks and multitap are not driven yet. yakbd's route B reaches it through the
-  `kmnb` kind.
+  those apps themselves. Its steps are taps, quick taps (multi-tap), a hold with a move to a subkey (long press) and short drags (flicks;
+  KeymanWeb triggers one at 0.75 row heights); yakbd's route B reaches it through the `kmnb` kind.
 - Nothing is signed or published; kmc runs with `--no-error-reporting` and the Keyman tools with
   `KEYMAN_NOSENTRY=1`, so no error reports leave the containers.

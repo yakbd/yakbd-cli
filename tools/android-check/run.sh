@@ -39,6 +39,7 @@ code() {
     Q) echo 16 ;; W) echo 17 ;; E) echo 18 ;; R) echo 19 ;; T) echo 20 ;; Y) echo 21 ;; U) echo 22 ;;
     I) echo 23 ;; O) echo 24 ;; P) echo 25 ;; A) echo 30 ;; S) echo 31 ;; D) echo 32 ;; SPACE) echo 57 ;;
     INTL) echo 86 ;; CAPSLOCK) echo 58 ;; RALT) echo 100 ;; LSHIFT) echo 42 ;;
+    1) echo 2 ;; EQUAL) echo 13 ;; LBRACKET) echo 26 ;; SEMICOLON) echo 39 ;; QUOTE) echo 40 ;;
     *) echo "unknown key $1" >&2; return 1 ;;
   esac
 }
@@ -178,7 +179,7 @@ log "sdk $SDK, $(adb shell getprop ro.build.fingerprint | tr -d '\r')"
 sh_ settings put global hidden_api_policy 1 >> "$LOG"
 adb logcat -G 16M >> "$LOG" 2>&1
 sh_ settings put secure show_ime_with_hard_keyboard 1 >> "$LOG"
-for apk in kcm-nocode kcm-nodex yakbd-kcm app; do
+for apk in kcm-nocode kcm-nodex yakbd-kcm yakbd-spec yakbd-klc app; do
   adb install -r -t "$APKS/$apk.apk" > "$OUT/install-$apk.txt" 2>&1
   log "install $apk.apk: $(tr '\n' ' ' < "$OUT/install-$apk.txt")"
 done

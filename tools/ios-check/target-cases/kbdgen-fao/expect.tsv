@@ -1,0 +1,8 @@
+# name<TAB>steps<TAB>expected (README.md, "Target mode"): a giellalt kbdgen bundle (keyboard-fao, MIT; file "source")
+# compiled as it is. u00f0 types ð, which the system keyboard has no key for. dk0061 is a dead key of kbdgen's data.
+plain	u00f0 u00e6 u00f8	ðæø
+deadkey-nomatch	dk0061 u00f0	að
+deadkey-space	dk0061 @space	a
+shift	shift-shift-w1.5 u00d0 u00f8	Ðø
+longpress	long:u00e6=lp:u00e4	ä
+symbols	@layerSwitch.symbols1 1 @layerSwitch.base u00f0	1ð

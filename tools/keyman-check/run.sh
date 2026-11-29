@@ -57,9 +57,12 @@ while IFS=$'\t' read -r case kind src tests steps; do
     kmn) cp "$repo/$src" "$d/$pid.kmn"; cp "$(dirname "$repo/$src")/expect.tsv" "$d/expect.tsv"
          cp "$(dirname "$repo/$src")"/*.keyman-touch-layout "$d/" 2>/dev/null
          say "yakbd $case convert INFO hand-written Keyman source, not from yakbd"; continue ;;
-    kmnb) # route B: yakbd writes the .kmn and its touch layout from a .kbl.json
-         cp "$(dirname "$repo/$src")/expect.tsv" "$d/expect.tsv"
-         if "$Y" convert -q "$repo/$src" "$d/$pid.kmn" > "$log" 2>&1; then
+    kmnb) # route B: yakbd writes the .kmn and its touch layout from a .kbl.json (or another input it reads);
+         # expectations from cases/<case>/expect.tsv, else beside the source; the steps column holds convert flags
+         exp=$here/cases/$case/expect.tsv; [ -f "$exp" ] || exp=$(dirname "$repo/$src")/expect.tsv
+         cp "$exp" "$d/expect.tsv"
+         flags=(); [ "$steps" != - ] && read -r -a flags <<< "${steps//,/ }"
+         if "$Y" convert -q "${flags[@]}" "$repo/$src" "$d/$pid.kmn" > "$log" 2>&1; then
            say "yakbd $case convert-kmn PASS losses: $(codes "$log")"
          else
            say "yakbd $case convert-kmn FAIL $(codes "$log")"

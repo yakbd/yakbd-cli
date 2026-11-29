@@ -28,12 +28,17 @@ if ! (cd "$root" && go build -o "$out/yakbd" ./cmd/yakbd) 2>"$out/logs/build-yak
   exit 1
 fi
 
-# The layouts: every gen/<case>/layout.kbl.json, and the spec examples named in examples.txt.
+# The layouts: every gen/<case>/layout.kbl.json, the spec examples named in examples.txt, and the inputs of other
+# formats named in sources.txt.
 layouts=()
 for c in "$here"/gen/*/layout.kbl.json; do [ -f "$c" ] && layouts+=("$(basename "$(dirname "$c")")=$c"); done
 while read -r e; do
   [ -n "$e" ] && layouts+=("$e=$root/testdata/kbl-spec/examples/$e.kbl.json")
 done < "$here/examples.txt"
+while IFS=$'\t' read -r n src; do
+  case $n in ''|'#'*) continue ;; esac
+  layouts+=("$n=$root/$src")
+done < "$here/sources.txt"
 
 for entry in "${layouts[@]}"; do
   name=${entry%%=*}; file=${entry#*=}; dir=$gen/$name

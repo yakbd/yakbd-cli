@@ -1,0 +1,5 @@
+# name<TAB>an input of another format in this repository, compiled as it is (yakbd reads it directly)
+cldr-fr	testdata/third_party/cldr-release-49/keyboards/3.0/fr-t-k0-test.xml
+klc-msklc	testdata/klc/msklc-style.klc
+kbdgen-fao	testdata/third_party/giellalt-keyboards/keyboard-fao/fao.kbdgen
+keyman-kbdfr	testdata/third_party/keymanapp-keyboards/basic_kbdfr/basic_kbdfr.kmn

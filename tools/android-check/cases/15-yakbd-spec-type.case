@@ -1,0 +1,10 @@
+# The 0.3 spec example (touch-onscreen-targets, its hardware layers) built by yakbd for the physical keyboard:
+# Semicolon types æ, Shift+Quote Ø, BracketLeft å, Equal is a dead acute composed with E, then A.
+kind=uinput
+device=yakbd-check-spec
+vid=0x1209
+pid=0xa013
+select=api
+layout=org.yakbd.keyboard.da_t_k0_kbltouch.kcm/org.yakbd.keyboard.da_t_k0_kbltouch.kcm.Layouts/da_t_k0_kbltouch
+keys=SEMICOLON LSHIFT+QUOTE LBRACKET EQUAL E A
+expect=æØåéa
