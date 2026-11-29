@@ -1,6 +1,6 @@
 import Foundation
 
-// The touch runtime file (kbl-spec targets/touch-runtime.md, version 1) as the compiler writes it. The runtime
+// The touch runtime file (docs/touch-runtime.md, version 1) as the compiler writes it. The runtime
 // reads only this version and refuses any other.
 public struct TouchFile: Decodable {
     public static let version = 1

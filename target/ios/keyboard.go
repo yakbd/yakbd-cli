@@ -133,7 +133,7 @@ and a dot. The keyboard's name in the list is CFBundleDisplayName in `+"`Info.pl
 
 ## Files
 
-- `+"`Keyboard/layout.json`"+`: the layout as a touch runtime file (kbl-spec targets/touch-runtime.md, version %d).
+- `+"`Keyboard/layout.json`"+`: the layout as a touch runtime file, version %d (written by yakbd, read by the engine; not for editing).
 - `+"`Keyboard/Info.plist`"+`: the extension's plist (principal class `+"`$(PRODUCT_MODULE_NAME).%s`"+`).
 - `+"`Keyboard/%s.swift`"+`, `+"`Keyboard/Engine/`"+`: the YAKBD iOS keyboard %s, Swift, UIKit and Foundation only.
 

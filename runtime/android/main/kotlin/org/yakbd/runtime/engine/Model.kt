@@ -279,7 +279,7 @@ object LayoutLoader {
             return HardwareState(mods.toSet(), keys, numLock.toSet())
         }
 
-        // targets/touch-runtime.md §8.
+        // docs/touch-runtime.md §8.
         fun checkReferences(l: Layout) {
             fun keyRef(id: String, w: String) { if (id !in l.keys) bad(w, "unknown key \"$id\"") }
             fun deadRef(id: String, w: String) { if (id !in l.deadKeys) bad(w, "unknown dead key \"$id\"") }

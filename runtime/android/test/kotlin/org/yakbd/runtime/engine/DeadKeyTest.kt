@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// SPEC §14.2 through targets/touch-runtime.md §4.
+// SPEC §14.2 through docs/touch-runtime.md §4.
 class DeadKeyTest {
     private fun typed(vararg ids: String): Rig = Rig("dead.json").also { it.taps(*ids) }
 

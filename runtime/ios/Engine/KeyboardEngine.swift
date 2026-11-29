@@ -12,7 +12,7 @@ public protocol TextSink: AnyObject {
     func nextKeyboard()
 }
 
-// Text is handled as Unicode scalars: matching compares code points exactly (targets/touch-runtime.md §5), which
+// Text is handled as Unicode scalars: matching compares code points exactly (docs/touch-runtime.md §5), which
 // Swift's String comparison (canonical equivalence) does not.
 public typealias Scalars = [Unicode.Scalar]
 
@@ -33,7 +33,7 @@ func hasSuffix(_ s: Scalars, _ suffix: Scalars) -> Bool {
     suffix.count <= s.count && Array(s[(s.count - suffix.count)...]) == suffix
 }
 
-// The machine of targets/touch-runtime.md §4 and §5: set choice, layers, dead keys, transforms, multi-tap, on a
+// The machine of docs/touch-runtime.md §4 and §5: set choice, layers, dead keys, transforms, multi-tap, on a
 // context of its own. Drawing and gestures are the view's.
 public final class KeyboardEngine {
     public let file: TouchFile

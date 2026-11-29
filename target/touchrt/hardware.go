@@ -8,7 +8,7 @@ import (
 	"github.com/yakbd/yakbd-cli/model"
 )
 
-// HardwareOptions are the target's rules for the physical-key map (targets/touch-runtime.md §6).
+// HardwareOptions are the target's rules for the physical-key map (docs/touch-runtime.md §6).
 type HardwareOptions struct {
 	// KeyCode returns the Android key code name of a position ("KEYCODE_A"); ok false for none; fromRule true when a
 	// default rule (not a pin) decided it, reported as <Target>Default.keyCode.

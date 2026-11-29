@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -362,23 +363,115 @@ func TestUnresolvedSystemRowKey(t *testing.T) {
 	}
 }
 
-// TestSchemaMatchesSpec compares the copied touch runtime schema with the specification's (YAKBD_SPEC_DIR or a
-// sibling checkout on spec-0.3) and runs its schema cases through the reference rules where they apply.
-func TestSchemaMatchesSpec(t *testing.T) {
-	dir := os.Getenv("YAKBD_SPEC_DIR")
-	if dir == "" {
-		dir = "../../../kbl-spec"
+// TestSchemaCases: the touch runtime schema compiles, has no $id (it is not published anywhere) and a description
+// on every property and $defs entry; every testdata/schema/1/valid/*.json is accepted and meets the reference rules
+// of docs/touch-runtime.md §8, every invalid/*.json is rejected.
+func TestSchemaCases(t *testing.T) {
+	data, err := os.ReadFile("schema/1/touch-runtime.schema.json")
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, p := range []string{"touch-runtime/1/touch-runtime.schema.json"} {
-		want, err := os.ReadFile(filepath.Join(dir, "schema", p))
-		if err != nil {
-			t.Skipf("specification not found (%v); set YAKBD_SPEC_DIR", err)
-		}
-		got, _ := os.ReadFile(filepath.Join("schema", strings.TrimPrefix(p, "touch-runtime/")))
-		if string(got) != string(want) {
-			t.Errorf("target/touchrt/schema/%s differs from the specification's; copy it", strings.TrimPrefix(p, "touch-runtime/"))
+	s, err := jsonschema.Compile(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var root map[string]any
+	if err := json.Unmarshal(data, &root); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := root["$id"]; ok {
+		t.Error("the schema has an $id; it is not served, so it has none")
+	}
+	describedProps(t, root, "#")
+	defs, _ := root["$defs"].(map[string]any)
+	for name, d := range defs {
+		if m, _ := d.(map[string]any); m["description"] == nil {
+			t.Errorf("$defs/%s has no description", name)
 		}
 	}
+	for _, kind := range []string{"valid", "invalid"} {
+		files, _ := filepath.Glob("testdata/schema/1/" + kind + "/*.json")
+		if len(files) == 0 {
+			t.Fatalf("no %s cases", kind)
+		}
+		for _, p := range files {
+			b, err := os.ReadFile(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			doc, err := jsonschema.Decode(b)
+			if err != nil {
+				t.Fatalf("%s: %v", p, err)
+			}
+			errs := s.Validate(doc)
+			if kind == "invalid" {
+				if len(errs) == 0 {
+					t.Errorf("%s: the schema accepts it", p)
+				}
+				continue
+			}
+			for _, e := range errs {
+				t.Errorf("%s: %v", p, e)
+			}
+			var f File
+			if err := json.Unmarshal(b, &f); err != nil {
+				t.Fatalf("%s: %v", p, err)
+			}
+			for _, e := range Check(&f) {
+				t.Errorf("%s: reference rule: %s", p, e)
+			}
+		}
+	}
+}
+
+// describedProps reports every property of a schema object, at any depth, that has no description.
+func describedProps(t *testing.T, v any, at string) {
+	t.Helper()
+	switch v := v.(type) {
+	case map[string]any:
+		if props, ok := v["properties"].(map[string]any); ok {
+			for name, p := range props {
+				if m, _ := p.(map[string]any); m["description"] == nil {
+					t.Errorf("%s/properties/%s has no description", at, name)
+				}
+			}
+		}
+		for k, c := range v {
+			describedProps(t, c, at+"/"+k)
+		}
+	case []any:
+		for i, c := range v {
+			describedProps(t, c, at+"/"+strconv.Itoa(i))
+		}
+	}
+}
+
+// UnmarshalJSON reads {"text"}, {"deadKey"} or {"action"} (for the schema cases; the tool only writes the file).
+func (in *Input) UnmarshalJSON(b []byte) error {
+	var m struct {
+		Text    *string `json:"text"`
+		DeadKey string  `json:"deadKey"`
+		Action  string  `json:"action"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return err
+	}
+	*in = Input{DeadKey: m.DeadKey, Action: m.Action}
+	if m.Text != nil {
+		in.Text, in.HasText = *m.Text, true
+	}
+	return nil
+}
+
+// UnmarshalJSON reads {"text"} or {"deadKey"}.
+func (d *DeadIn) UnmarshalJSON(b []byte) error {
+	var m struct {
+		Text    string `json:"text"`
+		DeadKey string `json:"deadKey"`
+	}
+	err := json.Unmarshal(b, &m)
+	*d = DeadIn{Text: m.Text, DeadKey: m.DeadKey}
+	return err
 }
 
 // TestTransformFromAsWritten: with normalisation on, from keeps a decomposed sequence (D209); to is NFC.

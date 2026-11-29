@@ -27,7 +27,7 @@ interface Sink {
 }
 
 /**
- * The machine of targets/touch-runtime.md §4–§6: dead keys (SPEC §14.2), literal transforms on the runtime's own
+ * The machine of docs/touch-runtime.md §4–§6: dead keys (SPEC §14.2), literal transforms on the runtime's own
  * context, layer switching, multi-tap, long-press choices, flicks and the physical-key map. Plain Kotlin.
  */
 class Engine(val layout: Layout, private val sink: Sink) {

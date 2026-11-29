@@ -16,7 +16,7 @@ class PlacedKey(
 }
 
 object Geometry {
-    /** Millimetres of a width in density-independent pixels (targets/touch-runtime.md §2.1). */
+    /** Millimetres of a width in density-independent pixels (docs/touch-runtime.md §2.1). */
     fun widthMm(widthDp: Double): Double = widthDp * 25.4 / 160.0
 
     /**

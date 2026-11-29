@@ -1,5 +1,5 @@
 // Package iosruntime holds the YAKBD iOS keyboard: the Swift sources of a keyboard extension that draws one layout
-// from its touch runtime file (kbl-spec targets/touch-runtime.md) and types it. Engine/ is plain Swift with
+// from its touch runtime file (docs/touch-runtime.md) and types it. Engine/ is plain Swift with
 // Foundation only, so `swift test` (Package.swift, Tests/) runs on Linux; Keyboard/ is the extension's
 // UIInputViewController. compile -target ios copies both folders as they are.
 package iosruntime

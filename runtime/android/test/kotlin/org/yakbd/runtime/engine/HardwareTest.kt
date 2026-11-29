@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// targets/touch-runtime.md §6, on the specification's own case.
+// docs/touch-runtime.md §6, on the schema case androidime-hardware.json of target/touchrt.
 class HardwareTest {
     private val none = emptySet<Mod>()
 

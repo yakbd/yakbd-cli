@@ -24,7 +24,7 @@ public struct PlacedKey {
 public enum Geometry {
     // Places the keys of a layer on a keyboard width x height points. With hideNextKeyboard, every placement of a
     // key with function nextKeyboard is left out and its width goes to the row's space key, else its right
-    // neighbour, else its left neighbour (targets/touch-runtime.md §3.2).
+    // neighbour, else its left neighbour (docs/touch-runtime.md §3.2).
     public static func place(_ layer: TouchFile.Layer, keys: [String: TouchFile.Key], width: Double, height: Double,
                              hideNextKeyboard: Bool) -> [PlacedKey] {
         var out: [PlacedKey] = []

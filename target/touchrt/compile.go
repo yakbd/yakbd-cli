@@ -16,7 +16,7 @@ import (
 )
 
 // Options are a target's rules for the touch runtime file. The target resolves its own names and versions; the
-// rules of targets/touch-runtime.md and the shared rules systemRow, returnKeyLabels, popupColumns and
+// rules of docs/touch-runtime.md and the shared rules systemRow, returnKeyLabels, popupColumns and
 // touchFromHardware are applied here and reported as <Target>Default.<rule>.
 type Options struct {
 	// Target is "androidime" or "ios": the file's target and the prefix of every kind reported.
@@ -761,7 +761,7 @@ func (c *compiler) groups(gs []*model.TransformGroup, path string) [][]Rule {
 		}
 		var rules []Rule
 		for ti, tr := range g.Transforms {
-			// from as written, to in NFC (targets/touch-runtime.md §5, D209); markers as the outputs'
+			// from as written, to in NFC (docs/touch-runtime.md §5, D209); markers as the outputs'
 			rs, err := transform.ExpandMarked(c.l, tr, false, transformMarkers{c})
 			if err != nil {
 				c.lost(c.kind("transformNotCompiled"), fmt.Sprintf("%s/transforms/%d", gp, ti), "the transform is not compiled: %v", err)

@@ -1,4 +1,4 @@
-// Package touchrt compiles a layout into the touch runtime file of kbl-spec targets/touch-runtime.md: the one JSON
+// Package touchrt compiles a layout into the touch runtime file of docs/touch-runtime.md: the one JSON
 // file the on-screen keyboard runtimes of YAKBD read (an Android input method, target androidime; an iOS keyboard
 // extension, target ios). The compiler resolves everything the layout file decides (default rules, implied keys,
 // labels, geometry, the system row, variables, transform expansion, the hardware resolution of SPEC §9.3); a
@@ -13,10 +13,10 @@ import (
 	"strconv"
 )
 
-// Version is the touch runtime file version this package writes (targets/touch-runtime.md §1).
+// Version is the touch runtime file version this package writes (docs/touch-runtime.md §1).
 const Version = 1
 
-// File is one touch runtime file (targets/touch-runtime.md §2).
+// File is one touch runtime file (docs/touch-runtime.md §2).
 type File struct {
 	TouchRuntime int                 `json:"touchRuntime"`
 	Target       string              `json:"target"`

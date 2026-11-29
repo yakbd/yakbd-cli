@@ -2,7 +2,7 @@ package touchrt
 
 import "fmt"
 
-// Check returns the reference rules of targets/touch-runtime.md §8 that f breaks (none for a compiler's output).
+// Check returns the reference rules of docs/touch-runtime.md §8 that f breaks (none for a compiler's output).
 func Check(f *File) []string {
 	var errs []string
 	bad := func(format string, args ...any) { errs = append(errs, fmt.Sprintf(format, args...)) }

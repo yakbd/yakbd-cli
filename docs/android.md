@@ -65,9 +65,9 @@ folder (`tools/android-host`); its emulator run is part of the release checks.
 
 yakbd writes the YAKBD on-screen keyboard for one layout: the Kotlin sources of an `InputMethodService` (no
 libraries: the Kotlin standard library and the Android framework), its input-method declaration and the layout
-compiled into a *touch runtime file*. What every choice means is the kbl specification's `targets/androidime.md` and
-`targets/touch-runtime.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.3, tag
-`v0.3.0-preview`).
+compiled into a *touch runtime file* (build output, internal to yakbd: [`touch-runtime.md`](touch-runtime.md)).
+What every choice means is the kbl specification's `targets/androidime.md`, in
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.3, tag `v0.3.0-preview`).
 
 ### Build
 
@@ -128,7 +128,7 @@ keyboard target (`targets.android.keys` pins it).
 
 Each is a loss in the report (kinds of SPEC §17.3; a file's `onLoss` can make any of them an error): flick paths of
 more than one direction (`androidime.flickPathDropped`); transforms that are not literal after expansion (markers
-`\m{id}` and `\m{.}` are expanded, kbl-spec `targets/touch-runtime.md` §5), and
+`\m{id}` and `\m{.}` are expanded, kbl-spec `targets/androidime.md` §4.1), and
 `reorders` (`androidime.transformNotCompiled`); more than 32 markers (`androidime.tooManyMarkers`); hardware layers
 the derived touch keyboard leaves out (`androidime.layerNotDerived`); positions without a key code
 (`androidime.keyCodeMissing`); side-specific Control (`androidime.sideModifierWidened`) and custom modifiers

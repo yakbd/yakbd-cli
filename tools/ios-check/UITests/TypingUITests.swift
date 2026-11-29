@@ -87,7 +87,7 @@ final class TypingUITests: XCTestCase {
         return step
     }
 
-    // The offset of a flick: 0.8 key heights, past half the key's height (targets/touch-runtime.md §4); sideways on
+    // The offset of a flick: 0.8 key heights, past half the key's height (docs/touch-runtime.md §4); sideways on
     // a phone it ends outside the key, where the flick must still count.
     private static func flickOffset(_ dir: String, height: CGFloat) -> CGVector? {
         let d = height * 0.8

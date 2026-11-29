@@ -13,7 +13,7 @@ What the tool does, for people and for programs. Most files here are pages of ht
 | `github-actions.md` | `/cli/github-actions` | the reusable workflow `build-layouts.yml` for users |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md` | `/guide/<name>` | platform guides |
-| `arm64x.md`, `fuzzing.md` | none (GitHub only) | developer notes |
+| `arm64x.md`, `fuzzing.md`, `touch-runtime.md` | none (GitHub only) | developer notes; `touch-runtime.md` is the internal contract between `target/touchrt` and `runtime/` |
 
     go test ./tools/release ./installer/...   # link rule (no tag links) and the installer-cli.md tables
 

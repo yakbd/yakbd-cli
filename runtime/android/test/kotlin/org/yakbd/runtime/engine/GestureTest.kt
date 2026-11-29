@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// targets/touch-runtime.md §4: layer switches, multi-tap, long press, flicks.
+// docs/touch-runtime.md §4: layer switches, multi-tap, long press, flicks.
 class GestureTest {
     @Test
     fun layerAndReturnLayer() {

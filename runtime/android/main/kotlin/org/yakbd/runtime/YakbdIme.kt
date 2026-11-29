@@ -175,7 +175,7 @@ class YakbdIme : InputMethodService(), Sink {
         switchToNextInputMethod(false)
     }
 
-    // Physical keys (targets/touch-runtime.md §6).
+    // Physical keys (docs/touch-runtime.md §6).
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val e = engine

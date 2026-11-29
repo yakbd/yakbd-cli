@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://yakbd.github.io/kbl-spec/schema/touch-runtime/1/touch-runtime.schema.json",
-  "title": "YAKBD touch runtime file, version 1 (draft)",
-  "description": "What yakbd compile -target androidime|ios embeds for the on-screen keyboard runtime. Normative text: targets/touch-runtime.md.",
+  "title": "YAKBD touch runtime file, version 1",
+  "description": "What yakbd compile -target androidime|ios embeds for the on-screen keyboard runtime. Normative text: docs/touch-runtime.md of yakbd-cli; internal to the tool.",
   "type": "object",
   "properties": {
     "touchRuntime": {
@@ -61,7 +60,7 @@
           },
           "additionalProperties": {
             "type": "string",
-            "description": "Text: a JSON string of Unicode scalar values; markers are the noncharacters U+FDD0-U+FDEF (targets/touch-runtime.md §5)."
+            "description": "Text: a JSON string of Unicode scalar values; markers are the noncharacters U+FDD0-U+FDEF (docs/touch-runtime.md §5)."
           },
           "description": "Label of the Return key per action of the field (the target's returnKeyLabels)."
         },
@@ -186,7 +185,7 @@
         "backspace"
       ],
       "additionalProperties": false,
-      "description": "Literal transform groups (targets/touch-runtime.md §5)."
+      "description": "Literal transform groups (docs/touch-runtime.md §5)."
     },
     "hardware": {
       "type": "object",
@@ -203,7 +202,7 @@
         "states"
       ],
       "additionalProperties": false,
-      "description": "androidime only: the physical-key map (targets/touch-runtime.md §6)."
+      "description": "androidime only: the physical-key map (docs/touch-runtime.md §6)."
     }
   },
   "required": [
@@ -221,7 +220,7 @@
     "RuntimeId": {
       "type": "string",
       "pattern": "^[^\\s,]{1,72}$",
-      "description": "A KeyId, LayerId or DeadKeyId of the runtime file (targets/touch-runtime.md §3)."
+      "description": "A KeyId, LayerId or DeadKeyId of the runtime file (docs/touch-runtime.md §3)."
     },
     "RuntimeKey": {
       "type": "object",
@@ -315,7 +314,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "A resolved key (targets/touch-runtime.md §3)."
+      "description": "A resolved key (docs/touch-runtime.md §3)."
     },
     "Input": {
       "oneOf": [
@@ -368,7 +367,7 @@
           "description": "An action without text."
         }
       ],
-      "description": "What a key press feeds into the dead-key machine (targets/touch-runtime.md §4)."
+      "description": "What a key press feeds into the dead-key machine (docs/touch-runtime.md §4)."
     },
     "RuntimeSet": {
       "type": "object",
@@ -403,7 +402,7 @@
         "layers"
       ],
       "additionalProperties": false,
-      "description": "One touch layer set (targets/touch-runtime.md §2)."
+      "description": "One touch layer set (docs/touch-runtime.md §2)."
     },
     "RuntimeLayer": {
       "type": "object",

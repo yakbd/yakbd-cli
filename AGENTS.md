@@ -49,6 +49,9 @@ with `--repo <named repo>`.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
   `go test ./format/klc -update`. Of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails
   `convert/cldrconf` (docs/cldr.md §3): `go test ./convert/cldrconf -update`. Review the diff of `testdata/` and say in the commit which layouts changed.
+- The touch runtime file (`docs/touch-runtime.md`, schema and cases under `target/touchrt/`) is this repository's,
+  not the spec's: change the document, the schema, `Check` and both runtimes together; a change of shape or meaning
+  raises `touchRuntime` (§1 there). `go test ./target/touchrt` runs the schema cases.
 - The default of the `version` input of `.github/workflows/build-layouts.yml` is the tool's version
   (`TestReusableWorkflowDefaultIsToolVersion` in `tools/release`): a version change sets both (docs/release.md §2).
 - `installer/cmdline` tests read their tables from `docs/installer-cli.md`: editing that document's tables changes

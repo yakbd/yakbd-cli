@@ -138,7 +138,7 @@ hosted level. Not measured: the steps a developer takes in Xcode's own Custom Ke
 check builds the same target shape with XcodeGen).
 
 In `expect.tsv` a step is a placement id of the touch runtime file (the runtime's accessibility identifiers;
-`targets/touch-runtime.md` §3.1), a long press is `long:<placement id>=lp:<KeyId>` (the runtime's popup choices are
+`docs/touch-runtime.md` §3.1), a long press is `long:<placement id>=lp:<KeyId>` (the runtime's popup choices are
 `lp:<KeyId>`), `multi:<placement id>=<n>` is n quick taps (XCUITest's multi-tap) and `flick:<placement id>=<direction>`
 a drag of 0.8 key heights from the key's centre (`n`, `e`, `s`, `w` and the diagonals). A case folder holds
 `layout.kbl.json`, or a file `source` naming an input of another format in this repository (a kbdgen bundle),

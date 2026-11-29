@@ -1,6 +1,6 @@
 // Package transform expands CLDR transforms (SPEC §13.2) into literal rules: a finite list of texts a transform's
 // `from` matches, each with the text that replaces it. A target whose runtime matches literal texts at the end of
-// its context compiles transforms this way (kbl-spec targets/touch-runtime.md §5, "What the compiler expands", D202;
+// its context compiles transforms this way (kbl-spec targets/androidime.md §4.1, "What the build expands", D202;
 // targets/chromeos.md §4). What the expansion covers: literal characters, \u{…} escapes, escaped characters,
 // ${string variable}, character classes and $[set or uset variable] with finitely many single-character members,
 // and at most one capture group around one such class; a `to` of literal text, \u{…}, ${string variable}, $1 (the

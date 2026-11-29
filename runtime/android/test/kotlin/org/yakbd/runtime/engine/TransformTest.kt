@@ -3,7 +3,7 @@ package org.yakbd.runtime.engine
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// targets/touch-runtime.md §5.
+// docs/touch-runtime.md §5.
 class TransformTest {
     private fun typed(vararg ids: String): Rig = Rig("transforms.json").also { it.taps(*ids) }
 
