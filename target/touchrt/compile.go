@@ -744,13 +744,15 @@ func (c *compiler) transforms(f *File) {
 	if t == nil {
 		return
 	}
+	// every marker the transforms name is numbered first, so that \m{.} in either list stands for all of them
+	c.numberTransformMarkers(t.Simple, "/transforms/simple")
+	c.numberTransformMarkers(t.Backspace, "/transforms/backspace")
 	f.Transforms.Simple = c.groups(t.Simple, "/transforms/simple")
 	f.Transforms.Backspace = c.groups(t.Backspace, "/transforms/backspace")
 }
 
 func (c *compiler) groups(gs []*model.TransformGroup, path string) [][]Rule {
 	out := [][]Rule{}
-	c.numberTransformMarkers(gs, path)
 	for gi, g := range gs {
 		gp := fmt.Sprintf("%s/%d", path, gi)
 		if len(g.Reorders) > 0 {

@@ -396,7 +396,7 @@ func TestTransformFromAsWritten(t *testing.T) {
 func TestTransformMarkers(t *testing.T) {
 	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "keys":{"m":{"output":[{"marker":"hat"}]},"a":{"output":"a"}},
-	 "transforms":{"simple":[{"transforms":[{"from":"\\m{hat}a","to":"â"},{"from":"a\\m{.}","to":"a\\m{tail}"}]}]},
+	 "transforms":{"simple":[{"transforms":[{"from":"\\m{hat}a","to":"â"},{"from":"a\\m{.}","to":"a\\m{tail}"}]}],"backspace":[{"transforms":[{"from":"\\m{late}","to":""}]}]},
 	 "touch":[{"layers":[{"id":"base","rows":[["m","a"]]}]}]}`)
 	res, r := Compile(l, opts(false))
 	if res == nil {
@@ -406,7 +406,7 @@ func TestTransformMarkers(t *testing.T) {
 	if c := codes(r); strings.Contains(c, "transformNotCompiled") {
 		t.Errorf("not compiled: %s", c)
 	}
-	want := []Rule{{From: "﷐a", To: "â"}, {From: "a﷐", To: "a﷑"}, {From: "a﷑", To: "a﷑"}}
+	want := []Rule{{From: "\ufdd0a", To: "â"}, {From: "a\ufdd0", To: "a\ufdd1"}, {From: "a\ufdd1", To: "a\ufdd1"}, {From: "a\ufdd2", To: "a\ufdd1"}}
 	if g := res.File.Transforms.Simple; len(g) != 1 || !reflect.DeepEqual(g[0], want) {
 		t.Errorf("transforms %q", g)
 	}

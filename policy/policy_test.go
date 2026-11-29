@@ -85,3 +85,20 @@ func TestResolve(t *testing.T) {
 		t.Error("strict defaults")
 	}
 }
+
+// TestFunctionDropReleased: a dropped key function on CLDR export is a warning in a 0.1/0.2 file whatever its
+// onLoss, and follows the policy in a 0.3 file (kbl D267).
+func TestFunctionDropReleased(t *testing.T) {
+	for _, c := range []struct {
+		kbl  string
+		want loss.Severity
+	}{{"0.2", loss.Warning}, {"0.3", loss.Error}} {
+		l := &model.Layout{Kbl: c.kbl, OnLoss: &model.OnLoss{Kinds: map[string]string{"cldr.*": "error"}}}
+		r := &loss.Report{}
+		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Warning, Code: "cldr.touchDataDropped", Detail: map[string]any{"function": "backspace"}})
+		Resolve(r, l, "cldr", nil)
+		if r.Entries[0].Severity != c.want {
+			t.Errorf("%s: %v", c.kbl, r.Entries[0].Severity)
+		}
+	}
+}

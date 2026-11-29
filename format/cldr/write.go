@@ -669,9 +669,9 @@ func (wr *writer) keys() {
 		// a hint and every function: one entry per key (kbl D267); a key with only a function is written as a gap
 		switch {
 		case k.Function != "" && k.Hint != "":
-			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its hint and its function %s have no CLDR attribute", id, k.Function)
+			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), map[string]any{"function": k.Function}, "key %s: its hint and its function %s have no CLDR attribute", id, k.Function)
 		case k.Function != "":
-			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its function %s has no CLDR attribute", id, k.Function)
+			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), map[string]any{"function": k.Function}, "key %s: its function %s has no CLDR attribute", id, k.Function)
 		case k.Hint != "":
 			wr.lost("cldr.touchDataDropped", "/keys/"+model.Escape(id), nil, "key %s: its hint has no CLDR attribute", id)
 		}

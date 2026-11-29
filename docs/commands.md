@@ -96,6 +96,8 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 | `-key FILE` | `android`, `androidime`: your signing key (PEM, PKCS #8); without it a test key and a warning |
 | `-touch-file FILE` | `androidime`: also write the touch runtime file the APK carries |
 | `-kcm` | `android`: also write the key character map next to the APK (`<file>.kcm`) |
+| `-kmc PATH` | `keyman`: Keyman's compiler (default: `kmc` on `PATH`; `off`: write the sources and the `kmc` commands) |
+| `-route R` | `keyman`: `ldml` or `kmn` (default `targets.keyman.route`, else `kmn` for a file with touch sets) |
 
 ## installer
 
@@ -111,6 +113,7 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 | `-build LIST` | Windows: the machine kinds to carry (`x64`, `arm64`, `x86`); default: all |
 | `-enable`, `-signin` | Windows: `true`/`false`, enable the layout for the user, or also for the sign-in screen and new users |
 | `-langid XXXX` | Windows: LANGID for a file without one |
+| `-kmc PATH`, `-route R` | `keyman`: as for compile; the `.kmp` needs `kmc` (`-kmc off` is refused) |
 
 What the Windows installer does and its command line: [installer.md](installer.md),
 [installer-cli.md](installer-cli.md).
@@ -119,6 +122,7 @@ What the Windows installer does and its command line: [installer.md](installer.m
 
     yakbd pin layout.kbl.json                        # rewrite the file with every Windows default written out
     yakbd pin -target xkb layout.kbl.json pinned.kbl.json
+    yakbd pin -target keyman layout.kbl.json        # targets.keyman, the route included
 
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target.
 
