@@ -1,5 +1,5 @@
 # name<TAB>steps<TAB>expected (README.md, "Target mode"): long press, multi-tap and flicks. multi:<id>=<n> is n quick
-# taps, flick:<id>=<direction> a drag of 0.6 key heights from the key's centre.
+# taps, flick:<id>=<direction> a drag of 0.8 key heights from the key's centre.
 plain	f n c	fnc
 longpress	long:f=lp:fInsular	ꝼ
 multitap-2	multi:c=2	ç
