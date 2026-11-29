@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
-  "kbl": "0.3",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
   "metadata": {
     "id": "da-t-k0-kbltouch",
     "name": "Danish touch (example)",

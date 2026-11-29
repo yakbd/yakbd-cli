@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.1/kbl.schema.json",
-  "kbl": "0.1",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
   "metadata": {
     "id": "pt-t-k0-abnt2",
     "locales": [

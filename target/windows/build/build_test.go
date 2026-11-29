@@ -123,7 +123,7 @@ func TestDLLName(t *testing.T) {
 	}
 }
 
-const tiny = `{"kbl":"0.1","metadata":{"id":"en","name":"T"},
+const tiny = `{"kbl":"0.4","metadata":{"id":"en","name":"T"},
  "positions":{"KeyQ":{"scanCode":"10"},"KeyW":{"scanCode":"11"},"Backquote":{"scanCode":"29"}},
  "hardware":{"layers":[
   {"modifiers":[[]],"bindings":{"KeyQ":"q","KeyW":"w","Backquote":{"deadKey":"grave"}}},
@@ -274,7 +274,7 @@ func TestDecisions37to41(t *testing.T) {
 		t.Errorf("D39 default builds: %s", r.Summary())
 	}
 	// D40: Caps Lock layers that stop at Shift give capsUnmatched for the AltGr column, not capsNotExpressible.
-	noFallback := edit(`"kbl":"0.1",`, `"kbl":"0.1","settings":{"capsLockFallback":false},`)
+	noFallback := edit(`"kbl":"0.4",`, `"kbl":"0.4","settings":{"capsLockFallback":false},`)
 	r := lower(noFallback)
 	if k := kinds(r); !strings.Contains(k, "windows.capsUnmatched") || strings.Contains(k, "windows.capsNotExpressible") || r.HasErrors() {
 		t.Errorf("D40: %s", r.Summary())
@@ -296,7 +296,7 @@ func TestDecisions37to41(t *testing.T) {
 // not name 11 gets W on both, the added row is listed under windowsDefault.vk, no windows.vkDuplicate is reported
 // between the file's position and the added row, and the file's position keeps the character row.
 func TestD86(t *testing.T) {
-	src := `{"kbl":"0.1","metadata":{"id":"en","name":"T"},"positions":{"KeyQ":{"scanCode":"10"}},
+	src := `{"kbl":"0.4","metadata":{"id":"en","name":"T"},"positions":{"KeyQ":{"scanCode":"10"}},
 	 "hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyQ":"q"}},{"modifiers":[["shift"]],"bindings":{"KeyQ":"Q"}}]},
 	 "targets":{"windows":{"registration":{"langId":"0409"},"keys":{"KeyQ":{"vk":"W"}}}}}`
 	l, r := kbljson.Read([]byte(src), "t")

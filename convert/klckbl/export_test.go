@@ -207,7 +207,7 @@ func decodeUTF16(b []byte) string {
 // TestCapsOnlyDeadNotRepresentable: a dead key only on the Caps Lock row (writer rule W-2) has no .klc form (kbl
 // D81): the exporter writes the plain dead character in the continuation line and reports klc.notRepresentable.
 func TestCapsOnlyDeadNotRepresentable(t *testing.T) {
-	src := `{"kbl":"0.1","metadata":{"id":"en","name":"T"},
+	src := `{"kbl":"0.4","metadata":{"id":"en","name":"T"},
 	 "positions":{"KeyQ":{"scanCode":"10"},"KeyA":{"scanCode":"1E"}},
 	 "hardware":{"layers":[{"id":"s0","modifiers":[[]],"bindings":{"KeyQ":"q","KeyA":"a"}},
 	   {"id":"s1","modifiers":[["shift"]],"bindings":{"KeyQ":"Q","KeyA":"A"}},

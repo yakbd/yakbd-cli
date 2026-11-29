@@ -111,11 +111,6 @@ func Resolve(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss
 		if s, ok := severity(p); ok {
 			e.Severity = s
 		}
-		// released versions do not tighten (kbl D267): a key function dropped on CLDR export stays a warning in a
-		// 0.1 or 0.2 file, whatever its policies say
-		if e.Code == "cldr.touchDataDropped" && e.Detail["function"] != nil && l != nil && (l.Kbl == "0.1" || l.Kbl == "0.2") {
-			e.Severity = loss.Warning
-		}
 	}
 }
 

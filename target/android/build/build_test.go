@@ -9,7 +9,7 @@ import (
 	"github.com/yakbd/yakbd-cli/loss"
 )
 
-const layout = `{"kbl": "0.3", "metadata": {"id": "fo-t-k0-test", "name": "Test", "version": "1.2.3"},
+const layout = `{"kbl": "0.4", "metadata": {"id": "fo-t-k0-test", "name": "Test", "version": "1.2.3"},
  "positions": {"Numpad1": {"numLock": true}, "KeyQ": {}, "KeyW": {}, "KeyE": {}, "KeyR": {}, "KeyT": {}, "KeyY": {}, "KeyU": {},
   "Enter": {}, "Backspace": {}, "Space": {}, "IntlBackslash": {}, "CapsLock": {}},
  "hardware": {"layers": [
@@ -86,17 +86,17 @@ func TestBuild(t *testing.T) {
 }
 
 func TestErrors(t *testing.T) {
-	dup := `{"kbl": "0.3", "metadata": {"id": "en", "name": "x"}, "positions": {"KeyA": {}, "KeyB": {}}, "hardware": {"layers": [{"modifiers": [[]],
+	dup := `{"kbl": "0.4", "metadata": {"id": "en", "name": "x"}, "positions": {"KeyA": {}, "KeyB": {}}, "hardware": {"layers": [{"modifiers": [[]],
 	  "bindings": {"KeyA": "a", "KeyB": "b"}}]}, "targets": {"android": {"keys": {"KeyB": {"keyCode": "KEYCODE_A"}}}}}`
 	if res, r := build(t, dup); res != nil || !strings.Contains(r.Summary(), "android.keyCodeDuplicate") {
 		t.Errorf("duplicate key code: %s", r.Summary())
 	}
-	unknown := `{"kbl": "0.3", "metadata": {"id": "en", "name": "x"}, "positions": {"KeyA": {}, "KeyB": {}}, "hardware": {"layers": [{"modifiers": [[]],
+	unknown := `{"kbl": "0.4", "metadata": {"id": "en", "name": "x"}, "positions": {"KeyA": {}, "KeyB": {}}, "hardware": {"layers": [{"modifiers": [[]],
 	  "bindings": {"KeyA": "a"}}]}, "targets": {"android": {"keys": {"KeyA": {"keyCode": "KEYCODE_F13"}}}}}`
 	if res, r := build(t, unknown); res != nil || !strings.Contains(r.Summary(), "android.keyCodeUnknown") {
 		t.Errorf("unknown key code: %s", r.Summary())
 	}
-	none := `{"kbl": "0.3", "metadata": {"id": "en", "name": "x"}}`
+	none := `{"kbl": "0.4", "metadata": {"id": "en", "name": "x"}}`
 	if res, r := build(t, none); res != nil || !strings.Contains(r.Summary(), "android.noHardwareLayers") {
 		t.Errorf("no layers: %s", r.Summary())
 	}
@@ -125,7 +125,7 @@ func TestSourcePackage(t *testing.T) {
 		t.Error("PackageSegment")
 	}
 	// a bare keyword id gets a package that compiles
-	res, r := build(t, `{"kbl": "0.3", "metadata": {"id": "is", "name": "x"}, "positions": {"KeyQ": {}},
+	res, r := build(t, `{"kbl": "0.4", "metadata": {"id": "is", "name": "x"}, "positions": {"KeyQ": {}},
 	  "hardware": {"layers": [{"modifiers": [[]], "bindings": {"KeyQ": "q"}}]}}`)
 	if res == nil || res.Pins.PackageName != "org.yakbd.keyboard.is_.kcm" {
 		t.Errorf("%v %s", res, r.Summary())

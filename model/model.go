@@ -1,15 +1,14 @@
 // Package model is the format-neutral in-memory layout: the hub every format reader writes into and every writer
-// and compiler reads from. Its types follow the `.kbl.json` format 0.3 (kbl-spec SPEC.md and
-// schema/0.3/kbl.schema.json, which holds 0.1 and 0.2) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
+// and compiler reads from. Its types follow the `.kbl.json` format 0.4 (kbl-spec SPEC.md and
+// schema/0.4/kbl.schema.json) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
 // same meaning. Union types of the format (Binding, MarkedText, TextOrUnits, ...) have their own JSON methods in
 // json.go. The semantic rules of the format (resolution, matching) are in resolve.go.
 package model
 
 import "encoding/json"
 
-// FormatVersion is the lowest `kbl` value this package implements: what a converter writes into a new layout. A
-// writer raises it to the lowest version that holds the layout (MinVersion, SPEC §1.1).
-const FormatVersion = "0.1"
+// FormatVersion is the `kbl` value this package implements: what a converter writes into a new layout.
+const FormatVersion = "0.4"
 
 // Layout is one `.kbl.json` file (SPEC §3).
 type Layout struct {

@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.2/kbl.schema.json",
-  "kbl": "0.2",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
   "metadata": {
     "id": "und-Latn-t-k0-macdemo",
     "name": "macOS demo (example)",
@@ -9,7 +9,7 @@
     "localizedNames": {
       "fo": "macOS dømi (dømi)"
     },
-    "description": "Example (f), a 0.2 file: an ISO layout (IntlBackslash bound, so rule isoKeys swaps the codes of Backquote and IntlBackslash) with an Option layer (alt), a Caps Lock layer that differs per key (the letters are capitals, Backquote is not), a multi-character output (KeyQ gives ng), dead keys reached with Option, a chained dead key (acute then circumflex), a Command component and a few targets.macos pins; everything else comes from the default rules of the macOS target.",
+    "description": "Example (f): an ISO layout (IntlBackslash bound, so rule isoKeys swaps the codes of Backquote and IntlBackslash) with an Option layer (alt), a Caps Lock layer that differs per key (the letters are capitals, Backquote is not), a multi-character output (KeyQ gives ng), dead keys reached with Option, a chained dead key (acute then circumflex), a Command component and a few targets.macos pins; everything else comes from the default rules of the macOS target.",
     "authors": [
       {
         "name": "The YAKBD contributors"

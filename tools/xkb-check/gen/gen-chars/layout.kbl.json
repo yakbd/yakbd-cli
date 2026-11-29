@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.2/kbl.schema.json",
-  "kbl": "0.2",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
   "metadata": {
     "id": "und-t-k0-xkbchars",
     "name": "YAKBD XKB characters (keysyms)",

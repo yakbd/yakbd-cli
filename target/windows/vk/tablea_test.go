@@ -42,17 +42,10 @@ func TestTableA(t *testing.T) {
 	}
 }
 
-// specDir is YAKBD_SPEC_DIR, else the spec repository checked out next to this one: ../kbl-spec, or under its
-// former name ../kbl-spec-prototype.
+// specDir is YAKBD_SPEC_DIR, else the spec repository checked out next to this one, ../kbl-spec.
 func specDir() string {
 	if d := os.Getenv("YAKBD_SPEC_DIR"); d != "" {
 		return d
-	}
-	for _, name := range []string{"kbl-spec", "kbl-spec-prototype"} {
-		d := filepath.Join("..", "..", "..", "..", name)
-		if _, err := os.Stat(d); err == nil {
-			return d
-		}
 	}
 	return filepath.Join("..", "..", "..", "..", "kbl-spec")
 }

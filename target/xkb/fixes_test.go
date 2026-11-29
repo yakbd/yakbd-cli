@@ -16,7 +16,7 @@ func layoutOf(t *testing.T, positions, base, shift, target string) *model.Layout
 	if shift == "" {
 		shift = "{}"
 	}
-	js := `{"kbl":"0.2","metadata":{"id":"und","name":"R"},"positions":` + positions +
+	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":` + positions +
 		`,"hardware":{"layers":[{"id":"b","modifiers":[[]],"bindings":` + base + `},{"id":"s","modifiers":[["shift"]],"bindings":` + shift + `}]}`
 	if target != "" {
 		js += `,"targets":{"xkb":` + target + `}`

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
-  "kbl": "0.3",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
   "metadata": {
     "id": "en-t-k0-kbltouch",
     "name": "Touch QWERTY (example)",
     "version": "0.1.0",
     "license": "MIT-0",
-    "description": "Example (h): a touch-only QWERTY layout using the 0.3 touch core: a phone set and a tablet set, relative row heights, a one-shot shift layer (returnLayerId) with caps lock on a double tap (multi-tap on the shift key), a next-keyboard key, hints over long-press keys, and a tablet set whose bottom row the target supplies (systemRow).",
+    "description": "Example (h): a touch-only QWERTY layout using the touch core: a phone set and a tablet set, relative row heights, a one-shot shift layer (returnLayerId) with caps lock on a double tap (multi-tap on the shift key), a next-keyboard key, hints over long-press keys, and a tablet set whose bottom row the target supplies (systemRow).",
     "authors": [
       {
         "name": "The YAKBD contributors"

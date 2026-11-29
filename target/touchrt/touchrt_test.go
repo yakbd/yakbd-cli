@@ -201,7 +201,7 @@ func TestDerived(t *testing.T) {
 }
 
 func TestGeometry(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "keys":{"wide":{"output":"w","width":2},"st":{"output":"s","stretch":true},"g":{"gap":true,"width":0.5},"sh":{"function":"shift","layerId":"shift"}},
 	 "touch":[{"layers":[{"id":"base","rowHeights":[2,1,1],"rows":[["a","b","c","d"],["wide","st"],["g","a"]]},
 	   {"id":"shift","returnLayerId":"base","rows":[["A","sh"]]}]}]}`)
@@ -224,7 +224,7 @@ func TestGeometry(t *testing.T) {
 }
 
 func TestInputsAndLabels(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "variables":[{"id":"v","type":"string","value":"\\u{1F600}"}],
 	 "keys":{"bs":{"function":"backspace"},"tab":{"function":"tab"},"nk":{"function":"nextKeyboard"},
 	  "mk":{"output":[{"marker":"m1"},"x"]},"var":{"output":[{"variable":"v"}]},"cmb":{"output":"́"},
@@ -261,7 +261,7 @@ func TestInputsAndLabels(t *testing.T) {
 }
 
 func TestGesturesAndLosses(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "keys":{"e":{"output":"e","longPressKeyIds":["e1","e2"],"longPressDefaultKeyId":"e2","multiTapKeyIds":["e1"],"flickId":"fe"},
 	  "e1":{"output":"é","longPressKeyIds":["e3"]},"e2":{"output":"è"},"e3":{"output":"ê"},"up":{"output":"E"}},
 	 "flicks":{"fe":{"segments":[{"directions":["n"],"keyId":"up"},{"directions":["n","e"],"keyId":"e3"}]}},
@@ -291,7 +291,7 @@ func TestGesturesAndLosses(t *testing.T) {
 }
 
 func TestHardware(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "positions":{"Numpad1":{"numLock":true},"KeyQ":{},"KeyW":{},"KeyE":{},"KeyA":{},"KeyZ":{},"Backspace":{}},
 	 "deadKeys":{"acute":{"spacing":"´","entries":[{"base":"a","result":"á"}]}},
 	 "hardware":{"layers":[
@@ -347,7 +347,7 @@ func TestHardware(t *testing.T) {
 }
 
 func TestNoTouchLayout(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},"keys":{"a":{"output":"a"}}}`)
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},"keys":{"a":{"output":"a"}}}`)
 	res, r := Compile(l, opts(false))
 	if res != nil || !strings.Contains(codes(r), "androidime.noTouchLayout") {
 		t.Errorf("%v %s", res, codes(r))
@@ -355,7 +355,7 @@ func TestNoTouchLayout(t *testing.T) {
 }
 
 func TestUnresolvedSystemRowKey(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},"touch":[{"systemRow":true,"layers":[{"id":"base","rows":[["a"]]}]}]}`)
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},"touch":[{"systemRow":true,"layers":[{"id":"base","rows":[["a"]]}]}]}`)
 	o := opts(false)
 	o.SystemRow = []model.SystemRowItem{{KeyID: "nope"}}
 	if res, r := Compile(l, o); res != nil || !strings.Contains(codes(r), "general.unresolvedReference") {
@@ -476,7 +476,7 @@ func (d *DeadIn) UnmarshalJSON(b []byte) error {
 
 // TestTransformFromAsWritten: with normalisation on, from keeps a decomposed sequence (D209); to is NFC.
 func TestTransformFromAsWritten(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "transforms":{"simple":[{"transforms":[{"from":"a\\u{301}","to":"e\\u{301}"}]}]},
 	 "touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`)
 	f := compile(t, l, opts(false)).File
@@ -487,7 +487,7 @@ func TestTransformFromAsWritten(t *testing.T) {
 
 // TestTransformMarkers: markers of transforms are written as the outputs' (touch-runtime.md §5); \m{.} is each one.
 func TestTransformMarkers(t *testing.T) {
-	l := parse(t, `{"kbl":"0.3","metadata":{"id":"x-t-k0-test","name":"T"},
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "keys":{"m":{"output":[{"marker":"hat"}]},"a":{"output":"a"}},
 	 "transforms":{"simple":[{"transforms":[{"from":"\\m{hat}a","to":"â"},{"from":"a\\m{.}","to":"a\\m{tail}"}]}],"backspace":[{"transforms":[{"from":"\\m{late}","to":""}]}]},
 	 "touch":[{"layers":[{"id":"base","rows":[["m","a"]]}]}]}`)

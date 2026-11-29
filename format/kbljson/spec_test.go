@@ -13,7 +13,7 @@ import (
 // It runs when the spec repository is checked out next to this one (or YAKBD_SPEC_DIR names it).
 func TestSchemaMatchesSpec(t *testing.T) {
 	dir := specDir()
-	if _, err := os.Stat(filepath.Join(dir, "schema", "0.1", "kbl.schema.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "SPEC.md")); err != nil {
 		t.Skipf("specification not found (%v); set YAKBD_SPEC_DIR", err)
 	}
 	for _, v := range Versions {
@@ -58,17 +58,10 @@ func TestSchemaMatchesSpec(t *testing.T) {
 	}
 }
 
-// specDir is YAKBD_SPEC_DIR, else the spec repository checked out next to this one: ../kbl-spec, or under its
-// former name ../kbl-spec-prototype.
+// specDir is YAKBD_SPEC_DIR, else the spec repository checked out next to this one, ../kbl-spec.
 func specDir() string {
 	if d := os.Getenv("YAKBD_SPEC_DIR"); d != "" {
 		return d
-	}
-	for _, name := range []string{"kbl-spec", "kbl-spec-prototype"} {
-		d := filepath.Join("..", "..", "..", name)
-		if _, err := os.Stat(d); err == nil {
-			return d
-		}
 	}
 	return filepath.Join("..", "..", "..", "kbl-spec")
 }

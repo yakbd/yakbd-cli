@@ -11,7 +11,7 @@ import (
 // nfcLayout has outputs NFC changes: U+2126 (singleton) and a + U+0301 on keys, a spacing U+1FFD (singleton of
 // U+00B4), a dead-key result U+212B (singleton of U+00C5) and a base A + U+030A (NFC U+00C5). Shift+KeyQ is the
 // CodeUnits form of U+2126, which is exact. SETTINGS and EXTRA are replaced per case.
-const nfcLayout = `{"kbl":"0.1","metadata":{"id":"en","name":"T"},SETTINGS
+const nfcLayout = `{"kbl":"0.4","metadata":{"id":"en","name":"T"},SETTINGS
  "positions":{"KeyQ":{"scanCode":"10"},"KeyW":{"scanCode":"11"},"Backquote":{"scanCode":"29"}},
  "hardware":{"layers":[
   {"modifiers":[[]],"bindings":{"KeyQ":"Ω","KeyW":"á","Backquote":{"deadKey":"oxia"}}},

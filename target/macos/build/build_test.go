@@ -83,7 +83,7 @@ func TestPin(t *testing.T) {
 
 // TestBuildKeepsInput: a build never changes the layout it builds (pin writes the layout, expectations read it).
 func TestBuildKeepsInput(t *testing.T) {
-	src := `{"kbl": "0.2", "metadata": {"id": "en", "name": "N"}, "positions": {"KeyA": {}, "KeyE": {}},
+	src := `{"kbl": "0.4", "metadata": {"id": "en", "name": "N"}, "positions": {"KeyA": {}, "KeyE": {}},
 	 "hardware": {"layers": [{"modifiers": [[]], "bindings": {"KeyA": {"deadKey": "acute"}, "KeyE": "e"}}]},
 	 "deadKeys": {"acute": {"spacing": "´", "entries": [{"base": "e", "result": "é"}, {"base": {"utf16": ["0061"]}, "result": "á"}]}}}`
 	l, r := kbljson.Read([]byte(src), "t.kbl.json")
@@ -107,7 +107,7 @@ func TestBuildKeepsInput(t *testing.T) {
 // TestEmptyOutputAndMaxout: noMatch emitNothing is written as output="" (a <when> with only next="none" made macOS
 // reject the layout), and rule maxout counts each output on its own, not a terminator and an output together.
 func TestEmptyOutputAndMaxout(t *testing.T) {
-	src := `{"kbl": "0.2", "metadata": {"id": "en", "name": "N"},
+	src := `{"kbl": "0.4", "metadata": {"id": "en", "name": "N"},
 	 "positions": {"KeyA": {}, "KeyE": {}, "KeyN": {}, "KeyX": {}, "Equal": {}, "Minus": {}},
 	 "hardware": {"layers": [{"modifiers": [[]], "bindings": {"KeyA": "a", "KeyE": "e", "KeyN": "ng", "KeyX": "x",
 	   "Equal": {"deadKey": "acute"}, "Minus": {"deadKey": "macron"}}}]},
@@ -145,7 +145,7 @@ func TestEmptyOutputAndMaxout(t *testing.T) {
 func TestNextNamesDefinedState(t *testing.T) {
 	files, _ := filepath.Glob("../../../testdata/kbl-spec/examples/*.kbl.json")
 	cases, _ := filepath.Glob("../../../tools/macos-check/cases/*/layout.kbl.json")
-	srcs := map[string][]byte{"unbound": []byte(`{"kbl": "0.2", "metadata": {"id": "en", "name": "N"},
+	srcs := map[string][]byte{"unbound": []byte(`{"kbl": "0.4", "metadata": {"id": "en", "name": "N"},
 	 "positions": {"KeyA": {}, "KeyE": {}},
 	 "hardware": {"layers": [{"modifiers": [[]], "bindings": {"KeyA": "a", "KeyE": "e"}}]},
 	 "deadKeys": {"acute": {"spacing": "´", "entries": [{"base": "e", "result": {"deadKey": "grave"}}]},
@@ -197,7 +197,7 @@ func TestDeadKeyEndedByEmptyKey(t *testing.T) {
 		if c.want {
 			bind += `, "Equal": {"deadKey": "acute"}`
 		}
-		src := `{"kbl": "0.2", "metadata": {"id": "en", "name": "N"}, "positions": {"KeyE": {}, "Equal": {}},
+		src := `{"kbl": "0.4", "metadata": {"id": "en", "name": "N"}, "positions": {"KeyE": {}, "Equal": {}},
 		 "hardware": {"layers": [{"modifiers": [[]], "bindings": {` + bind + `}}]}` + c.deadKeys + `}`
 		l, r := kbljson.Read([]byte(src), "t.kbl.json")
 		if r.HasErrors() {

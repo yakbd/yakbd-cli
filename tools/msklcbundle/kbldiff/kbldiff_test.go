@@ -75,12 +75,12 @@ func TestControl(t *testing.T) {
 // TestDetects: the rules that remove differences of form leave real ones: a changed binding, a binding the DLL
 // lacks, a Caps Lock binding that is not the fallback, and a changed dead-key entry.
 func TestDetects(t *testing.T) {
-	a := []byte(`{"kbl":"0.1","metadata":{"id":"en","name":"T"},
+	a := []byte(`{"kbl":"0.4","metadata":{"id":"en","name":"T"},
 	 "positions":{"KeyQ":{"scanCode":"10"},"KeyW":{"scanCode":"11"}},
 	 "hardware":{"layers":[{"id":"s0","modifiers":[[]],"bindings":{"KeyQ":"q","KeyW":{"deadKey":"u00b4"}}},
 	   {"id":"s1","modifiers":[["shift"]],"bindings":{"KeyQ":"Q","KeyW":"W"}}]},
 	 "deadKeys":{"u00b4":{"spacing":"´","entries":[{"base":"a","result":"á"}]}}}`)
-	b := []byte(`{"kbl":"0.1","metadata":{"id":"en","name":"T"},
+	b := []byte(`{"kbl":"0.4","metadata":{"id":"en","name":"T"},
 	 "positions":{"KeyQ":{"scanCode":"10"},"KeyW":{"scanCode":"11"},"KeyE":{"scanCode":"12"}},
 	 "hardware":{"layers":[{"id":"s0","modifiers":[[]],"bindings":{"KeyQ":"q","KeyW":{"deadKey":"u00b4"},"KeyE":"e"}},
 	   {"id":"s1","modifiers":[["shift"]],"bindings":{"KeyQ":"X"}},

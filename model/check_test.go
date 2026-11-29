@@ -85,7 +85,7 @@ func TestCheckTouch03(t *testing.T) {
 // TestCheckTouchReferences: a placed key switches to a layer of its own set, and a systemRow keyId names a key
 // (SPEC §19 item 1, kbl D266). Long-press keys are not placed.
 func TestCheckTouchReferences(t *testing.T) {
-	l := &Layout{Kbl: "0.3", Keys: map[string]*Key{"a": {LongPressKeyIDs: []string{"sym"}}, "sym": {LayerID: "symbols"}},
+	l := &Layout{Kbl: "0.4", Keys: map[string]*Key{"a": {LongPressKeyIDs: []string{"sym"}}, "sym": {LayerID: "symbols"}},
 		Touch: []*TouchLayerSet{
 			{Layers: []*TouchLayer{{ID: "base", Rows: [][]string{{"a", "sym"}}}, {ID: "symbols", Rows: [][]string{{"a"}}}}},
 			{Layers: []*TouchLayer{{ID: "base", Rows: [][]string{{"a"}, {"sym"}}}}},
@@ -102,10 +102,6 @@ func TestCheckTouchReferences(t *testing.T) {
 		t.Errorf("entries: %v", got)
 	}
 	if r := l.Check(); !r.HasErrors() {
-		t.Error("a 0.3 file: no error")
-	}
-	l.Kbl = "0.2"
-	if r := l.Check(); r.HasErrors() || len(r.Entries) != 3 {
-		t.Errorf("a 0.2 file: %s", r.Summary())
+		t.Error("no error")
 	}
 }

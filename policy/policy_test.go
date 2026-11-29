@@ -10,9 +10,9 @@ import (
 	"github.com/yakbd/yakbd-cli/model"
 )
 
-// TestKindsMatchSchema checks the kinds table against the enum of onLoss kinds in the newest embedded schema (0.3 holds 0.1 and 0.2).
+// TestKindsMatchSchema checks the kinds table against the enum of onLoss kinds in the newest embedded schema.
 func TestKindsMatchSchema(t *testing.T) {
-	b, err := os.ReadFile("../format/kbljson/schema/0.3/kbl.schema.json")
+	b, err := os.ReadFile("../format/kbljson/schema/0.4/kbl.schema.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,19 +86,18 @@ func TestResolve(t *testing.T) {
 	}
 }
 
-// TestFunctionDropReleased: a dropped key function on CLDR export is a warning in a 0.1/0.2 file whatever its
-// onLoss, and follows the policy in a 0.3 file (kbl D267).
-func TestFunctionDropReleased(t *testing.T) {
+// TestFunctionDrop: a dropped key function on CLDR export follows the file's onLoss (kbl D267).
+func TestFunctionDrop(t *testing.T) {
 	for _, c := range []struct {
-		kbl  string
-		want loss.Severity
-	}{{"0.2", loss.Warning}, {"0.3", loss.Error}} {
-		l := &model.Layout{Kbl: c.kbl, OnLoss: &model.OnLoss{Kinds: map[string]string{"cldr.*": "error"}}}
+		kinds string
+		want  loss.Severity
+	}{{"cldr.*", loss.Error}, {"general.*", loss.Warning}} {
+		l := &model.Layout{Kbl: "0.4", OnLoss: &model.OnLoss{Kinds: map[string]string{c.kinds: "error"}}}
 		r := &loss.Report{}
 		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Warning, Code: "cldr.touchDataDropped", Detail: map[string]any{"function": "backspace"}})
 		Resolve(r, l, "cldr", nil)
 		if r.Entries[0].Severity != c.want {
-			t.Errorf("%s: %v", c.kbl, r.Entries[0].Severity)
+			t.Errorf("%s: %v", c.kinds, r.Entries[0].Severity)
 		}
 	}
 }

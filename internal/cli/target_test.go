@@ -145,7 +145,7 @@ func TestTouchTarget(t *testing.T) {
 	defer func() { registry.Targets = saved }()
 	dir := t.TempDir()
 	touchOnly := filepath.Join(dir, "touch.kbl.json")
-	os.WriteFile(touchOnly, []byte(`{"kbl":"0.1","metadata":{"id":"und-t-k0-touch","name":"Touch only"},"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`), 0o644)
+	os.WriteFile(touchOnly, []byte(`{"kbl":"0.4","metadata":{"id":"und-t-k0-touch","name":"Touch only"},"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`), 0o644)
 	if code, so, se := run("compile", "-target", "faketouch", touchOnly); code != ExitOK || !strings.Contains(so, "touch layer sets: 1") {
 		t.Errorf("touch-only: %d %s %s", code, so, se)
 	}
