@@ -56,7 +56,7 @@ func TestReadKPS(t *testing.T) {
 	if code, _, e := run("validate", kbdfrKPS); code != ExitOK {
 		t.Fatalf("validate: exit %d: %s", code, e)
 	}
-	_, o, e := run("compile", "-target", "android", "-o", filepath.Join(t.TempDir(), "fr.apk"), kbdfrKPS)
+	_, o, e := run("compile", "-target", "android", "-o", filepath.Join(t.TempDir(), "fr"), kbdfrKPS)
 	if !strings.Contains(o+e, "org.yakbd.keyboard.fr.kcm") {
 		t.Errorf("compile: no package name from the package's language:\n%s%s", o, e)
 	}

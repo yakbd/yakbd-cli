@@ -1,0 +1,289 @@
+{
+ "touchRuntime": 1,
+ "target": "androidime",
+ "layout": {
+  "id": "und-t-k0-test",
+  "name": "Test",
+  "language": "und"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "default": "⏎",
+   "go": "Go"
+  },
+  "popupColumns": 2
+ },
+ "keys": {
+  "a": {
+   "input": {
+    "text": "a"
+   }
+  },
+  "b": {
+   "input": {
+    "text": "b"
+   }
+  },
+  "c": {
+   "input": {
+    "text": "c"
+   }
+  },
+  "d": {
+   "input": {
+    "text": "d"
+   }
+  },
+  "e": {
+   "input": {
+    "text": "e"
+   }
+  },
+  "f": {
+   "input": {
+    "text": "f"
+   }
+  },
+  "space": {
+   "function": "space",
+   "input": {
+    "text": " "
+   }
+  },
+  "globe": {
+   "function": "nextKeyboard",
+   "input": {
+    "action": "nextKeyboard"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 0.25,
+       "keys": [
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0,
+         "w": 0.1
+        },
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0.1,
+         "w": 0.2
+        },
+        {
+         "id": "space",
+         "key": "space",
+         "x": 0.3,
+         "w": 0.5
+        },
+        {
+         "id": "b",
+         "key": "b",
+         "x": 0.8,
+         "w": 0.2
+        }
+       ]
+      },
+      {
+       "y": 0.25,
+       "h": 0.25,
+       "keys": [
+        {
+         "id": "c",
+         "key": "c",
+         "x": 0,
+         "w": 0.5
+        },
+        {
+         "id": "globe#2",
+         "key": "globe",
+         "x": 0.5,
+         "w": 0.5
+        }
+       ]
+      },
+      {
+       "y": 0.5,
+       "h": 0.25,
+       "keys": [
+        {
+         "id": "globe#3",
+         "key": "globe",
+         "x": 0,
+         "w": 0.3
+        },
+        {
+         "id": "d",
+         "key": "d",
+         "x": 0.3,
+         "w": 0.7
+        }
+       ]
+      },
+      {
+       "y": 0.75,
+       "h": 0.25,
+       "keys": [
+        {
+         "id": "e",
+         "key": "e",
+         "x": 0,
+         "w": 0.2
+        },
+        {
+         "id": "space#2",
+         "key": "space",
+         "x": 0.2,
+         "w": 0.3
+        },
+        {
+         "id": "f",
+         "key": "f",
+         "x": 0.5,
+         "w": 0.2
+        },
+        {
+         "id": "globe#4",
+         "key": "globe",
+         "x": 0.7,
+         "w": 0.3
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 50,
+   "orientation": "portrait",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 50,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 100,
+   "orientation": "landscape",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 100,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 100,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [],
+  "backspace": []
+ }
+}

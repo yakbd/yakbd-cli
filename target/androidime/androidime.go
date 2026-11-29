@@ -1,17 +1,16 @@
 // Package androidime is the Android on-screen keyboard target behind the command line's target interface:
-// compile (one input-method APK for one layout: a prebuilt YAKBD runtime APK with the layout's touch runtime file,
-// renamed and signed with the builder's key), pin and validate (kbl-spec targets/androidime.md). The touch runtime
-// file itself is compiled by target/touchrt.
+// compile (one folder with the keyboard for one layout: the Kotlin sources of the YAKBD input method service, its
+// input-method declaration and the layout's touch runtime file, for a developer to build into their own app), pin
+// and validate (kbl-spec targets/androidime.md). The touch runtime file itself is compiled by target/touchrt.
 package androidime
 
 import (
 	"flag"
 	"fmt"
-	"os"
+	"path/filepath"
 
-	"github.com/yakbd/yakbd-cli/apk"
-	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/target"
+	"github.com/yakbd/yakbd-cli/target/macos/build"
 )
 
 // Target is the androidime target.
@@ -31,10 +30,9 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 	switch name {
 	case "compile":
 		c := &compileCmd{}
-		c.runtime = target.RuntimeFlag(fs, "a YAKBD Android input-method runtime APK")
-		c.key = apk.KeyFlag(fs)
-		c.out = fs.String("o", "", "output APK (default <packageName>.apk)")
-		c.touch = fs.String("touch-file", "", "also write the touch runtime file (the APK's layout asset) to this file")
+		c.out = fs.String("o", "", "output folder (default <slug of metadata.id>-androidime)")
+		c.pkg = fs.String("package", "", "the Kotlin package of the keyboard's sources (default targets.androidime.packageName, else org.yakbd.keyboard.<id>.ime)")
+		c.touch = fs.String("touch-file", "", "also write the touch runtime file (the keyboard's asset) to this file")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -45,43 +43,40 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 }
 
 type compileCmd struct {
-	runtime, key, out, touch *string
+	out, pkg, touch *string
 }
 
-func (c *compileCmd) Check() error { return target.CheckRuntime(*c.runtime, false) }
+func (c *compileCmd) Check() error {
+	if *c.pkg != "" {
+		if err := CheckPackage(*c.pkg); err != nil {
+			return fmt.Errorf("-package: %v", err)
+		}
+	}
+	return nil
+}
 
 func (c *compileCmd) Run(j *target.Job) *target.Result {
-	res, br := Build(j.Layout, Options{Policy: j.Policy})
+	res, br := Build(j.Layout, Options{Policy: j.Policy, Package: *c.pkg})
 	j.Report.Merge(br)
 	if res == nil {
 		return nil
 	}
-	rt, err := os.ReadFile(*c.runtime)
+	files, err := Keyboard(res)
 	if err != nil {
 		return &target.Result{Fail: err.Error()}
 	}
-	s, err := apk.SignerFor(*c.key)
-	if err != nil {
-		return &target.Result{Fail: "-key: " + err.Error()}
+	dir := *c.out
+	if dir == "" {
+		dir = build.Slug(j.Layout.Metadata.ID) + "-androidime"
 	}
-	data, m, err := Package(rt, res, s)
-	if err != nil {
-		return &target.Result{Fail: "-runtime " + *c.runtime + ": " + err.Error()}
-	}
-	p := *c.out
-	if p == "" {
-		p = res.Pins.PackageName + ".apk"
-	}
-	j.Report.Append(loss.Entry{Severity: loss.Info, Code: "androidime.runtime", Where: loss.Where{Path: *c.runtime},
-		Message: "built on the runtime " + m.Version, Detail: map[string]any{"version": m.Version, "touchRuntime": 1}})
-	apk.ReportSigned(j.Report, p, res.Pins.PackageName, s)
 	out := &target.Result{}
 	if *c.touch != "" {
 		out.Files = append(out.Files, target.File{Path: *c.touch, Data: res.JSON, MkDir: true, Line: "touch runtime file\t" + *c.touch})
 	}
-	out.Files = append(out.Files, target.File{Path: p, Data: data, MkDir: true,
-		Line: fmt.Sprintf("%s\tpackage %s\tinput method %s/org.yakbd.runtime.YakbdIme\tcertificate SHA-256 %s", p,
-			res.Pins.PackageName, res.Pins.PackageName, s.Fingerprint())})
+	for _, f := range files {
+		out.Files = append(out.Files, target.File{Path: filepath.Join(dir, filepath.FromSlash(f.Path)), Data: f.Data, MkDir: true})
+	}
+	out.Lines = append(out.Lines, fmt.Sprintf("%s\tinput method service %s\tsubtype %s", dir, NamesOf(res.Pins.PackageName).Service, res.Pins.Language))
 	return out
 }
 
@@ -110,12 +105,10 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	return nil
 }
 
-// Output: compile writes one APK, built on a runtime APK.
+// Output: compile writes the keyboard folder.
 func (Target) Output(command string) target.Output {
 	if command == "compile" {
-		o := target.FileOutput("<packageName>.apk", ".apk")
-		o.Runtime = "file"
-		return o
+		return target.Output{Kind: "folder", Default: "<slug of metadata.id>-androidime"}
 	}
 	return target.Output{}
 }

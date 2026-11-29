@@ -1,0 +1,7 @@
+# Taps at the reported key rectangles: letters, the space of the system row ({"keyId": "space"}), a dead key
+# (acute + e), one-shot shift (shift layer with returnLayerId base), backspace, the Return key of the system row
+# (bottom right, above the navigation bar) in a multi-line field.
+kind=tap
+layout=touch-da
+taps=h e j space acute e shift D oSlash bksp a @enter z
+expect=hej \u00e9Da\nz

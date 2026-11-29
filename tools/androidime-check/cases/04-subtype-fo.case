@@ -1,0 +1,4 @@
+# The language from rule language (metadata.id fo-...).
+kind=subtype
+layout=hw-derived
+language=fo

@@ -1,0 +1,6 @@
+# A giellalt kbdgen bundle (keyboard-fao, MIT) compiled as it is: a, a dead key in kbdgen's data, emitted with ð
+# (no composition), æ, the one-shot Shift layer (Ð), ø.
+kind=tap
+layout=kbdgen-fao
+taps=dk0061 u00f0 u00e6 shift-shift-w1.5 u00d0 u00f8
+expect=aðæÐø

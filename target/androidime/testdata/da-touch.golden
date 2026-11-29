@@ -1,0 +1,60 @@
+file src/main/kotlin/org/example/keyboards/da_touch/KeyboardView.kt
+file src/main/kotlin/org/example/keyboards/da_touch/YakbdIme.kt
+file src/main/kotlin/org/example/keyboards/da_touch/engine/CursorTracker.kt
+file src/main/kotlin/org/example/keyboards/da_touch/engine/Engine.kt
+file src/main/kotlin/org/example/keyboards/da_touch/engine/Geometry.kt
+file src/main/kotlin/org/example/keyboards/da_touch/engine/Json.kt
+file src/main/kotlin/org/example/keyboards/da_touch/engine/Model.kt
+file src/main/res/xml/yakbd_org_example_keyboards_da_touch.xml
+file src/main/assets/yakbd/org.example.keyboards.da_touch.json
+file service.xml
+file README.md
+
+== service.xml
+<service android:name="org.example.keyboards.da_touch.YakbdIme" android:exported="true"
+    android:permission="android.permission.BIND_INPUT_METHOD">
+    <intent-filter>
+        <action android:name="android.view.InputMethod" />
+    </intent-filter>
+    <meta-data android:name="android.view.im" android:resource="@xml/yakbd_org_example_keyboards_da_touch" />
+</service>
+
+== src/main/res/xml/yakbd_org_example_keyboards_da_touch.xml
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:languageTag="da" android:imeSubtypeLocale="da" android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true" />
+</input-method>
+
+== README.md
+# Danish touch (example): Android on-screen keyboard
+
+The YAKBD on-screen keyboard for the layout `da-t-k0-kbltouch`, as sources to build into your own Android app. Written by `yakbd compile -target androidime`; the layout's keys are in the touch runtime file `src/main/assets/yakbd/org.example.keyboards.da_touch.json`.
+
+## Add it to your app
+
+1. Copy `src/main/` into your app module's `src/main/` (it adds Kotlin sources, one XML resource and one asset; nothing of yours is replaced).
+2. Paste the `<service>` element of `service.xml` into the `<application>` element of your `AndroidManifest.xml`:
+
+```xml
+<service android:name="org.example.keyboards.da_touch.YakbdIme" android:exported="true"
+    android:permission="android.permission.BIND_INPUT_METHOD">
+    <intent-filter>
+        <action android:name="android.view.InputMethod" />
+    </intent-filter>
+    <meta-data android:name="android.view.im" android:resource="@xml/yakbd_org_example_keyboards_da_touch" />
+</service>
+```
+
+3. Build your app. After installing it, the user enables the keyboard in the system settings (Languages & input, On-screen keyboard); its subtype language is `da`. For a test without the settings: `adb shell ime enable <your applicationId>/org.example.keyboards.da_touch.YakbdIme` and `adb shell ime set <your applicationId>/org.example.keyboards.da_touch.YakbdIme`.
+
+## What it needs
+
+- Kotlin (the Kotlin Android Gradle plugin) and nothing else: no libraries, no permissions, no network. The sources are in the package `org.example.keyboards.da_touch` (`yakbd compile -package` chooses another); your app's applicationId, name, version and signing are yours.
+- minSdk 35 (Android 15); built and tested with compileSdk and targetSdk 35.
+- Each keyboard has its own package, resource and asset names, so an app can carry several.
+
+## Debug report
+
+With `adb shell setprop log.tag.YakbdKeys DEBUG` the keyboard logs (tag `YakbdKeys`) the screen rectangle of every key after each layout or layer change (also written to `files/yakbd-keys.txt` in your app's data folder), the subtype, and one line per press. Typed text is never logged. Without the property nothing is logged.

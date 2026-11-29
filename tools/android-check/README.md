@@ -13,9 +13,9 @@ one emulator job per API level (x86_64 `google_apis` images).
 |---|---|
 | `kcm-nocode/` | the code-free layout APK: `android:hasCode="false"`, no `classes.dex`, a receiver for `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` whose class does not exist, meta-data `android.hardware.input.metadata.KEYBOARD_LAYOUTS`, one `.kcm` overlay (`check_nocode`). |
 | `kcm-nodex/` | the same without `android:hasCode="false"` (layout `check_nodex`): the control that a dex-free APK needs the attribute. |
-| `kbl/yakbd-kcm.kbl.json` | the layout of the cases 12 to 14: `build.sh` builds it with `yakbd compile -target android` (the APK the tool itself writes, no Android SDK: `yakbd-kcm.apk`, layout `check_yakbd`); Q types ħ, AltGr+W ø, S and D are swapped by `map key` lines, IntlBackslash (scan code 86) types § through `map key 86 PLUS`, P has a two-character output (a loss: it must type nothing), Caps Lock has its own layer (W types ŵ), and six dead keys compose with A: acute, grave, circumflex, tilde, diaeresis and caron (one beyond the five accents of AOSP's documentation). |
+| `kbl/yakbd-kcm.kbl.json` | the layout of the cases 12 to 14: `build.sh` builds it with `yakbd compile -target android -package org.yakbd.androidcheck.yakbd` (a layout folder) and the test host app of `tools/android-host` around it (`yakbd-kcm.apk`, applicationId `org.yakbd.androidcheck.yakbd`, layout `check_yakbd`); Q types ħ, AltGr+W ø, S and D are swapped by `map key` lines, IntlBackslash (scan code 86) types § through `map key 86 PLUS`, P has a two-character output (a loss: it must type nothing), Caps Lock has its own layer (W types ŵ), and six dead keys compose with A: acute, grave, circumflex, tilde, diaeresis and caron (one beyond the five accents of AOSP's documentation). |
 | `app/` | the check app (Gradle, Kotlin, no libraries): `MainActivity` (one text field; every change is written to `files/text.txt`), `CheckIme` (an input method with one subtype, language `eo`; writes its key rectangles to `files/keys.txt` and the physical keys it sees to `files/ime-keys.txt`), `LayoutTool` (an instrumentation that takes the shell's permissions and calls the hidden keyboard-layout methods of `InputManager`), `CodeLayouts` (a receiver with three `.kcm` overlays: `check_auto` with language `eo`, `check_api`, `check_root`). |
-| `build.sh OUTDIR` | builds `yakbd-kcm.apk` with `yakbd` (then `apksigner verify`, `zipalign -c` and `aapt2 dump` of it), `kcm-nocode.apk` and `kcm-nodex.apk` with `aapt2`, `zipalign` and `apksigner` only, and `app.apk` with Gradle; all signed with a key generated for the run. |
+| `build.sh OUTDIR` | builds `yakbd-kcm.apk`, `yakbd-spec.apk` (the 0.3 spec example) and `yakbd-klc.apk` (a `.klc`): the layout folder `yakbd compile -target android` writes, built into the test host app of `tools/android-host` as the folder's README says (debug key; `aapt2 dump` of each); `kcm-nocode.apk` and `kcm-nodex.apk` with `aapt2`, `zipalign` and `apksigner` only (signed with a key generated for the run); and `app.apk` with Gradle. `YAKBD` may name a yakbd binary, else Go builds one. |
 | `run.sh OUTDIR APKDIR` | the driver: installs the APKs, enables and selects the check keyboard, runs every case against the running emulator and writes `OUTDIR/summary.txt` (one line per case, then the API level and the timing). |
 | `cases/*.case` | one case per file (`key=value` lines): `kind`, the APK or keyboard (`apk`, `device`, `vid`, `pid`), how its layout is chosen (`select`, `layout`), the keys or taps, and the expectation (`expect`, `expect_ime`, `install`). |
 
@@ -140,3 +140,9 @@ All 15 cases PASS on both levels, on main ea2c83c. Case 13 now types every key: 
 New cases: 15, a `.kcm` built from the 0.3 spec example, and 16, one built from a `.klc` import.
 
 Not measured: real devices and keyboards; why API 34 never applies a chosen layout; the Settings screens.
+
+## Since the layout became a folder (2026-11-29)
+
+Cases 12 to 16 now install test host apps (`tools/android-host`) built around the folders `compile -target android`
+writes; case 12 no longer expects a package without code. Not run on the emulator yet: the next run is part of the
+release checks.

@@ -1,0 +1,5 @@
+# Flicks from n in four directions (n ñ, e ń, s ň, w ǹ), then a plain tap on n.
+kind=tap
+layout=gestures
+taps=n>n n>e n>s n>w n
+expect=ñńňǹn

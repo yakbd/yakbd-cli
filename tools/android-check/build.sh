@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Builds the APKs of the Android check (README.md) into OUTDIR:
-#   yakbd-kcm.apk  the keyboard-layout APK yakbd writes from kbl/yakbd-kcm.kbl.json (needs Go);
-#   yakbd-spec.apk, yakbd-klc.apk  the same target on the 0.3 spec example and on a .klc file;
+#   yakbd-kcm.apk  the TEST-ONLY host app (tools/android-host) around the folder yakbd writes from
+#                  kbl/yakbd-kcm.kbl.json (compile -target android; needs Go, or YAKBD naming a yakbd binary);
+#   yakbd-spec.apk, yakbd-klc.apk  the same for the 0.3 spec example and a .klc file;
 #   kcm-nocode.apk, kcm-nodex.apk  keyboard-layout APKs without code (android:hasCode="false", and without
 #                  that attribute), with aapt2, zipalign and apksigner only (no Gradle, no dex);
 #   app.apk  the check app (text field, check keyboard, layout tool), with Gradle.
-# All are signed with a key made for this run. Needs ANDROID_HOME, a JDK (keytool) and gradle on PATH.
+# The aapt2 ones are signed with a key made for this run, the Gradle ones with the debug key. Needs
+# ANDROID_HOME, a JDK (keytool) and gradle on PATH.
 set -euo pipefail
 OUT=${1:?usage: build.sh OUTDIR}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -45,28 +47,28 @@ layout_apk() { # source folder, APK name
 layout_apk kcm-nocode kcm-nocode
 layout_apk kcm-nodex kcm-nodex
 
-# The layout APK written by yakbd itself (target android, no Android SDK), checked by the SDK's tools first.
-(cd "$HERE/../.." && go run ./cmd/yakbd compile -target android -q -kcm -o "$OUT/yakbd-kcm.apk" tools/android-check/kbl/yakbd-kcm.kbl.json)
-{
-  echo "== yakbd-kcm.apk entries"
-  unzip -l "$OUT/yakbd-kcm.apk"
-  echo "== yakbd-kcm.apk manifest"
-  "$TOOLS/aapt2" dump xmltree --file AndroidManifest.xml "$OUT/yakbd-kcm.apk"
-  "$TOOLS/aapt2" dump xmltree --file res/xml/keyboard_layouts.xml "$OUT/yakbd-kcm.apk"
-  echo "== yakbd-kcm.kcm"
-  cat "$OUT/yakbd-kcm.kcm"
-} >> "$OUT/build.txt" 2>&1
-"$TOOLS/apksigner" verify --verbose "$OUT/yakbd-kcm.apk" >> "$OUT/build.txt" 2>&1
-"$TOOLS/zipalign" -c -p 4 "$OUT/yakbd-kcm.apk"
-
-# Two more layouts through the same target: the 0.3 spec example (testdata/kbl-spec) and a .klc read directly.
-for pair in "yakbd-spec testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json" "yakbd-klc testdata/klc/msklc-style.klc"; do
-  set -- $pair
-  (cd "$HERE/../.." && go run ./cmd/yakbd compile -target android -q -kcm -o "$OUT/$1.apk" "$2")
-  { echo "== $1.kcm ($2)"; cat "$OUT/$1.kcm"; } >> "$OUT/build.txt" 2>&1
-  "$TOOLS/apksigner" verify "$OUT/$1.apk" >> "$OUT/build.txt" 2>&1
-  "$TOOLS/zipalign" -c -p 4 "$OUT/$1.apk"
-done
+# The layouts yakbd writes (target android: a folder with the .kcm, its resource and a receiver), each built into
+# the TEST-ONLY host app of tools/android-host the way the folder's README says: yakbd-kcm from kbl/yakbd-kcm.kbl.json
+# (host org.yakbd.androidcheck.yakbd, receiver package the same), then the 0.3 spec example and a .klc read directly
+# (default receiver packages, hosts of the same id, so the descriptors are <package>/<package>.Layouts/<layout>).
+Y=${YAKBD:-}
+if [ -z "$Y" ]; then
+  (cd "$HERE/../.." && go build -o "$OUT/yakbd" ./cmd/yakbd)
+  Y="$OUT/yakbd"
+fi
+kcm_apk() { # name, input, host id, -package or ""
+  "$Y" compile -target android -q ${4:+-package "$4"} -o "$OUT/$1" "$2"
+  "$HERE/../android-host/host.sh" "$OUT/$1-host" "$OUT/$1.apk" "$3" 34 "$OUT/$1" >> "$OUT/build.txt" 2>&1
+  {
+    echo "== $1 ($2)"
+    cat "$OUT/$1/receiver.xml" "$OUT"/$1/src/main/res/xml/*.xml "$OUT"/$1/src/main/res/raw/*.kcm
+    echo "== $1.apk manifest"
+    "$TOOLS/aapt2" dump xmltree --file AndroidManifest.xml "$OUT/$1.apk"
+  } >> "$OUT/build.txt" 2>&1
+}
+kcm_apk yakbd-kcm "$HERE/kbl/yakbd-kcm.kbl.json" org.yakbd.androidcheck.yakbd org.yakbd.androidcheck.yakbd
+kcm_apk yakbd-spec "$HERE/../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json" org.yakbd.keyboard.da_t_k0_kbltouch.kcm ""
+kcm_apk yakbd-klc "$HERE/../../testdata/klc/msklc-style.klc" org.yakbd.keyboard.en_us.kcm ""
 
 (cd "$HERE/app" && gradle --no-daemon -q assembleDebug) >> "$OUT/build.txt" 2>&1
 "$TOOLS/apksigner" sign --ks "$OUT/check.jks" --ks-pass pass:checkpass --ks-key-alias check \

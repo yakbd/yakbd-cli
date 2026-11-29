@@ -1,0 +1,5 @@
+# A second layout installed beside the first: one-shot shift, the symbols layer and back, the file's own enter key.
+kind=tap
+layout=touch-en
+taps=h i shift Q w toSymbols d1 toLetters period enter x
+expect=hiQw1.\nx

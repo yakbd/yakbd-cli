@@ -133,12 +133,12 @@ A build that writes a signed Android package (APK) adds, for each package, a `di
 With a generated key, a `diagnostic` entry of kind `apk.testKey`, severity `warning`, follows: no later build has
 that key, so no later build can update the installed package. Neither entry changes the exit code.
 
-An `androidime` build also adds a `diagnostic` entry of kind `androidime.runtime`, severity `info`, `where.path` the
-runtime APK given with `-runtime`, `detail.version` the runtime's own version and `detail.touchRuntime` the touch
-runtime file version the build wrote.
+An `androidime` build adds no `androidime.runtime` entry any more (the keyboard's sources are part of the tool; the
+kind stays reserved). Neither Android target writes an APK, so neither adds the `apk.signed` entries above.
 
-An `ios` build adds the same entry as kind `ios.runtime`, without `where.path`: the keyboard's Swift sources are
-part of yakbd, and `detail.version` is their version.
+An `ios` build adds a `diagnostic` entry of kind `ios.runtime`, severity `info`, without `where.path`: the keyboard's
+Swift sources are part of yakbd, `detail.version` is their version and `detail.touchRuntime` the touch runtime file
+version the build wrote.
 An `ios` build also adds a `diagnostic` entry of kind `ios.appFieldNotUsed`, severity `info`, for each of
 `targets.ios.appName`, `bundleId`, `extensionBundleId` and `bundleVersion` the file sets (`where.path` the field):
 the build writes the keyboard only, the app and its ids are the developer's.

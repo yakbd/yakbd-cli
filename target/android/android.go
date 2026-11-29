@@ -1,17 +1,19 @@
 // Package android is the Android physical-keyboard target behind the command line's target interface (package
-// target): compile (a code-free APK holding one key character map), installer (the same APK: it is its own
-// installer), pin and validate's build check (kbl-spec targets/android.md). The .kcm itself is target/android/build.
+// target): compile (one folder with the layout for a developer to build into their own app: the key character map,
+// its keyboard-layouts resource, a receiver class and the manifest entry to paste), pin and validate's build check
+// (kbl-spec targets/android.md). The .kcm itself is target/android/build.
 package android
 
 import (
 	"flag"
 	"fmt"
+	"path/filepath"
 	"strings"
 
-	"github.com/yakbd/yakbd-cli/apk"
 	"github.com/yakbd/yakbd-cli/format/kcm"
 	"github.com/yakbd/yakbd-cli/target"
 	"github.com/yakbd/yakbd-cli/target/android/build"
+	mbuild "github.com/yakbd/yakbd-cli/target/macos/build"
 )
 
 // Target is the Android physical-keyboard target.
@@ -23,14 +25,13 @@ func (Target) Name() string { return "android" }
 // DefaultsKind is "androidDefault".
 func (Target) DefaultsKind() string { return "androidDefault" }
 
-// Command returns compile, installer, pin and validate.
+// Command returns compile, pin and validate.
 func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 	switch name {
-	case "compile", "installer":
-		c := &compileCmd{installer: name == "installer"}
-		c.out = fs.String("o", "", "output file (default <packageName>.apk)")
-		c.key = apk.KeyFlag(fs)
-		c.kcm = fs.Bool("kcm", false, "also write the key character map next to the APK (<layoutName>.kcm)")
+	case "compile":
+		c := &compileCmd{}
+		c.out = fs.String("o", "", "output folder (default <slug of metadata.id>-android)")
+		c.pkg = fs.String("package", "", "the Java package of the layout's receiver class (default targets.android.packageName, else org.yakbd.keyboard.<id>.kcm)")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -41,45 +42,27 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 }
 
 type compileCmd struct {
-	installer bool
-	out, key  *string
-	kcm       *bool
+	out, pkg *string
 }
 
 func (c *compileCmd) Check() error { return nil }
 
 func (c *compileCmd) Run(j *target.Job) *target.Result {
-	res, br := build.Build(j.Layout, build.Options{Policy: j.Policy})
+	res, br := build.Build(j.Layout, build.Options{Policy: j.Policy, Package: *c.pkg})
 	j.Report.Merge(br)
 	if res == nil {
 		return nil
 	}
-	s, err := apk.SignerFor(*c.key)
-	if err != nil {
-		return &target.Result{Fail: "-key: " + err.Error()}
+	dir := *c.out
+	if dir == "" {
+		dir = mbuild.Slug(j.Layout.Metadata.ID) + "-android"
 	}
-	data, err := APK(res, s)
-	if err != nil {
-		return &target.Result{Fail: err.Error()}
+	out := &target.Result{}
+	for _, f := range Files(res) {
+		out.Files = append(out.Files, target.File{Path: filepath.Join(dir, filepath.FromSlash(f.Path)), Data: f.Data, MkDir: true})
 	}
-	p := *c.out
-	if p == "" {
-		p = res.Pins.PackageName + ".apk"
-	}
-	apk.ReportSigned(j.Report, p, res.Pins.PackageName, s)
-	what := "install with adb install, or open it on the device"
-	if c.installer {
-		what = "the APK is its own installer: " + what
-	}
-	out := &target.Result{Files: []target.File{{Path: p, Data: data,
-		Line: fmt.Sprintf("android\t%s\tpackage %s\tlayout %q (%s)\t%s", p, res.Pins.PackageName, res.Pins.Label, Descriptor(res), what)}}}
-	if *c.kcm {
-		kp := strings.TrimSuffix(p, ".apk") + ".kcm"
-		if kp == p {
-			kp = p + ".kcm"
-		}
-		out.Files = append(out.Files, target.File{Path: kp, Data: kcm.Write(res.KCM), Line: "kcm\t" + kp})
-	}
+	out.Lines = append(out.Lines, fmt.Sprintf("android\t%s\tlayout %q, descriptor <your applicationId>/%s/%s", dir,
+		res.Pins.Label, Receiver(res.Pins.PackageName), res.Pins.LayoutName))
 	return out
 }
 
@@ -109,89 +92,118 @@ func (validateCmd) Run(j *target.Job) *target.Result {
 	return nil
 }
 
-// Receiver is the class name of the APK's receiver. The class does not exist: the APK has no code, and the system
-// only reads the receiver's meta-data.
+// Receiver is the receiver class of the layout: pkg.Layouts. The system never calls it; it only reads the
+// receiver's meta-data.
 func Receiver(pkg string) string { return pkg + ".Layouts" }
 
-// Descriptor is the layout's descriptor on the device: package/receiver class/layout name.
-func Descriptor(res *build.Result) string {
-	return res.Pins.PackageName + "/" + Receiver(res.Pins.PackageName) + "/" + res.Pins.LayoutName
+// File is one file of the layout folder, Path relative to it (slashes).
+type File struct {
+	Path string
+	Data []byte
 }
 
-// layoutTypes are the values of android:keyboardLayoutType (AOSP core/res attrs.xml).
-var layoutTypes = map[string]int32{"qwerty": 1, "qwertz": 2, "azerty": 3, "dvorak": 4, "colemak": 5, "workman": 6,
-	"turkish_q": 7, "turkish_f": 8, "extended": 9}
+// LayoutsResource is the name of the keyboard-layouts resource under res/xml/: yakbd_layouts_<layoutName>.
+func LayoutsResource(res *build.Result) string { return "yakbd_layouts_" + res.Pins.LayoutName }
 
-// MinSdk and TargetSdk are the APK's uses-sdk values (targets/android.md §5).
-const (
-	MinSdk    = 34
-	TargetSdk = 35
-)
-
-// APK writes the code-free APK of a build, signed by s: a manifest with android:hasCode="false" and one receiver of
-// android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS whose meta-data names res/xml/keyboard_layouts.xml, which
-// names the key character map res/raw/<layoutName>.kcm (targets/android.md §5).
-func APK(res *build.Result, s *apk.Signer) ([]byte, error) {
+// Files returns the layout folder of a build (targets/android.md): res/raw/<layoutName>.kcm, the keyboard-layouts
+// resource that names it, the receiver class, receiver.xml (the manifest entry to paste) and a README.
+func Files(res *build.Result) []File {
 	p := res.Pins
-	pkg := p.PackageName
-	table, ids, err := apk.ResourceTable(pkg, []apk.Resource{
-		{Type: "xml", Name: "keyboard_layouts", File: "res/xml/keyboard_layouts.xml"},
-		{Type: "raw", Name: p.LayoutName, File: "res/raw/" + p.LayoutName + ".kcm"},
-	})
-	if err != nil {
-		return nil, err
-	}
-	ns := []apk.Namespace{{Prefix: "android", URI: apk.AndroidNS}}
-	man := apk.E("manifest", []*apk.Attr{
-		{Name: "package", Value: apk.String(pkg)},
-		apk.A("versionCode", apk.Int(int32(*p.VersionCode))),
-		apk.A("versionName", apk.String(p.VersionName)),
-	},
-		apk.E("uses-sdk", []*apk.Attr{apk.A("minSdkVersion", apk.Int(MinSdk)), apk.A("targetSdkVersion", apk.Int(TargetSdk))}),
-		apk.E("application", []*apk.Attr{apk.A("label", apk.String(p.Label)), apk.A("hasCode", apk.Bool(false))},
-			apk.E("receiver", []*apk.Attr{apk.A("name", apk.String(Receiver(pkg))), apk.A("label", apk.String(p.Label)), apk.A("exported", apk.Bool(true))},
-				apk.E("intent-filter", nil,
-					apk.E("action", []*apk.Attr{apk.A("name", apk.String("android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS"))})),
-				apk.E("meta-data", []*apk.Attr{
-					apk.A("name", apk.String("android.hardware.input.metadata.KEYBOARD_LAYOUTS")),
-					apk.A("resource", apk.Ref(ids["xml/keyboard_layouts"])),
-				}))))
-	man.Namespaces = ns
-	mb, err := apk.EncodeXML(man)
-	if err != nil {
-		return nil, err
-	}
-	attrs := []*apk.Attr{
-		apk.A("name", apk.String(p.LayoutName)),
-		apk.A("label", apk.String(p.Label)),
-		apk.A("keyboardLayout", apk.Ref(ids["raw/"+p.LayoutName])),
-	}
+	var kl strings.Builder
+	kl.WriteString("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+		"<keyboard-layouts xmlns:android=\"http://schemas.android.com/apk/res/android\">\n")
+	fmt.Fprintf(&kl, "    <keyboard-layout android:name=\"%s\" android:label=\"%s\"\n        android:keyboardLayout=\"@raw/%s\"",
+		p.LayoutName, resString(p.Label), p.LayoutName)
 	if len(p.KeyboardLocale) > 0 {
-		attrs = append(attrs, apk.A("keyboardLocale", apk.String(strings.Join(p.KeyboardLocale, "|"))))
+		fmt.Fprintf(&kl, "\n        android:keyboardLocale=\"%s\"", resString(strings.Join(p.KeyboardLocale, "|")))
 	}
-	if v, ok := layoutTypes[p.KeyboardLayoutType]; ok {
-		attrs = append(attrs, apk.A("keyboardLayoutType", apk.Int(v)))
+	if p.KeyboardLayoutType != "" {
+		fmt.Fprintf(&kl, "\n        android:keyboardLayoutType=\"%s\"", p.KeyboardLayoutType)
 	}
-	kl := apk.E("keyboard-layouts", nil, apk.E("keyboard-layout", attrs))
-	kl.Namespaces = ns
-	kb, err := apk.EncodeXML(kl)
-	if err != nil {
-		return nil, err
+	kl.WriteString(" />\n</keyboard-layouts>\n")
+	pkgDir := strings.ReplaceAll(p.PackageName, ".", "/")
+	java := "package " + p.PackageName + ";\n\n" +
+		"import android.content.BroadcastReceiver;\nimport android.content.Context;\nimport android.content.Intent;\n\n" +
+		"/** The receiver whose meta-data lists the YAKBD keyboard layout " + p.LayoutName + ". The system only reads the meta-data. */\n" +
+		"public final class Layouts extends BroadcastReceiver {\n" +
+		"    @Override\n    public void onReceive(Context context, Intent intent) {\n    }\n}\n"
+	return []File{
+		{Path: "src/main/java/" + pkgDir + "/Layouts.java", Data: []byte(java)},
+		{Path: "src/main/res/raw/" + p.LayoutName + ".kcm", Data: kcm.Write(res.KCM)},
+		{Path: "src/main/res/xml/" + LayoutsResource(res) + ".xml", Data: []byte(kl.String())},
+		{Path: "receiver.xml", Data: []byte(ReceiverEntry(res))},
+		{Path: "README.md", Data: []byte(readme(res))},
 	}
-	a := &apk.Archive{Entries: []*apk.Entry{
-		{Name: "AndroidManifest.xml", Data: mb},
-		{Name: "resources.arsc", Data: table, Store: true},
-		{Name: "res/xml/keyboard_layouts.xml", Data: kb},
-		{Name: "res/raw/" + p.LayoutName + ".kcm", Data: kcm.Write(res.KCM)},
-	}}
-	return a.Sign(s)
 }
 
-// Output: compile and installer write the same APK.
+// ReceiverEntry is the <receiver> element the developer pastes into <application> of the app's manifest.
+func ReceiverEntry(res *build.Result) string {
+	return `<receiver android:name="` + Receiver(res.Pins.PackageName) + `" android:exported="true"
+    android:label="` + resString(res.Pins.Label) + `">
+    <intent-filter>
+        <action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS" />
+    </intent-filter>
+    <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS"
+        android:resource="@xml/` + LayoutsResource(res) + `" />
+</receiver>
+`
+}
+
+// resString is s as an XML attribute of a resource file: XML escapes, then the resource compiler's own (a
+// backslash before \, ' and ", and before a leading @ or ?, which would make it a reference).
+func resString(s string) string {
+	var b strings.Builder
+	for i, c := range s {
+		switch {
+		case c == '\\' || c == '\'':
+			b.WriteRune('\\')
+			b.WriteRune(c)
+		case c == '"':
+			b.WriteString(`\&quot;`)
+		case c == '&':
+			b.WriteString("&amp;")
+		case c == '<':
+			b.WriteString("&lt;")
+		case i == 0 && (c == '@' || c == '?'):
+			b.WriteRune('\\')
+			b.WriteRune(c)
+		default:
+			b.WriteRune(c)
+		}
+	}
+	return b.String()
+}
+
+func readme(res *build.Result) string {
+	p := res.Pins
+	var b strings.Builder
+	fmt.Fprintf(&b, "# %s: Android physical-keyboard layout\n\n", p.Label)
+	fmt.Fprintf(&b, "The YAKBD layout as an Android key character map (`src/main/res/raw/%s.kcm`), to build "+
+		"into your own Android app. Written by `yakbd compile -target android`. With your app installed, the layout "+
+		"is offered for physical keyboards in the system settings (Physical keyboard).\n\n", p.LayoutName)
+	b.WriteString("## Add it to your app\n\n")
+	b.WriteString("1. Copy `src/main/` into your app module's `src/main/` (it adds one Java class, one raw and one " +
+		"XML resource; nothing of yours is replaced).\n")
+	b.WriteString("2. Paste the `<receiver>` element of `receiver.xml` into the `<application>` element of your " +
+		"`AndroidManifest.xml`:\n\n```xml\n")
+	b.WriteString(ReceiverEntry(res))
+	b.WriteString("```\n\n")
+	fmt.Fprintf(&b, "3. Build your app. The layout's descriptor on the device is `<your applicationId>/%s/%s`.\n\n",
+		Receiver(p.PackageName), p.LayoutName)
+	b.WriteString("## What it needs\n\n")
+	fmt.Fprintf(&b, "- Nothing beyond the Android framework: no libraries, no permissions. The receiver class is in "+
+		"the package `%s` (`yakbd compile -package` chooses another); your app's applicationId, name, version and "+
+		"signing are yours.\n", p.PackageName)
+	b.WriteString("- `android:keyboardLocale` and `android:keyboardLayoutType` need Android 14 (API 34); older " +
+		"systems ignore them.\n")
+	b.WriteString("- Each layout has its own resource and class names, so an app can carry several.\n")
+	return b.String()
+}
+
+// Output: compile writes the layout folder.
 func (Target) Output(command string) target.Output {
-	switch command {
-	case "compile", "installer":
-		return target.FileOutput("<packageName>.apk", ".apk")
+	if command == "compile" {
+		return target.Output{Kind: "folder", Default: "<slug of metadata.id>-android"}
 	}
 	return target.Output{}
 }

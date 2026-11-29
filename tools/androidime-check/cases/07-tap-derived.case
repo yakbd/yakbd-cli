@@ -1,0 +1,6 @@
+# A keyboard derived from the hardware layers (rule touchFromHardware): shift and back, a dead key, the
+# system row's space, backspace.
+kind=tap
+layout=hw-derived
+taps=@hw.base.KeyQ @hw.shift @hw.shift.KeyW @hw.base.KeyE @hw.base.KeyA @space @hw.base.Digit1 @hw.backspace @hw.base.KeyA
+expect=qW\u00e1 a

@@ -1,0 +1,20 @@
+{
+  "kbl": "0.3",
+  "metadata": {
+    "id": "fo-t-k0-yakbdemu",
+    "name": "Emulator check (hardware)",
+    "version": "0.1.0",
+    "description": "Emulator case: no touch sets, so the on-screen keyboard is derived from the hardware layers (rule touchFromHardware); the same layers type physical keys."
+  },
+  "positions": {"Digit1": {}, "KeyQ": {}, "KeyW": {}, "KeyE": {}, "KeyA": {}, "KeyZ": {}, "Space": {}},
+  "deadKeys": {
+    "acute": {"spacing": "´", "entries": [{"base": "a", "result": "á"}, {"base": "e", "result": "é"}, {"base": " ", "result": "´"}]}
+  },
+  "hardware": {
+    "layers": [
+      {"modifiers": [[]], "bindings": {"Digit1": "1", "KeyQ": "q", "KeyW": "w", "KeyE": {"deadKey": "acute"}, "KeyA": "a", "KeyZ": "z", "Space": " "}},
+      {"modifiers": [["shift"]], "bindings": {"Digit1": "!", "KeyQ": "Q", "KeyW": "W", "KeyE": "E", "KeyA": "A", "KeyZ": "Z", "Space": " "}},
+      {"modifiers": [["altR"]], "bindings": {"KeyW": "ø", "KeyQ": "đ"}}
+    ]
+  }
+}

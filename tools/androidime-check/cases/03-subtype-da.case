@@ -1,0 +1,4 @@
+# The one subtype has the language of the layout file (targets.androidime.language da).
+kind=subtype
+layout=touch-da
+language=da

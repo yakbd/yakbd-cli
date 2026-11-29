@@ -1,0 +1,153 @@
+{
+ "touchRuntime": 1,
+ "target": "androidime",
+ "layout": {
+  "id": "und-t-k0-test",
+  "name": "Test",
+  "language": "und"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "default": "⏎",
+   "go": "Go"
+  },
+  "popupColumns": 2
+ },
+ "keys": {
+  "m": {
+   "input": {
+    "text": "﷐"
+   }
+  },
+  "a": {
+   "input": {
+    "text": "a"
+   }
+  },
+  "b": {
+   "input": {
+    "text": "b"
+   }
+  },
+  "x": {
+   "input": {
+    "text": "x"
+   }
+  },
+  "smile": {
+   "input": {
+    "text": "😀"
+   }
+  },
+  "space": {
+   "function": "space",
+   "input": {
+    "text": " "
+   }
+  },
+  "bksp": {
+   "function": "backspace",
+   "input": {
+    "action": "backspace"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "m",
+         "key": "m",
+         "x": 0,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0.14285714285714285,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "b",
+         "key": "b",
+         "x": 0.2857142857142857,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "x",
+         "key": "x",
+         "x": 0.42857142857142855,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "smile",
+         "key": "smile",
+         "x": 0.5714285714285714,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "space",
+         "key": "space",
+         "x": 0.7142857142857143,
+         "w": 0.14285714285714285
+        },
+        {
+         "id": "bksp",
+         "key": "bksp",
+         "x": 0.8571428571428571,
+         "w": 0.14285714285714285
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [
+   [
+    {
+     "from": "﷐a",
+     "to": "â"
+    },
+    {
+     "from": "ab",
+     "to": "c"
+    }
+   ],
+   [
+    {
+     "from": "c",
+     "to": "C"
+    },
+    {
+     "from": "x",
+     "to": "﷑y"
+    },
+    {
+     "from": "😀😀",
+     "to": "😺"
+    }
+   ]
+  ],
+  "backspace": [
+   [
+    {
+     "from": "﷑y",
+     "to": ""
+    }
+   ]
+  ]
+ }
+}

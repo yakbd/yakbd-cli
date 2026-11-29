@@ -1,0 +1,88 @@
+# androidime check (tools/androidime-check/README.md): builds the keyboard folder yakbd writes for each layout of
+# tools/androidime-check/layouts and a TEST-ONLY host app around each (tools/android-host), runs the keyboard
+# engine's JVM tests, then boots the Android emulator on GitHub's Linux runners (KVM) per API level and runs
+# tools/androidime-check/cases. Manual only (workflow_dispatch): run once per release, never in loops.
+name: androidime-check
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "only these cases (names separated by spaces; empty: all)"
+        type: string
+        default: ""
+      apis:
+        description: "API levels as a JSON list (the floor is 35)"
+        type: string
+        default: "[35, 36]"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: build
+        run: tools/androidime-check/build.sh "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: androidime-apks
+          path: |
+            ${{ runner.temp }}/out/*.apk
+            ${{ runner.temp }}/out/*.json
+            ${{ runner.temp }}/out/packages.txt
+            ${{ runner.temp }}/out/build.txt
+          if-no-files-found: ignore
+  check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.apis) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: start
+        run: echo "EMU_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: androidime-apks
+          path: ${{ runner.temp }}/apks
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: cases
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          EMU_CASES: ${{ inputs.cases }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: tools/androidime-check/run.sh "$RUNNER_TEMP/emu" "$RUNNER_TEMP/apks"
+      - name: summary
+        if: always()
+        run: |
+          { echo "### API ${{ matrix.api }}"; echo '```'; cat "$RUNNER_TEMP/emu/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: androidime-api${{ matrix.api }}
+          path: ${{ runner.temp }}/emu/
+          if-no-files-found: ignore

@@ -684,6 +684,23 @@ public sources, read 2026-11-28 for facts only (Apache-2.0), no code copied:
   `res/xml/keyboard_layouts.xml`, `core/res/res/values/attrs.xml` (`keyboardLayoutType` values),
   `services/core/java/com/android/server/input/KeyboardLayoutManager.java` (`keyboardLocale` split at `|`).
 
+### The Android keyboards as folders for the developer's app, and the keyboard sources in runtime/android (2026-11-29)
+
+`runtime/android/` holds the YAKBD Android on-screen keyboard (Kotlin: the input method service, its view and the
+engine, `res/xml/method.xml`, and the engine's JVM tests with their fixtures), copied without history from the
+project's own earlier runtime repository after a provenance pass: every file was written for this project under
+MIT-0; its clean-room record named only the YAKBD specification (`targets/touch-runtime.md`, `targets/androidime.md`,
+SPEC §13.3, §14, the touch runtime schema and its test cases; `test/resources/spec-androidime-hardware.json` is
+copied from those) and this repository's `tools/android-check` (Gradle setup, navigation-bar insets, the
+key-rectangle report idea); no other keyboard's code or prose was opened; Android API names come from the platform
+SDK (android-35). No private material, internal paths or links. The keyboard depends on nothing but the Kotlin
+standard library and the Android framework. `target/androidime/keyboard.go`, `target/android/android.go` (the
+folders, the `<service>` and `<receiver>` entries, the keyboard-layouts resource as text), `tools/android-host`
+and `tools/androidime-check` are our own: the manifest entries are the ones the earlier runtime APK and the
+code-free APK of `target/android` declared (sources above), and the escaping of resource attribute strings
+(backslash before `\`, `'`, `"` and a leading `@` or `?`) is the rule of the public Android developer reference
+"String resources" (developer.android.com, not re-read for this change). No other source was read.
+
 ## Keyman
 
 ### The Keyman venues check (2026-11-28)

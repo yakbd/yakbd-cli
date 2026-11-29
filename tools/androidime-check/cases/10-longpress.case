@@ -1,0 +1,6 @@
+# Long press in the middle of a row: held without moving types the default choice (f: ƒ); held, moved to the
+# second popup cell and released types that choice (ꝼ).
+kind=tap
+layout=gestures
+taps=f ~f ~f=1
+expect=fƒꝼ

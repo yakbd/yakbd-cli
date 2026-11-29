@@ -44,7 +44,7 @@ with `--repo <named repo>`.
   `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./policy`. The spec
   repo's `STATUS.md` changelog names the format changes the tool has to follow.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
-  `go test ./format/klc -update`. Of Android binary XML or resource tables: `go test ./apk -update`. A change in what a CLDR keyboard imports, loses or types fails
+  `go test ./format/klc -update`. Of Android binary XML or resource tables: `go test ./apk -update`; of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails
   `convert/cldrconf` (docs/cldr.md §3): `go test ./convert/cldrconf -update`. Review the diff of `testdata/` and say in the commit which layouts changed.
 - `installer/cmdline` tests read their tables from `docs/installer-cli.md`: editing that document's tables changes
   the tests. Run `go test ./installer/...` after editing it.

@@ -24,8 +24,8 @@ come before or after the file names.
 | `windows` (the default) | layout DLLs for x64, WOW64, x86 and ARM64; one `-setup.exe` | [Moving from MSKLC](migrating-from-msklc.md) |
 | `macos` | a `.keylayout` in a `.bundle`; a `.zip` with the bundle and install steps | [macOS](macos.md) |
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
-| `android` | one code-free Android APK with a key character map (`.kcm`) for physical keyboards, signed with your key (`-key`); `installer` writes the same APK | [Android](android.md) |
-| `androidime` | one Android input-method APK (on-screen keyboard) per layout, from a YAKBD runtime APK (`-runtime`), signed with your key (`-key`) | [Android](android.md) |
+| `android` | a folder with a key character map (`.kcm`) for physical keyboards, its resources and the manifest `<receiver>` to paste, for your own Android app | [Android](android.md) |
+| `androidime` | a folder with the Kotlin sources of an Android on-screen keyboard (input method service) for one layout and the manifest `<service>` to paste, for your own Android app | [Android](android.md) |
 | `ios` | one folder with the sources of one keyboard extension per layout (Swift, `layout.json`, `Info.plist`), to add to your own app | [iOS](ios.md) |
 | `chromeos` | a ChromeOS input-method extension (Manifest V3) in a folder; a `.zip` of it | [ChromeOS](chromeos.md) |
 | `keyman` | a Keyman package folder (sources, and with Keyman's compiler `kmc` the `.kmp`); `installer` writes the `.kmp` alone | [Keyman](keyman.md) |
@@ -87,19 +87,17 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
     yakbd compile -build x64,wow64 layout.kbl.json       # only these Windows builds
     yakbd compile -target macos layout.kbl.json          # <bundleName>.bundle
     yakbd compile -target xkb -o out layout.kbl.json     # out/xkb/ and out/compose/
-    yakbd compile -target androidime -runtime runtime.apk -key key.pem layout.kbl.json   # <packageName>.apk
-    yakbd compile -target android -key key.pem layout.kbl.json   # <packageName>.apk (physical keyboards)
+    yakbd compile -target androidime layout.kbl.json    # <id>-androidime/: keyboard sources for your app
+    yakbd compile -target android layout.kbl.json       # <id>-android/: .kcm and resources for your app
 
 | flag | meaning |
 |---|---|
-| `-o DIR` | output folder (default `.`; `android`, `androidime`: the APK file, default `<packageName>.apk`) |
+| `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
 | `-langid XXXX` | Windows: LANGID for a file without one |
 | `-emit-expectations` | also write what every key types, for the test runners |
-| `-runtime FILE` | `androidime`: the YAKBD runtime APK the keyboard is built on (required) |
-| `-key FILE` | `android`, `androidime`: your signing key (PEM, PKCS #8); without it a test key and a warning |
-| `-touch-file FILE` | `androidime`: also write the touch runtime file the APK carries |
-| `-kcm` | `android`: also write the key character map next to the APK (`<file>.kcm`) |
+| `-package P` | `android`: the Java package of the layout's receiver class; `androidime`: the Kotlin package of the keyboard's sources (default the file's `packageName`, else `org.yakbd.keyboard.<id>.kcm` / `.ime`) |
+| `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
 | `-kmc PATH` | `keyman`: Keyman's compiler (default: `kmc` on `PATH`; `off`: write the sources and the `kmc` commands) |
 | `-route R` | `keyman`: `ldml` or `kmn` (default `targets.keyman.route`, else `kmn` for a file with touch sets) |
 
@@ -108,7 +106,6 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
     yakbd installer layout.kbl.json                  # <name>-setup.exe for every Windows architecture
     yakbd installer -target macos layout.kbl.json    # <bundleName>.zip: the bundle and a README
     yakbd installer -target xkb layout.kbl.json      # <name>.tar.gz: the files, install.sh and a README
-    yakbd installer -target android layout.kbl.json  # <packageName>.apk: the same APK as compile, its own installer
     yakbd installer -target keyman layout.kbl.json   # <packageId>.kmp, built with kmc
 
 | flag | meaning |

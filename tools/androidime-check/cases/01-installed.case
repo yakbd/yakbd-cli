@@ -1,0 +1,3 @@
+# The APKs (one per layout, each its own package; two converted from other formats) install side by side, each an input method.
+kind=installed
+layouts=hw-derived touch-da touch-en gestures transforms kbdgen-fao keyman-fr

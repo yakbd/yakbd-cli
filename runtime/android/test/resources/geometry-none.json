@@ -1,0 +1,76 @@
+{
+ "touchRuntime": 1,
+ "target": "androidime",
+ "layout": {
+  "id": "und-t-k0-test",
+  "name": "Test",
+  "language": "und"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "default": "⏎",
+   "go": "Go"
+  },
+  "popupColumns": 2
+ },
+ "keys": {
+  "a": {
+   "input": {
+    "text": "a"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 200,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "minDeviceWidth": 300,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [],
+  "backspace": []
+ }
+}

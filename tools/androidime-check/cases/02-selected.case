@@ -1,0 +1,3 @@
+# ime enable + ime set select the keyboard headless; it is shown and reports its keys.
+kind=selected
+layout=touch-da

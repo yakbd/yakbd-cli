@@ -2,8 +2,9 @@
 
 Package `apk` writes and rewrites Android application packages (APKs) with the Go standard library only, so that
 `yakbd` builds installable Android keyboards on any machine without the Android SDK. It holds no keyboard knowledge;
-the targets `android` (a code-free APK with key character maps) and `androidime` (a prebuilt runtime APK repackaged
-for one layout) use it. The formats come from AOSP's public documentation and sources (Apache-2.0), read for facts
+no target uses it to write an APK any more (the Android targets write folders for the developer's own app; before,
+`android` wrote a code-free APK and `androidime` repackaged a runtime APK). The formats come from AOSP's public
+documentation and sources (Apache-2.0), read for facts
 only (`CLEAN-ROOM.md`, "Android").
 
 ## 1. What it does

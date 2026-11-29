@@ -1,0 +1,26 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
+  "kbl": "0.3",
+  "metadata": {
+    "id": "en-t-k0-yakcheck",
+    "name": "YAKBD check transforms",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "A check layout: literal transforms that delete text already in the field (a digraph, a rule whose match ends inside a character of the field), a backspace rule, and a combining mark typed on its own.",
+    "authors": [{ "name": "The YAKBD contributors" }]
+  },
+  "keys": {
+    "acute": { "output": "́" },
+    "bksp": { "function": "backspace" }
+  },
+  "transforms": {
+    "simple": [{ "transforms": [{ "from": "ch", "to": "č" }, { "from": "́s", "to": "ś" }] }],
+    "backspace": [{ "transforms": [{ "from": "č", "to": "c" }] }]
+  },
+  "touch": [
+    {
+      "systemRow": true,
+      "layers": [{ "id": "base", "rows": [["c", "h", "e", "s", "acute", "bksp"]] }]
+    }
+  ]
+}

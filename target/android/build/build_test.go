@@ -50,7 +50,7 @@ func TestBuild(t *testing.T) {
 			t.Errorf("no %s in %s", k, r.Summary())
 		}
 	}
-	if res.Pins.PackageName != "org.yakbd.keyboard.fo_t_k0_test.kcm" || *res.Pins.VersionCode != 10203 ||
+	if res.Pins.PackageName != "org.yakbd.keyboard.fo_t_k0_test.kcm" || res.Pins.VersionCode != nil ||
 		res.Pins.LayoutName != "fo_t_k0_test" || strings.Join(res.Pins.KeyboardLocale, ",") != "fo" {
 		t.Errorf("pins %+v", res.Pins)
 	}
@@ -103,14 +103,31 @@ func TestErrors(t *testing.T) {
 }
 
 func TestRules(t *testing.T) {
-	for in, want := range map[string]int{"": 1, "0.0.0": 1, "2": 20000, "1.2": 10200, "1.2.3-beta": 10203, "1.100.0": 1} {
-		if got := VersionCode(in); got != want {
-			t.Errorf("VersionCode(%q) = %d, want %d", in, got, want)
-		}
-	}
 	for in, want := range map[string]string{"fo-t-k0-windows": "fo_t_k0_windows", "": "layout", "1abc": "l1abc", "--A--b": "a_b"} {
 		if got := PackageSlug(in); got != want {
 			t.Errorf("PackageSlug(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestSourcePackage(t *testing.T) {
+	for _, p := range []string{"a", "org.example.k_1", "_x.Y", "org.is_.kcm"} {
+		if SourcePackage(p) != nil {
+			t.Errorf("%s refused", p)
+		}
+	}
+	for _, p := range []string{"", "a.", "a..b", "1a", "a.b-c", "org.is.kcm", "com.in.x", "int.x"} {
+		if SourcePackage(p) == nil {
+			t.Errorf("%q accepted", p)
+		}
+	}
+	if PackageSegment("is") != "is_" || PackageSegment("fo-t-k0-x") != "fo_t_k0_x" {
+		t.Error("PackageSegment")
+	}
+	// a bare keyword id gets a package that compiles
+	res, r := build(t, `{"kbl": "0.3", "metadata": {"id": "is", "name": "x"}, "positions": {"KeyQ": {}},
+	  "hardware": {"layers": [{"modifiers": [[]], "bindings": {"KeyQ": "q"}}]}}`)
+	if res == nil || res.Pins.PackageName != "org.yakbd.keyboard.is_.kcm" {
+		t.Errorf("%v %s", res, r.Summary())
 	}
 }

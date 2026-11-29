@@ -1,0 +1,6 @@
+# A keymanapp keyboard (basic_kbdfr, MIT) converted from its package source: AZERTY letters, ², Shift (a layer
+# that stays) and back, the comma on the M position. Its only touch set is a tablet one, shown on the phone too.
+kind=tap
+layout=keyman-fr
+taps=K_Q K_W K_E K_BKQUOTE K_SHIFT shift.K_Z shift.K_SHIFT K_M
+expect=aze²W,

@@ -33,6 +33,8 @@ executes; nothing here runs on Windows.
   the text the guest driver writes.
 - When the runner reports back, record the run (date, guest, commit, pass counts) in the contract document.
 
-`tools/android-check` is not Go: a code-free layout APK, a small Kotlin check app (Gradle) and shell drivers for the Android emulator on GitHub's Linux runners (workflow `android-check.yml`, `workflow_dispatch` only; contract `tools/android-check/README.md`). Run it once per relevant change, not in loops.
+`tools/android-check` is not Go: code-free layout APKs, host apps around the folders `compile -target android` writes, a small Kotlin check app (Gradle) and shell drivers for the Android emulator on GitHub's Linux runners (workflow `android-check.yml`, `workflow_dispatch` only; contract `tools/android-check/README.md`). Run it once per relevant change, not in loops.
+
+`tools/androidime-check` is not Go either: shell drivers and cases for the on-screen keyboard that `compile -target androidime` writes. `build.sh OUTDIR` builds each case layout's keyboard folder into a TEST-ONLY host app (`tools/android-host`, Gradle, never part of compile's output; `tools/android-check/build.sh` uses it for the `android` target's folders too) and runs the engine's JVM tests (`runtime/android/test`), locally in a container; the emulator half is the workflow `androidime-check.yml` (`workflow_dispatch` only, run once per release; contract `tools/androidime-check/README.md`).
 
 `tools/chromeos-check` is not Go: a Node fake of `chrome.input.ime` (`fake.mjs`) and a shell driver, `tools/chromeos-check/run.sh OUTDIR`, that builds test layouts with yakbd (`compile -target chromeos -emit-expectations`, `installer -target chromeos`) and runs every case in a Node container (contract `tools/chromeos-check/README.md`). Run it once per relevant change, not in loops.

@@ -1,0 +1,374 @@
+{
+ "touchRuntime": 1,
+ "target": "androidime",
+ "layout": {
+  "id": "und-t-k0-test",
+  "name": "Test",
+  "language": "und"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "default": "⏎",
+   "go": "Go"
+  },
+  "popupColumns": 2
+ },
+ "keys": {
+  "a": {
+   "input": {
+    "text": "a"
+   }
+  },
+  "A": {
+   "input": {
+    "text": "A"
+   }
+  },
+  "q": {
+   "input": {
+    "text": "q"
+   },
+   "multiTap": [
+    "w",
+    "e"
+   ]
+  },
+  "w": {
+   "input": {
+    "text": "w"
+   }
+  },
+  "e": {
+   "input": {
+    "text": "e"
+   }
+  },
+  "k": {
+   "input": {
+    "text": "k"
+   },
+   "flicks": [
+    {
+     "direction": "n",
+     "key": "K"
+    },
+    {
+     "direction": "e",
+     "key": "sym"
+    }
+   ]
+  },
+  "K": {
+   "input": {
+    "text": "K"
+   }
+  },
+  "lp": {
+   "input": {
+    "text": "l"
+   },
+   "longPress": [
+    "x",
+    "y",
+    "z",
+    "u",
+    "v"
+   ],
+   "longPressDefault": 1
+  },
+  "x": {
+   "input": {
+    "text": "x"
+   }
+  },
+  "y": {
+   "input": {
+    "text": "y"
+   }
+  },
+  "z": {
+   "input": {
+    "text": "z"
+   }
+  },
+  "u": {
+   "input": {
+    "text": "u"
+   }
+  },
+  "v": {
+   "input": {
+    "text": "v"
+   }
+  },
+  "shift": {
+   "function": "shift",
+   "layer": "shift",
+   "multiTap": [
+    "capsLock"
+   ]
+  },
+  "capsLock": {
+   "function": "capsLock",
+   "layer": "caps"
+  },
+  "unshift": {
+   "function": "shift",
+   "layer": "base"
+  },
+  "sym": {
+   "label": "123",
+   "layer": "symbols"
+  },
+  "abc": {
+   "label": "ABC",
+   "layer": "base"
+  },
+  "one": {
+   "input": {
+    "text": "1"
+   },
+   "multiTap": [
+    "two"
+   ]
+  },
+  "two": {
+   "input": {
+    "text": "2"
+   },
+   "layer": "base"
+  },
+  "globe": {
+   "function": "nextKeyboard",
+   "input": {
+    "action": "nextKeyboard"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "shift",
+         "key": "shift",
+         "x": 0,
+         "w": 0.125
+        },
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0.125,
+         "w": 0.125
+        },
+        {
+         "id": "q",
+         "key": "q",
+         "x": 0.25,
+         "w": 0.125
+        },
+        {
+         "id": "k",
+         "key": "k",
+         "x": 0.375,
+         "w": 0.125
+        },
+        {
+         "id": "lp",
+         "key": "lp",
+         "x": 0.5,
+         "w": 0.125
+        },
+        {
+         "id": "sym",
+         "key": "sym",
+         "x": 0.625,
+         "w": 0.125
+        },
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0.75,
+         "w": 0.125
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shift",
+     "returnLayer": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "unshift",
+         "key": "unshift",
+         "x": 0,
+         "w": 0.125
+        },
+        {
+         "id": "A",
+         "key": "A",
+         "x": 0.125,
+         "w": 0.125
+        },
+        {
+         "id": "q",
+         "key": "q",
+         "x": 0.25,
+         "w": 0.125
+        },
+        {
+         "id": "k",
+         "key": "k",
+         "x": 0.375,
+         "w": 0.125
+        },
+        {
+         "id": "lp",
+         "key": "lp",
+         "x": 0.5,
+         "w": 0.125
+        },
+        {
+         "id": "sym",
+         "key": "sym",
+         "x": 0.625,
+         "w": 0.125
+        },
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0.75,
+         "w": 0.125
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "caps",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "unshift",
+         "key": "unshift",
+         "x": 0,
+         "w": 0.125
+        },
+        {
+         "id": "A",
+         "key": "A",
+         "x": 0.125,
+         "w": 0.125
+        },
+        {
+         "id": "q",
+         "key": "q",
+         "x": 0.25,
+         "w": 0.125
+        },
+        {
+         "id": "k",
+         "key": "k",
+         "x": 0.375,
+         "w": 0.125
+        },
+        {
+         "id": "lp",
+         "key": "lp",
+         "x": 0.5,
+         "w": 0.125
+        },
+        {
+         "id": "sym",
+         "key": "sym",
+         "x": 0.625,
+         "w": 0.125
+        },
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0.75,
+         "w": 0.125
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "symbols",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "abc",
+         "key": "abc",
+         "x": 0,
+         "w": 0.125
+        },
+        {
+         "id": "one",
+         "key": "one",
+         "x": 0.125,
+         "w": 0.125
+        },
+        {
+         "id": "q",
+         "key": "q",
+         "x": 0.25,
+         "w": 0.125
+        },
+        {
+         "id": "k",
+         "key": "k",
+         "x": 0.375,
+         "w": 0.125
+        },
+        {
+         "id": "lp",
+         "key": "lp",
+         "x": 0.5,
+         "w": 0.125
+        },
+        {
+         "id": "sym",
+         "key": "sym",
+         "x": 0.625,
+         "w": 0.125
+        },
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0.75,
+         "w": 0.125
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {},
+ "transforms": {
+  "simple": [],
+  "backspace": []
+ }
+}

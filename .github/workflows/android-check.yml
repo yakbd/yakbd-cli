@@ -1,5 +1,6 @@
-# Android check: builds a code-free keyboard-layout APK (aapt2) and a small check app (Gradle), then boots the
-# Android emulator on GitHub's Linux runners (KVM) per API level and runs tools/android-check/cases
+# Android check: builds code-free keyboard-layout APKs (aapt2), test host apps around the layout folders yakbd writes
+# and a small check app (Gradle), then boots the Android emulator on GitHub's Linux runners (KVM) per API level
+# and runs tools/android-check/cases
 # (tools/android-check/README.md). Manual only; it costs nothing until someone runs it.
 name: android-check
 on:
@@ -41,11 +42,11 @@ jobs:
             ${{ runner.temp }}/apks/kcm-nocode.apk
             ${{ runner.temp }}/apks/kcm-nodex.apk
             ${{ runner.temp }}/apks/yakbd-kcm.apk
-            ${{ runner.temp }}/apks/yakbd-kcm.kcm
+            ${{ runner.temp }}/apks/yakbd-kcm/
             ${{ runner.temp }}/apks/yakbd-spec.apk
-            ${{ runner.temp }}/apks/yakbd-spec.kcm
+            ${{ runner.temp }}/apks/yakbd-spec/
             ${{ runner.temp }}/apks/yakbd-klc.apk
-            ${{ runner.temp }}/apks/yakbd-klc.kcm
+            ${{ runner.temp }}/apks/yakbd-klc/
             ${{ runner.temp }}/apks/app.apk
             ${{ runner.temp }}/apks/build.txt
           if-no-files-found: ignore

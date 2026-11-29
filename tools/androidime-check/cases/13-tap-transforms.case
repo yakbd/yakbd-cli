@@ -1,0 +1,6 @@
+# Literal transforms in the runtime: c h becomes č, e + combining acute + s becomes eś (the rule ends inside the
+# field's character), and the backspace rule turns č back into c.
+kind=tap
+layout=transforms
+taps=c h e acute s c h bksp
+expect=čeśc

@@ -14,7 +14,6 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/yakbd/yakbd-cli/apk"
 	"github.com/yakbd/yakbd-cli/format/kcm"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
@@ -26,6 +25,8 @@ import (
 type Options struct {
 	// Policy, if set, is applied after the file's onLoss policies (for example the command line's -strict-defaults).
 	Policy *model.OnLoss
+	// Package, if set, is the Java package of the receiver class (compile -package), before targets.android.packageName.
+	Package string
 }
 
 // States is the number of build states: Shift 1, Caps Lock 2, left Control 4, right Control 8, left Alt 16, right
@@ -92,7 +93,7 @@ type Result struct {
 
 // Build builds l. The result is nil when the report has errors after the file's onLoss policies are applied.
 func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
-	b := &builder{l: l, r: &loss.Report{}, file: &model.AndroidTarget{}, pin: &model.AndroidTarget{}}
+	b := &builder{l: l, r: &loss.Report{}, file: &model.AndroidTarget{}, pin: &model.AndroidTarget{}, opt: opt}
 	if l.Targets != nil && l.Targets.Android != nil {
 		b.file = l.Targets.Android
 	}
@@ -109,6 +110,7 @@ type builder struct {
 	r    *loss.Report
 	file *model.AndroidTarget
 	pin  *model.AndroidTarget
+	opt  Options
 
 	pos     []string          // positions written or mapped, sorted
 	codes   map[string]string // position -> KEYCODE_ name
@@ -234,11 +236,14 @@ var layoutNameRE = regexp.MustCompile(`^[a-z][a-z0-9_]{0,99}$`)
 func (b *builder) names() {
 	f, p, m := b.file, b.pin, b.l.Metadata
 	p.PackageName = f.PackageName
+	if b.opt.Package != "" {
+		p.PackageName = b.opt.Package
+	}
 	if p.PackageName == "" {
-		p.PackageName = "org.yakbd.keyboard." + PackageSlug(m.ID) + ".kcm"
-		b.defaulted("packageName", tp+"packageName", p.PackageName, "package name %s from metadata.id", p.PackageName)
-	} else if !apk.ValidPackage(p.PackageName) {
-		b.lost("android.nameInvalid", tp+"packageName", "%q is not an Android package name", p.PackageName)
+		p.PackageName = "org.yakbd.keyboard." + PackageSegment(m.ID) + ".kcm"
+		b.defaulted("packageName", tp+"packageName", p.PackageName, "Java package %s of the layout's receiver class (-package sets another)", p.PackageName)
+	} else if err := SourcePackage(p.PackageName); err != nil {
+		b.lost("android.nameInvalid", tp+"packageName", "%v", err)
 	}
 	p.Label = f.Label
 	if p.Label == "" {
@@ -271,16 +276,13 @@ func (b *builder) names() {
 		b.defaulted("keyboardLocale", tp+"keyboardLocale", p.KeyboardLocale, "keyboard locales %v from metadata.id and metadata.locales", p.KeyboardLocale)
 	}
 	p.KeyboardLayoutType = f.KeyboardLayoutType
-	p.VersionCode = f.VersionCode
-	if p.VersionCode == nil {
-		v := VersionCode(m.Version)
-		p.VersionCode = &v
-		b.defaulted("versionCode", tp+"versionCode", v, "version code %d from metadata.version", v)
+	// The layout is built into the developer's app: the app's version is the developer's.
+	p.VersionCode, p.VersionName = f.VersionCode, f.VersionName
+	if f.VersionCode != nil {
+		b.lost("android.settingNotCompiled", tp+"versionCode", "versionCode is not used: the layout is built into your app, whose version is its own")
 	}
-	p.VersionName = f.VersionName
-	if p.VersionName == "" {
-		p.VersionName = VersionName(m.Version)
-		b.defaulted("versionName", tp+"versionName", p.VersionName, "version name %q from metadata.version", p.VersionName)
+	if f.VersionName != "" {
+		b.lost("android.settingNotCompiled", tp+"versionName", "versionName is not used: the layout is built into your app, whose version is its own")
 	}
 }
 
@@ -321,41 +323,6 @@ func Language(id string) string {
 		}
 	}
 	return strings.ToLower(lang)
-}
-
-var versionRE = regexp.MustCompile(`^([0-9]+)(?:\.([0-9]+))?(?:\.([0-9]+))?`)
-
-// VersionCode is rule versionCode: a × 10000 + b × 100 + c from the leading a.b.c digits of the version (b and c at
-// most 99); 1 when that gives 0 or there are none.
-func VersionCode(v string) int {
-	m := versionRE.FindStringSubmatch(v)
-	if m == nil {
-		return 1
-	}
-	n := [3]int{}
-	for i := 0; i < 3; i++ {
-		fmt.Sscan(m[i+1], &n[i])
-	}
-	if n[1] > 99 || n[2] > 99 || n[0] > 209999 {
-		return 1
-	}
-	c := n[0]*10000 + n[1]*100 + n[2]
-	if c == 0 {
-		return 1
-	}
-	return c
-}
-
-// VersionName is rule versionName: the version cut to 64 characters, "1.0" when there is none.
-func VersionName(v string) string {
-	if v == "" {
-		return "1.0"
-	}
-	r := []rune(v)
-	if len(r) > 64 {
-		r = r[:64]
-	}
-	return string(r)
 }
 
 // layers reports the layers that need a custom component, and prepares the layout without its ["other"] layer.
@@ -799,3 +766,44 @@ func Label(c uint16) uint16 {
 	}
 	return uint16(u)
 }
+
+// keywords are the Java and Kotlin keywords no package segment may be (a Kotlin hard keyword or a Java reserved
+// word there does not compile).
+var keywords = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields(`abstract as assert boolean break byte case catch char class const continue
+		default do double else enum extends false final finally float for fun goto if implements import in instanceof
+		int interface is long native new null object package private protected public return short static strictfp
+		super switch synchronized this throw throws transient true try typealias typeof val var void volatile when
+		while _`) {
+		keywords[w] = true
+	}
+}
+
+// Keyword reports whether s is a Java or Kotlin keyword, which no package segment may be.
+func Keyword(s string) bool { return keywords[s] }
+
+// PackageSegment is PackageSlug(s) as a package segment (rule packageName): with '_' after it when it is a keyword.
+func PackageSegment(s string) string {
+	if p := PackageSlug(s); !keywords[p] {
+		return p
+	}
+	return PackageSlug(s) + "_"
+}
+
+// SourcePackage reports whether p can be the package of generated sources: dot-separated identifiers of ASCII
+// letters, digits and '_', none a Java or Kotlin keyword.
+func SourcePackage(p string) error {
+	if !sourcePackageRE.MatchString(p) {
+		return fmt.Errorf("%q is not a package name (identifiers of letters, digits and _ separated by dots)", p)
+	}
+	for _, s := range strings.Split(p, ".") {
+		if keywords[s] {
+			return fmt.Errorf("%q is not a package name: %q is a Java or Kotlin keyword", p, s)
+		}
+	}
+	return nil
+}
+
+var sourcePackageRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`)

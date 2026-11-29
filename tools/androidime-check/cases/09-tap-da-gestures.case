@@ -1,0 +1,6 @@
+# The spec example (touch-da) with gestures: a long press held without moving types the default choice (a: å),
+# a double tap on Shift is its multi-tap choice Caps Lock (layer caps stays: A S), Shift goes back, e.
+kind=tap
+layout=touch-da
+taps=~a 2*shift A S unshift e
+expect=åASe

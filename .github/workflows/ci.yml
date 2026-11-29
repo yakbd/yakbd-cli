@@ -12,6 +12,7 @@ on:
       - 'format/cldr/import/**'
       - 'installer/stub-386.*'
       - 'tools/apkcheck/**'
+      - 'runtime/**'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
 concurrency:

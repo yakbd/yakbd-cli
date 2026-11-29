@@ -1,0 +1,8 @@
+# Physical keys (uinput) with the keyboard active type the hardware map: AltGr (altR), a dead key, Shift.
+kind=hw
+layout=hw-derived
+device=yakbd-emu-hw
+vid=0x1209
+pid=0xa101
+keys=Q RALT+W E A LSHIFT+Q
+expect=q\u00f8\u00e1Q

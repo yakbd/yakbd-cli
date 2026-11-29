@@ -1,0 +1,339 @@
+{
+ "touchRuntime": 1,
+ "target": "androidime",
+ "layout": {
+  "id": "und-t-k0-test",
+  "name": "Test",
+  "language": "und"
+ },
+ "ui": {
+  "returnKeyLabels": {
+   "default": "⏎",
+   "go": "Go"
+  },
+  "popupColumns": 2
+ },
+ "keys": {
+  "a": {
+   "input": {
+    "text": "a"
+   }
+  },
+  "e": {
+   "input": {
+    "text": "e"
+   }
+  },
+  "o": {
+   "input": {
+    "text": "o"
+   }
+  },
+  "n": {
+   "input": {
+    "text": "n"
+   }
+  },
+  "x": {
+   "input": {
+    "text": "x"
+   }
+  },
+  "q": {
+   "input": {
+    "text": "q"
+   }
+  },
+  "empty": {
+   "input": {
+    "text": ""
+   }
+  },
+  "acute": {
+   "input": {
+    "deadKey": "acute"
+   }
+  },
+  "grave": {
+   "input": {
+    "deadKey": "grave"
+   }
+  },
+  "circ": {
+   "input": {
+    "deadKey": "circ"
+   }
+  },
+  "tilde": {
+   "input": {
+    "deadKey": "tilde"
+   }
+  },
+  "ring": {
+   "input": {
+    "deadKey": "ring"
+   }
+  },
+  "bksp": {
+   "function": "backspace",
+   "input": {
+    "action": "backspace"
+   }
+  },
+  "enter": {
+   "function": "enter",
+   "input": {
+    "action": "enter"
+   }
+  },
+  "esc": {
+   "function": "escape",
+   "input": {
+    "action": "escape"
+   }
+  },
+  "globe": {
+   "function": "nextKeyboard",
+   "input": {
+    "action": "nextKeyboard"
+   }
+  }
+ },
+ "sets": [
+  {
+   "minDeviceWidth": 0,
+   "orientation": "any",
+   "layers": [
+    {
+     "id": "base",
+     "rows": [
+      {
+       "y": 0,
+       "h": 1,
+       "keys": [
+        {
+         "id": "a",
+         "key": "a",
+         "x": 0,
+         "w": 0.0625
+        },
+        {
+         "id": "e",
+         "key": "e",
+         "x": 0.0625,
+         "w": 0.0625
+        },
+        {
+         "id": "o",
+         "key": "o",
+         "x": 0.125,
+         "w": 0.0625
+        },
+        {
+         "id": "n",
+         "key": "n",
+         "x": 0.1875,
+         "w": 0.0625
+        },
+        {
+         "id": "x",
+         "key": "x",
+         "x": 0.25,
+         "w": 0.0625
+        },
+        {
+         "id": "q",
+         "key": "q",
+         "x": 0.3125,
+         "w": 0.0625
+        },
+        {
+         "id": "empty",
+         "key": "empty",
+         "x": 0.375,
+         "w": 0.0625
+        },
+        {
+         "id": "acute",
+         "key": "acute",
+         "x": 0.4375,
+         "w": 0.0625
+        },
+        {
+         "id": "grave",
+         "key": "grave",
+         "x": 0.5,
+         "w": 0.0625
+        },
+        {
+         "id": "circ",
+         "key": "circ",
+         "x": 0.5625,
+         "w": 0.0625
+        },
+        {
+         "id": "tilde",
+         "key": "tilde",
+         "x": 0.625,
+         "w": 0.0625
+        },
+        {
+         "id": "ring",
+         "key": "ring",
+         "x": 0.6875,
+         "w": 0.0625
+        },
+        {
+         "id": "bksp",
+         "key": "bksp",
+         "x": 0.75,
+         "w": 0.0625
+        },
+        {
+         "id": "enter",
+         "key": "enter",
+         "x": 0.8125,
+         "w": 0.0625
+        },
+        {
+         "id": "esc",
+         "key": "esc",
+         "x": 0.875,
+         "w": 0.0625
+        },
+        {
+         "id": "globe",
+         "key": "globe",
+         "x": 0.9375,
+         "w": 0.0625
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "deadKeys": {
+  "acute": {
+   "spacing": "´",
+   "noMatch": "emitBoth",
+   "entries": [
+    {
+     "base": {
+      "text": "a"
+     },
+     "result": {
+      "text": "á"
+     }
+    },
+    {
+     "base": {
+      "text": "e"
+     },
+     "result": {
+      "text": "é"
+     }
+    },
+    {
+     "base": {
+      "deadKey": "acute"
+     },
+     "result": {
+      "deadKey": "dacute"
+     }
+    }
+   ]
+  },
+  "dacute": {
+   "spacing": "˝",
+   "noMatch": "emitBoth",
+   "entries": [
+    {
+     "base": {
+      "text": "o"
+     },
+     "result": {
+      "text": "ő"
+     }
+    }
+   ]
+  },
+  "grave": {
+   "spacing": "`",
+   "noMatch": "emitText",
+   "entries": [
+    {
+     "base": {
+      "text": "a"
+     },
+     "result": {
+      "text": "à"
+     }
+    },
+    {
+     "base": {
+      "text": "\b"
+     },
+     "result": {
+      "text": "`"
+     }
+    }
+   ]
+  },
+  "circ": {
+   "spacing": "^",
+   "noMatch": "emitSpacing",
+   "entries": [
+    {
+     "base": {
+      "text": "a"
+     },
+     "result": {
+      "text": "â"
+     }
+    },
+    {
+     "base": {
+      "text": "x"
+     },
+     "result": {
+      "text": "\b"
+     }
+    }
+   ]
+  },
+  "tilde": {
+   "spacing": "~",
+   "noMatch": "emitNothing",
+   "entries": [
+    {
+     "base": {
+      "text": "n"
+     },
+     "result": {
+      "text": "ñ"
+     }
+    }
+   ]
+  },
+  "ring": {
+   "spacing": "°",
+   "noMatch": "emitText",
+   "entries": [
+    {
+     "base": {
+      "text": "a"
+     },
+     "result": {
+      "text": "å"
+     }
+    }
+   ]
+  }
+ },
+ "transforms": {
+  "simple": [],
+  "backspace": []
+ }
+}

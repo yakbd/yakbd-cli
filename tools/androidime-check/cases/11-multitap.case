@@ -1,0 +1,5 @@
+# Multi-tap: two quick taps on c type its first choice (ç), three its second (č); a tap on x between them.
+kind=tap
+layout=gestures
+taps=2*c x 3*c
+expect=çxč

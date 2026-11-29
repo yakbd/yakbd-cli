@@ -2,13 +2,12 @@ package androidime
 
 import (
 	"fmt"
-	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
+	"github.com/yakbd/yakbd-cli/target/android/build"
 	"github.com/yakbd/yakbd-cli/target/android/keycode"
 	"github.com/yakbd/yakbd-cli/target/touchrt"
 )
@@ -17,12 +16,14 @@ import (
 type Options struct {
 	// Policy, if set, is applied after the file's onLoss policies.
 	Policy *model.OnLoss
+	// Package, if set, is the Kotlin package of the sources (compile -package), before targets.androidime.packageName.
+	Package string
 }
 
 // Result is a built layout: the touch runtime file and every value of targets.androidime.
 type Result struct {
 	Touch *touchrt.Result
-	// JSON is the touch runtime file as the APK carries it.
+	// JSON is the touch runtime file (the keyboard's asset).
 	JSON []byte
 	// Pins holds every value of targets.androidime, pinned by the file or decided by a rule.
 	Pins *model.AndroidIMETarget
@@ -50,25 +51,36 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 			Where: loss.Where{Path: tp + field}, Message: fmt.Sprintf(format, args...), Detail: map[string]any{"value": value}})
 	}
 	m := l.Metadata
-	if p.PackageName = f.PackageName; p.PackageName == "" {
-		p.PackageName = "org.yakbd.keyboard." + PackageSlug(m.ID) + ".ime"
-		def("packageName", "packageName", p.PackageName, "package name %s (register it with your key's fingerprint to distribute the APK)", p.PackageName)
+	switch {
+	case opt.Package != "":
+		p.PackageName = opt.Package
+	case f.PackageName != "":
+		p.PackageName = f.PackageName
+	default:
+		seg := PackageSlug(m.ID)
+		if build.Keyword(seg) {
+			seg += "_"
+		}
+		p.PackageName = "org.yakbd.keyboard." + seg + ".ime"
+		def("packageName", "packageName", p.PackageName, "Kotlin package %s of the keyboard's sources (-package sets another)", p.PackageName)
 	}
-	if p.AppName = f.AppName; p.AppName == "" {
-		p.AppName = m.Name
-		def("appName", "appName", p.AppName, "app name %q from metadata.name", p.AppName)
+	if err := CheckPackage(p.PackageName); err != nil {
+		r.Errorf("androidime.settingNotCompiled", loss.Where{Path: tp + "packageName"}, "packageName: %v", err)
+	}
+	// The keyboard is sources for the developer's app: the app's name and version are the developer's.
+	p.AppName, p.VersionCode, p.VersionName = f.AppName, f.VersionCode, f.VersionName
+	for _, s := range []struct {
+		field string
+		set   bool
+	}{{"appName", f.AppName != ""}, {"versionCode", f.VersionCode != 0}, {"versionName", f.VersionName != ""}} {
+		if s.set {
+			r.Lost(loss.Warning, "androidime.settingNotCompiled", loss.Where{Path: tp + s.field},
+				"%s is not used: the keyboard is built into your app, whose name and version are its own", s.field)
+		}
 	}
 	if p.Language = f.Language; p.Language == "" {
 		p.Language = LanguageOf(m.ID)
 		def("language", "language", p.Language, "subtype language %s from metadata.id", p.Language)
-	}
-	if p.VersionCode = f.VersionCode; p.VersionCode == 0 {
-		p.VersionCode = VersionCode(m.Version)
-		def("versionCode", "versionCode", p.VersionCode, "versionCode %d from metadata.version", p.VersionCode)
-	}
-	if p.VersionName = f.VersionName; p.VersionName == "" {
-		p.VersionName = VersionName(m.Version)
-		def("versionName", "versionName", p.VersionName, "versionName %q", p.VersionName)
 	}
 	physical := l.Hardware != nil && len(l.Hardware.Layers) > 0
 	if f.PhysicalKeys != nil {
@@ -78,7 +90,7 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 		p.PhysicalKeys = &physical
 		def("physicalKeys", "physicalKeys", physical, "physical keys typed by the hardware layers: %v", physical)
 	}
-	opt2 := touchrt.Options{Target: "androidime", AppName: p.AppName, Language: p.Language, Version: m.Version,
+	opt2 := touchrt.Options{Target: "androidime", AppName: m.Name, Language: p.Language, Version: m.Version,
 		SystemRow: f.SystemRow, ReturnKeyLabels: f.ReturnKeyLabels, ReturnKeyDefaults: ReturnKeyDefaults,
 		ReturnKeyOrder: ReturnKeyOrder, PopupColumns: f.PopupColumns}
 	if physical {
@@ -127,45 +139,6 @@ func PackageSlug(id string) string {
 func LanguageOf(id string) string {
 	lang, _, _ := strings.Cut(id, "-")
 	return strings.ToLower(lang)
-}
-
-var leadingVersion = regexp.MustCompile(`^(\d+)(?:\.(\d+))?(?:\.(\d+))?`)
-
-// VersionCode is rule versionCode: a×10000 + b×100 + c from the leading a.b.c digits (b and c at most 99); 1 when
-// that gives 0 or there are none.
-func VersionCode(v string) int {
-	g := leadingVersion.FindStringSubmatch(v)
-	if g == nil {
-		return 1
-	}
-	n := [3]int{}
-	for i := range n {
-		if g[i+1] != "" {
-			x, err := strconv.Atoi(g[i+1])
-			if err != nil {
-				x = 0
-			}
-			n[i] = x
-		}
-	}
-	n[1], n[2] = min(n[1], 99), min(n[2], 99)
-	code := n[0]*10000 + n[1]*100 + n[2]
-	if code <= 0 || code > 2100000000 || n[0] > 210000 {
-		return 1
-	}
-	return code
-}
-
-// VersionName is rule versionName: metadata.version cut to 64 characters, "1.0" when there is none.
-func VersionName(v string) string {
-	if v == "" {
-		return "1.0"
-	}
-	r := []rune(v)
-	if len(r) > 64 {
-		r = r[:64]
-	}
-	return string(r)
 }
 
 // KeyCode is rule keyCode: the Android key code of position p, its pin targets.android.keys.<p>, else the table of
