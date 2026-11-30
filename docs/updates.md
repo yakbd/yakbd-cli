@@ -65,8 +65,12 @@ for an answer (the request itself gives up after 3 seconds). It checks only when
 
 **Editor**: on start it asks the yakbd it runs (`yakbd version -check -json -product editor -current <its version>`)
 in the background, at most once in 24 hours, when "Check for updates automatically" is on in Preferences (the
-default). Help › Check for Updates… checks at once. A newer version shows a bar with Download (opens the release
-page in the browser) and Dismiss (that version). The editor itself uses no network.
+default) and the editor is a release (`0.4.0`; a development or rehearsal build checks by itself only with
+`YAKBD_UPDATE_URL` set). A newer version shows a bar above the window's content with Download (opens the release
+page in the browser) and Dismiss (that version is not shown again by the automatic check). Help › Check for Updates…
+checks at once, whatever the setting, and shows the answer in the same bar: the newer version, "up to date", or why
+the check failed (no yakbd, a yakbd before 0.4.0, no network). The editor keeps the time of the last check, the
+version found and the dismissed version with its other settings. The editor itself uses no network.
 
 **YAKBD setup wizard** (`yakbd-cli-setup.exe`, `yakbd-gui-setup.exe`): while its first page shows, it fetches its
 own product's `release.json` once in the background (3 seconds at most): yakbd's for `yakbd-cli-setup.exe`, the
@@ -86,7 +90,17 @@ keeps Windows' download mark and SmartScreen check. Its log says what the check 
 |---|---|
 | yakbd, setup wizard | the environment variable `YAKBD_NO_UPDATE_CHECK=1` |
 | yakbd | also `NO_UPDATE_NOTIFIER` (any value), and `CI` (any value) |
-| editor | Preferences › "Check for updates automatically" (a packager or administrator sets its default in the platform settings, as every other setting) |
+| editor | Preferences › "Check for updates automatically" (below: a packager's or administrator's default) |
+
+The editor's setting is `checkForUpdates` (true or false) in its settings, which the person changes in Preferences.
+A packager or administrator sets the default for everyone in the system-wide settings, which the editor reads when
+the person has not changed it:
+
+| platform | system-wide settings |
+|---|---|
+| Windows | registry `HKEY_LOCAL_MACHINE\Software\YAKBD\YAKBD Editor`, value `checkForUpdates` (`REG_SZ` `false`) |
+| Linux | `/etc/xdg/YAKBD/YAKBD Editor.conf`: `checkForUpdates=false` under `[General]` |
+| macOS | `/Library/Preferences/io.github.yakbd.YAKBD Editor.plist`, key `checkForUpdates` (boolean false) |
 
 `yakbd version -check` and Help › Check for Updates… are explicit and always check.
 
