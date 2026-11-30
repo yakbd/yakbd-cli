@@ -116,7 +116,7 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    **Loaded in this session**: an id whose HKL `MAKELONG(LANGID, 0xF000 | id)` is in this session's
    `GetKeyboardLayoutList` counts as used too, and a pinned one is refused ("sign out and in again"). A removed layout
    stays loaded until sign-out (inst §5), and a new layout with the same HKL types the removed one's tables (inst §3.3
-   T7): measured in round 15 (uninstall, then a fresh install of an edited layout of the same LANGID in one session got
+   T7): measured in a VM on 2026-11-30 (uninstall, then a fresh install of an edited layout of the same LANGID in one session got
    the same KLID and Layout Id and typed the old tables). The list does not always show a removed layout, so the
    uninstall's end message says to sign out before installing another version, and an upgrade that replaces the file
    of a loaded layout says "Sign out and sign in again to type with the new version of the layout."
@@ -508,6 +508,29 @@ guests by the runner:
   nothing. Run 1 (2036f80, one plain `InstallLayoutOrTip` call) kept the old HKL F0FF0409 in the session (VM-9).
 - Not run: the double-click path (the unelevated first process, its dialogs and the elevation prompt), the
   over-the-shoulder case, anything finished by a restart, x86 Windows.
+- **LANGID chosen at install time** (§2.0; Windows 11 Pro 25H2 x64, en-US, three runs of a test bundle on
+  2026-11-30, installers of a file without `langId`, tool commits b4b7398 and 3f65bff):
+  - double-click in Explorer (question Yes, consent prompt, end OK), en-US active: KLID `a0000409`, `YakbdLangId`
+    0409 / `YakbdLangIdSource` keyboard; question "Install the keyboard layout "YK Test" (version 0.1.0.0) for English
+    (United States), your current keyboard language? ... switch to that keyboard first and start the installer
+    again."; end message "... is installed for English (United States), your current keyboard language."; the
+    0000-only string table resolves (`Layout Display Name` through `SHLoadIndirectString` gives the layout's name,
+    tip `0409:A0000409` in the en-US list);
+  - an unelevated Windows Terminal console with Faroese active, `/passive` (consent prompt): `GetKeyboardLayout` of
+    the terminal's thread (another process) gives HKL 04060438 while the installer's own thread has 04090409; KLID
+    `a0000438`, Windows' name "Faroese (Faroe Islands)" in the log, tip `0438:A0000438`;
+  - `LANGID=0407 /quiet`: `a0000407`, German added with the tip; `LANGID=12`: 1639; `LANGID=2000`: 1603, nothing
+    changed; a product installed under 0409 and `LANGID=0407`: 1603;
+  - a per-user language (`qaa-Latn`, TransientLangId 2000) active: filed as `a0000c00` with `Layout Locale Name`
+    qaa-Latn, enabled as `2000:A0000C00`; the tag stays in the list after uninstall;
+  - English (United Kingdom) whose only keyboard is Danish (`0809:00000406`): the foreground HKL is 04060809, so the
+    LANGID is 0809, KLID `a0000809`, tip `0809:A0000809` next to the Danish one;
+  - as LocalSystem (scheduled task) without `LANGID`: 1603 "A deployment must name the language", nothing changed;
+    with `LANGID=0438`: installed, `YakbdLangIdSource` property;
+  - upgrade and `/f` keep the recorded KLID; `/f LANGID=0407` over it: 1603, nothing changed.
+  - Not completed: the Explorer double-click with Faroese active (the bundle's Enter did not start the installer in
+    the last run), the upgrade with another language active, the D1 check (uninstall, then a fresh install of an
+    edited layout in one session; §2.1 step 5), per-app input methods, over-the-shoulder elevation and a second user.
 
 ### 8.2 Real-user bundles
 

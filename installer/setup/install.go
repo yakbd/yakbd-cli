@@ -484,7 +484,7 @@ func (s *Setup) inProfile(sid, klid string) bool {
 
 // loadedIDs are the Layout Ids whose HKL of the LANGID is in this session's GetKeyboardLayoutList. A layout stays
 // loaded until sign-out after it is removed (inst §5), and a second layout with the same HKL types the first one's
-// tables while that one is loaded (inst §3.3 T7; yakbd VM, round 15: an uninstall and a fresh install of an edited
+// tables while that one is loaded (inst §3.3 T7; measured in a VM, 2026-11-30: an uninstall and a fresh install of an edited
 // layout in one session got the same KLID and Layout Id and typed the removed layout). A fresh install skips these
 // ids. The list does not always show a removed layout, so the uninstall's end message also says to sign out.
 func (s *Setup) loadedIDs(langID string) map[uint16]bool {
