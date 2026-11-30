@@ -265,8 +265,22 @@ func TestPackageWithoutLangID(t *testing.T) {
 	if res == nil {
 		t.Fatal(r.Summary())
 	}
-	p, _ := NewPackage(l, res, windows.CompileAll(res.DLL, []windows.Target{windows.TargetAMD64}), Options{Machines: []string{MachineX64}})
+	p, pr := NewPackage(l, res, windows.CompileAll(res.DLL, []windows.Target{windows.TargetAMD64, windows.TargetWOW64}), Options{Machines: []string{MachineX64}})
+	if pr.HasErrors() {
+		t.Fatal(pr.Summary())
+	}
 	if m := p.Manifest.Layout; m.LangID != "" || m.LocaleName == "" || m.CustomLanguageName == "" {
 		t.Errorf("layout %+v", m)
+	}
+	exe, err := ExeContainer{}.Write(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := payload.FromExe(exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := back.Manifest.Layout; m.LangID != "" || m.LocaleName != p.Manifest.Layout.LocaleName {
+		t.Errorf("read back %+v", m)
 	}
 }

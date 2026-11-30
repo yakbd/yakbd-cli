@@ -49,6 +49,8 @@ The system colour indexes, the WM_CTLCOLOR*, WM_ERASEBKGND and WM_PRINTCLIENT va
 SPI_GETHIGHCONTRAST and the field order of NONCLIENTMETRICSW, LOGFONTW and HIGHCONTRASTW used for the wizard's look come
 from the `windows-sys` crate, version 0.61.2 (modules Win32::UI::WindowsAndMessaging, Win32::Graphics::Gdi,
 Win32::UI::Accessibility), as above.
+LOCALE_SLOCALIZEDDISPLAYNAME (2), used by the layout installer to name a language, comes from the same `windows-sys`
+crate, version 0.61.2 (module Win32::Globalization).
 
 Only the eight names and their values are used. No header of the Windows SDK or WDK is a source for any name.
 

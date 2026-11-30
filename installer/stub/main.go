@@ -38,6 +38,13 @@ type host interface {
 	Lock() (bool, error)
 	// Restart asks Windows to restart now (InitiateShutdownW, docs/installer-cli.md §5).
 	Restart() error
+	// KeyboardLanguage is the LANGID of the input language of the foreground window's thread, read before this
+	// process has a window; how says how it was read (kbl targets/windows-install.md §6.1).
+	KeyboardLanguage() (langID uint16, how string, err error)
+	// LanguageName is Windows' name of a LANGID in the user's display language and its tag; TagName the name of a
+	// tag. "" when Windows has none.
+	LanguageName(langID uint16) (name, tag string)
+	TagName(tag string) string
 }
 
 const (
@@ -67,6 +74,14 @@ func run(args []string, h host) int {
 	if c.Action == cmdline.Help {
 		h.Message("yakbd setup", cmdline.Usage("setup.exe"), msgInfo)
 		return cmdline.Success
+	}
+	// The session user's keyboard language, read first, while the foreground window is still the one the user
+	// started the installer from (kbl targets/windows-install.md §6.1). The elevated copy never reads its own.
+	var kbID uint16
+	var kbHow string
+	var kbErr error
+	if !c.Elevated {
+		kbID, kbHow, kbErr = h.KeyboardLanguage()
 	}
 	show := c.ShowsEnd() && !c.Elevated
 	self := h.SelfPath()
@@ -145,8 +160,42 @@ func run(args []string, h host) int {
 		return end(cmdline.UnknownProduct, fmt.Sprintf("\"%s\" is not installed; nothing was changed.", m.Product.Name))
 	}
 
+	// The LANGID: recorded, LANGID=, the file's, or the session user's keyboard language (kbl
+	// targets/windows-install.md §6.1). Chosen once, here; the elevated copy gets it on its command line.
+	in := setup.LangInput{Property: c.LangID, Locale: c.Locale, Source: c.LangSource}
+	if c.Action == cmdline.Uninstall {
+		in = setup.LangInput{Uninstall: true}
+	}
+	in.Keyboard = func() (uint16, string, error) {
+		if c.Elevated {
+			return 0, "", setup.ErrNoSessionUser
+		}
+		if h.Elevated() {
+			// Started elevated: the keyboard counts only when this process is the session user's own account.
+			if same, err := h.SessionUser(); err != nil || !same {
+				logf("keyboard language not used: this process runs as another account than the session's user (%v)", err)
+				return 0, "", setup.ErrNoSessionUser
+			}
+		}
+		return kbID, kbHow, kbErr
+	}
+	lang, err := s.ChooseLangID(in)
+	if err != nil {
+		logf("refused: %v", err)
+		return end(setup.ExitCode(err), err.Error())
+	}
+	langName := languageName(h, lang)
+	logf("LANGID %s (%s): %s", lang.LangID, langName, langSource(lang))
+	c.LangID, c.Locale, c.LangSource = lang.LangID, lang.Locale, lang.Source // for the elevated copy
+
 	if c.Asks() && !c.Elevated {
-		q := fmt.Sprintf("Install the keyboard layout \"%s\" (version %s)?", m.Product.Name, m.Product.Version)
+		q := fmt.Sprintf("Install the keyboard layout \"%s\" (version %s) for %s?", m.Product.Name, m.Product.Version, langName)
+		switch {
+		case lang.Installed:
+			q = fmt.Sprintf("Install the keyboard layout \"%s\" (version %s) for %s, the language it is installed for?", m.Product.Name, m.Product.Version, langName)
+		case lang.Source == setup.SourceKeyboard:
+			q = fmt.Sprintf("Install the keyboard layout \"%s\" (version %s) for %s, your current keyboard language?\n\nTo install it for another language, switch to that keyboard first and start the installer again.", m.Product.Name, m.Product.Version, langName)
+		}
 		switch c.Action {
 		case cmdline.Uninstall:
 			q = fmt.Sprintf("Remove the keyboard layout \"%s\"?", m.Product.Name)
@@ -327,7 +376,11 @@ func run(args []string, h host) int {
 		if enabled {
 			how = "It is in your input list: switch with Windows key + Space."
 		}
-		text = strings.TrimSpace(fmt.Sprintf("\"%s\" is installed.\n\n%s\n\n%s", m.Product.Name, how, text))
+		where := " for " + langName
+		if lang.Source == setup.SourceKeyboard && !lang.Installed {
+			where += ", your current keyboard language"
+		}
+		text = strings.TrimSpace(fmt.Sprintf("\"%s\" is installed%s.\n\n%s\n\n%s", m.Product.Name, where, how, text))
 	}
 	if ok {
 		code = restart(c, h, code, logf, title)
@@ -375,3 +428,40 @@ const userDoneMark = "#yakbd: user part done"
 
 // enabledMark is userDoneMark when the layout is in the user's list now.
 const enabledMark = "#yakbd: user part done, enabled"
+
+// languageName is Windows' name of the chosen language, in the user's display language: the LANGID's locale, or
+// for a per-user language its tag; the bare value when Windows has no name (kbl targets/windows-install.md §6.1).
+func languageName(h host, l *setup.LangChoice) string {
+	if strings.EqualFold(l.LangID, "0C00") && l.Locale != "" {
+		if n := h.TagName(l.Locale); n != "" {
+			return n
+		}
+		return l.Locale + " (a language Windows has no number for)"
+	}
+	var id uint16
+	fmt.Sscanf(l.LangID, "%04x", &id)
+	if n, _ := h.LanguageName(id); n != "" {
+		return n
+	}
+	return "LANGID " + l.LangID
+}
+
+// langSource says, for the log, where the LANGID came from.
+func langSource(l *setup.LangChoice) string {
+	switch {
+	case l.Installed:
+		return "recorded by the installed product (first chosen from " + l.Source + ")"
+	case l.Source == setup.SourceKeyboard:
+		s := "the session's current keyboard language"
+		if l.How != "" {
+			s += " (" + l.How + ")"
+		}
+		if l.Locale != "" {
+			s += ", a per-user language: filed as 0C00 with its tag " + l.Locale
+		}
+		return s
+	case l.Source == setup.SourceProperty:
+		return "property LANGID"
+	}
+	return "file"
+}

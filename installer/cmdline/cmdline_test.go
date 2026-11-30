@@ -108,6 +108,15 @@ func describe(c *Command) string {
 	if c.Force {
 		w = append(w, "force")
 	}
+	if c.LangID != "" {
+		w = append(w, "langid="+c.LangID)
+	}
+	if c.Locale != "" {
+		w = append(w, "locale="+c.Locale)
+	}
+	if c.LangSource != "" {
+		w = append(w, "langsource="+c.LangSource)
+	}
 	return strings.Join(w, " ")
 }
 
@@ -295,6 +304,12 @@ func TestChildArgs(t *testing.T) {
 	r, _ := Parse([]string{"/fvomus"})
 	if ch, err := Parse(r.ChildArgs("r")); err != nil || ch.Action != Repair || ch.RepairMode != "vomus" {
 		t.Errorf("%+v %v", ch, err)
+	}
+	// The first process's choice of language reaches the elevated copy (kbl targets/windows-install.md §6.1).
+	l, _ := Parse([]string{"langid=0c00"})
+	l.Locale, l.LangSource = "qaa-Latn", "keyboard"
+	if ch, err := Parse(l.ChildArgs("r")); err != nil || ch.LangID != "0C00" || ch.Locale != "qaa-Latn" || ch.LangSource != "keyboard" {
+		t.Errorf("language not passed: %+v %v", ch, err)
 	}
 }
 

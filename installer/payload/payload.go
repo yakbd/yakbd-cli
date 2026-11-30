@@ -66,7 +66,8 @@ type Product struct {
 
 // Layout is the registration data (inst §3.2).
 type Layout struct {
-	File       string `json:"file"`
+	File string `json:"file"`
+	// LangID is empty when the file has none: the installer chooses it on the machine (kbl D284).
 	LangID     string `json:"langId"`
 	LayoutText string `json:"layoutText"`
 	// KLID and LayoutID are set when the file pins them; empty means "allocate" (inst §3.1, §3.3).
@@ -185,8 +186,12 @@ func (m *Manifest) Check() error {
 	if !ValidFileName(m.Layout.File) {
 		return fmt.Errorf("layout file name %q: want letters, digits and _ before .dll (inst §2.3)", m.Layout.File)
 	}
-	if !isHex(m.Layout.LangID, 4) {
+	// An empty LANGID: the installer chooses it on the machine (kbl targets/windows-install.md §6.1, D284).
+	if m.Layout.LangID != "" && !isHex(m.Layout.LangID, 4) {
 		return fmt.Errorf("LANGID %q is not 4 hex digits", m.Layout.LangID)
+	}
+	if m.Layout.LangID == "" && m.Layout.KLID != "" {
+		return fmt.Errorf("KLID %s without a LANGID (its low word)", m.Layout.KLID)
 	}
 	if m.Layout.KLID != "" && !isHex(m.Layout.KLID, 8) {
 		return fmt.Errorf("KLID %q is not 8 hex digits", m.Layout.KLID)

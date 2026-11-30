@@ -102,6 +102,8 @@ type Setup struct {
 	SignIn *bool
 	// filedTag is the tag Windows filed the language under in .DEFAULT on the LocalSystem route (D98), during a run.
 	filedTag string
+	// langSource is where the LANGID came from (ChooseLangID), written as RecLangIDSource; "" writes nothing.
+	langSource string
 }
 
 // checkFile runs CheckFile, or the Machine check when it is nil.

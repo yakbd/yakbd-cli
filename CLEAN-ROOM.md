@@ -835,3 +835,15 @@ Layouts\<KLID>`) with the Go standard library's `syscall.RegOpenKeyEx`, `RegEnum
 (Go documentation). The value 259 of `ERROR_NO_MORE_ITEMS` is from Microsoft Learn, "System Error Codes (0-499)"
 (https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-, "No more data is available."),
 read 2026-11-30.
+
+The installer's run-time LANGID (kbl D284, docs/installer.md §2.0; `installer/setup/langid.go`,
+`installer/winhost/lang_windows.go`) uses inst §3.1 (KLID low word = LANGID) and §6 (transient LANGIDs 2000-4C00,
+`TransientLangId` under `User Profile\<tag>`), and these Microsoft Learn pages, read 2026-11-30 for signatures and
+return values: GetForegroundWindow (may return NULL, https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow),
+GetWindowThreadProcessId (0 for an invalid window, .../nf-winuser-getwindowthreadprocessid), GetKeyboardLayout
+(low word of the HKL = the input language's LANGID; thread 0 = the current thread, .../nf-winuser-getkeyboardlayout),
+LCIDToLocaleName (https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-lcidtolocalename),
+GetLocaleInfoEx (.../nf-winnls-getlocaleinfoex) and the LOCALE_SLOCALIZED* constants page
+(https://learn.microsoft.com/en-us/windows/win32/intl/locale-slocalized-constants: LOCALE_SLOCALIZEDDISPLAYNAME, the
+locale's full name in the user interface language, Windows 7 and later). The value 2 of LOCALE_SLOCALIZEDDISPLAYNAME
+is from Microsoft's `windows-sys` crate 0.61.2, module Win32::Globalization (NOTICE).

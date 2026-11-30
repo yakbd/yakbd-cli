@@ -111,6 +111,14 @@ type Command struct {
 	// SignIn is SIGNIN=0|1 (layout installers): put the layout on the sign-in screen and into the Default profile
 	// (kbl targets/windows-install.md §7.1, D87); SignInSet tells whether it was given. Uninstall ignores it.
 	SignIn, SignInSet bool
+	// LangID is LANGID=XXXX (layout installers), four hex digits in upper case, "" when not given: the language the
+	// layout is filed under on a fresh install (kbl targets/windows-install.md §6.1, D284). The layout program sets
+	// it, Locale and LangSource to its own choice before ChildArgs, so that the elevated copy never chooses.
+	LangID string
+	// Locale (LOCALE=<tag>) and LangSource (LANGSOURCE=file|property|keyboard) are internal, read only with
+	// /elevated: the tag of a per-user language the first process chose (with LANGID=0C00), and where its LANGID
+	// came from (the record YakbdLangIdSource).
+	Locale, LangSource string
 	// Props are all properties given, by upper-case name, as given.
 	Props map[string]string
 	// Ignored names the properties accepted without effect (for the log).
@@ -453,6 +461,13 @@ func (c *Command) property(name, value string) *Error {
 		default:
 			c.Force = value == "1"
 		}
+	case "LANGID":
+		if !isHex4(value) {
+			return refuse(InvalidCommandLine, "LANGID=%s: the value is a LANGID, four hexadecimal digits (for example 0438)", value)
+		}
+		c.LangID = strings.ToUpper(value)
+	case "LOCALE", "LANGSOURCE":
+		// Internal; finish reads them only with /elevated.
 	case "REINSTALL":
 		if !strings.EqualFold(value, "ALL") {
 			return refuse(InvalidCommandLine, "REINSTALL=%s: this installer has one feature; only REINSTALL=ALL is accepted", value)
@@ -498,5 +513,31 @@ func (c *Command) finish() *Error {
 	if c.Props["ALLUSERS"] == "2" && c.Props["MSIINSTALLPERUSER"] == "1" {
 		return refuse(InvalidCommandLine, "ALLUSERS=2 with MSIINSTALLPERUSER=1 asks for a per-user installation; this installer installs per machine only")
 	}
+	// LOCALE and LANGSOURCE are the first process's message to its elevated copy; on any other command line they
+	// are properties no one reads.
+	if !c.Elevated {
+		for _, p := range []string{"LOCALE", "LANGSOURCE"} {
+			if _, ok := c.Props[p]; ok {
+				c.Ignored = append(c.Ignored, p)
+			}
+		}
+		return nil
+	}
+	if v, ok := c.Props["LOCALE"]; ok {
+		if v == "" || len(v) > 85 || strings.Trim(v, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") != "" {
+			return refuse(InvalidCommandLine, "LOCALE=%s is not a language tag", v)
+		}
+		c.Locale = v
+	}
+	if v, ok := c.Props["LANGSOURCE"]; ok {
+		if v != "file" && v != "property" && v != "keyboard" {
+			return refuse(InvalidCommandLine, "LANGSOURCE=%s: file, property or keyboard", v)
+		}
+		c.LangSource = v
+	}
 	return nil
+}
+
+func isHex4(s string) bool {
+	return len(s) == 4 && strings.Trim(s, "0123456789abcdefABCDEF") == ""
 }

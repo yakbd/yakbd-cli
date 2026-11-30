@@ -49,6 +49,43 @@ x86, x64 and ARM64 Windows (inst §2.2: an x86 process on ARM64 is redirected li
   uninstall entry lives, is redirected for 32-bit processes, `HKLM\SYSTEM` is shared
   (https://learn.microsoft.com/en-us/windows/win32/winprog64/shared-registry-keys).
 
+### 2.0 The LANGID (kbl windows-install.md §6.1, D284)
+
+An installer built from a file without `registration.langId` carries an empty `langId` (§5) and chooses the
+LANGID on the machine. `setup.ChooseLangID` decides it before the question, in the first process, and puts it into
+the manifest, so every later step reads it as before:
+
+1. **Installed** (the record of §2.3, or a KLID with the product code): the installed KLID's low word, for an upgrade,
+   a repair, an uninstall and for a second user who runs the installer (the layout then goes into that user's list
+   under the same LANGID). A `LANGID` property that differs, or a file LANGID that differs, is a refusal, 1603 with
+   nothing changed ("uninstall it first"). The step below never runs.
+2. **`LANGID=XXXX`** on the command line (docs/installer-cli.md §3): wins over the file's value (logged). `0000`,
+   `1000`, `1400`, the per-user values `2000`…`4C00` and a value that is not a fixed `klid`'s low word: 1603.
+3. **The file's** `registration.langId`: as before.
+4. **The session user's current keyboard language**, read once at the very start of the first process, before it
+   has a window: `GetKeyboardLayout` of the thread of `GetForegroundWindow()` (`GetWindowThreadProcessId`), which is
+   the window the user started the installer from (Explorer for a double-click, the console for a command line);
+   without a foreground window this thread's own (`GetKeyboardLayout(0)`). The LANGID is the HKL's low word
+   (Microsoft Learn, GetKeyboardLayout). A per-user LANGID (`2000`…`4C00`) is mapped to the user's language whose
+   `User Profile\<tag>` `TransientLangId` has it: the layout is filed as `0C00` with that tag as `Layout Locale
+   Name`, and the tag, already in the user's list, is recorded as not added (it stays at uninstall). `0000`, `0C00`,
+   `1000`, `1400` or a per-user value without a tag: 1603, "Could not tell your keyboard language. Switch to the
+   keyboard you want this layout for and run the installer again, or run it with LANGID=XXXX."
+   - The elevated copy (§3) never reads its own keyboard: the first process passes its choice as `LANGID=`,
+     `LOCALE=` and `LANGSOURCE=` (internal). A program **started elevated** uses step 4 only when it is the session
+     user's own account (`WTSQuerySessionInformationW`, as for enabling); as LocalSystem or another account it
+     refuses with 1603: "A deployment must name the language: LANGID=XXXX."
+
+The custom-language values the payload carries (`localeName`, `customLanguageName`) are written only when the
+choice is `0C00`. The question and the end message name the language with Windows' own name in the user's display
+language (`LCIDToLocaleName`, then `GetLocaleInfoEx` with `LOCALE_SLOCALIZEDDISPLAYNAME`; a tag without a name is
+shown as "<tag> (a language Windows has no number for)"): "Install the keyboard layout "X" (version V) for Faroese
+(Faroe Islands), your current keyboard language? To install it for another language, switch to that keyboard first
+and start the installer again." The log names the source: `LANGID 0438 (Faroese (Faroe Islands)): the session's
+current keyboard language (GetKeyboardLayout of the foreground window's thread (...): HKL 04380438; ...)`, `property
+LANGID`, `file`, or `recorded by the installed product`. The record gains `YakbdLangIdSource` (`file`, `property`,
+`keyboard`).
+
 ### 2.1 Install
 
 0. Require an elevated token (inst §10). Not elevated and not `/quiet`: the program starts itself again with the
@@ -70,7 +107,7 @@ x86, x64 and ARM64 Windows (inst §2.2: an x86 process on ARM64 is redirected li
    atomically (`RegCreateKeyExW`, disposition `REG_CREATED_NEW_KEY`); an existing one is a refusal. Otherwise the
    first `aNNNLLLL`, NNN from `000` up to `ffe` (high word `0xA000`–`0xAFFE`), that no loaded user hive
    (`HKU\*`, `.DEFAULT` included) references in `Keyboard Layout\Preload`, `Keyboard Layout\Substitutes` or
-   `Control Panel\International\User Profile\*\<LLLL>:<KLID>` and that is created new. LLLL = `registration.langId`.
+   `Control Panel\International\User Profile\*\<LLLL>:<KLID>` and that is created new. LLLL = the LANGID of §2.0.
 5. **Layout Id** (inst §3.3). Every `Layout Id` value of every KLID is parsed the way Windows reads it (hex text of
    any length, optional `0x`, any case; a DWORD, empty or non-hex value counts as 0); a KLID with a non-zero high
    word and no `Layout Id` counts as using 0xFFE (its HKL high word is `FFFE`). A pinned `registration.layoutId`
@@ -128,7 +165,7 @@ Key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\<product code>` (p
 https://learn.microsoft.com/en-us/windows/win32/msi/uninstall-registry-key : `DisplayName`, `DisplayVersion`,
 `Publisher` (when known), `InstallLocation`, `UninstallString` = `"<InstallLocation>\setup.exe" /x <product code>`, `QuietUninstallString` (the same with `/quiet /norestart`), `ModifyPath` (`/f`), `DisplayIcon` (docs/installer-cli.md §9),
 `EstimatedSize` (KiB, DWORD). The installer's own record, in the same key: `YakbdKLID`, `YakbdLayoutId`,
-`YakbdLayoutFile`, `YakbdLangId`, and `YakbdSignIn` (`1` when §2.5 was applied, `0` when it was turned off or not
+`YakbdLayoutFile`, `YakbdLangId`, `YakbdLangIdSource` (§2.0), and `YakbdSignIn` (`1` when §2.5 was applied, `0` when it was turned off or not
 applied; absent after a plain install, read as `0`). Nothing else is stored anywhere (the 0C00 language tag record of
 §2.1 step 9 excepted).
 
@@ -399,7 +436,8 @@ that exact Go version. `yakbd` itself needs no Go, WiX or MSVC at run time, on a
 Without `registration.langId` (and without `-langid`) the installer is built for a LANGID chosen on the machine
 (kbl D284, windows-install.md §6.1): the DLL strings are filed under `0000`, the payload's `langId` is empty and it
 always carries `localeName` and `customLanguageName` (for a choice of `0C00` or a per-user language). A fixed `klid`
-needs `langId`.
+needs `langId`. On the machine the installer picks the LANGID as §2.0 says (`LANGID=XXXX`, else the user's
+current keyboard language).
 
 `-build x64` carries the `x64` and the `wow64` file (inst §2.1 requires both on x64 Windows), `-build arm64` the
 `arm64x` and the `wow64` file, `-build x86` the `x86` file. With the default, a machine kind whose builds the tool

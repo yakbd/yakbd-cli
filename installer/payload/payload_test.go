@@ -107,3 +107,21 @@ func TestImageEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestEmptyLangID: a manifest without a LANGID is valid (the installer chooses it, kbl D284), but not with a fixed
+// KLID, whose low word is the LANGID.
+func TestEmptyLangID(t *testing.T) {
+	m := manifest()
+	m.Format, m.Layout.LangID = Version, ""
+	if err := m.Check(); err != nil {
+		t.Errorf("empty LANGID refused: %v", err)
+	}
+	m.Layout.KLID = "a0000409"
+	if err := m.Check(); err == nil {
+		t.Error("KLID without LANGID accepted")
+	}
+	m.Layout.KLID, m.Layout.LangID = "", "43"
+	if err := m.Check(); err == nil {
+		t.Error("LANGID 43 accepted")
+	}
+}

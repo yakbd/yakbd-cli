@@ -62,6 +62,19 @@ func (c *Command) ChildArgs(result string) []string {
 	if c.SignInSet && c.Action != Uninstall {
 		a = append(a, map[bool]string{true: "SIGNIN=1", false: "SIGNIN=0"}[c.SignIn])
 	}
+	if c.Action != Uninstall {
+		// The first process's choice of language (kbl targets/windows-install.md §6.1): the elevated copy's own
+		// keyboard may be another account's.
+		if c.LangID != "" {
+			a = append(a, "LANGID="+c.LangID)
+		}
+		if c.Locale != "" {
+			a = append(a, "LOCALE="+c.Locale)
+		}
+		if c.LangSource != "" {
+			a = append(a, "LANGSOURCE="+c.LangSource)
+		}
+	}
 	return a
 }
 
@@ -184,7 +197,7 @@ func Usage(program string) string {
         [/l[iwearucmopvx*+!] file | /log file] [PROPERTY=value ...]       install, upgrade, or repair the same version
   %[1]s /x | /uninstall [{product code} | package] [options]               uninstall
   %[1]s /f[podecamusv] [{product code} | package] [options]                repair
-properties: ENABLE=0|1, SIGNIN=0|1, FORCE=1, REBOOT=ReallySuppress|Suppress|Force, REBOOTPROMPT=S, ALLUSERS=1|2,
+properties: LANGID=XXXX, ENABLE=0|1, SIGNIN=0|1, FORCE=1, REBOOT=ReallySuppress|Suppress|Force, REBOOTPROMPT=S, ALLUSERS=1|2,
   REINSTALL=ALL, REINSTALLMODE=..., REMOVE=ALL; others are accepted and ignored
 exit codes: 0 done, 3010 done (restart to finish), 1641 done (restart started), 1602 cancelled, 1603 failed
   (nothing changed), 1605 not installed, 1618 another yakbd installer is running, 1620 installer damaged,

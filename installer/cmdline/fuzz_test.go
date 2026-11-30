@@ -70,7 +70,8 @@ func FuzzParse(f *testing.F) {
 			}
 			if !child.Elevated || child.Result != `C:\t\r.txt` || child.Action != c.Action ||
 				c.Action == Repair && child.RepairMode != c.RepairMode || child.Log != c.Log || child.Force != c.Force ||
-				c.SignInSet && c.Action != Uninstall && child.SignIn != c.SignIn {
+				c.SignInSet && c.Action != Uninstall && child.SignIn != c.SignIn ||
+				c.Action != Uninstall && (child.LangID != c.LangID || child.Locale != c.Locale || child.LangSource != c.LangSource) {
 				return fmt.Errorf("the elevated copy's arguments %q parse to %+v, from %+v", c.ChildArgs(`C:\t\r.txt`), child, c)
 			}
 			return nil

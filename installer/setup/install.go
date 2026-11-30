@@ -292,6 +292,9 @@ func (s *Setup) writeEntry(res *Result, u *undo) error {
 	if m.Product.Publisher != "" {
 		strs = append(strs, [2]string{"Publisher", m.Product.Publisher})
 	}
+	if s.langSource != "" {
+		strs = append(strs, [2]string{RecLangIDSource, s.langSource})
+	}
 	for _, v := range strs {
 		if err := s.Sys.SetString(key, v[0], v[1], false); err != nil {
 			return fmt.Errorf("cannot write %s\\%s: %v", key, v[0], err)

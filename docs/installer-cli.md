@@ -95,7 +95,7 @@ Where the pages say nothing, the rule is marked **our choice** and listed again 
 | `/norestart` with `/forcerestart` (or REBOOT values that disagree) | – | refused, 1639 (**our choice**) |
 | `/l[i\|w\|e\|a\|r\|u\|c\|m\|o\|p\|v\|x\|+\|!\|*] file` | log; default letters `iwearmo`; `*` = all but `v` `x`; `+` append; `!` flush every line | log to the file (§7): `+` appends, otherwise the file is replaced; the letters are accepted; other letters: 1639 |
 | `/log file` | `/l*` | `/l*` |
-| `/elevated`, `/result file` | – | internal: the elevated copy the program starts of itself (docs/installer.md §3) |
+| `/elevated`, `/result file` | – | internal: the elevated copy the program starts of itself (docs/installer.md §3). With `/elevated` only, the properties `LOCALE=<tag>` and `LANGSOURCE=file\|property\|keyboard` pass the first process's choice of language (§3 `LANGID`); without `/elevated` they are accepted without effect |
 
 Switches of ours that msiexec covers were removed without aliases (prototype, no transition period): `/repair`
 (now `/f`), `/enable` and `/noenable` (now `ENABLE=1` and `ENABLE=0`), `/force` (now `FORCE=1`), and the aliases
@@ -112,6 +112,7 @@ Switches of ours that msiexec covers were removed without aliases (prototype, no
 | `ALLUSERS=""` | per-user | refused, 1639: a keyboard layout and the tool are installed per machine |
 | `MSIINSTALLPERUSER` | read only with `ALLUSERS=2` | as Windows Installer |
 | `ENABLE=0\|1` | – | **ours** (layout installers): add the layout to the input list of the user who runs the installer, overriding `install.enableForUser` of the `.kbl.json`. Other values: 1639. The tool installer ignores it |
+| `LANGID=XXXX` | – | **ours** (layout installers): the LANGID (four hex digits, any case) the layout is filed under on a fresh install, overriding `registration.langId` of the `.kbl.json` (kbl targets/windows-install.md §6.1, D284; docs/installer.md §2.0). An installer built from a file without `langId` and run without the property takes the language of the window the user started it from (the current keyboard language), and says so; run as LocalSystem or another account than the session user's, it needs the property (or the file's `langId`): 1603 "A deployment must name the language". `0000`, `1000`, `1400` and the per-user values `2000`…`4C00`: 1603, nothing changed; a value that is not the low word of a fixed `klid`: 1603. On an upgrade or repair the recorded LANGID stays; a different `LANGID`: 1603, nothing changed. With `/x` it has no effect. Not four hex digits: 1639. The tool installer ignores it |
 | `SIGNIN=0\|1` | – | **ours** (layout installers): also put the layout on the sign-in screen and into the profile new accounts are made from (`1`), or not (`0`), overriding `install.enableForSignInAndNewUsers` of the `.kbl.json` (default off; kbl targets/windows-install.md §7.1, D87; docs/installer.md §2.5). With `/i` on a fresh install it replaces the file's value; on an upgrade or repair (`/i` or `/f`) it replaces the recorded state: `SIGNIN=1` writes the entries and records them, `SIGNIN=0` removes the layout from those places and records that. Without it an upgrade or repair keeps the recorded state. With `/x` it has no effect: uninstall always cleans those places. Not applied (and not a failure) on ARM64 and for a `0C00` layout. A layout whose language the sign-in screen lacks and no signed-in user has: 1603, the layout installed; enable it for a user, then `/f SIGNIN=1` (D97); run as LocalSystem the installer gets the language from Windows itself (D98). Other values: 1639. The tool installer ignores it |
 | `FORCE=1` | – | **ours** (layout installers): uninstall even when the layout is the only layout of a user (docs/installer.md §2.4). Other values than 0 and 1: 1639 |
 | `REINSTALL=ALL` | reinstall the installed features [REINST] | repair (as `/f`); other values: 1639 (one feature, `ALL`) |
@@ -138,7 +139,7 @@ tests: every code in `installer/cmdline` has a row here with its name.)
 | 0 | ERROR_SUCCESS | done | done; also an install whose enabling for the user was skipped by design (another account, LocalSystem: docs/installer.md §3) |
 | 740 | ERROR_ELEVATION_REQUIRED | the requested operation requires elevation [SYS] | not elevated, and the UI level allows no elevation prompt (`/quiet`, `/qn`); **our choice**: msiexec elevates through its service and has no such case |
 | 1602 | ERROR_INSTALL_USEREXIT | user cancelled | the user said No to our question or declined the elevation prompt (ShellExecuteEx reports 1223 ERROR_CANCELLED for the prompt [SYS]; the program returns 1602, as msiexec would) |
-| 1603 | ERROR_INSTALL_FAILURE | fatal error during installation | failed and rolled back, or refused with nothing changed: foreign file, KLID or Layout Id taken, file waiting for deletion at restart, uninstall refused because the layout is a user's only layout or the only layout of the sign-in screen (`FORCE=1` overrides); and an install whose enabling for the user failed (the machine part stays installed; run the installer again, or add the layout in Settings), or whose sign-in screen step (`SIGNIN`, docs/installer.md §2.5) failed (the machine part and the user's enabling stay; nothing is left on the sign-in screen or in the Default profile) |
+| 1603 | ERROR_INSTALL_FAILURE | fatal error during installation | failed and rolled back, or refused with nothing changed: the language cannot be told or is refused (`LANGID`, §3), foreign file, KLID or Layout Id taken, file waiting for deletion at restart, uninstall refused because the layout is a user's only layout or the only layout of the sign-in screen (`FORCE=1` overrides); and an install whose enabling for the user failed (the machine part stays installed; run the installer again, or add the layout in Settings), or whose sign-in screen step (`SIGNIN`, docs/installer.md §2.5) failed (the machine part and the user's enabling stay; nothing is left on the sign-in screen or in the Default profile) |
 | 1605 | ERROR_UNKNOWN_PRODUCT | action only valid for installed products | `/x` or `/f` when the product is not installed; a product code that is not this program's |
 | 1618 | ERROR_INSTALL_ALREADY_RUNNING | another installation is in progress | another yakbd installer (layout or tool) is changing the machine (§8) |
 | 1619 | ERROR_INSTALL_PACKAGE_OPEN_FAILED | package could not be opened | the operand names a file that is not this program's package (§1) |
@@ -532,7 +533,8 @@ Not run in the VM: 740 (the checker runs elevated), the full-UI dialogs, `/force
 
 `installer/cmdline`'s test parses every row: the command line (split like Windows' argv, `"` quoting) and the
 expected parse, or `exit <code>`. Result words: the action, then `op=`, `ui=`, `end`, `reboot=`, `prompt=`,
-`log=`, `flags=`, `append`, `mode=`, `enable=`, `force` for what differs from the default.
+`log=`, `flags=`, `append`, `mode=`, `enable=`, `signin=`, `force`, `langid=`, `locale=`, `langsource=` for what differs from
+the default.
 
 | command line | result |
 |---|---|
@@ -571,6 +573,11 @@ expected parse, or `exit <code>`. Result words: the action, then `op=`, `ui=`, `
 | `REBOOTPROMPT=S` | install prompt=suppress |
 | `ENABLE=0 /quiet` | install ui=none enable=0 |
 | `enable=1` | install enable=1 |
+| `LANGID=0438 /quiet` | install ui=none langid=0438 |
+| `langid=0c00` | install langid=0C00 |
+| `/f LANGID=0407 /quiet` | repair ui=none langid=0407 |
+| `LOCALE=qaa-Latn LANGSOURCE=keyboard` | install |
+| `/elevated /qn LANGID=0C00 LOCALE=qaa-Latn LANGSOURCE=keyboard` | install ui=none langid=0C00 locale=qaa-Latn langsource=keyboard |
 | `SIGNIN=1 /quiet /norestart` | install ui=none reboot=suppress signin=1 |
 | `/f SIGNIN=0 /quiet` | repair ui=none signin=0 |
 | `/x signin=1` | uninstall signin=1 |
@@ -609,6 +616,9 @@ expected parse, or `exit <code>`. Result words: the action, then `op=`, `ui=`, `
 | `ALLUSERS=2 MSIINSTALLPERUSER=1` | exit 1639 |
 | `ALLUSERS=3` | exit 1639 |
 | `ENABLE=yes` | exit 1639 |
+| `LANGID=xyz` | exit 1639 |
+| `LANGID=12` | exit 1639 |
+| `/elevated LANGSOURCE=registry` | exit 1639 |
 | `SIGNIN=2` | exit 1639 |
 | `REINSTALL=Feature1` | exit 1639 |
 | `REINSTALLMODE=vomusz` | exit 1639 |
