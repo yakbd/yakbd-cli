@@ -377,6 +377,9 @@ func TestWriteKinds(t *testing.T) {
 		if e.Class != loss.Loss {
 			t.Errorf("%s is not a loss entry", e.Code)
 		}
+		if e.Code == "cldr.positionNotInForm" && e.Severity != loss.Error {
+			t.Errorf("cldr.positionNotInForm is %v, SPEC §17.3 says error", e.Severity)
+		}
 	}
 	if !strings.Contains(string(x), `<key id="kbl-00e9" output="é" />`) || !strings.Contains(string(x), `modifiers="caps"`) {
 		t.Errorf("generated key or caps layer missing:\n%s", x)

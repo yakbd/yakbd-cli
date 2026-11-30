@@ -54,6 +54,17 @@ func (c *checker) dead(id, path string) {
 	}
 }
 
+// held checks the modifier component a target names: a held custom component, with alt also altR or alt
+// (SPEC §19 item 1).
+func (c *checker) held(comp string, alt bool, path string) {
+	if alt && (comp == "altR" || comp == "alt") {
+		return
+	}
+	if cm := c.l.CustomModifiers[comp]; cm == nil || cm.Kind != "held" {
+		c.unresolved(path, "%q is not a held custom component", comp)
+	}
+}
+
 func (c *checker) position(id, path string) {
 	if _, ok := c.l.Positions[id]; !ok {
 		c.unresolved(path, "position %q is not defined", id)
@@ -243,6 +254,41 @@ func (c *checker) run() {
 	if t := l.Targets; t != nil && t.ChromeOS != nil {
 		for _, p := range sortedIDs(t.ChromeOS.Keys) {
 			c.position(p, "/targets/chromeos/keys/"+p)
+		}
+	}
+	if t := l.Targets; t != nil && t.MacOS != nil {
+		for _, p := range sortedIDs(t.MacOS.Keys) {
+			c.position(p, "/targets/macos/keys/"+p)
+		}
+		for _, d := range sortedIDs(t.MacOS.DeadKeys) {
+			c.dead(d, "/targets/macos/deadKeys/"+Escape(d))
+		}
+		if m := t.MacOS.Modifiers; m != nil && m.Command != "" {
+			c.held(m.Command, false, "/targets/macos/modifiers/command")
+		}
+	}
+	if t := l.Targets; t != nil && t.XKB != nil {
+		for _, p := range sortedIDs(t.XKB.Keys) {
+			c.position(p, "/targets/xkb/keys/"+p)
+		}
+		for _, d := range sortedIDs(t.XKB.DeadKeys) {
+			c.dead(d, "/targets/xkb/deadKeys/"+Escape(d))
+		}
+		if m := t.XKB.Modifiers; m != nil {
+			if m.LevelThree != "" {
+				c.held(m.LevelThree, true, "/targets/xkb/modifiers/levelThree")
+			}
+			if m.LevelFive != "" {
+				c.held(m.LevelFive, true, "/targets/xkb/modifiers/levelFive")
+			}
+		}
+	}
+	if t := l.Targets; t != nil && t.Android != nil {
+		for _, p := range sortedIDs(t.Android.Keys) {
+			c.position(p, "/targets/android/keys/"+p)
+		}
+		for _, d := range sortedIDs(t.Android.DeadKeys) {
+			c.dead(d, "/targets/android/deadKeys/"+Escape(d))
 		}
 	}
 	// systemRow keyIds name a defined or implied key (SPEC §19 item 1, kbl D266)

@@ -19,8 +19,7 @@ type WriteOptions struct {
 }
 
 // Write renders f in the canonical form (§7): UTF-16LE with byte-order mark, CRLF, sections in the order of the
-// grammar, tabs between fields. The report lists what the written file does not keep (the VERSION text) and,
-// with ForMSKLC, what MSKLC would not accept.
+// grammar, tabs between fields. With ForMSKLC the report lists what MSKLC would not accept.
 func Write(f *File, opt WriteOptions) ([]byte, *loss.Report) {
 	w := &writer{f: f, opt: opt, r: &loss.Report{}}
 	w.all()
@@ -80,11 +79,13 @@ func (w *writer) all() {
 	w.text("description", f.Description)
 	w.add("KBD\t%s\t%s", f.Name, quote(f.Description))
 	w.blank()
-	w.add("VERSION\t1.0")
-	w.blank()
-	if f.Version != nil && strings.TrimSpace(*f.Version) != "1.0" {
-		w.r.Lost(loss.Info, "klc.version.rewritten", loss.Where{}, "VERSION %q is written as 1.0 (§3.1)", *f.Version)
+	// VERSION: the line as read (targets.klc.versionLine), 1.0 without one (kbl-spec SPEC §16.2, D282)
+	version := "1.0"
+	if f.Version != nil && strings.TrimSpace(*f.Version) != "" {
+		version = strings.TrimSpace(*f.Version)
 	}
+	w.add("VERSION\t%s", version)
+	w.blank()
 	for _, x := range []struct {
 		kw string
 		v  *string

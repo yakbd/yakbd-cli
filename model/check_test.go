@@ -19,6 +19,12 @@ func TestCheck(t *testing.T) {
 	if r := base().Check(); len(r.Entries) != 0 {
 		t.Fatalf("clean layout: %s", r.Summary())
 	}
+	// level components altR and alt need no custom component (SPEC §19 item 1, kbl D282)
+	ok := base()
+	ok.Targets = &Targets{XKB: &XKBTarget{Modifiers: &XKBModifiers{LevelThree: "alt", LevelFive: "altR"}}}
+	if r := ok.Check(); len(r.Entries) != 0 {
+		t.Errorf("xkb alt, altR: %s", r.Summary())
+	}
 	tests := []struct {
 		name string
 		mod  func(*Layout)
@@ -32,6 +38,18 @@ func TestCheck(t *testing.T) {
 		{"unknown component", func(l *Layout) { l.Hardware.Layers[1].Modifiers = []ModifierSet{{"kana"}} }, "general.unresolvedReference"},
 		{"duplicate scan code", func(l *Layout) { l.Positions["KeyB"].ScanCode = "1e" }, "general.duplicateScanCode"},
 		{"code units as text", func(l *Layout) { l.Hardware.Layers[0].Bindings["KeyB"] = &Binding{Kind: BindUnits, Units: Units{'b'}} }, "general.codeUnitsAreText"},
+		{"android keys", func(l *Layout) {
+			l.Targets = &Targets{Android: &AndroidTarget{Keys: map[string]*AndroidKey{"KeyZ": {}}}}
+		}, "general.unresolvedReference"},
+		{"android dead keys", func(l *Layout) {
+			l.Targets = &Targets{Android: &AndroidTarget{DeadKeys: map[string]*AndroidDeadKey{"acute": {}}}}
+		}, "general.unresolvedReference"},
+		{"macos dead keys", func(l *Layout) {
+			l.Targets = &Targets{MacOS: &MacOSTarget{DeadKeys: map[string]*MacOSDeadKey{"acute": {}}}}
+		}, "general.unresolvedReference"},
+		{"macos command", func(l *Layout) { l.Targets = &Targets{MacOS: &MacOSTarget{Modifiers: &MacOSModifiers{Command: "alt"}}} }, "general.unresolvedReference"},
+		{"xkb keys", func(l *Layout) { l.Targets = &Targets{XKB: &XKBTarget{Keys: map[string]*XKBKey{"KeyZ": {}}}} }, "general.unresolvedReference"},
+		{"xkb level five", func(l *Layout) { l.Targets = &Targets{XKB: &XKBTarget{Modifiers: &XKBModifiers{LevelFive: "lvl5"}}} }, "general.unresolvedReference"},
 		{"binding on modifier", func(l *Layout) {
 			l.CustomModifiers = map[string]*CustomModifier{"kana": {Kind: "held", Positions: []string{"KeyA"}}}
 		}, "general.bindingOnModifier"},

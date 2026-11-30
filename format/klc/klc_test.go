@@ -310,6 +310,24 @@ func TestWriterCanonicalForm(t *testing.T) {
 	_ = r
 }
 
+// TestWriterVersionLine: the VERSION line is written as read, 1.0 without one (kbl-spec SPEC §16.2, D282).
+func TestWriterVersionLine(t *testing.T) {
+	for _, c := range []struct{ in, want string }{{"", "VERSION\t1.0\r\n"}, {"VERSION\t1.2\r\n", "VERSION\t1.2\r\n"}} {
+		f, _ := parseString(t, strings.Replace(header, "SHIFTSTATE", c.in+"SHIFTSTATE", 1)+"10\tQ\t1\tq\tQ\t-1\t-1\r\nENDKBD\r\n")
+		b, r := Write(f, WriteOptions{})
+		u := make([]uint16, (len(b)-2)/2)
+		for i := range u {
+			u[i] = uint16(b[2+2*i]) | uint16(b[3+2*i])<<8
+		}
+		if s := string(utf16.Decode(u)); !strings.Contains(s, c.want) {
+			t.Errorf("%q: missing %q in\n%s", c.in, c.want, s)
+		}
+		if len(r.Entries) != 0 {
+			t.Errorf("%q: report %v", c.in, r.Codes())
+		}
+	}
+}
+
 func TestWriterMSKLCWarnings(t *testing.T) {
 	f, _ := parseString(t, header+"10\tQ\t0\t%%\t-1\t-1\t1fbf@\r\ne05b\tLWIN\r\nLIGATURE\r\nQ\t0\t1\t2\t3\t4\t5\r\nDEADKEY\t1fbf\r\n0061\t1fbf@\r\nDESCRIPTIONS\r\n0409\tMy LAYOUT\r\nENDKBD\r\n")
 	b, r := Write(f, WriteOptions{ForMSKLC: true})

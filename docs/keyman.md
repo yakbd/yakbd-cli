@@ -65,9 +65,9 @@ Nothing is signed: Keyman packages carry no signature.
 ## What it does, and its limits
 
 - **Desktop Keyman only.** `kmc` 18 compiles a CLDR keyboard for Keyman for Windows, macOS and Linux; it makes no
-  KeymanWeb keyboard, which Keyman for Android, iOS and the web need. Every build says so (`keyman.desktopOnly`,
-  accepted), and a file's touch layers and flicks are left out (`keyman.touchNotCompiled`). The `.kmn` route (format
-  `kmn`, with a touch layout) is the way to those platforms.
+  KeymanWeb keyboard, which Keyman for Android, iOS and the web need. Every build of this route says so
+  (`keyman.desktopOnly`, accepted), and a file's touch layers and flicks are left out (`keyman.touchNotCompiled`).
+  The `.kmn` route (format `kmn`, with a touch layout) is the way to those platforms.
 - **The keys of the form.** `kmc` knows the keys of the alphanumeric block, the space bar and the ISO, JIS and ABNT2
   extra keys. Bindings on any other key (Backspace, Tab, Enter, Escape, the number pad, function keys) are left out,
   and Keyman leaves those keys to the system, a warning `keyman.positionUnreachable` per key (for example a number pad

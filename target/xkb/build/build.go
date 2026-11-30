@@ -342,9 +342,11 @@ func (b *builder) modifiers() {
 	}
 }
 
-// isLevel reports whether a component is the level-3 or level-5 component.
+// isLevel reports whether a component is the level-3 or level-5 component; a level component alt also stands for
+// altL and altR.
 func (b *builder) isLevel(c string) (three, five bool) {
-	return c == b.l3 || (b.l3 == "alt" && (c == "altL" || c == "altR")), b.l5 != "" && c == b.l5
+	is := func(l string) bool { return l != "" && (c == l || (l == "alt" && (c == "altL" || c == "altR"))) }
+	return is(b.l3), is(b.l5)
 }
 
 // layers keeps the modifier sets XKB can reach: sets of shift, caps and the level components (targets/xkb.md §3);

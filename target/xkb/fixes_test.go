@@ -125,3 +125,23 @@ func TestSystemLayoutShadowed(t *testing.T) {
 		}
 	}
 }
+
+// TestLevelFiveAlt: levelFive takes alt as levelThree does: both Alt keys shift to level 5 (kbl D282).
+func TestLevelFiveAlt(t *testing.T) {
+	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{}},` +
+		`"customModifiers":{"iso3":{"kind":"held","positions":["CapsLock"]}},"hardware":{"layers":[` +
+		`{"modifiers":[[]],"bindings":{"KeyA":"a"}},{"modifiers":[["iso3"]],"bindings":{"KeyA":"b"}},{"modifiers":[["alt"]],"bindings":{"KeyA":"c"}}]},` +
+		`"targets":{"xkb":{"modifiers":{"levelThree":"iso3","levelFive":"alt"}}}}`
+	js = strings.Replace(js, `"AltRight":{}`, `"AltRight":{},"CapsLock":{}`, 1)
+	l, r := kbljson.Read([]byte(js), "t.kbl.json")
+	if l == nil || r.HasErrors() {
+		t.Fatal(r.Summary())
+	}
+	res, br := build.Build(l, build.Options{})
+	if hasKind(br, "xkb.controlAltLayerDropped") {
+		t.Errorf("the alt layer was dropped: %s", br.Summary())
+	}
+	if res == nil || !strings.Contains(keyLine(res, "AC01"), "c") || !strings.Contains(keyLine(res, "LALT"), "ISO_Level5_Shift") {
+		t.Errorf("AC01 %q, LALT %q", keyLine(res, "AC01"), keyLine(res, "LALT"))
+	}
+}
