@@ -112,7 +112,7 @@ type Key struct {
 	LongPressDefaultKeyID string      `json:"longPressDefaultKeyId,omitempty"`
 	MultiTapKeyIDs        []string    `json:"multiTapKeyIds,omitempty"`
 	Function              string      `json:"function,omitempty"`
-	// Hint is new in 0.3: a small secondary label on the touch key cap (display only).
+	// Hint is a small secondary label on the touch key cap (display only).
 	Hint string `json:"hint,omitempty"`
 }
 
@@ -140,7 +140,7 @@ type TouchLayerSet struct {
 	MinDeviceWidth int           `json:"minDeviceWidth,omitempty"`
 	Layers         []*TouchLayer `json:"layers"`
 	CLDRSpecial    []string      `json:"cldrSpecial,omitempty"`
-	// Orientation, DeviceClass and SystemRow are new in 0.3 (SPEC §9.4).
+	// Orientation, DeviceClass and SystemRow: SPEC §9.4.
 	Orientation string `json:"orientation,omitempty"`
 	DeviceClass string `json:"deviceClass,omitempty"`
 	SystemRow   *bool  `json:"systemRow,omitempty"`
@@ -152,7 +152,7 @@ type TouchLayer struct {
 	Modifiers   []ModifierSet `json:"modifiers,omitempty"`
 	Rows        [][]string    `json:"rows"`
 	CLDRSpecial []string      `json:"cldrSpecial,omitempty"`
-	// RowHeights and ReturnLayerID are new in 0.3 (SPEC §9.4).
+	// RowHeights and ReturnLayerID: SPEC §9.4.
 	RowHeights    []float64 `json:"rowHeights,omitempty"`
 	ReturnLayerID string    `json:"returnLayerId,omitempty"`
 }
@@ -302,10 +302,10 @@ type Targets struct {
 	Windows *WindowsTarget `json:"windows,omitempty"`
 	KLC     *KLCTarget     `json:"klc,omitempty"`
 	CLDR    *CLDRTarget    `json:"cldr,omitempty"`
-	// MacOS and XKB are new in 0.2 (SPEC §16.4, §16.5); the platform targets fill them.
+	// MacOS and XKB: SPEC §16.4, §16.5; the platform targets fill them.
 	MacOS *MacOSTarget `json:"macos,omitempty"`
 	XKB   *XKBTarget   `json:"xkb,omitempty"`
-	// Android, AndroidIME, IOS, ChromeOS and Keyman are new in 0.3 (SPEC §16.6 to §16.10), onLoss only so far;
+	// Android, AndroidIME, IOS, ChromeOS and Keyman: SPEC §16.6 to §16.10;
 	// their platform targets fill them.
 	Android    *AndroidTarget    `json:"android,omitempty"`
 	AndroidIME *AndroidIMETarget `json:"androidime,omitempty"`
@@ -314,8 +314,7 @@ type Targets struct {
 	Keyman     *KeymanTarget     `json:"keyman,omitempty"`
 }
 
-// The 0.3 targets (SPEC §16.6 to §16.10) hold only their loss policy so far; each platform adds its members to
-// its own type, in schema order.
+// The targets of SPEC §16.6 to §16.10: each platform adds its members to its own type, in schema order.
 
 // AndroidTarget is targets.android (physical keyboards, .kcm; SPEC §16.6, kbl-spec targets/android.md).
 type AndroidTarget struct {
@@ -580,7 +579,7 @@ type DispatcherTable struct {
 	SubType uint32 `json:"subType"`
 }
 
-// MacOSTarget is SPEC §16.4 (0.2): the macOS build choices (kbl-spec targets/macos.md).
+// MacOSTarget is SPEC §16.4: the macOS build choices (kbl-spec targets/macos.md).
 type MacOSTarget struct {
 	LayoutName     string                   `json:"layoutName,omitempty"`
 	BundleName     string                   `json:"bundleName,omitempty"`
@@ -630,7 +629,7 @@ type MacOSDeadKey struct {
 	State string `json:"state,omitempty"`
 }
 
-// XKBTarget is SPEC §16.5 (0.2): the Linux XKB build choices (kbl-spec targets/xkb.md).
+// XKBTarget is SPEC §16.5: the Linux XKB build choices (kbl-spec targets/xkb.md).
 type XKBTarget struct {
 	SymbolsName      string                 `json:"symbolsName,omitempty"`
 	Variant          string                 `json:"variant,omitempty"`

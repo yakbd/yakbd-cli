@@ -14,7 +14,7 @@ import (
 //go:embed android-default-keycode.tsv
 var table string
 
-// SpecCommit is the kbl-spec commit (branch spec-0.3) the embedded table was copied from.
+// SpecCommit is the kbl-spec commit the embedded table was copied from.
 const SpecCommit = "46b510ac6b4a08d85988eedb39b3479b40eb3563"
 
 // Row is one row of the table.

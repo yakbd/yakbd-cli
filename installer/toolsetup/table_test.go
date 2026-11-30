@@ -108,33 +108,6 @@ func pathValue(f *fake) string { return f.keys[strings.ToLower(Environment)]["pa
 
 func file(f *fake, p string) string { return string(f.files[strings.ToLower(p)]) }
 
-// plantLegacy writes an installation of the earlier layout as 0.1.0-preview.2's yakbd-setup.exe left it (its record
-// values; with editor, the extra payload of the editor's 0.1.0-preview.1, as its published installer carries it).
-func plantLegacy(f *fake, editor bool) {
-	dir := root + `\yakbd`
-	f.dirs[root], f.dirs[dir] = true, true
-	f.files[dir+`\yakbd.exe`] = []byte("old cli")
-	f.files[dir+`\setup.exe`] = []byte("old setup")
-	key := strings.ToLower(setup.UninstallRoot + `\` + LegacyCode)
-	vals := map[string]string{"DisplayName": "yakbd", "DisplayVersion": "0.1.0-preview.2", "InstallLocation": `C:\Program Files\YAKBD\yakbd`,
-		"YakbdToolFile": "yakbd.exe", "YakbdToolBuild": "x64", "YakbdPathAdded": "1"}
-	if editor {
-		extra := []string{"LICENSE", "Qt6Core.dll", `qml\QtQml\qmldir`, "yakbd-gui.exe"}
-		vals["YakbdToolExtraFiles"] = strings.Join(extra, "|")
-		f.dirs[dir+`\qml`], f.dirs[dir+`\qml\qtqml`] = true, true
-		for _, x := range extra {
-			f.files[strings.ToLower(dir+`\`+x)] = []byte("old " + x)
-		}
-	}
-	f.keys[key] = map[string]setup.Value{}
-	for n, v := range vals {
-		f.keys[key][strings.ToLower(n)] = setup.Value{Name: n, Type: setup.RegSZ, Str: v}
-	}
-	env := f.keys[strings.ToLower(Environment)]["path"]
-	env.Str += `;C:\Program Files\YAKBD\yakbd`
-	f.keys[strings.ToLower(Environment)]["path"] = env
-}
-
 // The machine states of the table.
 type mstate struct {
 	name  string
@@ -159,9 +132,6 @@ var states = []mstate{
 	{name: "cli+editor", setup: func(t *testing.T, f *fake) {
 		mustRun(t, guiSetup(t, f, "0.1.0-preview.3", "0.1.0-preview.3"), Request{})
 	}, has: map[string]string{CLI: "0.1.0-preview.3", Editor: "0.1.0-preview.3"}},
-	{name: "legacy-cli", setup: func(t *testing.T, f *fake) { plantLegacy(f, false) }, has: map[string]string{CLI: "0.1.0-preview.2"}, path: true},
-	{name: "legacy-cli+editor", setup: func(t *testing.T, f *fake) { plantLegacy(f, true) },
-		has: map[string]string{CLI: "0.1.0-preview.2", Editor: "0.1.0-preview.2"}, path: true},
 }
 
 // The requests of the table: each wizard choice reaches Decide as one of these.
@@ -198,7 +168,6 @@ func expect(ms mstate, gui bool, build string, req Request) outcome {
 		carries[Editor] = build != BuildX86
 	}
 	installed := len(ms.has) > 0
-	legacy := strings.HasPrefix(ms.name, "legacy")
 	if (req.Uninstall || req.Repair) && !installed {
 		return outcome{code: 1605}
 	}
@@ -230,16 +199,13 @@ func expect(ms mstate, gui bool, build string, req Request) outcome {
 	if final[Editor] && !final[CLI] {
 		return outcome{code: 1639}
 	}
-	if legacy && final[Editor] && !carries[Editor] {
-		return outcome{code: 1603}
-	}
 	o := outcome{final: map[string]string{}}
 	for _, id := range ComponentIDs {
 		if !final[id] {
 			continue
 		}
 		v := ms.has[id]
-		if carries[id] && (legacy || v == "" || semver.Compare(mine[id], v) >= 0) {
+		if carries[id] && (v == "" || semver.Compare(mine[id], v) >= 0) {
 			v = mine[id]
 		}
 		o.final[id] = v
@@ -260,7 +226,7 @@ func expect(ms mstate, gui bool, build string, req Request) outcome {
 }
 
 // check compares the machine with an outcome: the entry, every component's files with their version's bytes, the
-// shortcut, the PATH, the earlier layout gone.
+// shortcut, the PATH.
 func check(t *testing.T, f *fake, build string, o outcome) {
 	t.Helper()
 	a := arp(f)
@@ -324,9 +290,6 @@ func check(t *testing.T, f *fake, build string, o outcome) {
 	if got := pathHas(pathValue(f), `C:\Program Files\YAKBD\CLI`); got != o.path {
 		t.Errorf("CLI on PATH %v, want %v (%s)", got, o.path, pathValue(f))
 	}
-	if pathHas(pathValue(f), `C:\Program Files\YAKBD\yakbd`) || f.dirs[root+`\yakbd`] || f.keys[strings.ToLower(setup.UninstallRoot+`\`+LegacyCode)] != nil {
-		t.Errorf("the earlier layout is left")
-	}
 	if len(o.final) == 0 && f.dirs[root] {
 		var left []string
 		for k := range f.files {
@@ -346,9 +309,6 @@ func TestStateTable(t *testing.T) {
 		for _, gui := range []bool{false, true} {
 			for _, rq := range requests {
 				for _, build := range []string{BuildX86, BuildX64, BuildARM64} {
-					if strings.HasPrefix(ms.name, "legacy") && build != BuildX64 {
-						continue // the published editor installer is x64 only; the legacy CLI case is the same on every build
-					}
 					name := fmt.Sprintf("%s/%v/%s/%s", ms.name, map[bool]string{false: "cli-setup", true: "gui-setup"}[gui], rq.name, build)
 					if (ms.name == "cli+editor") && build == BuildX86 {
 						continue // no editor on x86
@@ -639,11 +599,10 @@ func TestKeepNewerAndNotes(t *testing.T) {
 	}
 }
 
-// TestRollbackKeepsLegacy: a takeover that fails at any step leaves the earlier layout as it was.
-func TestRollbackKeepsLegacy(t *testing.T) {
+// TestRollbackFirstInstall: a first installation that fails at any step leaves the machine as it was.
+func TestRollbackFirstInstall(t *testing.T) {
 	for _, failAt := range []string{`\cli\yakbd.exe.yakbd-tmp`, `\editor\qt\qt6core.dll.yakbd-tmp`, `\setup.exe`, `yakbd editor.lnk`} {
 		f := newFake()
-		plantLegacy(f, true)
 		before := f.snapshot()
 		f.failWrite = failAt
 		_, _, err := run(guiSetup(t, f, "0.1.0-preview.3", "0.1.0-preview.3"), Request{})
@@ -711,30 +670,5 @@ func TestPayloadRefusals(t *testing.T) {
 	m.Shortcuts = []Shortcut{{Name: "x", Component: Editor, Target: "missing.exe"}}
 	if _, err := Encode(m, []ComponentInput{cliComp("1.0.0"), editorComp("1.0.0")}); err == nil {
 		t.Error("a shortcut to a missing file accepted")
-	}
-}
-
-// TestLegacyNames: the earlier layout's editor has no reliable version; the wizard names it without one, its CLI with
-// the earlier entry's version (the CLI's).
-func TestLegacyNames(t *testing.T) {
-	f := newFake()
-	plantLegacy(f, true)
-	s := guiSetup(t, f, "0.1.0-preview.3", "0.1.0-preview.3")
-	st, _ := s.Detect()
-	w, err := NewWizard(s, st, BuildX64, false, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := strings.Join(w.Installed(), "\n")
-	if got != "YAKBD CLI 0.1.0-preview.2 is installed (earlier layout).\nAn earlier YAKBD Editor is installed (earlier layout)." {
-		t.Errorf("installed lines %q", got)
-	}
-	sum := strings.Join(w.Summary(), "\n")
-	if !strings.Contains(sum, "YAKBD Editor 0.1.0-preview.3 will be installed in place of an earlier YAKBD Editor.") || strings.Contains(sum, "Editor 0.1.0-preview.2") {
-		t.Errorf("summary %q", sum)
-	}
-	_, _, err = run(cliSetup(t, f, "0.1.0-preview.3"), Request{})
-	if err == nil || !strings.Contains(err.Error(), "An earlier YAKBD Editor is installed") {
-		t.Errorf("refusal %v", err)
 	}
 }

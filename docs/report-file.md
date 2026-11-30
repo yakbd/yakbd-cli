@@ -114,9 +114,6 @@ a file name.
 - A change that would make an old reader misread the file (a member's meaning, the rules of §3) raises `format`.
 - `kind` values are stable: a kind is renamed only with the spec's loss kinds, and a renamed kind is named in the
   release notes. Messages are not stable.
-- 0.1.0-preview.1 wrote only `entries`, with every location in `where.path` (pointers mixed with labels, every
-  default at `/targets/windows`), and took flags only before the arguments (except `convert`). From
-  0.1.0-preview.2 on, the file and the command line are as described here.
 
 ## 7. Keyboard sources (since 2026-11-29)
 

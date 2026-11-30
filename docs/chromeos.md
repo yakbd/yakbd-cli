@@ -4,7 +4,7 @@ yakbd builds a ChromeOS input method from a `.kbl.json` file: one Manifest V3 ex
 `chrome.input.ime`. The extension is a small fixed runtime (`background.js`, the same for every layout of a yakbd
 version) and the layout as data (`layout.js`). What every choice means is the kbl specification's
 `targets/chromeos.md` and `coverage/chromeos.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format
-0.3, a draft). There is no import: a ChromeOS input method is a program, not layout data.
+0.4). There is no import: a ChromeOS input method is a program, not layout data.
 
 ## Build
 

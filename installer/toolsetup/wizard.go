@@ -193,16 +193,12 @@ func (w *Wizard) CanGo() bool {
 // Plan is the plan of the boxes as they are.
 func (w *Wizard) Plan() (*Plan, error) { return w.s.Decide(w.st, w.build, w.Request()) }
 
-// Installed lists what is installed, for the wizard's first lines ("YAKBD CLI 0.1.0-preview.2 is installed").
+// Installed lists what is installed, for the wizard's first lines ("YAKBD CLI 0.4.0 is installed").
 func (w *Wizard) Installed() []string {
 	var out []string
 	for _, id := range ComponentIDs {
 		if w.st.Has(id) {
-			where := ""
-			if w.st.Legacy != nil {
-				where = " (earlier layout)"
-			}
-			out = append(out, upper(fmt.Sprintf("%s is installed%s.", w.st.NameOf(id), where)))
+			out = append(out, upper(fmt.Sprintf("%s is installed.", w.st.NameOf(id))))
 		}
 	}
 	if len(out) == 0 {
@@ -234,11 +230,7 @@ func (w *Wizard) Summary() []string {
 		name, was := ComponentName[id], upper(w.st.NameOf(id))
 		switch p.Comp[id] {
 		case Install:
-			if w.st.Legacy != nil && w.st.Has(id) {
-				out = append(out, fmt.Sprintf("%s %s will be installed in place of %s.", name, mine, w.st.NameOf(id)))
-			} else {
-				out = append(out, fmt.Sprintf("%s %s will be installed.", name, mine))
-			}
+			out = append(out, fmt.Sprintf("%s %s will be installed.", name, mine))
 		case Upgrade:
 			out = append(out, fmt.Sprintf("%s will be upgraded from %s to %s.", name, old, mine))
 		case Repair:

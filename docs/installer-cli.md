@@ -157,22 +157,6 @@ the Windows Installer service, its database, features, sources, patches and poli
 have. 1223 ERROR_CANCELLED is never returned (1602 is). 1707 (counted as success by [CM]'s defaults) is
 RPC_S_INVALID_NET_ADDR in [SYS] and is never returned.
 
-### Old codes → new (2026-11-26)
-
-| old | meaning | new |
-|---|---|---|
-| 0 | done | 0 |
-| 1 | failed, rolled back | 1603 (1620 for a damaged installer) |
-| 2 | bad command line | 1639 (1624, 1635 for the option kinds above) |
-| 3 | no build for this machine | 1633 |
-| 4 | `/quiet` without administrator rights | 740 |
-| 5 | uninstall refused: the only layout of a user | 1603 |
-| 6 | installed, not enabled | 1603 when enabling failed; 0 when it was skipped because the program runs as another account than the session's user (a deployment as LocalSystem is a successful per-machine install) |
-| 1223 | cancelled | 1602 |
-| 3010 | restart to finish | 3010, or 1641 when the program started the restart |
-| – | uninstall or repair of a product that is not installed (was 0 with a note) | 1605 |
-| – | older version over a newer one (was an upgrade in place) | 1638 |
-
 ## 5. User interface and restarts
 
 | level | question first | end dialog | may show the elevation prompt |
@@ -415,12 +399,12 @@ every shortcut target a file of its component, every settings location inside th
 |---|---|
 | `ADDLOCAL=CLI`, `=Editor`, `=CLI,Editor` | the components to have installed, besides the installed ones; `ALL` or absent: every component the installer carries for the machine |
 | `REMOVE=Editor` | remove the editor, keep the CLI; `REMOVE=ALL` (as `/x`) removes everything |
-| `ADDTOPATH=0`, `=1` | YAKBD CLI on the machine PATH; absent: the current state (an installed CLI keeps its PATH choice, an existing entry stays), else the installer's default: on for `yakbd-cli-setup.exe`, off for `yakbd-gui-setup.exe`, on when the earlier layout had it |
+| `ADDTOPATH=0`, `=1` | YAKBD CLI on the machine PATH; absent: the current state (an installed CLI keeps its PATH choice, an existing entry stays), else the installer's default: on for `yakbd-cli-setup.exe`, off for `yakbd-gui-setup.exe` |
 | `REMOVEUSERDATA=0`, `=1` | with the editor's removal, also remove the starting user's editor settings (default 0) |
 
 **Decision** (`toolsetup.Decide`, one function for the wizard and the command line): the components afterwards are
 the installed ones plus `ADDLOCAL` (or the defaults), minus `REMOVE`; `/x` removes all. Then, per component this
-installer carries: not installed or in the earlier layout → install; this installer's version newer (semantic
+installer carries: not installed → install; this installer's version newer (semantic
 version precedence, so `0.1.0-preview.3` is newer than `0.1.0-preview.2`) → upgrade; the same → repair (every
 differing file written again); older → **kept**, with a note ("YAKBD CLI 0.1.0-preview.4 is installed, newer than
 this installer's 0.1.0-preview.3; it is kept."; exit 0). A component this installer does not carry stays as it is.
@@ -428,8 +412,7 @@ this installer's 0.1.0-preview.3; it is kept."; exit 0). A component this instal
 **Refused, nothing changed**: the editor without the CLI (`REMOVE=CLI` with the editor staying, `ADDLOCAL=Editor`
 on a machine without the CLI) → 1639; the editor on 32-bit Windows → 1639 ("YAKBD Editor needs 64-bit Windows");
 the editor from `yakbd-cli-setup.exe` → 1639; a machine without a CLI build → 1633; `/x` or `/f` with nothing
-installed → 1605; the CLI installer over the earlier layout with the editor (it cannot move the editor) → 1603,
-naming `yakbd-gui-setup.exe`. Each refusal is a log line.
+installed → 1605. Each refusal is a log line.
 
 **Settings**: the editor's per-user settings are the payload's declaration (`HKCU\Software\…` keys and
 `%LOCALAPPDATA%\…`/`%APPDATA%\…` folders; a parent marked `parentIfEmpty` goes when empty afterwards). They are the
@@ -490,38 +473,21 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
 Sources: Microsoft Learn (Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow) and, for
 signatures and constants, Microsoft's `windows` crate; CLEAN-ROOM.md lists them.
 
-### 12.6 Taking over the earlier layout
-
-0.1.0-preview.1 and preview.2 of `yakbd-setup.exe` (and the editor's 0.1.0-preview.1, which carried its files as
-that installer's extra payload) installed into `Program Files\YAKBD\yakbd` under the product code
-`{EBE1EAEC-C574-5473-8489-B3FF22FC6506}` (`installer.ToolProductCode`). Either new installer takes it over: the
-components found there (the CLI; the editor when its record lists `yakbd-gui.exe`) count as installed (the CLI
-with the earlier entry's version, which was the CLI's; the editor without one, as nothing records it reliably:
-"An earlier YAKBD Editor is installed"), are installed
-anew into the new folders, then the old files, folder, PATH entry (when it had added it; the new one is set
-instead) and entry are removed, after the new entry is written. A takeover that fails leaves the earlier
-installation as it was. The new `/x` also removes an earlier installation alone. The old installers themselves know
-nothing of the new layout: run over it, they install a second copy in `YAKBD\yakbd`.
-
-### 12.7 Tested
+### 12.6 Tested
 
 The state table of `installer/toolsetup` (`table_test.go`): nothing, the CLI (with and without PATH, older, newer),
-CLI + editor, the earlier layout with and without the editor × both installers × `ADDLOCAL`, `REMOVE`, `ADDTOPATH`,
-`/x`, `/f` × x86, x64, arm64, each refusal leaving the machine unchanged and each success followed by `/x` leaving
-nothing; the wizard's boxes as they start give the command line's plan in every state; rollbacks at each step of a
-takeover; the shortcut read-back; the settings rules; the payload by `FuzzDecode`.
+CLI + editor × both installers × `ADDLOCAL`, `REMOVE`, `ADDTOPATH`, `/x`, `/f` × x86, x64, arm64, each refusal
+leaving the machine unchanged and each success followed by `/x` leaving nothing; the wizard's boxes as they start
+give the command line's plan in every state; rollbacks at each step of a first installation; the shortcut read-back;
+the settings rules; the payload by `FuzzDecode`.
 
-Windows test: `go run ./tools/instbundle -guest w11suite -assets DIR -old DIR [-version V] -o OUT` (the release draft's files,
-the published earlier installers): the clean-machine checks of docs/release.md §3, a silent subset of the state table
-including the takeovers, and the wizard in eight states, each read control by control and photographed. **Not yet
-run on Windows** as a whole when written. The wizard window itself was driven on Windows 11 25H2 x64 (2026-11-29,
-commit bba7737, 100 % and 150 % scaling): every page of yakbd-cli-setup.exe and yakbd-gui-setup.exe (a test editor
-payload) through install, change, uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look
-checked on screen grabs; the fallback font path (Windows without Segoe UI Variable) was not run.
-
-The earlier `yakbd-setup.exe` (0.1.0-preview.1 and preview.2, one folder, one product with an extra payload) was
-verified on Windows 11 x64 (2026-11-26: the command-line bundle `tools/clibundle`, 24 of 24; 2026-11-27: its extra
-payload, 4 of 4, and the clean-machine checks); those runs describe that layout, kept here as history.
+Windows test: `go run ./tools/instbundle -guest w11suite -assets DIR [-version V] -o OUT` (the release draft's
+files): the clean-machine checks of docs/release.md §3, a silent subset of the state table, and the wizard in eight
+states, each read control by control and photographed. **Not yet run on Windows** as a whole when written.
+The wizard window itself was driven on Windows 11 25H2 x64 (2026-11-29, commit bba7737, 100 % and 150 % scaling):
+every page of yakbd-cli-setup.exe and yakbd-gui-setup.exe (a test editor payload) through install, change,
+uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look checked on screen grabs; the fallback font path (Windows without Segoe UI Variable) was
+not run.
 
 Windows test of the command line: `go run ./tools/clibundle -o DIR` writes the bundle (a layout installer and
 `yakbd-cli-setup.exe`, three versions each, and `tools/clicheck`) that runs every switch combination of this contract

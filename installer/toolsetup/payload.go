@@ -1,9 +1,9 @@
 // Package toolsetup is the logic of the YAKBD installers, yakbd-cli-setup.exe and yakbd-gui-setup.exe
 // (docs/installer-cli.md §12): their payload (components: YAKBD CLI, yakbd.exe for x86, x64 and arm64 with LICENSE
-// and NOTICE, and optionally YAKBD Editor for x64 and arm64), what is installed on the machine (also the earlier
-// one-folder layout of 0.1.0-preview.1 and preview.2), the plan a command line or the wizard asks for, and install,
-// change, repair and uninstall into Program Files\YAKBD with one uninstall entry. It talks to Windows only through
-// System (implemented by installer/winhost and installer/toolstub), so that every decision is tested on any OS.
+// and NOTICE, and optionally YAKBD Editor for x64 and arm64), what is installed on the machine, the plan a command
+// line or the wizard asks for, and install, change, repair and uninstall into Program Files\YAKBD with one uninstall
+// entry. It talks to Windows only through System (implemented by installer/winhost and installer/toolstub), so that
+// every decision is tested on any OS.
 // Standard library and the installer packages it shares with the layout installers only: it is compiled into
 // installer/toolstub.
 package toolsetup

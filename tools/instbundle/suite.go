@@ -12,40 +12,13 @@ import (
 	"github.com/yakbd/yakbd-cli/internal/relbuild"
 )
 
-// writeSuite writes the bundle of the two YAKBD installers (docs/installer-cli.md §12.7): the clean-machine bundle of
+// writeSuite writes the bundle of the two YAKBD installers (docs/installer-cli.md §12.6): the clean-machine bundle of
 // the release (writeClean, ci\ from the draft), a yakbd-gui-setup.exe built here from this checkout with a dummy
-// editor (gui\, labelled as such), the published installers of the earlier layout from old (old\, each checked
-// against its SHA256SUMS), and a driver that runs the clean checks, the silent state-table subset and the eight
+// editor (gui\, labelled as such) and a driver that runs the clean checks, the silent state-table subset and the eight
 // wizard states with a screenshot each.
-func writeSuite(out, assets, old string) error {
-	if old == "" {
-		return fmt.Errorf("-guest w11suite needs -old DIR (cli-v0.1.0-preview.1, cli-v0.1.0-preview.2, gui-v0.1.0-preview.1, each with yakbd-setup.exe and SHA256SUMS)")
-	}
+func writeSuite(out, assets string) error {
 	if err := writeClean(out, assets); err != nil {
 		return err
-	}
-	for _, rel := range []string{"cli-v0.1.0-preview.1", "cli-v0.1.0-preview.2", "gui-v0.1.0-preview.1"} {
-		b, err := os.ReadFile(filepath.Join(old, rel, "yakbd-setup.exe"))
-		if err != nil {
-			return err
-		}
-		sums, err := os.ReadFile(filepath.Join(old, rel, "SHA256SUMS"))
-		if err != nil {
-			return err
-		}
-		if !strings.Contains(string(sums), fmt.Sprintf("%x  yakbd-setup.exe", sha256.Sum256(b))) {
-			return fmt.Errorf("%s: yakbd-setup.exe does not match its SHA256SUMS", rel)
-		}
-		dir := filepath.Join(out, "old", rel)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(dir, "yakbd-setup.exe"), b, 0o644); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), sums, 0o644); err != nil {
-			return err
-		}
 	}
 	ed := &relbuild.EditorInput{Version: "0.1.0-preview.3", Files: map[string][]toolsetup.Input{},
 		Shortcuts: []toolsetup.Shortcut{{Name: "YAKBD Editor", Target: "yakbd-gui.exe"}},
@@ -96,8 +69,7 @@ func writeSuite(out, assets, old string) error {
 	x64 := sha256.Sum256(exes[toolsetup.BuildX64])
 	built, _ := os.ReadFile(filepath.Join(out, "BUILT-FROM.txt"))
 	built = append(built, []byte(strings.ReplaceAll(fmt.Sprintf("gui\\yakbd-gui-setup.exe: built by instbundle -guest w11suite from this checkout with a DUMMY editor "+
-		"(tools/instbundle/dummyeditor, x64 and arm64), not the real editor; its yakbd.exe x64 %x\n"+
-		"old\\: the published yakbd-setup.exe of yakbd-cli v0.1.0-preview.1, v0.1.0-preview.2 and yakbd-gui v0.1.0-preview.1, checked against their SHA256SUMS\n", x64[:8]), "\n", "\r\n"))...)
+		"(tools/instbundle/dummyeditor, x64 and arm64), not the real editor; its yakbd.exe x64 %x\n", x64[:8]), "\n", "\r\n"))...)
 	if err := os.WriteFile(filepath.Join(out, "BUILT-FROM.txt"), built, 0o644); err != nil {
 		return err
 	}
@@ -178,8 +150,7 @@ const suiteReadme = `
 THEN, the two YAKBD installers (results in the same summary.txt after the clean block, legS):
 
 gui\yakbd-gui-setup.exe is built from this checkout with a DUMMY editor (tools/instbundle/dummyeditor; BUILT-FROM.txt),
-because the editor's own release is made from this tool's tagged release. old\ holds the published installers of
-the earlier layout (yakbd-cli 0.1.0-preview.1 and preview.2, yakbd-gui 0.1.0-preview.1).
+because the editor's own release is made from this tool's tagged release.
 
   suite-cli-setup-installs-cli-on-path                 ci\yakbd-cli-setup.exe /quiet: YAKBD\CLI\yakbd.exe, LICENSE,
                                                        NOTICE, the CLI folder on PATH, one entry "YAKBD"; /x: nothing left
@@ -191,11 +162,6 @@ the earlier layout (yakbd-cli 0.1.0-preview.1 and preview.2, yakbd-gui 0.1.0-pre
   suite-addtopath-on-and-off                           ADDTOPATH=1 then ADDTOPATH=0
   suite-refusals-change-nothing                        ADDLOCAL=Editor alone, the editor from the CLI installer,
                                                        REMOVE=CLI with the editor: 1639, nothing changed
-  suite-takeover-from-cli-v0.1.0-preview.1, -preview.2 the published installer, then the new one: the earlier
-                                                       entry, folder and PATH entry gone, the CLI in YAKBD\CLI on PATH
-  suite-takeover-from-gui-v0.1.0-preview.1             the CLI installer refuses (1603, nothing changed); the editor
-                                                       installer takes over CLI + editor, PATH kept
-  suite-new-x-removes-the-earlier-layout               the new /x on a preview.2 installation: nothing left
   suite-state-N / suite-wizard-N (N = 1..8)            each state prepared elevated, then the wizard opened as a
                                                        double-click does (not elevated), every control read
                                                        (results\wizard-N-controls.txt), the pre-ticked boxes
@@ -203,7 +169,7 @@ the earlier layout (yakbd-cli 0.1.0-preview.1 and preview.2, yakbd-gui 0.1.0-pre
                                                        (screenshot-wizard-N.png), Cancel (exit 1602, nothing changed):
      1 CLI installer, nothing installed      2 editor installer, nothing installed
      3 editor installer over the CLI on PATH 4 CLI installer over CLI + editor (change)
-     5 editor installer over the published editor 0.1.0-preview.1
+     5 editor installer over the CLI not on PATH
      6 uninstall wizard, CLI + editor        7 the same with editor settings ("Remove my settings" shown)
      8 the uninstall wizard with the CLI box clicked (editor only: "Remove YAKBD CLI from PATH" shown)
 About 20 minutes in all.

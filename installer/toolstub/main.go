@@ -279,9 +279,6 @@ func describe(st *toolsetup.State) string {
 			out = append(out, id+" "+st.VersionOf(id))
 		}
 	}
-	if st.Legacy != nil {
-		out = append(out, "earlier layout")
-	}
 	if len(out) == 0 {
 		return "nothing"
 	}

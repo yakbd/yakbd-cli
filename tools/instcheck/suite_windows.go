@@ -3,8 +3,7 @@ package main
 // The two YAKBD installers on a fresh guest (docs/installer-cli.md §12, bundle `instbundle -guest w11suite`):
 //
 //	suite-silent       (elevated) a subset of the state table of installer/toolsetup: fresh installs of both
-//	                   installers, changes between them, the PATH choice, refusals, and the takeover of the earlier
-//	                   layout from the published 0.1.0-preview.1 and preview.2 installers (old\)
+//	                   installers, changes between them, the PATH choice and refusals
 //	suite-state-N      (elevated) puts the machine into wizard state N
 //	suite-wizard-N     (the signed-in administrator, not elevated) opens the wizard of state N as a double-click
 //	                   does, reads every control (id, text, shown, enabled, ticked) against the boxes the state
@@ -45,7 +44,6 @@ var (
 const (
 	wizardClass = "YakbdSetupWizard"
 	bmGetCheck  = 0x00F0
-	legacyKey   = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{EBE1EAEC-C574-5473-8489-B3FF22FC6506}`
 )
 
 func (c *checker) suiteFile(name string) string {
@@ -76,9 +74,9 @@ func (c *checker) suite(phase string) bool {
 
 // machine is what is installed, read from the guest itself.
 type machine struct {
-	cli, editor, legacy, path, shortcut bool
-	version                             string
-	components                          string
+	cli, editor, path, shortcut bool
+	version                     string
+	components                  string
 }
 
 func readMachine() machine {
@@ -87,7 +85,6 @@ func readMachine() machine {
 	m.cli = err == nil
 	_, err = os.Stat(filepath.Join(editorDir(), "yakbd-gui.exe"))
 	m.editor = err == nil
-	m.legacy = regString(hkeyLocalMachine, legacyKey, "DisplayName") != ""
 	m.path = pathHas(toolDir())
 	_, err = os.Stat(filepath.Join(commonPrograms(), "YAKBD Editor.lnk"))
 	m.shortcut = err == nil
@@ -97,13 +94,13 @@ func readMachine() machine {
 }
 
 func (m machine) String() string {
-	return fmt.Sprintf("cli=%v editor=%v legacy=%v path=%v shortcut=%v entry=%q %s", m.cli, m.editor, m.legacy, m.path, m.shortcut, m.components, m.version)
+	return fmt.Sprintf("cli=%v editor=%v path=%v shortcut=%v entry=%q %s", m.cli, m.editor, m.path, m.shortcut, m.components, m.version)
 }
 
-// expectMachine fails s unless the machine has exactly these components and PATH state, the earlier layout gone.
+// expectMachine fails s unless the machine has exactly these components and PATH state.
 func expectMachine(s *scenario, cli, editor, path bool) {
 	m := readMachine()
-	if m.cli != cli || m.editor != editor || m.path != path || m.shortcut != editor || m.legacy {
+	if m.cli != cli || m.editor != editor || m.path != path || m.shortcut != editor {
 		s.failf("machine %s, want cli=%v editor=%v path=%v", m, cli, editor, path)
 	}
 	want := ""
@@ -119,9 +116,6 @@ func expectMachine(s *scenario, cli, editor, path bool) {
 	if !cli && !editor {
 		if _, err := os.Stat(rootDir()); err == nil {
 			s.failf("%s still exists", rootDir())
-		}
-		if pathHas(filepath.Join(rootDir(), "yakbd")) {
-			s.failf("the earlier PATH entry is left")
 		}
 	}
 	if editor && m.shortcut {
@@ -144,15 +138,12 @@ func readLink(lnk string) (string, string, error) {
 	return lines[0], lines[1], nil
 }
 
-// clean removes every installation: the new entry's (its own installer copy /x) and the earlier layout's.
+// wipe removes the installation through its own installer copy's /x.
 func (c *checker) wipe(s *scenario, tag string) {
 	if regString(hkeyLocalMachine, suiteKey(), "DisplayName") != "" {
 		c.runInstaller(s, c.suiteFile("gui/yakbd-gui-setup.exe"), tag+"-x", "/x", "/quiet", "/norestart")
 	}
-	if regString(hkeyLocalMachine, legacyKey, "DisplayName") != "" {
-		c.runInstaller(s, c.suiteFile("old/cli-v0.1.0-preview.2/yakbd-setup.exe"), tag+"-oldx", "/x", "/quiet", "/norestart")
-	}
-	if m := readMachine(); m.cli || m.editor || m.legacy || m.path {
+	if m := readMachine(); m.cli || m.editor || m.path {
 		s.failf("cleanup left %s", m)
 	}
 }
@@ -252,34 +243,6 @@ func (c *checker) suiteSilent() {
 	c.wipe(s, "s6e")
 	s.end()
 
-	for _, old := range []string{"cli-v0.1.0-preview.1", "cli-v0.1.0-preview.2"} {
-		s = c.begin("suite-takeover-from-" + old)
-		c.want(s, 0, run(s, c.suiteFile("old/"+old+"/yakbd-setup.exe"), "s7a-"+old), "the published "+old)
-		if m := readMachine(); !m.legacy || !pathHas(filepath.Join(rootDir(), "yakbd")) {
-			s.failf("the published installer left %s", m)
-		}
-		c.want(s, 0, run(s, cli, "s7b-"+old), "cli setup over it")
-		expectMachine(s, true, false, true)
-		c.wipe(s, "s7c-"+old)
-		s.end()
-	}
-
-	s = c.begin("suite-takeover-from-gui-v0.1.0-preview.1")
-	c.want(s, 0, run(s, c.suiteFile("old/gui-v0.1.0-preview.1/yakbd-setup.exe"), "s8a"), "the published editor installer")
-	c.want(s, 1603, run(s, cli, "s8b"), "the cli setup refuses to take over an editor")
-	if m := readMachine(); !m.legacy || m.cli {
-		s.failf("the refusal changed the machine: %s", m)
-	}
-	c.want(s, 0, run(s, gui, "s8c"), "gui setup over it")
-	expectMachine(s, true, true, true)
-	c.wipe(s, "s8d")
-	s.end()
-
-	s = c.begin("suite-new-x-removes-the-earlier-layout")
-	c.want(s, 0, run(s, c.suiteFile("old/cli-v0.1.0-preview.2/yakbd-setup.exe"), "s9a"), "the published preview.2")
-	c.want(s, 0, run(s, cli, "s9b", "/x"), "the new /x")
-	expectMachine(s, false, false, false)
-	s.end()
 }
 
 // The wizard states: what the machine holds, which installer opens and how, and what the boxes must show.
@@ -308,7 +271,7 @@ func wizardStates(c *checker) map[string]wizState {
 		"2": {none, gui, nil, map[int]string{ed: "yyy", cl: "yyn", pa: "yny", se: "-", pr: "-"}, 0, "editor installer, nothing installed"},
 		"3": {inst(cli), gui, nil, map[int]string{ed: "yyy", cl: "yyn", pa: "yyy", se: "-", pr: "-"}, 0, "editor installer over the CLI on PATH"},
 		"4": {inst(gui), cli, nil, map[int]string{ed: "yyy", cl: "yyn", pa: "yny", se: "-", pr: "-"}, 0, "CLI installer over CLI + editor (change)"},
-		"5": {inst("old/gui-v0.1.0-preview.1/yakbd-setup.exe"), gui, nil, map[int]string{ed: "yyy", cl: "yyn", pa: "yyy", se: "-", pr: "-"}, 0, "editor installer over the published editor 0.1.0-preview.1"},
+		"5": {inst(cli, "ADDTOPATH=0"), gui, nil, map[int]string{ed: "yyy", cl: "yyn", pa: "yny", se: "-", pr: "-"}, 0, "editor installer over the CLI not on PATH"},
 		"6": {inst(gui, "ADDTOPATH=1"), gui, []string{"/x"}, map[int]string{ed: "yyn", cl: "yyy", pa: "-", se: "-", pr: "-"}, 0, "uninstall wizard, CLI + editor"},
 		"7": {inst(gui, "ADDTOPATH=1"), gui, []string{"/x"}, map[int]string{ed: "yyn", cl: "yyy", pa: "-", se: "yny", pr: "-"}, 0, "uninstall wizard, with editor settings"},
 		"8": {inst(gui, "ADDTOPATH=1"), gui, []string{"/x"}, map[int]string{ed: "yyy", cl: "yny", pa: "-", se: "yny", pr: "yny"}, 102, "uninstall wizard, CLI unticked (editor only)"},

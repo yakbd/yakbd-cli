@@ -822,7 +822,7 @@ func modifierString(sets []model.ModifierSet) string {
 func (wr *writer) touch() {
 	w := &wr.w
 	for i, set := range wr.l.Touch {
-		// The 0.3 touch members have no CLDR element (SPEC §17.3; carried in <special> like any other loss).
+		// These touch members have no CLDR element (SPEC §17.3; carried in <special> like any other loss).
 		sp := fmt.Sprintf("/touch/%d", i)
 		if set.Orientation != "" || set.DeviceClass != "" || set.SystemRow != nil {
 			wr.lost("cldr.touchDataDropped", sp, nil, "a touch set's orientation, deviceClass and systemRow have no CLDR element")

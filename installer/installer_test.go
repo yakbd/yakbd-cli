@@ -254,9 +254,3 @@ func TestBadShapeNotPacked(t *testing.T) {
 		t.Errorf("not refused: %s", r.Summary())
 	}
 }
-
-func TestToolProductCode(t *testing.T) {
-	if got := ToolProductCode(); got != "{EBE1EAEC-C574-5473-8489-B3FF22FC6506}" {
-		t.Errorf("%s (docs/installer-cli.md §12 names {EBE1EAEC-C574-5473-8489-B3FF22FC6506})", got)
-	}
-}

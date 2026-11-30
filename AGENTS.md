@@ -40,11 +40,11 @@ with `--repo <named repo>`.
   `installer/stub-386.exe` and `.version` with the change; otherwise `TestEmbeddedStubIsFresh` fails in CI. Locally
   that test skips unless your Go version equals the recorded one.
 - Spec copies must equal the spec repository: `format/kbljson/schema/<version>/kbl.schema.json`, one per format version
-  the reader implements (0.1, 0.2, 0.3; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`; 0.2 and 0.3 name their release tags), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv` and `target/xkb/keyname/xkb-default-keyname.tsv` (each `SpecCommit`, a commit of `spec-0.2`), `target/android/keycode/android-default-keycode.tsv` (`SpecCommit`, a commit of `spec-0.3`), `target/windows/vk/windows-default-vk.tsv`
+  the reader implements (0.4; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv` and `target/chromeos/code/chromeos-default-code.tsv` (each `SpecCommit`, a kbl-spec commit), `target/windows/vk/windows-default-vk.tsv`
   (`TableASpecTag` in `target/windows/vk/scancodes.go`: a spec release tag, read at the tag when the checkout has it). Their drift tests skip silently, in CI too, unless the spec
-  repo is checked out next to this one as `../kbl-spec` (or under its former name `../kbl-spec-prototype`) or `YAKBD_SPEC_DIR` names it. When you copy new
+  repo is checked out next to this one as `../kbl-spec` or `YAKBD_SPEC_DIR` names it. When you copy new
   versions, copy the files unchanged, move the commit constant, and run
-  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./policy`. The spec
+  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./target/chromeos/code ./policy`. The spec
   repo's `STATUS.md` changelog names the format changes the tool has to follow.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
   `go test ./format/klc -update`. Of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails

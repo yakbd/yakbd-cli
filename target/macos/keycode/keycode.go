@@ -14,7 +14,7 @@ import (
 //go:embed macos-default-keycode.tsv
 var table string
 
-// SpecCommit is the kbl-spec commit (branch spec-0.2) the embedded table was copied from.
+// SpecCommit is the kbl-spec commit the embedded table was copied from.
 const SpecCommit = "36f5685b23197a9e39943bf2c7c1a80cacbd8cc7"
 
 // Row is one row of the table.

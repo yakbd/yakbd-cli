@@ -66,9 +66,8 @@ Rules a target keeps:
    `target/windows/wintarget` over `target/windows` and `target/windows/build`).
 2. One line in `target/registry/registry.go`: `macos.Target{},` in `Targets`.
 3. The file's own choices: `targets.<name>` in `model.Targets` (`model/model.go`) as the spec's schema defines it
-   (the 0.3 targets `Android`, `AndroidIME`, `IOS`, `ChromeOS` and `Keyman` exist, each its own type holding `onLoss` only: add members to your own type, in schema order), and a `case "<name>"` in `policy.Resolve`
-   (every target of the schema is there). A member new in a format version also goes into `model.MinVersion`, so that a writer
-   raises `kbl` only when a file needs it. The loss kinds `<name>.*` come from the
+   (every target of the schema has its own type: add members to your own type, in schema order), and a `case "<name>"` in `policy.Resolve`
+   (every target of the schema is there). The loss kinds `<name>.*` come from the
    spec's kind table (`policy/kinds.go`, tested against the schema).
 4. Tests: the target's own package tests, plus one command-line case in `internal/cli` (see `TestTargetInterface`
    for a target with one command and a flag of its own).
@@ -87,7 +86,7 @@ add that flag with the format, additively: XKB symbols files are named with `con
 
 ## 5. On-screen keyboards, runtimes and signing keys
 
-Format 0.3 adds targets for on-screen keyboards (Android `androidime`, `ios`) and for platforms whose packages are
+The format has targets for on-screen keyboards (Android `androidime`, `ios`) and for platforms whose packages are
 signed by the builder (Android). What they share:
 
 - **Which layers a target builds from.** A target may implement `target.LayerSource` (`Layers()`): `Hardware` (the

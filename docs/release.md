@@ -17,12 +17,10 @@ For version `V` (for example `0.4.0`; the tag is `vV`):
 | `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` | (`release.json` included)
 
 Every archive unpacks into the current folder (`tar -xzf FILE`) with `yakbd` executable. There is no Windows archive
-of `yakbd.exe` (maintainer decision, from 0.1.0-preview.3 on): `yakbd-cli-setup.exe` is the Windows download, and the
+of `yakbd.exe` (maintainer decision): `yakbd-cli-setup.exe` is the Windows download, and the
 `yakbd.exe` it installs is the release build. To check that the editor's `yakbd-gui-setup.exe` carries the released
-`yakbd.exe`, see [`installer-cli.md`](installer-cli.md) §12.1. Up to 0.1.0-preview.2 a release had
-zips of `yakbd.exe` and four bare Linux and macOS binaries instead of the archives, and up to 0.1.0-preview.3
-the archives had the version in their names (`yakbd-V-macos.tar.gz`); from 0.2.0-preview.1 on every file name is
-version-free, so `releases/latest/download/<name>` always gets the newest. `go run ./tools/instbundle -assets DIR`
+`yakbd.exe`, see [`installer-cli.md`](installer-cli.md) §12.1. Every file name is version-free,
+so `releases/latest/download/<name>` always gets the newest. `go run ./tools/instbundle -assets DIR`
 then needs `-version V`.
 
 The universal macOS binary is joined in Go (`tools/release/macho.go`: the universal-binary header Go's `debug/macho`

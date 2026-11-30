@@ -109,8 +109,6 @@ jobs:
           cat SHA256SUMS
       - name: attest build provenance
         uses: actions/attest-build-provenance@v4
-        # Artifact attestations need a public repository on GitHub's Free plan; the private prototype tries and goes on.
-        continue-on-error: ${{ github.event.repository.private }}
         with:
           subject-path: 'dist/*'
       - name: tag and draft release

@@ -68,18 +68,6 @@ const (
 func RecVersion(id string) string { return "Yakbd" + id + "Version" }
 func RecFiles(id string) string   { return "Yakbd" + id + "Files" }
 
-// The one-folder layout of 0.1.0-preview.1 and preview.2 (yakbd-setup.exe; the editor's 0.1.0-preview.1 carried
-// its files as that installer's extra payload).
-const (
-	LegacyCode      = "{EBE1EAEC-C574-5473-8489-B3FF22FC6506}"
-	LegacyFolder    = "yakbd"
-	LegacyRecFile   = "YakbdToolFile"
-	LegacyRecExtra  = "YakbdToolExtraFiles"
-	LegacyRecPath   = "YakbdPathAdded"
-	legacyEditorExe = "yakbd-gui.exe"
-	legacyExe       = "yakbd.exe"
-)
-
 // Result tells what a run did.
 type Result struct {
 	// Reboot is set when a file is replaced or deleted at the next restart.
@@ -121,8 +109,6 @@ func ExitCode(err error) int {
 func join(dir, name string) string { return strings.TrimRight(dir, `\/`) + `\` + name }
 
 func (s *Setup) arpKey() string { return setup.UninstallRoot + `\` + s.P.Manifest.Product.Code }
-
-func legacyKey() string { return setup.UninstallRoot + `\` + LegacyCode }
 
 // Root is the installers' folder, %ProgramW6432%\YAKBD.
 func (s *Setup) Root() (string, error) {
@@ -181,17 +167,7 @@ func splitRecord(v string, check func(string) error) []string {
 // Installed is one installed component.
 type Installed struct {
 	Version string
-	Files   []string // relative to the component's folder (the legacy layout: to the legacy folder)
-}
-
-// Legacy is an installation of the one-folder layout (0.1.0-preview.1 and preview.2).
-type Legacy struct {
-	Version   string
-	Editor    bool     // the extra payload had yakbd-gui.exe
-	Extra     []string // the extra files, relative to the legacy folder
-	PathAdded bool
-	Dir       string // its InstallLocation
-	Shortcuts []string
+	Files   []string // relative to the component's folder
 }
 
 // State is what is installed on the machine.
@@ -206,43 +182,28 @@ type State struct {
 	PathPresent bool
 	Shortcuts   []string
 	UserData    []UserData
-	Legacy      *Legacy
 }
 
-// Has reports whether component id is installed, in either layout.
+// Has reports whether component id is installed.
 func (st *State) Has(id string) bool {
-	if _, ok := st.Installed[id]; ok {
-		return true
-	}
-	if st.Legacy != nil {
-		return id == CLI || id == Editor && st.Legacy.Editor
-	}
-	return false
+	_, ok := st.Installed[id]
+	return ok
 }
 
-// VersionOf is the installed version of component id: "" when it is not installed, and for the earlier layout's
-// editor, whose version nothing reliable records (that layout's entry has the version of the CLI it carried, and its
-// yakbd-gui.exe no version resource).
+// VersionOf is the installed version of component id, "" when it is not installed.
 func (st *State) VersionOf(id string) string {
-	if c, ok := st.Installed[id]; ok {
-		return c.Version
-	}
-	if id == CLI && st.Legacy != nil {
-		return st.Legacy.Version
-	}
-	return ""
+	return st.Installed[id].Version
 }
 
-// NameOf names an installed component with its version for the wizard and the log: "YAKBD CLI 0.1.0-preview.2", or
-// "an earlier YAKBD Editor" when the version is not known.
+// NameOf names an installed component with its version for the wizard and the log: "YAKBD CLI 0.4.0".
 func (st *State) NameOf(id string) string {
 	if v := st.VersionOf(id); v != "" {
 		return ComponentName[id] + " " + v
 	}
-	return "an earlier " + ComponentName[id]
+	return ComponentName[id]
 }
 
-// Detect reads what is installed: the entry of the two installers, the legacy entry, the machine Path.
+// Detect reads what is installed: the entry of the two installers, the machine Path.
 func (s *Setup) Detect() (*State, error) {
 	root, err := s.Root()
 	if err != nil {
@@ -270,33 +231,10 @@ func (s *Setup) Detect() (*State, error) {
 			}
 		}
 	}
-	if old := values(s.Sys, legacyKey()); old != nil && str(old, LegacyRecFile) != "" {
-		l := &Legacy{Version: str(old, "DisplayVersion"), PathAdded: str(old, LegacyRecPath) == "1", Dir: str(old, "InstallLocation")}
-		if l.Dir == "" {
-			l.Dir = join(root, LegacyFolder)
-		}
-		l.Extra = splitRecord(str(old, LegacyRecExtra), checkLegacyPath)
-		for _, x := range l.Extra {
-			l.Editor = l.Editor || strings.EqualFold(x, legacyEditorExe)
-		}
-		l.Shortcuts = splitRecord(str(old, RecShortcuts), CheckShortcutName) // "YakbdToolShortcuts" was never published
-		st.Legacy = l
-	}
 	if pv, _, ok := s.readPath(); ok {
 		st.PathPresent = pathHas(pv, join(root, CLI))
 	}
 	return st, nil
-}
-
-// checkLegacyPath accepts a legacy extra path (CheckPath, and not the legacy program or installer copy).
-func checkLegacyPath(p string) error {
-	if err := CheckPath(p); err != nil {
-		return err
-	}
-	if top, _, _ := strings.Cut(strings.ToLower(p), `\`); top == legacyExe || top == InstallerName {
-		return fmt.Errorf("%s: written by the installer itself", p)
-	}
-	return nil
 }
 
 // Request is what a command line (or the wizard, through the same properties) asks for (docs/installer-cli.md
@@ -319,7 +257,7 @@ type Action int
 // The actions.
 const (
 	None      Action = iota // not installed, not installed afterwards
-	Install                 // new (or moved from the legacy layout)
+	Install                 // new
 	Upgrade                 // this installer's version is newer
 	Repair                  // the same version: every differing file written again
 	Keep                    // stays as it is (this installer does not carry it)
@@ -441,9 +379,6 @@ func (s *Setup) Decide(st *State, build string, req Request) (*Plan, error) {
 	if final[Editor] && !final[CLI] {
 		return nil, fail(cmdline.InvalidCommandLine, "YAKBD Editor needs YAKBD CLI: the CLI cannot be removed while the editor stays (REMOVE=ALL removes both). Nothing was changed.")
 	}
-	if st.Legacy != nil && st.Legacy.Editor && final[Editor] && !s.P.Supports(Editor, build) {
-		return nil, fail(cmdline.InstallFailure, "An earlier YAKBD Editor is installed (Program Files\\YAKBD\\yakbd), and this installer cannot move it, as it does not carry the editor. Run yakbd-gui-setup.exe instead, or remove YAKBD first. Nothing was changed.")
-	}
 	for _, id := range ComponentIDs {
 		_, inNew := st.Installed[id]
 		switch {
@@ -473,8 +408,6 @@ func (s *Setup) Decide(st *State, build string, req Request) (*Plan, error) {
 		p.Path = *req.AddToPath
 	case st.PathPresent:
 		p.Path = true
-	case st.Legacy != nil && st.Legacy.PathAdded:
-		p.Path = true
 	case len(st.Installed) > 0 && p.Comp[CLI] != Install:
 		p.Path = false // the CLI is installed without the PATH entry: kept so
 	default:
@@ -482,9 +415,6 @@ func (s *Setup) Decide(st *State, build string, req Request) (*Plan, error) {
 	}
 	if req.RemoveUserData {
 		p.RemoveUserData = true
-	}
-	if st.Legacy != nil {
-		p.Notes = append(p.Notes, "The earlier installation in Program Files\\YAKBD\\yakbd is taken over and removed.")
 	}
 	return p, nil
 }
@@ -691,8 +621,8 @@ func (s *Setup) setPath(dir string, on bool) (func(), error) {
 }
 
 // Apply carries out a plan (docs/installer-cli.md §12.2): the components' files, shortcuts, the installer copy, the
-// Path, the uninstall entry, then what goes (removed components, stale files and shortcuts, the earlier layout). A
-// first installation (no entry before) that fails is rolled back, the earlier layout untouched.
+// Path, the uninstall entry, then what goes (removed components, stale files and shortcuts). A first
+// installation (no entry before) that fails is rolled back.
 func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 	if !s.Sys.Elevated() {
 		return nil, fail(cmdline.ElevationRequired, "Administrator rights are needed (run the installer elevated).")
@@ -787,7 +717,7 @@ func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 	// 2. Shortcuts: those of the components this installer writes, made anew and read back; those of kept
 	// components stay as recorded.
 	var shortcuts []string
-	needProgs := len(st.Shortcuts) > 0 || st.Legacy != nil && len(st.Legacy.Shortcuts) > 0
+	needProgs := len(st.Shortcuts) > 0
 	var mine []Shortcut
 	for _, id := range ComponentIDs {
 		if a := plan.Comp[id]; a == Install || a == Upgrade || a == Repair {
@@ -914,7 +844,7 @@ func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 		s.logf("uninstall entry %s written", key)
 	}
 
-	// 6. What goes: removed components, stale files and shortcuts, the earlier layout.
+	// 6. What goes: removed components, stale files and shortcuts.
 	var problems []string
 	note := func(err error) {
 		if err != nil {
@@ -941,14 +871,11 @@ func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 			note(s.removeFiles(dir, stale[id], res, false))
 		}
 	}
-	if st.Legacy != nil {
-		note(s.removeLegacy(st, progs, res))
-	}
 	if plan.Empty() {
 		s.removeSelf(root, res)
 	}
 	if len(problems) > 0 {
-		res.Notes = append(res.Notes, "Something of the earlier installation could not be removed: "+strings.Join(problems, "; "))
+		res.Notes = append(res.Notes, "Something could not be removed: "+strings.Join(problems, "; "))
 	}
 	if res.Reboot {
 		res.Notes = append(res.Notes, "A file of YAKBD is in use; restart Windows to finish.")
@@ -1019,38 +946,6 @@ func (s *Setup) writeEntry(key, root string, plan *Plan, versions map[string]str
 	return nil
 }
 
-// removeLegacy deletes the earlier layout after the new one is in place: its files, shortcuts, installer copy and
-// folder, its PATH entry when it added it, and its uninstall entry.
-func (s *Setup) removeLegacy(st *State, progs string, res *Result) error {
-	l := st.Legacy
-	s.logf("taking over the earlier installation in %s (yakbd %s, editor: %v)", l.Dir, l.Version, l.Editor)
-	if len(l.Shortcuts) > 0 && progs != "" {
-		if err := s.removeShortcuts(progs, l.Shortcuts, res); err != nil {
-			return err
-		}
-	}
-	if err := s.removeFiles(l.Dir, append([]string{legacyExe}, l.Extra...), res, true); err != nil {
-		return err
-	}
-	inst := join(l.Dir, InstallerName)
-	if samePath(s.Sys.SelfPath(), inst) {
-		s.moveAway(inst)
-	} else if err := s.Sys.Remove(inst); err != nil && !errors.Is(err, setup.ErrNotFound) {
-		s.logf("cannot delete %s: %v", inst, err)
-	}
-	s.removeDir(l.Dir, res)
-	if l.PathAdded {
-		if _, err := s.setPath(l.Dir, false); err != nil {
-			return err
-		}
-	}
-	if err := s.Sys.DeleteKey(legacyKey()); err != nil {
-		return fmt.Errorf("cannot delete the earlier uninstall entry: %v", err)
-	}
-	s.logf("earlier uninstall entry %s deleted", LegacyCode)
-	return nil
-}
-
 // moveAway moves a running installer copy out of its folder (deleted at the next restart).
 func (s *Setup) moveAway(inst string) {
 	tmp := join(s.Sys.TempDir(), "yakbd-uninstall-"+strings.Trim(s.P.Manifest.Product.Code, "{}")+".exe")
@@ -1087,9 +982,6 @@ func describe(st *State) string {
 		if st.Has(id) {
 			out = append(out, st.NameOf(id))
 		}
-	}
-	if st.Legacy != nil {
-		out = append(out, "(earlier layout)")
 	}
 	if st.PathPresent {
 		out = append(out, "on PATH")

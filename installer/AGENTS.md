@@ -11,7 +11,7 @@ Layout installers (`yakbd installer`) and the YAKBD installers `yakbd-cli-setup.
                                                           # (docs/installer-cli.md §12.1); reproducible; releases:
                                                           # go run ./tools/release (docs/release.md)
 
-- The YAKBD installers' decisions (components, versions, PATH, settings, the earlier layout) are one function,
+- The YAKBD installers' decisions (components, versions, PATH, settings) are one function,
   `toolsetup.Decide`, for the command line and the wizard; the wizard's rules are `toolsetup.Wizard`; the Win32
   window (`installer/toolstub/wizard_windows.go`) only draws it. Its window class and control ids are a contract
   with `tools/instcheck` (docs/installer-cli.md §12.5).

@@ -5,8 +5,7 @@
 yakbd builds an iOS on-screen keyboard from one `.kbl.json` file: the sources of one keyboard extension for that
 one layout, for a developer to add to their own iOS app. yakbd writes no app, no Xcode project and no bundle ids,
 and signs nothing: the app, its ids and its signing are the developer's. What every choice means is the kbl
-specification's `targets/ios.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.3, tag
-`v0.3.0-preview`); the layout goes into the extension as a touch runtime file (build output, internal to yakbd:
+specification's `targets/ios.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.4); the layout goes into the extension as a touch runtime file (build output, internal to yakbd:
 [`touch-runtime.md`](touch-runtime.md)). iOS has no third-party layouts for physical keyboards: this target
 builds the touch layers only.
 
@@ -36,7 +35,7 @@ system row (layer switch, next keyboard, space, Return) of touch sets that ask f
 without one, the Return key's labels, the long-press popup's columns, and, for a file without touch layers, a touch
 keyboard derived from its hardware layers (rule `touchFromHardware`). Put the real choices into `targets.ios`, or run
 `pin` to write every decided value into the file. The keyboard's name is `metadata.name`; `targets.ios` has no
-app fields (format 0.3 has no `appName`, bundle ids or version: those are your app's).
+app fields (the format has no `appName`, bundle ids or version: those are your app's).
 
 ### Add it to your app
 

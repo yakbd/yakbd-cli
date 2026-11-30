@@ -3,7 +3,7 @@
 yakbd builds a [Keyman](https://keyman.com) keyboard package from a `.kbl.json` file: one `.kmp` holding that one
 keyboard. yakbd writes the sources, a CLDR keyboard 3.0 file and a package source (`.kps`); Keyman's own compiler
 `kmc` turns them into the package. What every choice means is the kbl specification's `targets/keyman.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.3, a draft).
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.4).
 
 ## kmc
 

@@ -8,7 +8,7 @@ plain Go values, and every step returns a `*loss.Report` next to its result.
      format/klc                format/kbljson                 format/cldr
          |                     (schema + SPEC §19)        (imports inlined)
    convert/klckbl                    |                            |
-         +-------------------> model.Layout <---------------------+   the hub (SPEC 0.3, holds 0.1, 0.2)
+         +-------------------> model.Layout <---------------------+   the hub (SPEC 0.4)
                                      |  resolve, check, policy (onLoss)
                                      v
                      target/windows/build: default rules of targets/windows.md,
@@ -34,8 +34,8 @@ a DLL always come from the same rules. All paths go through the model: `.klc` �
 |---|---|
 | `loss` | the report: entries with a class (diagnostic, loss, defaulted), a severity (info, accept, warning, error), a kind (`kind` in JSON: the spec's loss kinds, `windowsDefault.<rule>`, or a tool diagnostic code), a location, a message and a free-form detail; human summary and JSON |
 | `policy` | the loss kinds of SPEC §17.3 with their default policies (tested against the schema's enum) and the `onLoss` resolution of SPEC §17.2 (target kind, file kind, prefixes, defaults; fatal kinds); `-strict-defaults` is the policy `"windowsDefault.*": "error"` |
-| `model` | the layout of SPEC 0.3 (which holds 0.1 and 0.2) as Go types (the 0.3 touch members are data only; the targets give them meaning); `MinVersion`, the lowest version that holds a layout (union types with their own JSON forms: Binding, MarkedText, TextOrUnits, CodeUnits `{"utf16": [...]}`, dead-key values, Windows cells); modifier matching (§7.3), resolution (§9.3), effective outputs (keys, markers, variables), and the checks of SPEC §19 |
-| `format/kbljson` | `.kbl.json` read (format versions 0.1, 0.2 and 0.3, each file against the schema of the `kbl` it names, an unknown `kbl` is a `kbl.schema` error at `/kbl`; schema, UTF-8, no lone surrogates, closed objects, §19 checks) and write (the lowest version that holds the layout, SPEC §1.1; fixed property order, validated output); `SameJSON` compares documents by meaning |
+| `model` | the layout of SPEC 0.4 as Go types (the touch members are data only; the targets give them meaning) (union types with their own JSON forms: Binding, MarkedText, TextOrUnits, CodeUnits `{"utf16": [...]}`, dead-key values, Windows cells); modifier matching (§7.3), resolution (§9.3), effective outputs (keys, markers, variables), and the checks of SPEC §19 |
+| `format/kbljson` | `.kbl.json` read (format version 0.4, each file against the schema of the `kbl` it names; another `kbl` is a `kbl.schema` error at `/kbl`, for a 0.1 to 0.3 file with the two changes that make it a 0.4 file; schema, UTF-8, no lone surrogates, closed objects, §19 checks) and write (fixed property order, validated output); `SameJSON` compares documents by meaning |
 | `jsonschema` | a JSON Schema 2020-12 validator for exactly the keywords the kbl schema uses; any other assertion keyword makes `Compile` fail |
 | `format/klc` | `.klc` reader and writer per `spec/klc-format` of the reference specification, revision 10, with a canonical and an MSKLC-editor mode |
 | `format/keylayout` | macOS `.keylayout` read and write (Apple TN2056): its own small XML reader for XML 1.0 and 1.1 (C0 controls as character references, which the standard library refuses), modifier maps and their matching over the 256 modifier states, key map sets with `baseMapSet`, named and inline actions, range actions kept as written, terminators; one fixed written form, so write → read → write is byte-stable |
