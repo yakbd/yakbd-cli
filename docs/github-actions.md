@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   layouts:
-    uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v0.5.0
+    uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v0.5.1
     with:
       targets: windows macos xkb
 ```
@@ -30,7 +30,7 @@ warnings, losses), and the artifact `keyboard-layouts` holds the files.
 
 The tag after `@` is a yakbd release (the [releases page](https://github.com/yakbd/yakbd-cli/releases/latest) names
 the newest). The workflow builds with the yakbd of that same release, so a build at a tag stays the same until you
-move to a newer tag. You may also give the tag's full commit SHA (`@<sha> # v0.5.0`): the workflow file at
+move to a newer tag. You may also give the tag's full commit SHA (`@<sha> # v0.5.1`): the workflow file at
 that commit names the same release. (GitHub's policy that requires actions pinned to a commit lets reusable workflows
 be called by tag; the actions this workflow uses are pinned by commit.)
 
@@ -45,7 +45,7 @@ All are optional.
 | `command` | `installer` | `installer`: one ready-to-install file per layout and target; `android`, `androidime` and `ios` have no installer and get their `compile` folder. `compile`: the platform files of every target (Windows DLLs, a macOS bundle, XKB files, ...) |
 | `accept` | empty | loss kinds to accept for this run, as `yakbd -accept` takes them (`windows.capsNotExpressible,general.*`); without it only what each file's `onLoss` accepts |
 | `strict-defaults` | `false` | `true`: every choice taken from a default rule is an error (`yakbd -strict-defaults`), for layouts that should have every choice written out (`yakbd pin`) |
-| `version` | the release of the tag | the yakbd release to build with, such as `0.5.0`, or `latest` |
+| `version` | the release of the tag | the yakbd release to build with, such as `0.5.1`, or `latest` |
 | `artifact-name` | `keyboard-layouts` | the name of the uploaded artifact |
 | `retention-days` | `0` | days to keep the artifact; `0`: the repository's setting (90 days unless changed) |
 | `runs-on` | `ubuntu-slim` | the runner: `ubuntu-slim` is GitHub's cheapest (one CPU; a job ends after 15 minutes); a large set of layouts can use `ubuntu-latest` or `ubuntu-24.04-arm` (any Linux x64 or arm64 runner) |
@@ -90,7 +90,7 @@ permissions:
   contents: read
 jobs:
   layouts:
-    uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v0.5.0
+    uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v0.5.1
     with:
       targets: windows macos xkb chromeos
 
