@@ -80,6 +80,8 @@ type Result struct {
 	SignInFailed error
 	// Notes are sentences for the person who ran the installer.
 	Notes []string
+	// replaced is set when a layout file of an earlier version was overwritten (or will be at the restart).
+	replaced bool
 }
 
 func (r *Result) note(format string, args ...any) {

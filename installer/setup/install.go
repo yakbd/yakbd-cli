@@ -86,13 +86,20 @@ func (s *Setup) Install() (*Result, error) {
 	// 2. KLID and Layout Id.
 	langID := strings.ToUpper(m.Layout.LangID)
 	allUsed, perLang := usedIDs(ks, "")
+	loaded := s.loadedIDs(langID)
 	var id uint16
 	if m.Layout.LayoutID != "" {
 		id = hex16(m.Layout.LayoutID) & 0xFFF
 		if perLang[strings.ToLower(langID)][id] {
 			return failRollback(fail(ExitFailed, "The layout's Layout Id %s is used by another layout of language %s. Nothing was changed.", m.Layout.LayoutID, langID))
 		}
+		if loaded[id] {
+			return failRollback(fail(ExitFailed, "The layout's Layout Id %s is still loaded in this session as HKL %08x by a layout removed since you signed in. Sign out and in again, then run the installer again. Nothing was changed.", m.Layout.LayoutID, HKL(hex16(langID), id)))
+		}
 	} else {
+		for lid := range loaded {
+			allUsed[lid] = true
+		}
 		var ok bool
 		if id, ok = AllocateLayoutID(allUsed); !ok {
 			return failRollback(fail(ExitFailed, "No free Layout Id between 00c0 and 00ff. Nothing was changed."))
@@ -151,6 +158,7 @@ func (s *Setup) placeFile(p Placement, owned bool, res *Result) (string, error) 
 			}
 			s.logf("%s is in use: replaced at the next restart", target)
 			res.Reboot = true
+			res.replaced = true
 			return "", nil
 		}
 		_ = s.Sys.Remove(tmp)
@@ -165,6 +173,7 @@ func (s *Setup) placeFile(p Placement, owned bool, res *Result) (string, error) 
 	}
 	s.logf("wrote %s (%s, %d bytes)", target, p.Build, len(data))
 	if old != nil {
+		res.replaced = true
 		return "", nil
 	}
 	return target, nil
@@ -395,6 +404,9 @@ func (s *Setup) upgrade(pl []Placement, ks []klidInfo, owned []klidInfo, rec rec
 	}
 	if res.Reboot {
 		res.note("A layout file is in use; restart Windows to finish.")
+	} else if lang := hex16(klid[4:]); res.replaced && !strings.EqualFold(klid[4:], "0C00") && s.loaded(HKL(lang, id)) {
+		// The session keeps the tables it loaded until sign-out (inst §5): the new version types after that.
+		res.note("Sign out and sign in again to type with the new version of the layout.")
 	}
 	s.logf("upgraded: KLID %s, Layout Id %s", res.KLID, res.LayoutID)
 	return res, nil
@@ -468,4 +480,26 @@ func (s *Setup) inProfile(sid, klid string) bool {
 		}
 	}
 	return false
+}
+
+// loadedIDs are the Layout Ids whose HKL of the LANGID is in this session's GetKeyboardLayoutList. A layout stays
+// loaded until sign-out after it is removed (inst §5), and a second layout with the same HKL types the first one's
+// tables while that one is loaded (inst §3.3 T7; yakbd VM, round 15: an uninstall and a fresh install of an edited
+// layout in one session got the same KLID and Layout Id and typed the removed layout). A fresh install skips these
+// ids. The list does not always show a removed layout, so the uninstall's end message also says to sign out.
+func (s *Setup) loadedIDs(langID string) map[uint16]bool {
+	out := map[uint16]bool{}
+	list, err := s.Sys.LayoutList()
+	if err != nil {
+		return out
+	}
+	lang := hex16(langID)
+	for _, h := range list {
+		if uint16(h) == lang && h>>28 == 0xF {
+			id := uint16(h>>16) & 0xFFF
+			out[id] = true
+			s.logf("Layout Id %04x skipped: HKL %08x is loaded in this session", id, h)
+		}
+	}
+	return out
 }

@@ -185,3 +185,33 @@ func TestChooseLangIDInstalled(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestLoadedHKLSkipped: a Layout Id whose HKL is still loaded in the session (a layout removed since sign-in) is
+// not given to a fresh install; a fixed one is refused; an upgrade that replaces the file of a loaded layout says
+// to sign out.
+func TestLoadedHKLSkipped(t *testing.T) {
+	f := newFake()
+	f.layouts = []uint32{0x04090409, 0xF0FF0409}
+	s := newSetup(t, f, allBuilds, nil)
+	res, err := s.Install()
+	if err != nil || res.LayoutID != "00fe" {
+		t.Fatalf("%+v %v", res, err)
+	}
+	f2 := newFake()
+	f2.layouts = []uint32{0xF0FF0409}
+	_, err = newSetup(t, f2, allBuilds, func(m *payload.Manifest) { m.Layout.LayoutID = "00ff" }).Install()
+	wantCode(t, err, ExitFailed)
+	if len(f2.keys[strings.ToLower(KeyboardLayouts)].vals) != 0 || f2.keys[strings.ToLower(klidKey("a0000409"))] != nil {
+		t.Error("changed")
+	}
+	// Upgrade with new bytes while the HKL is loaded: a note.
+	f.layouts = []uint32{0x04090409, 0xF0FE0409}
+	up := &Setup{Sys: f, P: testPayload(t, allBuilds, func(m *payload.Manifest) { m.Product.Version = "1.1.0.0" }), Log: t.Logf}
+	for b := range up.P.Data {
+		up.P.Data[b] = append(append([]byte(nil), up.P.Data[b]...), 9)
+	}
+	r2, err := up.Install()
+	if err != nil || !strings.Contains(strings.Join(r2.Notes, " "), "Sign out") {
+		t.Fatalf("%+v %v", r2, err)
+	}
+}

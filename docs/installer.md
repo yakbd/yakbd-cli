@@ -113,6 +113,13 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    word and no `Layout Id` counts as using 0xFFE (its HKL high word is `FFFE`). A pinned `registration.layoutId`
    that another KLID of the same LANGID uses is a refusal. Otherwise the highest free id from `00ff` down to `00c0`
    (inst §10 step 2; §3.3 "counting down from 00ff"); none free → refuse.
+   **Loaded in this session**: an id whose HKL `MAKELONG(LANGID, 0xF000 | id)` is in this session's
+   `GetKeyboardLayoutList` counts as used too, and a pinned one is refused ("sign out and in again"). A removed layout
+   stays loaded until sign-out (inst §5), and a new layout with the same HKL types the removed one's tables (inst §3.3
+   T7): measured in round 15 (uninstall, then a fresh install of an edited layout of the same LANGID in one session got
+   the same KLID and Layout Id and typed the old tables). The list does not always show a removed layout, so the
+   uninstall's end message says to sign out before installing another version, and an upgrade that replaces the file
+   of a loaded layout says "Sign out and sign in again to type with the new version of the layout."
 6. **Values** (inst §3.2, §10 step 2), `Layout File` first: `Layout File` = `<name>.dll`; `Layout Text` =
    `registration.layoutText`; `Layout Display Name` (REG_EXPAND_SZ) = `@%SystemRoot%\system32\<name>.dll,-1000`;
    `Layout Id` = 4 lower-case hex digits; `Layout Product Code` = the product code. For a custom language
