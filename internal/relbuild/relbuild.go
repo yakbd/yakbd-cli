@@ -70,8 +70,8 @@ var yakbdIcon []byte
 
 // Installer file names (docs/installer-cli.md §12).
 const (
-	CLISetupName = "yakbd-cli-setup.exe"
-	GUISetupName = "yakbd-gui-setup.exe"
+	CLISetupName = toolsetup.CLISetupName
+	GUISetupName = toolsetup.GUISetupName
 )
 
 // Setup builds yakbd.exe for x86, x64 and arm64 and yakbd-cli-setup.exe carrying them (the CLI component), with the

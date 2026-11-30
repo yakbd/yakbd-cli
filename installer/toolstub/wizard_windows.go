@@ -23,6 +23,9 @@ import (
 // Windows 11 dialogs: a white page (COLOR_WINDOW) above a command band (COLOR_BTNFACE) with a separator line, the
 // Windows 11 type ramp (body 14/20 px, title 20/28 px semibold) in Segoe UI Variable when Windows has it, else the
 // system's message font face, and spacing on an 8 DIP grid. System colours only, so high contrast themes apply.
+// The update note (toolsetup.Wizard.Update) has a fixed place at the foot of the choose page; the update check runs
+// on its own goroutine and hands its answer to this thread by a posted message; Download opens a constant address
+// with ShellExecuteW (its signature and SW_SHOWNORMAL: the windows-sys crate 0.61.2).
 //
 // Microsoft Learn: Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow, Typography in Windows
 // (type ramp, Segoe UI Variable), WM_CTLCOLORSTATIC, GetTextFaceW; the look's constants and NONCLIENTMETRICSW,
@@ -37,9 +40,10 @@ const WizardClass = "YakbdSetupWizard"
 
 // Control ids: a contract with the guest checkers (tools/instcheck), docs/installer-cli.md §12.5.
 const (
-	idMain   = 1 // IDOK: Next, Install/Change/Remove, Close
-	idCancel = 2 // IDCANCEL
-	idBack   = 3
+	idMain     = 1 // IDOK: Next, Install/Change/Remove, Close
+	idCancel   = 2 // IDCANCEL
+	idBack     = 3
+	idDownload = 4 // the update note's Download button
 
 	idEditor     = 101
 	idCLI        = 102
@@ -54,6 +58,7 @@ const (
 	idSummary      = 205
 	idProgressText = 206
 	idFinish       = 207
+	idUpdateNote   = 208
 	idProgress     = 301
 )
 
@@ -62,6 +67,7 @@ var (
 	gdi32w    = syscall.NewLazyDLL("gdi32.dll")
 	comctl32w = syscall.NewLazyDLL("comctl32.dll")
 	kernel32w = syscall.NewLazyDLL("kernel32.dll")
+	shell32w  = syscall.NewLazyDLL("shell32.dll")
 
 	pRegisterClassExW         = user32w.NewProc("RegisterClassExW")
 	pCreateWindowExW          = user32w.NewProc("CreateWindowExW")
@@ -104,6 +110,7 @@ var (
 	pCreateCompatibleDC       = gdi32w.NewProc("CreateCompatibleDC")
 	pDeleteDC                 = gdi32w.NewProc("DeleteDC")
 	pSelectObject             = gdi32w.NewProc("SelectObject")
+	pShellExecuteW            = shell32w.NewProc("ShellExecuteW")
 )
 
 const (
@@ -157,6 +164,8 @@ const (
 	swpNoActivate    = 0x0010
 	spiGetWorkArea   = 0x0030
 	wmDone           = wmApp + 1
+	wmUpdate         = wmApp + 2 // the update check has a result in wizardUI.latest
+	swShowNormal     = 1
 	winStyle         = wsCaption | wsSysMenu | wsMinimizeBox
 	imageIcon        = 1
 	smCXIcon         = 11
@@ -237,6 +246,7 @@ type control struct {
 	hwnd   uintptr
 	boxID  string // the model's box
 	noteOf string // a note of this box
+	update bool   // the update note or its Download button: shown when the model's Update is
 	shown  bool
 }
 
@@ -253,6 +263,7 @@ type wizardUI struct {
 	result  chan execResult
 	verb    string // Install, Change, Remove
 	running bool
+	latest  chan string // the update check's result
 }
 
 type execResult struct {
@@ -262,10 +273,10 @@ type execResult struct {
 
 var ui *wizardUI
 
-func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []string)) int {
+func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []string), check func() string) int {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	u := &wizardUI{w: w, exec: exec, code: cmdline.UserExit, result: make(chan execResult, 1)}
+	u := &wizardUI{w: w, exec: exec, code: cmdline.UserExit, result: make(chan execResult, 1), latest: make(chan string, 1)}
 	switch {
 	case w.Uninstall:
 		u.verb = "Remove"
@@ -304,6 +315,14 @@ func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []s
 	u.show()
 	pShowWindow.Call(hwnd, swShow)
 	pSetForegroundWindow.Call(hwnd)
+	if check != nil {
+		// The update check runs beside the window and never holds it up; its answer comes back as a message, so that
+		// only this thread touches the model and the controls.
+		go func() {
+			u.latest <- check()
+			pPostMessageW.Call(hwnd, wmUpdate, 0, 0)
+		}()
+	}
 	pSetFocus.Call(u.item(idMain))
 	var m msg
 	for {
@@ -347,6 +366,11 @@ func (u *wizardUI) build(inst uintptr) {
 			u.ctrls = append(u.ctrls, &control{id: n, class: "STATIC", style: st, g: geometry{x + noteIndent, 0, clientW - margin - noteIndent - x, 20}, pages: choose, noteOf: r.Box, note: true})
 		}
 	}
+	// The update note at the foot of the choose page, its Download button at the right (a fixed place: it may appear
+	// while the user is on the page, and nothing else moves). After the boxes in Tab order; it takes no focus.
+	u.ctrls = append(u.ctrls,
+		&control{id: idUpdateNote, class: "STATIC", style: st, g: geometry{margin, bodyBottom - btnH/2 - 10, contentW - btnW - gap, 20}, pages: choose, update: true},
+		&control{id: idDownload, class: "BUTTON", style: wsTabStop | bsPushButton, g: geometry{clientW - margin - btnW, bodyBottom - btnH, btnW, btnH}, pages: choose, update: true})
 	u.ctrls = append(u.ctrls, []*control{
 		{id: idSummary, class: "STATIC", style: st, g: geometry{margin, bodyTop, contentW, bodyBottom - bodyTop}, pages: []int{pageReady}},
 		{id: idProgressText, class: "STATIC", style: st, g: geometry{margin, topText, contentW, 20}, pages: []int{pageProgress}},
@@ -517,6 +541,14 @@ func (u *wizardUI) show() {
 			visible = visible && b.Visible && b.Note != ""
 			setText(c.hwnd, b.Note)
 		}
+		if c.update {
+			visible = visible && u.w.Update.Visible
+			if c.id == idDownload {
+				setText(c.hwnd, "&"+u.w.Update.Label)
+			} else {
+				setText(c.hwnd, u.w.Update.Note)
+			}
+		}
 		c.shown = visible
 		pShowWindow.Call(c.hwnd, map[bool]uintptr{true: swShow, false: swHide}[visible])
 	}
@@ -589,7 +621,11 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 		pSetBkColor.Call(wp, sysColor(colorWindow))
 		r, _, _ := pGetSysColorBrush.Call(colorWindow)
 		return r
-	case wmCtlColorBtn: // the push buttons, on the band
+	case wmCtlColorBtn: // the push buttons: on the band, and Download on the page
+		if u != nil && lp == u.item(idDownload) {
+			r, _, _ := pGetSysColorBrush.Call(colorWindow)
+			return r
+		}
 		r, _, _ := pGetSysColorBrush.Call(colorBtnFace)
 		return r
 	case wmSysColorChange:
@@ -618,6 +654,8 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 			}
 		case idMain:
 			u.next()
+		case idDownload:
+			openURL(hwnd, downloadURL(u.w))
 		}
 		return 0
 	case wmDone:
@@ -635,6 +673,10 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 		setText(u.item(idFinish), strings.TrimSpace(text))
 		u.show()
 		pSetFocus.Call(u.item(idMain))
+		return 0
+	case wmUpdate:
+		u.w.SetLatest(<-u.latest)
+		u.show()
 		return 0
 	case wmDpiChanged:
 		var r rect // the suggested window rectangle, copied out of lParam
@@ -708,6 +750,18 @@ func finishTitle(verb string, code int) string {
 		return "YAKBD Setup stopped"
 	}
 	return map[string]string{"Install": "YAKBD is installed", "Change": "YAKBD was changed", "Remove": "YAKBD was removed"}[verb]
+}
+
+// openURL opens an https address in the user's browser (ShellExecuteW "open", on a thread of its own with COM
+// initialized, as the Shell wants). The installer downloads and runs nothing itself; the browser's download keeps
+// Windows' download mark and SmartScreen check.
+func openURL(hwnd uintptr, url string) {
+	go func() {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		coInit()
+		pShellExecuteW.Call(hwnd, uintptr(unsafe.Pointer(w16("open"))), uintptr(unsafe.Pointer(w16(url))), 0, 0, swShowNormal)
+	}()
 }
 
 // next is the main button: Next, then the work, then Close.

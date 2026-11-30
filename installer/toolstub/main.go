@@ -3,11 +3,13 @@
 // uninstalls the components with installer/toolsetup, taking msiexec's command line and the installers' properties
 // and giving Windows Installer's exit codes (installer/cmdline). With the full user interface (no /q option) it
 // shows the wizard (wizard_windows.go) in its first, unelevated process, then starts its elevated copy with the
-// properties the wizard set. It is built for windows/386 by `go run ./tools/toolsetup`, which appends the
-// resources and the payload.
+// properties the wizard set. The wizard checks for a newer release of its own product in the background
+// (updateCheck, docs/updates.md); the installer itself downloads and runs nothing. It is built for windows/386 by
+// `go run ./tools/toolsetup`, which appends the resources and the payload.
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -18,6 +20,7 @@ import (
 	"github.com/yakbd/yakbd-cli/installer/cmdline"
 	"github.com/yakbd/yakbd-cli/installer/toolsetup"
 	"github.com/yakbd/yakbd-cli/installer/winhost"
+	"github.com/yakbd/yakbd-cli/internal/update"
 )
 
 // host is Windows as the program needs it.
@@ -30,8 +33,9 @@ type host interface {
 	// User is the starting user's side, for the settings (this process's user).
 	User() toolsetup.UserSystem
 	// Wizard shows the wizard and runs exec when its main button is pressed; it returns the exit code exec gave, or
-	// 1602 when the user cancelled.
-	Wizard(w *toolsetup.Wizard, exec func(req toolsetup.Request) (int, []string)) int
+	// 1602 when the user cancelled. check, when not nil, is run once in the background while the wizard shows; the
+	// version it returns goes to the wizard's SetLatest.
+	Wizard(w *toolsetup.Wizard, exec func(req toolsetup.Request) (int, []string), check func() string) int
 }
 
 const title = "YAKBD setup"
@@ -227,7 +231,7 @@ func run(args []string, h host) int {
 		if err != nil {
 			return end(codeOf(err), err.Error())
 		}
-		code := h.Wizard(w, exec)
+		code := h.Wizard(w, exec, updateCheck(w, h.Elevated(), os.Getenv, logf))
 		logf("wizard: exit code %d", code)
 		if cmdline.Succeeded(code) {
 			code = restart(c, h, code, logf)
@@ -249,6 +253,36 @@ func run(args []string, h host) int {
 		code = restart(c, h, code, logf)
 	}
 	return end(code, text)
+}
+
+// updateCheck is the wizard's check for a newer release of its own product (docs/updates.md, "YAKBD setup wizard"):
+// nil when the wizard does not check (the reason logged), else the check, which fetches the product's release.json
+// (YAKBD_UPDATE_URL instead, for tests), gives up after 3 seconds and returns the version found, or "" when it
+// failed. It sends only a generic User-Agent; it downloads and runs nothing.
+func updateCheck(w *toolsetup.Wizard, elevated bool, getenv func(string) string, logf func(string, ...any)) func() string {
+	if ok, why := w.ChecksUpdates(elevated, getenv); !ok {
+		logf("update check: off (%s)", why)
+		return nil
+	}
+	name, _ := w.UpdateProduct()
+	p := update.Products[name]
+	return func() string {
+		r := update.Check(context.Background(), p, w.Version(), update.Options{URL: getenv("YAKBD_UPDATE_URL"), UserAgent: "yakbd-setup/" + w.Version()})
+		if r.Error != "" {
+			logf("update check: %s", r.Error)
+			return ""
+		}
+		logf("update check: %s", r.Message(p))
+		return r.Latest
+	}
+}
+
+// downloadURL is the address the wizard's Download button opens: the newest release's installer of the wizard's own
+// product, a constant of the repository and the installer's file name (never taken from release.json or
+// YAKBD_UPDATE_URL).
+func downloadURL(w *toolsetup.Wizard) string {
+	name, setup := w.UpdateProduct()
+	return update.Products[name].Download(setup)
 }
 
 // childArgs is the elevated copy's command line for a request: the action is the request's, not this command line's

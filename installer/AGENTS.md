@@ -23,6 +23,9 @@ Layout installers (`yakbd installer`) and the YAKBD installers `yakbd-cli-setup.
   (`installer/stubbuild` holds the fixed flags); a hand-made `go build` gives different bytes.
 - `installer/exeres` is added when `yakbd installer` writes the file and is not compiled into the stub; changing it
   needs no stub rebuild.
+- The layout installers never use the network: no `net`, `crypto/tls` or `internal/update` in `installer/stub`
+  (`TestStubStaysOffline`). The YAKBD setup wizard's update check (`toolstub` `updateCheck`, the note in
+  `toolsetup.Wizard.Update`) only opens a constant release address in the browser; it never downloads or runs a file.
 - Installers are unsigned on purpose and there is no `.msi` (owner decisions). Keep the payload findable from the
   section table, so that a signature can be appended later (`docs/installer.md` §5).
 - The command line follows `msiexec` switches and exit codes. A change there is a change to `docs/installer-cli.md`

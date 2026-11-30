@@ -466,12 +466,26 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   "Remove my settings" (unticked) shows only when the starting user has editor settings and the editor goes;
   "Remove YAKBD CLI from PATH" (unticked) only when the CLI stays and a PATH entry exists; with the CLI ticked the
   wizard says its PATH entry goes with it.
+- **Update note** (install and change wizard; docs/updates.md): while the choose page shows, the wizard fetches its
+  own product's `release.json` once in the background (`yakbd-cli-setup.exe`: yakbd's, compared with its CLI version;
+  `yakbd-gui-setup.exe`: the editor's, compared with its editor version; 3 seconds at most, `User-Agent:
+  yakbd-setup/<version>`). A newer release shows "YAKBD 0.4.1 is available. This installer has 0.4.0." at the foot of
+  the choose page, in a fixed place (nothing moves when it appears), with a Download button at its right that opens
+  `https://github.com/yakbd/<repo>/releases/latest/download/<this installer's file name>` in the browser
+  (ShellExecute "open" on that constant address, never one from the downloaded file or `YAKBD_UPDATE_URL`). The
+  wizard goes on as without it; the installer downloads and runs nothing itself. No check: in the uninstall wizard,
+  with `/q*` (no wizard), in the elevated copy, when the installer was started with administrator rights (it opens no
+  browser as administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), and in a development or rehearsal
+  installer unless `YAKBD_UPDATE_URL` is set. Each run logs its outcome (`update check: …`). The layout installers
+  never check anything (their program has no network code; a test keeps it so).
 - **Control ids** (a contract with the guest checkers): 1 the main button, 2 Cancel, 3 Back; check boxes 101 editor,
   102 CLI, 103 PATH, 104 settings, 105 remove from PATH; texts 201 title, 202 what is installed, 203/204 the notes of
-  the editor and CLI boxes, 205 the summary, 206 progress, 207 finish; 301 the progress bar.
+  the editor and CLI boxes, 205 the summary, 206 progress, 207 finish, 208 the update note; 4 its Download button;
+  301 the progress bar.
 
 Sources: Microsoft Learn (Enabling Visual Styles, IsDialogMessageW, WM_DPICHANGED, GetDpiForWindow) and, for
-signatures and constants, Microsoft's `windows` crate; CLEAN-ROOM.md lists them.
+signatures and constants (ShellExecuteW among them), Microsoft's `windows` and `windows-sys` crates; CLEAN-ROOM.md lists
+them.
 
 ### 12.6 Tested
 
@@ -482,8 +496,12 @@ give the command line's plan in every state; rollbacks at each step of a first i
 the settings rules; the payload by `FuzzDecode`.
 
 Windows test: `go run ./tools/instbundle -guest w11suite -assets DIR [-version V] -o OUT` (the release draft's
-files): the clean-machine checks of docs/release.md §3, a silent subset of the state table, and the wizard in eight
-states, each read control by control and photographed. **Not yet run on Windows** as a whole when written.
+files): the clean-machine checks of docs/release.md §3, a silent subset of the state table, and the wizard in 14
+states, each read control by control and photographed; states 9 to 14 are the update note, against a `release.json`
+the checker serves on 127.0.0.1 (newer, the same, never answering, the editor's, `YAKBD_NO_UPDATE_CHECK=1`, the
+uninstall wizard). **Not yet run on Windows** as a whole when written. States 5 and 9 to 14 were run on Windows 11 x64 (2026-11-30, 100 %
+scaling; 9 and 12 also at 150 %), with installers of version 0.4.0 built from this checkout: all passed, the note
+appeared about 2 seconds after the window, Download opened the browser at the CLI installer's address.
 The wizard window itself was driven on Windows 11 25H2 x64 (2026-11-29, commit bba7737, 100 % and 150 % scaling):
 every page of yakbd-cli-setup.exe and yakbd-gui-setup.exe (a test editor payload) through install, change,
 uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look checked on screen grabs; the fallback font path (Windows without Segoe UI Variable) was

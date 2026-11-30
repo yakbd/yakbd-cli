@@ -817,3 +817,9 @@ the REST API", "Best practices for using the REST API" and "Get the latest relea
 (https://docs.github.com/en/rest); the Go documentation of `net/http` (`ProxyFromEnvironment`, `Client.CheckRedirect`)
 and `os.UserCacheDir`; Semantic Versioning 2.0.0 §11 (https://semver.org/). The headers of a
 `releases/latest/download/` request were measured with curl (docs/updates.md).
+
+The setup wizard's update note (installer/toolstub, 2026-11-30) uses only the facts above and the wizard's own
+window code; ShellExecuteW's signature and `SW_SHOWNORMAL` (1) are from Microsoft's `windows-sys` crate 0.61.2
+(NOTICE). The rule that the installer only opens the release address in the browser and never downloads or
+runs an installer itself follows the 2025 hijack of Notepad++'s updater
+(https://www.helpnetsecurity.com/2026/02/18/notepad-secure-update-download/, read for facts only).

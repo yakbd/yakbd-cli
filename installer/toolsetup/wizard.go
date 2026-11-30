@@ -3,6 +3,8 @@ package toolsetup
 import (
 	"fmt"
 	"strings"
+
+	"github.com/yakbd/yakbd-cli/internal/semver"
 )
 
 // The wizard's model (docs/installer-cli.md §12.5): which boxes it shows, ticked and locked, from what is installed
@@ -26,6 +28,8 @@ type Wizard struct {
 	// Change: the install wizard on a machine where YAKBD is installed (Settings' Modify).
 	Change                                  bool
 	Editor, CLI, Path, Settings, PathRemove Box
+	// Update is the note of a newer release on the choose page (Note) and its Download button (Label), SetLatest.
+	Update Box
 
 	s           *Setup
 	st          *State
@@ -258,4 +262,59 @@ func (w *Wizard) Summary() []string {
 		}
 	}
 	return out
+}
+
+// The installers' file names, as their releases publish them (docs/installer-cli.md §12).
+const (
+	CLISetupName = "yakbd-cli-setup.exe"
+	GUISetupName = "yakbd-gui-setup.exe"
+)
+
+// The update check of the install wizard (docs/updates.md, "YAKBD setup wizard"): while the choose page shows, the
+// wizard fetches its own product's release.json once in the background; a newer release shows a note and a
+// Download button on that page. It never downloads or runs anything itself, and it changes nothing the wizard
+// asks for (Request and Plan do not read Update).
+
+// UpdateProduct is the product whose release.json the wizard asks for ("yakbd" or "editor", as internal/update
+// names them) and the file name of its installer: the editor's when this installer carries the editor.
+func (w *Wizard) UpdateProduct() (product, setupName string) {
+	if w.s.P.Manifest.Component(Editor) != nil {
+		return "editor", GUISetupName
+	}
+	return "yakbd", CLISetupName
+}
+
+// Version is this installer's version, the one an update check compares with: the editor's when it carries the
+// editor, else the CLI's (the product version, docs/installer-cli.md §12.1).
+func (w *Wizard) Version() string { return w.s.P.Manifest.Version() }
+
+// ChecksUpdates says whether this wizard checks for a newer release, and why not. elevated: this process has
+// administrator rights (started with Run as administrator); it then opens no browser, so it does not check either.
+// getenv is os.Getenv. The wizard runs only with the full user interface and never in the elevated copy, so /q and
+// the copy never get here.
+func (w *Wizard) ChecksUpdates(elevated bool, getenv func(string) string) (bool, string) {
+	v := w.Version()
+	switch {
+	case w.Uninstall:
+		return false, "the uninstall wizard"
+	case elevated:
+		return false, "started with administrator rights"
+	case getenv("YAKBD_NO_UPDATE_CHECK") != "" && getenv("YAKBD_NO_UPDATE_CHECK") != "0":
+		return false, "YAKBD_NO_UPDATE_CHECK is set"
+	case !semver.IsRelease(v) && getenv("YAKBD_UPDATE_URL") == "":
+		return false, "a development or rehearsal installer (" + v + ")"
+	}
+	return true, ""
+}
+
+// SetLatest takes the version a check found: when it is a release newer than this installer's version, the choose
+// page shows the note "YAKBD 0.4.1 is available. This installer has 0.4.0." with a Download button.
+func (w *Wizard) SetLatest(latest string) {
+	mine := w.Version()
+	if w.Uninstall || !semver.IsRelease(latest) || semver.Compare(latest, mine) <= 0 {
+		w.Update = Box{}
+		return
+	}
+	w.Update = Box{Label: "Download", Visible: true, Enabled: true,
+		Note: fmt.Sprintf("YAKBD %s is available. This installer has %s.", latest, mine)}
 }

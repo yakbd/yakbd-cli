@@ -55,8 +55,11 @@ func ProductByManifest(name string) (Product, bool) {
 }
 
 // URL is the address of the product's newest release.json.
-func (p Product) URL() string {
-	return "https://github.com/yakbd/" + p.Repo + "/releases/latest/download/" + ManifestName
+func (p Product) URL() string { return p.Download(ManifestName) }
+
+// Download is the address of the file name in the product's newest release (the release's constant download path).
+func (p Product) Download(name string) string {
+	return "https://github.com/yakbd/" + p.Repo + "/releases/latest/download/" + name
 }
 
 // Page is the page of the product's release of version v.

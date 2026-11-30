@@ -69,11 +69,16 @@ default). Help › Check for Updates… checks at once. A newer version shows a 
 page in the browser) and Dismiss (that version). The editor itself uses no network.
 
 **YAKBD setup wizard** (`yakbd-cli-setup.exe`, `yakbd-gui-setup.exe`): while its first page shows, it fetches its
-own product's `release.json` once in the background (3 seconds at most). When a newer version exists it says so on
-that page, with a Download button that opens the newest release's setup program address in the browser, and you may
-still go on with the setup you started. It never checks when run silently (`/q`), when uninstalling, in its elevated
-part, or with `YAKBD_NO_UPDATE_CHECK=1`. It does not download or run anything itself: the browser's download keeps
-Windows' download mark and SmartScreen check.
+own product's `release.json` once in the background (3 seconds at most): yakbd's for `yakbd-cli-setup.exe`, the
+editor's for `yakbd-gui-setup.exe`, compared with the version the installer carries. Its request is the same as
+yakbd's, with `User-Agent: yakbd-setup/<the installer's version>`. When a newer version exists the page says so at
+its foot ("YAKBD 0.4.1 is available. This installer has 0.4.0."), with a Download button that opens
+`https://github.com/yakbd/<repo>/releases/latest/download/yakbd-cli-setup.exe` (or `yakbd-gui-setup.exe`) in the
+browser; you may still go on with the setup you started. It never checks when run silently (`/q`, `/passive`), when
+uninstalling, in its elevated part, when started with Run as administrator (it would open the browser as
+administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), or when it is a development or rehearsal
+installer (unless `YAKBD_UPDATE_URL` is set). It does not download or run anything itself: the browser's download
+keeps Windows' download mark and SmartScreen check. Its log says what the check found (`update check: …`).
 
 ## Turning it off
 

@@ -14,8 +14,8 @@ import (
 
 // writeSuite writes the bundle of the two YAKBD installers (docs/installer-cli.md §12.6): the clean-machine bundle of
 // the release (writeClean, ci\ from the draft), a yakbd-gui-setup.exe built here from this checkout with a dummy
-// editor (gui\, labelled as such) and a driver that runs the clean checks, the silent state-table subset and the eight
-// wizard states with a screenshot each.
+// editor (gui\, labelled as such) and a driver that runs the clean checks, the silent state-table subset and the
+// fourteen wizard states with a screenshot each.
 func writeSuite(out, assets string) error {
 	if err := writeClean(out, assets); err != nil {
 		return err
@@ -95,7 +95,7 @@ try {
   Task $s clean-use $Admin
   Task $s clean-uninstall $Admin
   Task $s suite-silent $Admin
-  foreach ($n in 1..8) {
+  foreach ($n in 1..14) {
     Task $s "suite-state-$n" $Admin
     Wizard $s $n $Admin
   }
@@ -162,7 +162,7 @@ because the editor's own release is made from this tool's tagged release.
   suite-addtopath-on-and-off                           ADDTOPATH=1 then ADDTOPATH=0
   suite-refusals-change-nothing                        ADDLOCAL=Editor alone, the editor from the CLI installer,
                                                        REMOVE=CLI with the editor: 1639, nothing changed
-  suite-state-N / suite-wizard-N (N = 1..8)            each state prepared elevated, then the wizard opened as a
+  suite-state-N / suite-wizard-N (N = 1..14)           each state prepared elevated, then the wizard opened as a
                                                        double-click does (not elevated), every control read
                                                        (results\wizard-N-controls.txt), the pre-ticked boxes
                                                        checked against the state, a screenshot
@@ -172,5 +172,10 @@ because the editor's own release is made from this tool's tagged release.
      5 editor installer over the CLI not on PATH
      6 uninstall wizard, CLI + editor        7 the same with editor settings ("Remove my settings" shown)
      8 the uninstall wizard with the CLI box clicked (editor only: "Remove YAKBD CLI from PATH" shown)
-About 20 minutes in all.
+     9 to 14, the update check (instcheck serves a release.json on 127.0.0.1, YAKBD_UPDATE_URL points at it):
+     9 CLI installer, a newer release: the note and Download (it opens the installer address in the browser)
+    10 the same release: no note       11 release.json never answers: no note, the wizard works
+    12 editor installer, a newer editor release: the note
+    13 YAKBD_NO_UPDATE_CHECK=1: nothing fetched    14 the uninstall wizard: nothing fetched
+About 25 minutes in all.
 `
