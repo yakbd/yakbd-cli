@@ -145,3 +145,33 @@ func TestLevelFiveAlt(t *testing.T) {
 		t.Errorf("AC01 %q, LALT %q", keyLine(res, "AC01"), keyLine(res, "LALT"))
 	}
 }
+
+// TestLevelFiveWithoutLevelThree: a level-5 layer and no level-3 layer (levelThree given but unused). No stock
+// type fits (Caps Lock leaves a alone); the best type must still type every state without Caps Lock, so level 5
+// holds c (targets/xkb.md §3: the states that differ all have Caps Lock on). FOUR_LEVEL_PLUS_LOCK ties on the
+// number of states but its level 5 is the Caps Lock level and LevelFive types a.
+func TestLevelFiveWithoutLevelThree(t *testing.T) {
+	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{},"CapsLock":{}},` +
+		`"customModifiers":{"iso3":{"kind":"held","positions":["CapsLock"]}},"hardware":{"layers":[` +
+		`{"modifiers":[[]],"bindings":{"KeyA":"a"}},{"modifiers":[["alt"]],"bindings":{"KeyA":"c"}}]},` +
+		`"targets":{"xkb":{TYPES"modifiers":{"levelThree":"iso3","levelFive":"alt"}}}}`
+	for _, tt := range []struct{ types, line, kind string }{
+		{"", `key <AC01> { type[Group1] = "EIGHT_LEVEL", symbols[Group1] = [ a, VoidSymbol, VoidSymbol, VoidSymbol, c, VoidSymbol, VoidSymbol, VoidSymbol ] };`, "xkb.capsLockNotExpressible"},
+		{`"customTypes":true,`, `key <AC01> { type[Group1] = "YAKBD_1212121232323232", symbols[Group1] = [ a, VoidSymbol, c ] };`, "xkb.customKeyType"},
+	} {
+		l, r := kbljson.Read([]byte(strings.Replace(js, "TYPES", tt.types, 1)), "t.kbl.json")
+		if l == nil || r.HasErrors() {
+			t.Fatal(r.Summary())
+		}
+		res, br := build.Build(l, build.Options{})
+		if res == nil {
+			t.Fatal(br.Summary())
+		}
+		if got := keyLine(res, "AC01"); got != tt.line {
+			t.Errorf("customTypes %q:\n got %s\nwant %s", tt.types, got, tt.line)
+		}
+		if !hasKind(br, tt.kind) {
+			t.Errorf("customTypes %q: %s not reported", tt.types, tt.kind)
+		}
+	}
+}

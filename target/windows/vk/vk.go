@@ -59,8 +59,23 @@ func init() {
 	Defaults = parseTableA(tableA) // needs the names above
 }
 
-// Parse reads a virtual-key token as `.klc` files write it: a digit or letter (any case), a name of the table
-// (any case, with or without VK_), or 0xNN. It reports false for anything else.
+// ParseKLC reads the virtual-key token of a `.klc` file. It is Parse, and also takes a table name with the prefix VK_
+// (any case): the reference specification, klc-format §4.2, has the reader take every name of the table with or
+// without VK_, although MSKLC's own compiler rejects the prefix (OBS K21; Name never writes it). kbl files name
+// virtual keys without the prefix (the schema rejects it), so only the .klc reader calls this.
+func ParseKLC(tok string) (byte, bool) {
+	if len(tok) > 3 && strings.EqualFold(tok[:3], "VK_") {
+		if len(tok) == 4 {
+			return 0, false // "VK_A" is not a name of the table
+		}
+		v, ok := byName[strings.ToUpper(tok[3:])]
+		return v, ok
+	}
+	return Parse(tok)
+}
+
+// Parse reads a virtual-key token as kbl files write it: a digit or letter (any case), a name of the table (any
+// case, without VK_), or 0xNN. It reports false for anything else, also for a name with the prefix VK_.
 func Parse(tok string) (byte, bool) {
 	if len(tok) == 1 {
 		c := tok[0]
@@ -82,9 +97,8 @@ func Parse(tok string) (byte, bool) {
 		return byte(v), true
 	}
 	name := strings.ToUpper(tok)
-	name = strings.TrimPrefix(name, "VK_")
-	if len(name) == 1 {
-		return 0, false // "VK_A" is not a name of the table
+	if strings.HasPrefix(name, "VK_") {
+		return 0, false
 	}
 	v, ok := byName[name]
 	return v, ok

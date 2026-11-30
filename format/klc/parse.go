@@ -209,7 +209,7 @@ func (p *parser) modifier(l line) {
 		p.errf(l.no, "modifiers.entry", "a MODIFIERS entry needs a virtual key and a bit name")
 		return
 	}
-	v, ok := vk.Parse(l.tok(0))
+	v, ok := vk.ParseKLC(l.tok(0))
 	if !ok {
 		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
 		return
@@ -284,7 +284,7 @@ func (p *parser) layoutRow(l line) {
 		p.errf(l.no, "sc.invalid", "scan code %q: hexadecimal with high byte 00, e0 or e1 and a non-zero low byte", l.tok(0))
 		return
 	}
-	v, ok := vk.Parse(l.tok(1))
+	v, ok := vk.ParseKLC(l.tok(1))
 	if !ok {
 		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(1))
 		return
@@ -415,7 +415,7 @@ func (p *parser) ligature(l line) {
 		p.errf(l.no, "ligature.form", "a LIGATURE line is vk column c0 c1 [c2 [c3 [c4]]]")
 		return
 	}
-	v, ok := vk.Parse(l.tok(0))
+	v, ok := vk.ParseKLC(l.tok(0))
 	if !ok {
 		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
 		return

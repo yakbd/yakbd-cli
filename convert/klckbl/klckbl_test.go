@@ -264,3 +264,21 @@ func TestImpliedRowsOnNamedKey(t *testing.T) {
 		}
 	}
 }
+
+// TestVKPrefixImport: a .klc row may name its virtual key with the prefix VK_ (reference specification,
+// klc-format §4.2); the kbl file names it without the prefix, which is the only form its schema takes.
+func TestVKPrefixImport(t *testing.T) {
+	src := "KBD\tkbdt\t\"T\"\nSHIFTSTATE\n0\n1\n2\nLAYOUT\n10\tVK_OEM_1\t0\tq\tQ\t-1\nENDKBD\n"
+	f, r := klc.Parse([]byte(src), "t")
+	if r.HasErrors() {
+		t.Fatal(r.Summary())
+	}
+	l, _ := FromKLC(f, "t")
+	out, wr := kbljson.Write(l)
+	if out == nil {
+		t.Fatalf("not schema-valid: %s", wr.Summary())
+	}
+	if !strings.Contains(string(out), `"OEM_1"`) || strings.Contains(string(out), "VK_") {
+		t.Errorf("the kbl file does not name OEM_1 without the prefix:\n%s", out)
+	}
+}

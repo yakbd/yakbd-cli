@@ -352,6 +352,31 @@ func TestMarkerNotConverted(t *testing.T) {
 	}
 }
 
+// TestPositionNotInFormOnce: the Caps Lock layer the fallback adds shares the bindings of the layer it copies; a
+// binding outside the form is still reported once.
+func TestPositionNotInFormOnce(t *testing.T) {
+	l := &model.Layout{Kbl: "0.4", Metadata: model.Metadata{ID: "en", Name: "x"},
+		Positions: map[string]*model.Position{"Escape": {ScanCode: "01"}},
+		Hardware: &model.Hardware{FormID: "us", Layers: []*model.HardwareLayer{
+			{Modifiers: []model.ModifierSet{{}}, Bindings: map[string]*model.Binding{
+				"KeyQ": model.TextBinding("q"), "Escape": model.TextBinding("\x1b")}},
+		}},
+	}
+	_, r := Write(l)
+	var got []string
+	for _, e := range r.Entries {
+		if e.Code == "cldr.positionNotInForm" {
+			got = append(got, e.Where.Path)
+		}
+	}
+	if !strings.Contains(strings.Join(r.Codes(), " "), "cldr.capsFallbackExpanded") {
+		t.Fatalf("no Caps Lock layer added: %v", r.Codes())
+	}
+	if len(got) != 1 || got[0] != "/hardware/layers/0/bindings/Escape" {
+		t.Errorf("cldr.positionNotInForm entries %v, want one at /hardware/layers/0/bindings/Escape", got)
+	}
+}
+
 func TestWriteKinds(t *testing.T) {
 	tr := true
 	l := &model.Layout{Kbl: "0.4", Metadata: model.Metadata{ID: "en", Name: "x", License: "MIT-0"},

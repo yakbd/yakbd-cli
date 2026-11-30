@@ -571,6 +571,8 @@ func (wr *writer) layerRows() []writtenLayer {
 		}
 	}
 	var out []writtenLayer
+	// A Caps Lock layer made from the fallback shares its bindings with the layer it copies: report each binding once.
+	notInForm := map[string]bool{}
 	for _, ly := range layers {
 		wl := writtenLayer{}
 		if ly.src != nil {
@@ -587,8 +589,9 @@ func (wr *writer) layerRows() []writtenLayer {
 		}
 		wl.modifiers = strings.Join(sets, ", ")
 		for _, p := range sortedKeys(ly.bind) {
-			if !inForm[p] {
-				wr.lost("cldr.positionNotInForm", wr.l.BindingPointer(p, ly.bind[p]), map[string]any{"position": p},
+			if ptr := wr.l.BindingPointer(p, ly.bind[p]); !inForm[p] && !notInForm[ptr] {
+				notInForm[ptr] = true
+				wr.lost("cldr.positionNotInForm", ptr, map[string]any{"position": p},
 					"position %s has no place in the form", p)
 			}
 		}

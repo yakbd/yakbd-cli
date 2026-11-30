@@ -88,9 +88,10 @@ func (b *builder) valueOf(l xkb.Level) Value {
 	return Value{Text: t}
 }
 
-// fit builds the levels of type t for the values of a key and counts the states it types exactly.
-func (b *builder) fit(t *xkb.KeyType, vals []Value) ([]Value, int) {
-	levels := make([]Value, max(t.Levels, 1))
+// fit builds the levels of type t for the values of a key and counts the states it types exactly; plain reports
+// whether it types every state without Caps Lock exactly.
+func (b *builder) fit(t *xkb.KeyType, vals []Value) (levels []Value, exact int, plain bool) {
+	levels = make([]Value, max(t.Levels, 1))
 	set := make([]bool, len(levels))
 	for s := range vals {
 		if b.unused(s) {
@@ -101,7 +102,7 @@ func (b *builder) fit(t *xkb.KeyType, vals []Value) ([]Value, int) {
 			levels[lv-1], set[lv-1] = vals[s], true
 		}
 	}
-	exact := 0
+	plain = true
 	for s, want := range vals {
 		if b.unused(s) {
 			exact++ // the modifier is never on: any level is right
@@ -116,9 +117,11 @@ func (b *builder) fit(t *xkb.KeyType, vals []Value) ([]Value, int) {
 		// libxkbcommon and Qt upper-case it and GTK on X11 does not (targets/xkb.md §3)
 		if got == want && (s&StLock == 0 || consumed&xkb.Lock != 0 || caseStable(got)) {
 			exact++
+		} else if s&StLock == 0 {
+			plain = false
 		}
 	}
-	return levels, exact
+	return levels, exact, plain
 }
 
 // key builds one position: rule keyType.
@@ -159,7 +162,7 @@ func (b *builder) key(p string) {
 			b.lost("xkb.keyTypeNotExact", path, "the key type %q is not known", f.Type)
 			return
 		}
-		levels, exact := b.fit(t, vals)
+		levels, exact, _ := b.fit(t, vals)
 		if exact < len(vals) {
 			b.lost("xkb.keyTypeNotExact", path, "with the key type %s, %s types as the layout says in %d of %d states", f.Type, p, exact, len(vals))
 		}
@@ -171,20 +174,22 @@ func (b *builder) key(p string) {
 		b.keys = append(b.keys, k)
 		return
 	}
-	best, bestN := "", -1
+	// No type fits: the best one types every state without Caps Lock (FOUR_LEVEL or EIGHT_LEVEL always do), then
+	// the most states, the earlier on a tie (targets/xkb.md §3).
+	best, bestN, bestPlain := "", -1, false
 	var bestLevels []Value
 	cands := StockTypes
 	if ctrlAltKeys[k.Name] {
 		cands = append([]string{"CTRL+ALT"}, StockTypes...)
 	}
 	for _, name := range cands {
-		levels, exact := b.fit(xkb.StockType(name), vals)
+		levels, exact, plain := b.fit(xkb.StockType(name), vals)
 		if exact == len(vals) {
 			k.Type, k.Levels = name, levels
 			break
 		}
-		if exact > bestN {
-			best, bestN, bestLevels = name, exact, levels
+		if plain && !bestPlain || plain == bestPlain && exact > bestN {
+			best, bestN, bestPlain, bestLevels = name, exact, plain, levels
 		}
 	}
 	if k.Type == "" {
