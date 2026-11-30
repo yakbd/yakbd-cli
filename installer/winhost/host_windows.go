@@ -54,6 +54,7 @@ const (
 	keySetValue         = 0x0002
 	keyAllAccess        = 0xF003F
 	regCreatedNewKey    = 1
+	regOptionVolatile   = 1
 	errFileNotFound     = 2
 	errPathNotFound     = 3
 	errAccessDenied     = 5
@@ -297,14 +298,20 @@ func openKey(p string, access uint32) (syscall.Handle, error) {
 	return k, nil
 }
 
-func (h *Host) CreateKey(p string) (bool, error) {
+func (h *Host) CreateKey(p string) (bool, error) { return h.createKey(p, 0) }
+
+// CreateVolatileKey creates a key with REG_OPTION_VOLATILE: Windows keeps it in memory only, and for HKLM drops it at
+// the next full shutdown or restart (RegCreateKeyExW).
+func (h *Host) CreateVolatileKey(p string) (bool, error) { return h.createKey(p, regOptionVolatile) }
+
+func (h *Host) createKey(p string, options uint32) (bool, error) {
 	root, sub, err := splitKey(p)
 	if err != nil {
 		return false, err
 	}
 	var k syscall.Handle
 	var disp uint32
-	r, _, _ := pRegCreateKeyExW.Call(uintptr(root), uintptr(unsafe.Pointer(u16(sub))), 0, 0, 0, keyAllAccess|keyWow6464Key, 0,
+	r, _, _ := pRegCreateKeyExW.Call(uintptr(root), uintptr(unsafe.Pointer(u16(sub))), 0, 0, uintptr(options), keyAllAccess|keyWow6464Key, 0,
 		uintptr(unsafe.Pointer(&k)), uintptr(unsafe.Pointer(&disp)))
 	if r != 0 {
 		return false, syscall.Errno(r)

@@ -107,19 +107,30 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    atomically (`RegCreateKeyExW`, disposition `REG_CREATED_NEW_KEY`); an existing one is a refusal. Otherwise the
    first `aNNNLLLL`, NNN from `000` up to `ffe` (high word `0xA000`–`0xAFFE`), that no loaded user hive
    (`HKU\*`, `.DEFAULT` included) references in `Keyboard Layout\Preload`, `Keyboard Layout\Substitutes` or
-   `Control Panel\International\User Profile\*\<LLLL>:<KLID>` and that is created new. LLLL = the LANGID of §2.0.
+   `Control Panel\International\User Profile\*\<LLLL>:<KLID>`, that an uninstall did not remove since Windows started
+   (below), and that is created new. LLLL = the LANGID of §2.0.
 5. **Layout Id** (inst §3.3). Every `Layout Id` value of every KLID is parsed the way Windows reads it (hex text of
    any length, optional `0x`, any case; a DWORD, empty or non-hex value counts as 0); a KLID with a non-zero high
    word and no `Layout Id` counts as using 0xFFE (its HKL high word is `FFFE`). A pinned `registration.layoutId`
    that another KLID of the same LANGID uses is a refusal. Otherwise the highest free id from `00ff` down to `00c0`
    (inst §10 step 2; §3.3 "counting down from 00ff"); none free → refuse.
-   **Loaded in this session**: an id whose HKL `MAKELONG(LANGID, 0xF000 | id)` is in this session's
-   `GetKeyboardLayoutList` counts as used too, and a pinned one is refused ("sign out and in again"). A removed layout
-   stays loaded until sign-out (inst §5), and a new layout with the same HKL types the removed one's tables (inst §3.3
-   T7): measured in a VM on 2026-11-30 (uninstall, then a fresh install of an edited layout of the same LANGID in one session got
-   the same KLID and Layout Id and typed the old tables). The list does not always show a removed layout, so the
-   uninstall's end message says to sign out before installing another version, and an upgrade that replaces the file
-   of a loaded layout says "Sign out and sign in again to type with the new version of the layout."
+   **Removed since Windows started** (kbl windows-install.md §5, D288): the uninstall (§2.4 step 4) records every KLID
+   it deletes, with its Layout Id, as a volatile key `HKLM\SOFTWARE\YAKBD\Removed\<klid>` (value `Layout Id`), created
+   with `REG_OPTION_VOLATILE`: Windows keeps it in memory only and drops it at the next restart. A fresh install skips
+   those KLIDs (step 4) and counts those Layout Ids as used; a pinned KLID or Layout Id among them is refused ("Restart
+   Windows, then run the installer again"). Windows keeps a removed layout's tables in the session until sign-out
+   (inst §5), also after its HKL has left `GetKeyboardLayoutList`, and a new layout with the same KLID and Layout Id
+   types the removed one's tables (inst §3.3 T7; measured in a VM on 2026-11-30 with yakbd 0.4.0 and 0.5.0: an uninstall
+   and a fresh install of an edited layout of the same LANGID in one session got the same KLID and Layout Id and typed
+   the old tables, while the list no longer showed the HKL). An upgrade that replaces the file of a loaded layout keeps
+   its KLID and Layout Id and says "Sign out and sign in again to type with the new version of the layout."
+   **A second new layout in one sign-in** (yakbd VM runs, 2026-11-30, Windows 11 25H2 x64): a layout enabled in a session
+   in which another newly installed layout was already loaded (installed, or installed and removed again) is in the
+   input list, `Preload` and `GetKeyboardLayoutList`, but the input indicator shows it with the language's name only
+   and Windows key + Space skips it; after a restart it has its name and is offered. Loading and activating it on the
+   installer's own thread succeeds, so the installer cannot tell. The end message therefore always adds "If it is not
+   offered, or is shown only with the language's name, restart Windows.", and the uninstall's says to restart before
+   installing it again or another layout.
 6. **Values** (inst §3.2, §10 step 2), `Layout File` first: `Layout File` = `<name>.dll`; `Layout Text` =
    `registration.layoutText`; `Layout Display Name` (REG_EXPAND_SZ) = `@%SystemRoot%\system32\<name>.dll,-1000`;
    `Layout Id` = 4 lower-case hex digits; `Layout Product Code` = the product code. For a custom language
@@ -191,7 +202,7 @@ applied; absent after a plain install, read as `0`). Nothing else is stored anyw
    NULL, "LLLL:KLID", ILOT_UNINSTALL)` and the `User Profile` value removed by hand (inst §4.3 "the replacement must
    write (or remove) the User Profile value itself"); references still left afterwards are removed by hand
    (`Substitutes` value, `Preload` entry, Preload renumbered 1..n; inst §10 fallback).
-4. Delete the KLID keys.
+4. Delete the KLID keys and record each one as removed since Windows started (§2.1 step 5).
 5. Delete `System32\<name>.dll` and `SysWOW64\<name>.dll`; a file in use is deleted at the next restart
    (`MOVEFILE_DELAY_UNTIL_REBOOT`, inst §5, §10), exit code 3010 and the message "restart to finish".
 6. Delete the uninstall entry and `%ProgramFiles%\YAKBD\<product code>`. The running `setup.exe` cannot delete

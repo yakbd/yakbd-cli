@@ -86,26 +86,34 @@ func (s *Setup) Install() (*Result, error) {
 	// 2. KLID and Layout Id.
 	langID := strings.ToUpper(m.Layout.LangID)
 	allUsed, perLang := usedIDs(ks, "")
-	loaded := s.loadedIDs(langID)
+	removed := s.removedSinceStart()
 	var id uint16
 	if m.Layout.LayoutID != "" {
 		id = hex16(m.Layout.LayoutID) & 0xFFF
 		if perLang[strings.ToLower(langID)][id] {
 			return failRollback(fail(ExitFailed, "The layout's Layout Id %s is used by another layout of language %s. Nothing was changed.", m.Layout.LayoutID, langID))
 		}
-		if loaded[id] {
-			return failRollback(fail(ExitFailed, "The layout's Layout Id %s is still loaded in this session as HKL %08x by a layout removed since you signed in. Sign out and in again, then run the installer again. Nothing was changed.", m.Layout.LayoutID, HKL(hex16(langID), id)))
+		for _, k := range sortedKeys(removed) {
+			if removed[k] == id {
+				return failRollback(fail(ExitFailed, "The layout's Layout Id %s belonged to a layout removed since Windows started (KLID %s), whose tables Windows keeps using until it restarts. Restart Windows, then run the installer again. Nothing was changed.", m.Layout.LayoutID, k))
+			}
 		}
 	} else {
-		for lid := range loaded {
-			allUsed[lid] = true
+		for _, k := range sortedKeys(removed) {
+			if rid := removed[k]; rid != 0 && !allUsed[rid] {
+				allUsed[rid] = true
+				s.logf("Layout Id %04x skipped: layout %s was removed since Windows started", rid, k)
+			}
 		}
 		var ok bool
 		if id, ok = AllocateLayoutID(allUsed); !ok {
+			if len(removed) > 0 {
+				return failRollback(fail(ExitFailed, "No free Layout Id between 00c0 and 00ff until Windows restarts (layouts removed since it started keep theirs). Restart Windows, then run the installer again. Nothing was changed."))
+			}
 			return failRollback(fail(ExitFailed, "No free Layout Id between 00c0 and 00ff. Nothing was changed."))
 		}
 	}
-	klid, err := s.createKLID(langID)
+	klid, err := s.createKLID(langID, removed)
 	if err != nil {
 		return failRollback(err)
 	}
@@ -180,10 +188,14 @@ func (s *Setup) placeFile(p Placement, owned bool, res *Result) (string, error) 
 }
 
 // createKLID creates the KLID key atomically (inst §3.1, §10 step 2).
-func (s *Setup) createKLID(langID string) (string, error) {
+// removed: the KLIDs removed since Windows started (removedSinceStart), skipped, and refused when pinned.
+func (s *Setup) createKLID(langID string, removed map[string]uint16) (string, error) {
 	m := s.m()
 	if m.Layout.KLID != "" {
 		klid := strings.ToLower(m.Layout.KLID)
+		if _, ok := removed[klid]; ok {
+			return "", fail(ExitFailed, "The layout's KLID %s belonged to a layout removed since Windows started, whose tables Windows keeps using until it restarts. Restart Windows, then run the installer again. Nothing was changed.", klid)
+		}
 		created, err := s.Sys.CreateKey(klidKey(klid))
 		if err != nil {
 			return "", fmt.Errorf("cannot create KLID %s: %v", klid, err)
@@ -195,6 +207,10 @@ func (s *Setup) createKLID(langID string) (string, error) {
 	}
 	for hi := 0xA000; hi <= 0xAFFE; hi++ {
 		klid := fmt.Sprintf("%04x%s", hi, strings.ToLower(langID))
+		if _, ok := removed[klid]; ok {
+			s.logf("KLID %s skipped: removed since Windows started", klid)
+			continue
+		}
 		if s.referenced(klid) {
 			s.logf("KLID %s skipped: a user profile still refers to it", klid)
 			continue
@@ -361,6 +377,13 @@ func (s *Setup) upgrade(pl []Placement, ks []klidInfo, owned []klidInfo, rec rec
 	}
 	if id == 0 || perLang[strings.ToLower(klid[4:])][id] {
 		all, _ := usedIDs(ks, klid)
+		removed := s.removedSinceStart()
+		for _, k := range sortedKeys(removed) {
+			if rid := removed[k]; rid != 0 {
+				all[rid] = true
+				s.logf("Layout Id %04x skipped: layout %s was removed since Windows started", rid, k)
+			}
+		}
 		nid, ok := AllocateLayoutID(all)
 		if !ok {
 			return nil, fail(ExitFailed, "No free Layout Id between 00c0 and 00ff.")
@@ -482,24 +505,43 @@ func (s *Setup) inProfile(sid, klid string) bool {
 	return false
 }
 
-// loadedIDs are the Layout Ids whose HKL of the LANGID is in this session's GetKeyboardLayoutList. A layout stays
-// loaded until sign-out after it is removed (inst §5), and a second layout with the same HKL types the first one's
-// tables while that one is loaded (inst §3.3 T7; measured in a VM, 2026-11-30: an uninstall and a fresh install of an edited
-// layout in one session got the same KLID and Layout Id and typed the removed layout). A fresh install skips these
-// ids. The list does not always show a removed layout, so the uninstall's end message also says to sign out.
-func (s *Setup) loadedIDs(langID string) map[uint16]bool {
-	out := map[uint16]bool{}
-	list, err := s.Sys.LayoutList()
+// RemovedRoot holds one volatile key per KLID that an uninstall removed since Windows started, with the KLID's
+// "Layout Id". Windows keeps a removed layout's tables in the session until sign-out (inst §5), even after its HKL
+// has left GetKeyboardLayoutList, and a layout installed with the same KLID and Layout Id then types the removed
+// layout's tables (inst §3.3 T7; measured in yakbd VM runs, 2026-11-30). A fresh install skips these KLIDs and Layout
+// Ids. The keys are volatile (REG_OPTION_VOLATILE): Windows drops them at the next restart, which also ends every
+// session (kbl targets/windows-install.md §5 "Removed since start-up").
+const RemovedRoot = `HKLM\SOFTWARE\YAKBD\Removed`
+
+// recordRemoved records a KLID the uninstall deleted (RemovedRoot). A failure is logged only: the record is a guard
+// for a later install, not part of the uninstall.
+func (s *Setup) recordRemoved(klid string, id uint16, hasID bool) {
+	k := RemovedRoot + `\` + strings.ToLower(klid)
+	if _, err := s.Sys.CreateVolatileKey(k); err != nil {
+		s.logf("cannot record the removed KLID %s (%s): %v", klid, k, err)
+		return
+	}
+	if hasID {
+		if err := s.Sys.SetString(k, "Layout Id", fmt.Sprintf("%04x", id), false); err != nil {
+			s.logf("cannot record the Layout Id of the removed KLID %s: %v", klid, err)
+		}
+	}
+	s.logf("KLID %s recorded as removed until Windows restarts", klid)
+}
+
+// removedSinceStart reads RemovedRoot: KLID (lower case) -> Layout Id (0 when it had none).
+func (s *Setup) removedSinceStart() map[string]uint16 {
+	out := map[string]uint16{}
+	subs, err := s.Sys.SubKeys(RemovedRoot)
 	if err != nil {
 		return out
 	}
-	lang := hex16(langID)
-	for _, h := range list {
-		if uint16(h) == lang && h>>28 == 0xF {
-			id := uint16(h>>16) & 0xFFF
-			out[id] = true
-			s.logf("Layout Id %04x skipped: HKL %08x is loaded in this session", id, h)
+	for _, k := range subs {
+		id := uint16(0)
+		if v, ok := s.values(RemovedRoot + `\` + k)["layout id"]; ok {
+			id = hex16(v.Str) & 0xFFF
 		}
+		out[strings.ToLower(k)] = id
 	}
 	return out
 }

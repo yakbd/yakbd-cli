@@ -37,6 +37,8 @@ type fakeSys struct {
 	systemTags           map[string]string
 	loadFail, unloadFail bool
 	loadedFrom           string
+	// volatile: keys created with CreateVolatileKey (dropped by restart).
+	volatile map[string]bool
 }
 
 type fkey struct {
@@ -154,6 +156,31 @@ func (f *fakeSys) MoveAtReboot(from, to string) error {
 	return nil
 }
 func (f *fakeSys) CreateKey(p string) (bool, error) { return f.mk(p), nil }
+func (f *fakeSys) CreateVolatileKey(p string) (bool, error) {
+	if f.volatile == nil {
+		f.volatile = map[string]bool{}
+	}
+	// Keys this call creates, the missing parents too, are volatile (RegCreateKeyExW creates them with its options).
+	parts := strings.Split(p, `\`)
+	for i := range parts {
+		if q := strings.ToLower(strings.Join(parts[:i+1], `\`)); f.keys[q] == nil {
+			f.volatile[q] = true
+		}
+	}
+	return f.mk(p), nil
+}
+
+// restart drops the volatile keys, as Windows does at a restart.
+func (f *fakeSys) restart() {
+	for p := range f.volatile {
+		for k := range f.keys {
+			if k == p || strings.HasPrefix(k, p+`\`) {
+				delete(f.keys, k)
+			}
+		}
+	}
+	f.volatile = nil
+}
 func (f *fakeSys) DeleteKey(p string) error {
 	lp := strings.ToLower(p)
 	for k := range f.keys {

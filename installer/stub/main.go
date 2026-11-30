@@ -370,11 +370,11 @@ func run(args []string, h host) int {
 	text := strings.Join(notes, "\n\n")
 	switch {
 	case ok && c.Action == cmdline.Uninstall:
-		text = strings.TrimSpace(fmt.Sprintf("\"%s\" was removed.\n\nBefore you install another version of it, sign out and sign in again: until then Windows keeps typing with the removed version.\n\n%s", m.Product.Name, text))
+		text = strings.TrimSpace(fmt.Sprintf("\"%s\" was removed.\n\nBefore you install it again or another layout, restart Windows: until then Windows may not offer the new layout.\n\n%s", m.Product.Name, text))
 	case ok:
 		how := "To use it, add it in Settings > Time & language > Language & region (the keyboards of your language)."
 		if enabled {
-			how = "It is in your input list: pick it in the input indicator on the taskbar, or hold the Windows key and press Space until it is selected."
+			how = "It is in your input list: pick it in the input indicator on the taskbar, or hold the Windows key and press Space until it is selected. If it is not offered, or is shown only with the language's name, restart Windows."
 		}
 		where := " for " + langName
 		if lang.Source == setup.SourceKeyboard && !lang.Installed {

@@ -79,6 +79,8 @@ type System interface {
 
 	// CreateKey creates a key; created is false when it existed.
 	CreateKey(path string) (created bool, err error)
+	// CreateVolatileKey is CreateKey with REG_OPTION_VOLATILE: for HKLM the key lives until Windows restarts.
+	CreateVolatileKey(path string) (created bool, err error)
 	// DeleteKey deletes a key without subkeys; a missing key is not an error.
 	DeleteKey(path string) error
 	SubKeys(path string) ([]string, error)

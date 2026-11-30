@@ -23,10 +23,12 @@ func (s *Setup) Uninstall(force bool) (*Result, error) {
 	set := map[string]bool{}
 	files := map[string]bool{}
 	var klids []string
+	owned := map[string]klidInfo{}
 	for _, k := range ks {
 		if strings.EqualFold(k.product, m.Product.Code) {
 			set[strings.ToLower(k.name)] = true
 			klids = append(klids, k.name)
+			owned[strings.ToLower(k.name)] = k
 			if k.file != "" {
 				files[strings.ToLower(k.file)] = true
 			}
@@ -86,6 +88,7 @@ func (s *Setup) Uninstall(force bool) (*Result, error) {
 			return nil, fmt.Errorf("cannot delete KLID %s: %v", k, err)
 		}
 		s.logf("KLID %s deleted", k)
+		s.recordRemoved(k, owned[strings.ToLower(k)].layoutID, owned[strings.ToLower(k)].hasID)
 	}
 
 	// 3. Files.
@@ -261,7 +264,7 @@ func errText(err error) string {
 
 func keys(m map[string]bool) []string { return sortedKeys(m) }
 
-func sortedKeys(m map[string]bool) []string {
+func sortedKeys[V any](m map[string]V) []string {
 	var out []string
 	for k := range m {
 		out = append(out, k)

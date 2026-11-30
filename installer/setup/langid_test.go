@@ -186,26 +186,56 @@ func TestChooseLangIDInstalled(t *testing.T) {
 	}
 }
 
-// TestLoadedHKLSkipped: a Layout Id whose HKL is still loaded in the session (a layout removed since sign-in) is
-// not given to a fresh install; a fixed one is refused; an upgrade that replaces the file of a loaded layout says
-// to sign out.
-func TestLoadedHKLSkipped(t *testing.T) {
+// TestRemovedSinceStart: an uninstall records the KLID and Layout Id it removed until Windows restarts; a fresh
+// install in the same boot skips both (Windows keeps the removed layout's tables in the session, and a layout with
+// the same HKL would type them); a pinned KLID or Layout Id that was removed is refused; after a restart the record is
+// gone. An upgrade that replaces the file of a loaded layout says to sign out.
+func TestRemovedSinceStart(t *testing.T) {
 	f := newFake()
-	f.layouts = []uint32{0x04090409, 0xF0FF0409}
 	s := newSetup(t, f, allBuilds, nil)
 	res, err := s.Install()
-	if err != nil || res.LayoutID != "00fe" {
+	if err != nil || res.KLID != "a0000409" || res.LayoutID != "00ff" {
 		t.Fatalf("%+v %v", res, err)
 	}
-	f2 := newFake()
-	f2.layouts = []uint32{0xF0FF0409}
-	_, err = newSetup(t, f2, allBuilds, func(m *payload.Manifest) { m.Layout.LayoutID = "00ff" }).Install()
-	wantCode(t, err, ExitFailed)
-	if len(f2.keys[strings.ToLower(KeyboardLayouts)].vals) != 0 || f2.keys[strings.ToLower(klidKey("a0000409"))] != nil {
-		t.Error("changed")
+	if _, err := s.Uninstall(false); err != nil {
+		t.Fatal(err)
+	}
+	if val(t, f, RemovedRoot+`\a0000409`, "Layout Id").Str != "00ff" || !f.volatile[strings.ToLower(RemovedRoot)] {
+		t.Fatal("removed KLID not recorded in a volatile key")
+	}
+	res, err = s.Install()
+	if err != nil || res.KLID != "a0010409" || res.LayoutID != "00fe" {
+		t.Fatalf("same boot: %+v %v", res, err)
+	}
+	if _, err := s.Uninstall(false); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.removedSinceStart(); len(got) != 2 || got["a0000409"] != 0xFF || got["a0010409"] != 0xFE {
+		t.Fatalf("records %v", got)
+	}
+	// Pinned: refused, nothing changed.
+	for _, mod := range []func(*payload.Manifest){
+		func(m *payload.Manifest) { m.Layout.LayoutID = "00ff" },
+		func(m *payload.Manifest) { m.Layout.KLID = "a0000409" },
+	} {
+		before := f.snapshot()
+		_, err := newSetup(t, f, allBuilds, mod).Install()
+		wantCode(t, err, ExitFailed)
+		if !strings.Contains(err.Error(), "Restart Windows") || f.snapshot() != before {
+			t.Errorf("%v / changed: %v", err, f.snapshot() != before)
+		}
+	}
+	// After a restart the records are gone and the first KLID and Layout Id are free again.
+	f.restart()
+	if len(s.removedSinceStart()) != 0 {
+		t.Fatal("records survived the restart")
+	}
+	res, err = s.Install()
+	if err != nil || res.KLID != "a0000409" || res.LayoutID != "00ff" {
+		t.Fatalf("after restart: %+v %v", res, err)
 	}
 	// Upgrade with new bytes while the HKL is loaded: a note.
-	f.layouts = []uint32{0x04090409, 0xF0FE0409}
+	f.layouts = []uint32{0x04090409, 0xF0FF0409}
 	up := &Setup{Sys: f, P: testPayload(t, allBuilds, func(m *payload.Manifest) { m.Product.Version = "1.1.0.0" }), Log: t.Logf}
 	for b := range up.P.Data {
 		up.P.Data[b] = append(append([]byte(nil), up.P.Data[b]...), 9)

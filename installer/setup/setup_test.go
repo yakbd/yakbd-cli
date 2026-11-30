@@ -305,6 +305,7 @@ func TestCustomLanguage(t *testing.T) {
 	if f.tagCalls[len(f.tagCalls)-1] != "remove qaa-Latn" || f.keys[strings.ToLower(s.tagRecordKey(f.sid))] != nil {
 		t.Errorf("tag not removed: %v", f.tagCalls)
 	}
+	f.restart() // the record of the removed KLID lives until Windows restarts (TestRemovedSinceStart)
 	for k := range f.keys {
 		if strings.Contains(k, "qaa-latn") || strings.Contains(k, `\software\yakbd`) {
 			t.Errorf("left: %s", k)
@@ -482,6 +483,10 @@ func TestUninstallLeavesNothing(t *testing.T) {
 		t.Errorf("self removal: %v", f.atReboot)
 	}
 	delete(f.files, moved)
+	if len(s.removedSinceStart()) != 1 {
+		t.Error("the removed KLID is not recorded")
+	}
+	f.restart()
 	if after := f.snapshot(); after != before {
 		t.Errorf("uninstall left something:\n%s\n---\n%s", before, after)
 	}
