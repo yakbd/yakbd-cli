@@ -7,7 +7,7 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: no CLDR test file
-validate -windows: exit 1, 326 loss or error line(s)
+validate -windows: exit 1, 325 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.outputNormalized /deadKeys/acute/entries/0/result
@@ -322,7 +322,6 @@ validate -windows: exit 1, 326 loss or error line(s)
   error windows.deadKeyResultUnencodable /deadKeys/umlaut/entries/57
   error windows.deadKeyResultUnencodable /deadKeys/umlaut/entries/6
   error windows.deadKeyResultUnencodable /deadKeys/umlaut/entries/9
-  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter

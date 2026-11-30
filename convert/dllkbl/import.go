@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"unicode/utf16"
@@ -33,6 +34,9 @@ type Options struct {
 	LangID string
 	// KeepKeyboardType keeps dwType and dwSubType (coverage/windows.md §11 item 11: not kept unless asked for).
 	KeepKeyboardType bool
+	// Registry, if set, is read for the registration values of a DLL installed on this machine when LangID is empty
+	// (SystemRegistry; kbl D286, coverage/windows.md §11 item 14).
+	Registry Registry
 }
 
 // FromDLL reads the bytes of a layout DLL and converts them. name is the file name (it gives dllName and the
@@ -98,6 +102,7 @@ type importer struct {
 	kanaLayer *model.HardwareLayer
 	langID    string
 	lostKind  []string
+	details   map[string]map[string]any // kind -> extra detail members of its entry
 }
 
 func (im *importer) loss(kind, format string, args ...any) {
@@ -105,6 +110,17 @@ func (im *importer) loss(kind, format string, args ...any) {
 		im.lostKind = append(im.lostKind, kind)
 	}
 	im.lost[kind] = append(im.lost[kind], fmt.Sprintf(format, args...))
+}
+
+// detail adds member key to the detail of kind's entry.
+func (im *importer) detail(kind, key string, v any) {
+	if im.details == nil {
+		im.details = map[string]map[string]any{}
+	}
+	if im.details[kind] == nil {
+		im.details[kind] = map[string]any{}
+	}
+	im.details[kind][key] = v
 }
 
 // FromImage converts a DLL read by windows.ReadImage.
@@ -119,8 +135,12 @@ func FromImage(img *windows.Image, name string, opt Options) (*model.Layout, *lo
 		if len(items) > 6 {
 			msg = strings.Join(items[:6], "; ") + fmt.Sprintf("; and %d more", len(items)-6)
 		}
+		detail := map[string]any{"items": items}
+		for k, v := range im.details[kind] {
+			detail[k] = v
+		}
 		im.r.Append(loss.Entry{Class: loss.Loss, Severity: severity(policy.Default(kind)), Code: kind,
-			Where: loss.Where{File: name}, Message: msg, Detail: map[string]any{"items": items}})
+			Where: loss.Where{File: name}, Message: msg, Detail: detail})
 	}
 	return im.l, im.r
 }
@@ -176,6 +196,16 @@ func (im *importer) run(opt Options) {
 
 func (im *importer) meta(opt Options) {
 	d, l, w := im.im.DLL, im.l, im.w
+	// A DLL holds no LANGID; on Windows the registry may name one for this file (kbl D286). -langid wins.
+	langID := strings.ToUpper(opt.LangID)
+	var rm *registryMatch
+	if langID == "" && opt.Registry != nil {
+		m := lookUp(opt.Registry, im.name)
+		rm = &m
+		if m.chosen != nil {
+			langID = m.chosen.KLID[4:]
+		}
+	}
 	st := &model.WindowsStrings{}
 	var dropped []string
 	for _, s := range d.Strings {
@@ -208,7 +238,7 @@ func (im *importer) meta(opt Options) {
 	if st.LocaleName != nil && regexp.MustCompile(`^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`).MatchString(*st.LocaleName) {
 		l.Metadata.ID = *st.LocaleName
 	}
-	if n, ok := st.LayoutName[strings.ToUpper(opt.LangID)]; ok {
+	if n, ok := st.LayoutName[langID]; ok {
 		l.Metadata.Name = n
 	} else if len(st.LayoutName) > 0 {
 		keys := sortedKeys(st.LayoutName)
@@ -267,12 +297,47 @@ func (im *importer) meta(opt Options) {
 	if im.noName {
 		missing = append(missing, "dllName")
 	}
-	if opt.LangID != "" {
-		w.Registration = &model.Registration{LangID: strings.ToUpper(opt.LangID)}
+	reg := &model.Registration{LangID: langID}
+	var taken []string
+	if langID != "" {
+		taken = append(taken, "langId "+langID)
 	} else {
 		missing = append([]string{"langId"}, missing...)
 	}
-	im.loss("dll.registrationMissing", "a DLL holds no registration data: %s are not set", strings.Join(missing, ", "))
+	note := ""
+	if rm != nil {
+		switch {
+		case rm.err != nil:
+			note = fmt.Sprintf("; Keyboard Layouts of this machine not read (%v)", rm.err)
+		case rm.chosen != nil:
+			c := rm.chosen
+			if c.LayoutText != "" {
+				reg.LayoutText = c.LayoutText
+				taken = append(taken, "layoutText")
+				missing = slices.DeleteFunc(missing, func(s string) bool { return s == "layoutText" })
+			}
+			if langID == "0C00" {
+				reg.LocaleName, reg.CustomLanguageName = c.LocaleName, c.CustomLanguageName
+				if c.LocaleName != "" {
+					taken = append(taken, "localeName")
+				}
+				if c.CustomLanguageName != "" {
+					taken = append(taken, "customLanguageName")
+					missing = slices.DeleteFunc(missing, func(s string) bool { return s == "customLanguageName" })
+				}
+			}
+			note = fmt.Sprintf("; %s taken from Keyboard Layouts\\%s on this machine", strings.Join(taken, ", "), c.KLID)
+		case len(rm.candidates) > 0:
+			note = "; Keyboard Layouts of this machine names this file under several languages, nothing taken: " + rm.candidateList()
+		}
+		if len(rm.candidates) > 0 {
+			im.detail("dll.registrationMissing", "registry", rm.detail())
+		}
+	}
+	if *reg != (model.Registration{}) {
+		w.Registration = reg
+	}
+	im.loss("dll.registrationMissing", "a DLL holds no registration data: %s are not set%s", strings.Join(missing, ", "), note)
 	if n := im.im.NLS; n != nil {
 		oem, info := int(n.OEMIdentifier), int(n.LayoutInformation)
 		nls := &model.NLS{OEMIdentifier: &oem, LayoutInformation: &info}

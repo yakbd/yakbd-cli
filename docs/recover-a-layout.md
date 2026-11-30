@@ -33,7 +33,9 @@ Copy the DLL to a machine with `yakbd` (any operating system) and run:
 
     yakbd convert -langid 0409 kbdmine.dll kbdmine.kbl.json
 
-`-langid` gives the language id from step 1; without it the file has none, and a later build asks for one. The
+`-langid` gives the language id from step 1. Without it the file has none: run on the Windows machine where the
+layout is installed, `yakbd` takes it from the registry; otherwise an installer built from the file takes the
+language of the user's keyboard when it runs, and only a bare DLL build (`compile`) asks for one. The
 report lists what the DLL could not tell:
 
     0 error(s), 2 warning(s), 0 accepted, 0 info; 2 loss(es), 0 default(s) used

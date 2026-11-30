@@ -396,6 +396,11 @@ that exact Go version. `yakbd` itself needs no Go, WiX or MSVC at run time, on a
       -signin true|false  override install.enableForSignInAndNewUsers (default: the file, else rule enableForSignInAndNewUsers = false)
       -langid, -accept, -report, -strict-defaults, -q   as for compile
 
+Without `registration.langId` (and without `-langid`) the installer is built for a LANGID chosen on the machine
+(kbl D284, windows-install.md §6.1): the DLL strings are filed under `0000`, the payload's `langId` is empty and it
+always carries `localeName` and `customLanguageName` (for a choice of `0C00` or a per-user language). A fixed `klid`
+needs `langId`.
+
 `-build x64` carries the `x64` and the `wow64` file (inst §2.1 requires both on x64 Windows), `-build arm64` the
 `arm64x` and the `wow64` file, `-build x86` the `x86` file. With the default, a machine kind whose builds the tool
 cannot make (ARM64 today) is left out and reported; an explicit `-build arm64` is then an error.
@@ -404,7 +409,7 @@ Rules of kbl windows-install.md §1, each use reported as `windowsDefault.<rule>
 `yakbd pin`: `productCode` (UUID version 5 of the namespace `52711d5d-5dcb-4d0b-b8bb-9852abd899ea` and the
 lower-case `metadata.id`, a space and the lower-case DLL name (D61), so every rebuild upgrades in place), `enableForUser` (true), `enableForSignInAndNewUsers` (false, §2.5), `uninstallEntry` (name
 `metadata.name`, version `versionInfo.productVersion`, publisher `metadata.organization`). The build reports
-`windows.registrationInvalid` (a KLID not of the LANGID, a Layout Id outside 0001-0FFF, a per-user LANGID, the sign-in option for a LANGID 0C00 layout) and
+`windows.registrationInvalid` (a KLID not of the LANGID or without one, a Layout Id outside 0001-0FFF, a per-user LANGID, the sign-in option for a LANGID 0C00 layout) and
 `windows.installerMachinesMissing` (the machine kinds the installer refuses, ARM64 today). Every file is put through
 the shape check of §2.1 step 1 before it is packed; one that fails is an error (`installer.fileShape`) and nothing is
 written.

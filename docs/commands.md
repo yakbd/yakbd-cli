@@ -65,8 +65,9 @@ Exit codes: `0` success; `1` the input has errors or the operation failed: no ou
 | `-layout TAG` | kbdgen input: convert only `layouts/TAG.yaml`; `.kps` input: only the keyboard with this ID; into the output file. Without it a bundle or package of several layouts gives a folder, and `-report` a folder of `<tag>.report.json` |
 | `-tests FILE` | CLDR input: a CLDR keyboard test file to add |
 | `-msklc` | `.klc` output for MSKLC's editor: report what it would change |
-| `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one) |
+| `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there, [dll-import.md](dll-import.md) §2) |
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
+| `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry |
 
 More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md).
 
@@ -98,7 +99,7 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 |---|---|
 | `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
-| `-langid XXXX` | Windows: LANGID for a file without one |
+| `-langid XXXX` | Windows: LANGID for a file without one (a DLL build needs one: `windows.langIdMissing`, whose message names the known LANGIDs of `metadata.id`'s language) |
 | `-emit-expectations` | also write what every key types, for the test runners |
 | `-package P` | `android`: the Java package of the layout's receiver class; `androidime`: the Kotlin package of the keyboard's sources (default the file's `packageName`, else `org.yakbd.keyboard.<id>.kcm` / `.ime`) |
 | `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
@@ -117,7 +118,7 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 | `-o FILE` | the output file |
 | `-build LIST` | Windows: the machine kinds to carry (`x64`, `arm64`, `x86`); default: all |
 | `-enable`, `-signin` | Windows: `true`/`false`, enable the layout for the user, or also for the sign-in screen and new users |
-| `-langid XXXX` | Windows: LANGID for a file without one |
+| `-langid XXXX` | Windows: LANGID for a file without one; without either, the installer takes the user's keyboard language when it runs |
 | `-kmc PATH`, `-route R` | `keyman`: as for compile; the `.kmp` needs `kmc` (`-kmc off` is refused) |
 
 What the Windows installer does and its command line: [installer.md](installer.md),
@@ -129,7 +130,9 @@ What the Windows installer does and its command line: [installer.md](installer.m
     yakbd pin -target xkb layout.kbl.json pinned.kbl.json
     yakbd pin -target keyman layout.kbl.json        # targets.keyman, the route included
 
-A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target.
+A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target. One
+exception: a Windows file without `registration.langId` stays without one, because the installer takes the user's
+keyboard language when it runs ([targets.md](targets.md) §1).
 
 ## targets
 

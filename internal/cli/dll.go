@@ -6,7 +6,8 @@ import (
 	"github.com/yakbd/yakbd-cli/convert/dllkbl"
 )
 
-// importOptions are the import options of the running command (convert's -langid and -keep-keyboard-type).
+// importOptions are the import options of the running command (convert's -langid, -keep-keyboard-type and
+// -no-registry).
 var importOptions dllkbl.Options
 
 // parseInterleaved parses flags that may come before, between or after the positional arguments

@@ -30,6 +30,13 @@ work on a target, picked with `-target`:
   flags are the command line's: `-report`, `-q`, `-strict-defaults` (which makes `<DefaultsKind>.*` an error, for
   Windows `windowsDefault.*`) and `-accept` of compile and installer. A target never registers these names (nor `-target`
   or validate's `-windows`): the flag package panics on a flag defined twice.
+- Windows without `registration.langId` (kbl D284): `compile` (a bare DLL) fails with `windows.langIdMissing`,
+  whose message names the known LANGIDs of `metadata.id`'s language (the spec's `kbl.known-values.json`, embedded in
+  `knownvalues/`, for messages only). `installer`, `validate -target windows` and `pin` judge the file as an
+  installer: it is valid, the DLL strings are filed under `0000` (LANG_NEUTRAL), and the installer takes the LANGID
+  of the user's keyboard when it runs. The report says so in the `windowsDefault.registration` entry
+  (`detail.langId: "atInstall"`); `pin` writes every other value but no `langId`, so a pinned file keeps that one
+  entry. A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
 - The report file does not change: its entries carry the target's loss kinds (`windows.*`, later `macos.*`,
   `xkb.*`) and defaulted kinds (`windowsDefault.*`, later `macosDefault.*`, ...).
 

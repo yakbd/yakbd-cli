@@ -262,8 +262,9 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	forMSKLC := fs.Bool("msklc", false, "write a .klc file for MSKLC's editor: report what it would change")
 	tests := fs.String("tests", "", "a CLDR keyboard test file to add to a CLDR input")
 	outFlag := fs.String("o", "", "the output file (instead of the second argument)")
-	langID := fs.String("langid", "", "LANGID (4 hex digits) to pin as targets.windows.registration.langId when the input has none (a DLL never has one)")
+	langID := fs.String("langid", "", "LANGID (4 hex digits) to pin as targets.windows.registration.langId when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there)")
 	keepType := fs.Bool("keep-keyboard-type", false, "keep dwType and dwSubType of an imported DLL (not kept by default: coverage/windows.md §11 item 11)")
+	noRegistry := fs.Bool("no-registry", false, "dll on Windows: do not take langId and layoutText from the Keyboard Layouts registry key of this machine (for reproducible imports)")
 	from := fs.String("from", "", "the input's format by name, for a file without a suffix: "+formatNames())
 	to := fs.String("to", "", "the output's format by name, for a file without a suffix")
 	variant := fs.String("variant", "", "xkb: the xkb_symbols section to read (default: the file's default section)")
@@ -275,6 +276,9 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		return ExitUsage
 	}
 	importOptions = dllkbl.Options{LangID: *langID, KeepKeyboardType: *keepType}
+	if !*noRegistry {
+		importOptions.Registry = dllkbl.SystemRegistry()
+	}
 	defer func() { importOptions = dllkbl.Options{} }()
 	if *outFlag != "" {
 		pos = append(pos, *outFlag)

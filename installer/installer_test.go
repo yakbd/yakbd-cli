@@ -254,3 +254,19 @@ func TestBadShapeNotPacked(t *testing.T) {
 		t.Errorf("not refused: %s", r.Summary())
 	}
 }
+
+// TestPackageWithoutLangID: a file without registration.langId gives a manifest with an empty LANGID and the
+// resolved custom-language values, which the installer needs when it chooses 0C00 or a per-user language on the
+// machine (kbl D284, targets/windows-install.md §6.1).
+func TestPackageWithoutLangID(t *testing.T) {
+	l, _, _ := kbdtst(t)
+	l.Targets.Windows.Registration.LangID = ""
+	res, r := build.Lower(l, build.Options{ToolVersion: [4]uint16{0, 2, 0, 0}, LangIDAtInstall: true})
+	if res == nil {
+		t.Fatal(r.Summary())
+	}
+	p, _ := NewPackage(l, res, windows.CompileAll(res.DLL, []windows.Target{windows.TargetAMD64}), Options{Machines: []string{MachineX64}})
+	if m := p.Manifest.Layout; m.LangID != "" || m.LocaleName == "" || m.CustomLanguageName == "" {
+		t.Errorf("layout %+v", m)
+	}
+}

@@ -6,10 +6,9 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: no CLDR test file
-validate -windows: exit 1, 9 loss or error line(s)
+validate -windows: exit 1, 8 loss or error line(s)
   accept general.normalizationNotApplied /settings/normalization
   accept general.touchDropped /touch
-  error windows.langIdMissing /targets/windows/registration/langId
   error windows.noHardwareLayers /hardware
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter

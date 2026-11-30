@@ -114,7 +114,7 @@ func Decide(l *model.Layout, pins *model.WindowsTarget) (Decisions, *loss.Report
 		r.Lost(loss.Error, "windows.registrationInvalid", loss.Where{Path: path}, format, a...)
 	}
 	lang, _ := strconv.ParseUint(reg.LangID, 16, 16)
-	if reg.KLID != "" && !strings.EqualFold(reg.KLID[4:], reg.LangID) {
+	if reg.KLID != "" && reg.LangID != "" && !strings.EqualFold(reg.KLID[4:], reg.LangID) { // without langId: the build reports it
 		bad("/targets/windows/registration/klid", "KLID %s is not of LANGID %s", reg.KLID, reg.LangID)
 	}
 	if reg.LayoutID != "" {

@@ -70,6 +70,16 @@ The import follows `coverage/windows.md` of the kbl specification (§1–§6) an
   1000 (the `-langid` LANGID first, else the lowest), else FileDescription, else the file name.
 - **Registration**: a DLL has none. `-langid` (convert and compile) pins `registration.langId`; KLID, Layout Id and
   Layout Text stay to the installer; `dll.registrationMissing` (accept) lists what is not set.
+- **Registry** (kbl D286; only the Windows build of `yakbd`, only `convert`): without `-langid`, the import reads
+  `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layouts` (read-only) for the KLIDs whose `Layout File` is the input's
+  file name (case-insensitive; the folder and the bytes are not compared, a renamed copy matches nothing). When every
+  such KLID has the same LANGID (its low word), it pins `registration.langId` and `layoutText` (`Layout Text`), and
+  for LANGID `0C00` also `localeName` and `customLanguageName` when present, from the lowest KLID (high word `0000`
+  first). It never pins `klid` or `layoutId`. With several LANGIDs nothing is pinned. `dll.registrationMissing` then
+  says where the values came from, or lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
+  `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off, for
+  reproducible imports. Without a LANGID the file still builds an installer, which takes the user's keyboard
+  language when it runs ([targets.md](targets.md)).
 - **Kana lock**: rows with `KANALOK` give a custom `lock` component `kanaLock` on the Kana key, pinned as
   `modifiers.kanaLockComponent`, whose layer holds the Kana column's cells of those rows (coverage §11 item 5).
 - **CompanyName** goes to `metadata.attribution` only (D58).
@@ -115,7 +125,7 @@ The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `polic
 | `dll.duplicateRow` | warning | a second row for a VK |
 | `dll.ligatureMismatch` | warning | a `WCH_LGTR` cell without its entry (Windows gives nothing), or an entry no cell uses |
 | `dll.unknownFlags` | warning | row attribute bits 10, 20, 40; locale-flag bits other than the three |
-| `dll.registrationMissing` | warning | `langId` (unless `-langid`), `klid`, `layoutId`, `layoutText`, `productCode`, `customLanguageName`, and `dllName` when the file name is not one |
+| `dll.registrationMissing` | warning | `langId` (unless `-langid` or the registry, §2), `klid`, `layoutId`, `layoutText`, `productCode`, `customLanguageName`, and `dllName` when the file name is not one |
 | `dll.unreachableData` | warning | stray FF rows, empty tables, cells of dead-character rows outside the dead columns, second DEADKEY entries for one pair, second E0/E1 entries for one scan code, second or empty key names, columns beyond 15, a `VK_TO_BIT` entry with no bit |
 | `dll.unusualShape` | warning | a dead-character row whose VK is not FF, an SGCAPS row at the end of its table |
 | `dll.modifierDropped` | error | a `VK_TO_BIT` entry with several bits (D61): the file is not imported |

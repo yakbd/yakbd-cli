@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/yakbd/yakbd-cli/knownvalues"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
 )
@@ -79,20 +80,30 @@ func (b *lowerer) resources() *windows.DLL {
 		*reg = *f.Registration
 	}
 	langID := reg.LangID
-	if langID == "" {
-		b.lost("windows.langIdMissing", "/targets/windows/registration/langId", "no LANGID: set targets.windows.registration.langId")
+	// atInstall: the installer chooses the LANGID on the machine (kbl D284, targets/windows-install.md §6.1).
+	atInstall := langID == "" && b.opt.LangIDAtInstall
+	if langID == "" && !atInstall {
+		b.lost("windows.langIdMissing", "/targets/windows/registration/langId", "no LANGID: set targets.windows.registration.langId%s, or build an installer (yakbd installer), which takes the user's keyboard language", langIDHint(l.Metadata.ID))
+	}
+	if atInstall && reg.KLID != "" {
+		b.lost("windows.registrationInvalid", "/targets/windows/registration/klid", "a fixed KLID needs langId: its low word (targets/windows-install.md §2)")
+	}
+	// strKey files the strings without a LANGID under LANG_NEUTRAL (targets/windows.md §2).
+	strKey := langID
+	if strKey == "" {
+		strKey = "0000"
 	}
 	st := &model.WindowsStrings{}
 	if f.Strings != nil {
 		*st = *f.Strings
 	}
 	var defaulted []string
-	if st.LayoutName == nil && langID != "" {
-		st.LayoutName = map[string]string{langID: l.Metadata.Name}
+	if st.LayoutName == nil {
+		st.LayoutName = map[string]string{strKey: l.Metadata.Name}
 		defaulted = append(defaulted, "layoutName")
 	}
-	if st.LanguageName == nil && langID != "" {
-		st.LanguageName = map[string]string{langID: strings.Split(l.Metadata.ID, "-")[0]}
+	if st.LanguageName == nil {
+		st.LanguageName = map[string]string{strKey: strings.Split(l.Metadata.ID, "-")[0]}
 		defaulted = append(defaulted, "languageName")
 	}
 	if st.LocaleName == nil {
@@ -117,12 +128,14 @@ func (b *lowerer) resources() *windows.DLL {
 			d.Strings = append(d.Strings, windows.String{ID: x.id, Lang: uint16(lang), Text: x.m[k]})
 		}
 	}
+	// lang is the version resource's language: 0409 without a LANGID.
 	lang := uint16(0x0409)
 	if v, err := strconv.ParseUint(langID, 16, 16); err == nil {
 		lang = uint16(v)
 	}
 	if *st.LocaleName != "" {
-		d.Strings = append(d.Strings, windows.String{ID: windows.StringLocaleName, Lang: lang, Text: *st.LocaleName})
+		sl, _ := strconv.ParseUint(strKey, 16, 16)
+		d.Strings = append(d.Strings, windows.String{ID: windows.StringLocaleName, Lang: uint16(sl), Text: *st.LocaleName})
 	}
 
 	vi := &model.VersionInfo{}
@@ -181,18 +194,46 @@ func (b *lowerer) resources() *windows.DLL {
 		reg.LayoutText = l.Metadata.Name
 		rdef = append(rdef, "layoutText")
 	}
-	if strings.EqualFold(langID, "0C00") {
+	// A LANGID chosen on the machine may be 0C00 (or a per-user one, which the installer files as 0C00), so the
+	// installer always carries the custom-language values (targets/windows-install.md §6.1).
+	if strings.EqualFold(langID, "0C00") || atInstall {
 		if reg.LocaleName == "" {
 			reg.LocaleName = *st.LocaleName
 			rdef = append(rdef, "localeName")
 		}
-		if reg.CustomLanguageName == "" && langID != "" {
-			reg.CustomLanguageName = st.LanguageName[langID]
-			rdef = append(rdef, "customLanguageName")
+		if reg.CustomLanguageName == "" {
+			reg.CustomLanguageName = st.LanguageName[strKey]
+			if reg.CustomLanguageName == "" && atInstall && len(st.LanguageName) > 0 {
+				reg.CustomLanguageName = st.LanguageName[sortedKeys(st.LanguageName)[0]]
+			}
+			if reg.CustomLanguageName != "" {
+				rdef = append(rdef, "customLanguageName")
+			}
 		}
 	}
-	if len(rdef) > 0 {
-		b.defaulted("registration", memberFields("registration", rdef), rdef, "registration %s by rule", strings.Join(rdef, ", "))
+	if len(rdef) > 0 || atInstall {
+		var msg []string
+		if len(rdef) > 0 {
+			msg = append(msg, "registration "+strings.Join(rdef, ", ")+" by rule")
+		}
+		fields := memberFields("registration", rdef)
+		if atInstall {
+			msg = append(msg, "langId: chosen when the layout is installed (the user's current keyboard language)")
+			if len(fields) == 0 {
+				// The entry of a pinned file without langId: pin cannot write the value (targets/windows.md §10).
+				fields = []string{"/targets/windows/registration"}
+			}
+		}
+		var value any = rdef
+		if len(rdef) == 0 {
+			value = "atInstall"
+		}
+		e := DefaultedEntry("registration", fields, value, strings.Join(msg, "; "))
+		if atInstall {
+			// No value can be pinned: the installer takes the LANGID of the user's keyboard (kbl D284).
+			e.Detail["langId"] = "atInstall"
+		}
+		b.r.Append(e)
 	}
 	p.Registration = reg
 	return d
@@ -224,4 +265,22 @@ func parseVersion4(s string) [4]uint16 {
 		out[i] = uint16(n)
 	}
 	return out
+}
+
+// langIDHint names the known LANGIDs of metadata.id's language for the message of windows.langIdMissing ("; for
+// fo: 0438 Faroese (Faroe Islands)"), from the spec's list of known values (messages only: never a value, D16).
+func langIDHint(id string) string {
+	c := knownvalues.LangIDsFor(id)
+	if len(c) == 0 {
+		return ""
+	}
+	var s []string
+	for i, v := range c {
+		if i == 4 {
+			s = append(s, fmt.Sprintf("and %d more", len(c)-4))
+			break
+		}
+		s = append(s, v.Value+" "+v.Label)
+	}
+	return fmt.Sprintf(" (for %s: %s)", strings.ToLower(strings.Split(id, "-")[0]), strings.Join(s, ", "))
 }

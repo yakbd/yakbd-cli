@@ -101,6 +101,12 @@ pointers in `detail.fields`:
 With one member, `detail.fields` is left out and `pointer` is that member. `detail.value` holds the chosen value,
 as before (for the multi-member rules, the members or positions it concerns).
 
+One entry fills nothing: for a Windows file without `registration.langId`, `windowsDefault.registration` carries
+`detail.langId: "atInstall"` (the installer takes the user's keyboard language when it runs, kbl D284) and its
+message says so. Its `pointer` and `detail.fields` name only the members the rule filled; when it filled none (a
+pinned file), `pointer` is `/targets/windows/registration` and `detail.value` is `"atInstall"`. `pin` never writes
+a `langId`, so a pinned file keeps this entry.
+
 ## 5. Command line
 
 Flags may come before, between or after the arguments, in every command: `yakbd validate layout.kbl.json -windows

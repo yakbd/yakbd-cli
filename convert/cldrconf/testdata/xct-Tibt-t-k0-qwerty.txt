@@ -8,10 +8,9 @@ round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
   /metadata/provenance/notes
 tests: no CLDR test file
-validate -windows: exit 1, 39 loss or error line(s)
+validate -windows: exit 0, 38 loss or error line(s)
   accept general.normalizationNotApplied /settings/normalization
   accept windows.ctrlLetterFallback /hardware/layers
-  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter

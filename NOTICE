@@ -236,3 +236,18 @@ only as test fixtures (the list is in that folder's README.md). They are license
 folder keeps its keyboard's LICENSE.md with its copyright line, for example:
 
     Copyright (c) 2002-2025 SIL Global
+
+11. Known values (knownvalues/kbl.known-values.json)
+----------------------------------------------------
+
+A copy, unchanged, of the kbl specification's schema/0.4/kbl.known-values.json (MIT-0,
+https://github.com/yakbd/kbl-spec). Its Windows LANGIDs and language tags are extracted from
+Microsoft's Open Specifications document [MS-LCID] Windows Language Code Identifier (LCID)
+Reference, protocol revision 16.0 (2024-04-23), section 2.2,
+https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8 ,
+whose Intellectual Property Rights Notice
+(https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/70feba9f-294e-491e-b6eb-56532684c37f)
+allows distributing portions of it "in your implementations that use these technologies or in your
+documentation as necessary to properly document the implementation". Its English labels are made from
+the IANA Language Subtag Registry (https://www.iana.org/assignments/language-subtag-registry), available
+under CC0 1.0 (https://www.iana.org/help/licensing-terms). Its virtual-key names are those of item 1.

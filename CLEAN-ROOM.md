@@ -823,3 +823,15 @@ window code; ShellExecuteW's signature and `SW_SHOWNORMAL` (1) are from Microsof
 (NOTICE). The rule that the installer only opens the release address in the browser and never downloads or
 runs an installer itself follows the 2025 hijack of Notepad++'s updater
 (https://www.helpnetsecurity.com/2026/02/18/notepad-secure-update-download/, read for facts only).
+
+## Known values, LANGID chosen at install time, registry lookup on import (2026-11-30)
+
+`knownvalues/kbl.known-values.json` is the spec's file, copied unchanged (sources in NOTICE item 11). The build
+changes (kbl D284: a file without `registration.langId` builds an installer, strings under LANG_NEUTRAL 0000) follow
+the kbl specification and the reference specification rev. 10, dll §1.6 (strings 1000/1100/1200). The DLL import's
+registry lookup (kbl D286) reads the values that inst §3.1 and §3.2 name (KLID low word = LANGID; `Layout File`,
+`Layout Text`, `Layout Locale Name`, `Custom Language Name` under `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard
+Layouts\<KLID>`) with the Go standard library's `syscall.RegOpenKeyEx`, `RegEnumKeyEx` and `RegQueryValueEx`
+(Go documentation). The value 259 of `ERROR_NO_MORE_ITEMS` is from Microsoft Learn, "System Error Codes (0-499)"
+(https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-, "No more data is available."),
+read 2026-11-30.

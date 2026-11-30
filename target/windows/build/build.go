@@ -23,6 +23,11 @@ type Options struct {
 	ToolVersion [4]uint16
 	// Policy, if set, is applied after the file's onLoss policies (for example the command line's -strict-defaults).
 	Policy *model.OnLoss
+	// LangIDAtInstall is set for an installer build (and validate and pin, which judge a file as an installer
+	// would, kbl D284): a file without registration.langId builds, its strings are filed under LANG_NEUTRAL (0000)
+	// and the installer chooses the LANGID on the machine (targets/windows-install.md §6.1). Unset (a DLL build),
+	// a missing langId is windows.langIdMissing.
+	LangIDAtInstall bool
 }
 
 // Result is a lowered layout.

@@ -43,7 +43,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		c.machines = fs.String("build", "", "comma-separated machine kinds to carry: x64 (x64 + wow64 files), arm64 (arm64x + wow64), x86; default: every kind the tool can build for")
 		c.enable = fs.String("enable", "", "true or false: override install.enableForUser (default: the file, else rule enableForUser = true)")
 		c.signIn = fs.String("signin", "", "true or false: override install.enableForSignInAndNewUsers (default: the file, else rule enableForSignInAndNewUsers = false)")
-		c.langID = fs.String("langid", "", "LANGID (4 hex digits) for a file that has no targets.windows.registration.langId")
+		c.langID = fs.String("langid", "", "LANGID (4 hex digits) for a file that has no targets.windows.registration.langId (without either, the installer takes the user's keyboard language when it runs)")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -199,7 +199,7 @@ var targetOfBuild = map[string]windows.Target{
 func (c *installerCmd) Run(j *target.Job) *target.Result {
 	l, r := j.Layout, j.Report
 	applyLangID(l, *c.langID, r)
-	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy})
+	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	r.Merge(br)
 	if res == nil {
 		return nil
@@ -251,7 +251,7 @@ func (pinCmd) Check() error { return nil }
 // Run writes every Windows default and every installation default into the layout. The command line's policy is
 // not applied: a pin records choices, it does not judge them.
 func (pinCmd) Run(j *target.Job) *target.Result {
-	pinned, pr := build.Pin(j.Layout, build.Options{ToolVersion: j.ToolVersion})
+	pinned, pr := build.Pin(j.Layout, build.Options{ToolVersion: j.ToolVersion, LangIDAtInstall: true})
 	j.Report.Merge(pr)
 	if pinned == nil {
 		return nil
@@ -264,9 +264,10 @@ type validateCmd struct{}
 
 func (validateCmd) Check() error { return nil }
 
-// Run builds the layout for Windows without writing anything: the build's report.
+// Run builds the layout for Windows without writing anything: the build's report. It judges the file as an
+// installer build does: a file without registration.langId is valid (kbl D284); compile still needs one.
 func (validateCmd) Run(j *target.Job) *target.Result {
-	_, br := build.Lower(j.Layout, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy})
+	_, br := build.Lower(j.Layout, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	j.Report.Merge(br)
 	return nil
 }
