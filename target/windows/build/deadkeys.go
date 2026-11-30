@@ -3,6 +3,8 @@ package build
 import (
 	"fmt"
 	"reflect"
+	"strings"
+	"unicode/utf16"
 
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
@@ -27,6 +29,7 @@ func (b *lowerer) deadKeys() {
 			continue
 		}
 		path := "/deadKeys/" + model.Escape(id)
+		var dropped []map[string]any // the entries of windows.deadKeyResultUnencodable
 		for i, e := range dk.Entries {
 			ep := fmt.Sprintf("%s/entries/%d", path, i)
 			if b.norm {
@@ -72,7 +75,7 @@ func (b *lowerer) deadKeys() {
 				b.lost("windows.deadKeyBaseUnencodable", ep, "the base cannot be encoded")
 				continue
 			default:
-				b.lost("windows.deadKeyResultUnencodable", ep, "the result cannot be encoded")
+				dropped = append(dropped, map[string]any{"entry": i, "base": string(utf16.Decode(base)), "result": string(utf16.Decode(res))})
 				continue
 			}
 			k := uint32(entry.Dead)<<16 | uint32(entry.Base)
@@ -87,6 +90,9 @@ func (b *lowerer) deadKeys() {
 			}
 			have[k] = entry.Composed
 			b.t.DeadKeys = append(b.t.DeadKeys, entry)
+		}
+		if len(dropped) > 0 {
+			b.unencodable(id, path, d, dk, dropped)
 		}
 		// Windows composes on the first unit of a multi-unit output (§8).
 		for first, rest := range starts {
@@ -166,4 +172,28 @@ func (b *lowerer) allUnits() []uint16 {
 		add(l.Chars[0])
 	}
 	return out
+}
+
+// unencodable reports the entries of one dead key whose result Windows cannot give (§8: a one-unit base with a
+// result of another length) as one windows.deadKeyResultUnencodable entry, with what Windows types instead: the
+// key alone under noMatch emitText (the build adds that entry), else the dead character and then the key.
+func (b *lowerer) unencodable(id, path string, d uint16, dk *model.DeadKey, dropped []map[string]any) {
+	var parts []string
+	for _, e := range dropped {
+		typed := string(rune(d)) + e["base"].(string)
+		if dk.NoMatch == "emitText" {
+			typed = e["base"].(string)
+		}
+		e["windowsTypes"] = typed
+		parts = append(parts, fmt.Sprintf("%q gives %q, not %q", e["base"], typed, e["result"]))
+	}
+	instead := fmt.Sprintf("Windows types the dead character %q and then the key", string(rune(d)))
+	if dk.NoMatch == "emitText" {
+		instead = "Windows types the key alone (noMatch emitText)"
+	}
+	b.lost("windows.deadKeyResultUnencodable", path,
+		"dead key %s: %d result(s) a Windows dead key cannot give (one key, a result of another length): %s instead: %s. Accept with onLoss \"windows.deadKeyResultUnencodable\": \"accept\", or give these entries one-unit results",
+		id, len(dropped), instead, strings.Join(parts, "; "))
+	e := &b.r.Entries[len(b.r.Entries)-1]
+	e.Detail = map[string]any{"deadCharacter": string(rune(d)), "entries": dropped}
 }

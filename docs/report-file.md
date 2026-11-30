@@ -126,3 +126,21 @@ a file name.
 An `ios` build adds a `diagnostic` entry of kind `ios.runtime`, severity `info`, without `where.path`: the keyboard's
 Swift sources are part of yakbd, `detail.version` is their version and `detail.touchRuntime` the touch runtime file
 version the build wrote.
+
+## 8. Tests and other entries with a detail (since 2026-11-30)
+
+`validate` runs the file's `tests` ([commands.md](commands.md#validate)) and adds `diagnostic` entries:
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `kbl.testFailed` | `error` | the failing `check` step, `/tests/<f>/suites/<s>/tests/<t>/steps/<n>` | the message names the test (`"<suite>/<test>"`), the text wanted and the text the layout types |
+| `kbl.testNotRun` | `info` | the test, or `/tests/<f>/repertoires/<r>` | a test the runner does not model, with the reason; every repertoire |
+| `kbl.tests` | `info` | `/tests` | the counts: passed, failed, not run. Not written for a file without tests |
+
+Entries whose `detail` a program can use:
+
+| kind | `where` | `detail` |
+|---|---|---|
+| `windows.deadKeyResultUnencodable` | one entry per dead key, at `/deadKeys/<id>` (before 2026-11-30: one per entry, at `/deadKeys/<id>/entries/<i>`) | `deadCharacter`: the dead key's Windows dead character; `entries`: one object per dropped entry, `entry` (its index in `entries`), `base`, `result` and `windowsTypes`, what Windows types for the dead key and that base instead (the dead character and the base, or under `noMatch` `emitText` the base alone) |
+| `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
+| `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |

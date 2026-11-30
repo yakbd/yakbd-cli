@@ -65,6 +65,7 @@ func (b *lowerer) modifiers() {
 
 	// Columns.
 	if f.Modifiers != nil && len(f.Modifiers.ModNumber) > 0 {
+		b.modNumPinned = true
 		b.modNum = make([]byte, len(f.Modifiers.ModNumber))
 		for i, c := range f.Modifiers.ModNumber {
 			b.modNum[i] = windows.SHFT_INVALID

@@ -262,3 +262,37 @@ func TestUsageListsTargetsAndFormats(t *testing.T) {
 		}
 	}
 }
+
+// TestValidateRunsTests: validate runs the file's tests (with and without -target); a wrong check fails with
+// kbl.testFailed naming the test, located at its step in the report file.
+func TestValidateRunsTests(t *testing.T) {
+	dir := t.TempDir()
+	b, err := os.ReadFile(example)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run("validate", example); code != ExitOK || !strings.Contains(e, "tests: 6 passed, 0 failed") {
+		t.Fatalf("example: exit %d\n%s", code, e)
+	}
+	i := bytes.Index(b, []byte(`"check": "`))
+	if i < 0 {
+		t.Fatal("no check in the example")
+	}
+	i += len(`"check": "`)
+	bad := append(append(append([]byte(nil), b[:i]...), "WRONG"...), b[i:]...)
+	p := filepath.Join(dir, "bad.kbl.json")
+	if err := os.WriteFile(p, bad, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"validate", p}, {"validate", "-target", "windows", p}} {
+		rp := filepath.Join(dir, "r.json")
+		code, _, e := run(append(args, "-report", rp)...)
+		if code != ExitError || !strings.Contains(e, "kbl.testFailed") || !strings.Contains(e, "check wants \"WRONG") {
+			t.Errorf("%v: exit %d\n%s", args, code, e)
+		}
+		rb, _ := os.ReadFile(rp)
+		if !bytes.Contains(rb, []byte(`"pointer": "/tests/0/suites/0/tests/0/steps/`)) {
+			t.Errorf("%v: no pointer at the step in\n%s", args, rb)
+		}
+	}
+}

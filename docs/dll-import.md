@@ -53,7 +53,9 @@ The import follows `coverage/windows.md` of the kbl specification (§1–§6) an
 - **Rows**: tables walked in order; the row after a row with `WCH_DEAD` is its dead-character row and the row after
   an `SGCAPS` row its Caps Lock row, whatever their VK (dll §4.2); one row serves both in the shipped SGCAPS+dead
   shape. The first row of a VK gives the bindings of every position whose row VK it is (a Num-Lock position's
-  row VK is its Num-Lock-on VK); a row of no position, of a modifier key, or one that gives nothing at all is an
+  row VK is its Num-Lock-on VK); a position without a name (`sc<hex>`) whose VK a named position also has gets
+  none (`dll.sharedVK`, info: `kbdda.dll` maps 7C to TAB as Tab does; Windows types them through the shared VK, the
+  tables rebuild the same, and the other targets, which have no key for it, build); a row of no position, of a modifier key, or one that gives nothing at all is an
   `extraRows` entry. `WCH_LGTR` cells take their ligature by (VK, column). Caps Lock layers `capsS0/1/6/7` as in
   §10 item 3; where Caps Lock gives nothing although the state without it gives something (an empty SGCAPS Caps
   Lock cell, a CAPLOK key with one empty column), the binding is the explicit nothing `{"output": ""}` (D64,
@@ -66,7 +68,10 @@ The import follows `coverage/windows.md` of the kbl specification (§1–§6) an
   references, names from `pKeyNamesDead`.
 - **Flags and the rest**: `localeFlags`, `kbdVersion`, `scanCodeTableSize` pinned (`keyboardType` only with `-keep-keyboard-type`); `KLLF_SHIFTLOCK`
   and `KLLF_LRM_RLM` also as `settings`; key names → `positions.<p>.name`; `dllName` from the file name (the
-  export directory's name is not reliable, dll §1.3); `metadata.id` from string 1200, `metadata.name` from string
+  export directory's name is not reliable, dll §1.3); `metadata.id` from string 1200, else the language tag of the
+  LANGID (`-langid` or the registry) from the known values (`0406` gives `da-DK`), else `und`, which
+  `dll.registrationMissing` then names: it names the built files (the macOS bundle identifier, the XKB and Keyman file
+  names) and the language of the Windows strings, so set it; `metadata.name` from string
   1000 (the `-langid` LANGID first, else the lowest), else FileDescription, else the file name.
 - **Registration**: a DLL has none. `-langid` (convert and compile) pins `registration.langId`; KLID, Layout Id and
   Layout Text stay to the installer; `dll.registrationMissing` (accept) lists what is not set.

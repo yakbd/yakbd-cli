@@ -314,7 +314,12 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 		case eq(c6, o7) && eq(c7, o6):
 			attrs |= windows.CAPLOKALTGR
 		default:
-			b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed", pi.id)
+			if _, ok := b.colOf[7]; !ok && b.modNumPinned {
+				// CAPLOKALTGR swaps the AltGr and Shift+AltGr columns: without the latter it cannot be expressed.
+				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: Shift+AltGr (state 7) has no column in the pinned targets.windows.modifiers.modNumber. Give index 7 a column (and widen the pinned tables to it), or delete the pins modifiers.modNumber and tables", pi.id)
+			} else {
+				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed", pi.id)
+			}
 		}
 	}
 	for s := range b.colOf {
@@ -348,7 +353,7 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 	} else {
 		pinned := attrBits(pi.attrs)
 		if pinned != attrs {
-			b.lost("windows.pinOverridesModel", "/targets/windows/keys/"+pi.id+"/attributes", "pinned attributes %v differ from the Caps Lock layers (%v)", pi.attrs, attrList(attrs))
+			b.lost("windows.pinOverridesModel", "/targets/windows/keys/"+pi.id+"/attributes", "pinned attributes %v differ from the Caps Lock layers (%v); the pin wins, so Caps Lock types what the pin says. To follow the layers, delete the pin targets.windows.keys.%s.attributes or set it to %v", pi.attrs, attrList(attrs), pi.id, attrList(attrs))
 			if pinned&windows.SGCAPS != 0 && r.caps == nil {
 				r.caps = []cell{c0, c1}
 			}
@@ -410,7 +415,7 @@ func (b *lowerer) tables(rows []*row) {
 		x := &built{r: r, width: max(w, 1), group: -1}
 		if p, ok := pinned[keyOf(r)]; ok {
 			if p.width < w {
-				b.lost("windows.pinOverridesModel", "/targets/windows/tables", "row %s needs width %d, pinned %d: columns are cut", keyOf(r), w, p.width)
+				b.lost("windows.pinOverridesModel", "/targets/windows/tables", "row %s needs width %d, pinned %d: columns are cut. Widen that pinned table to %d (or move the row to a wider one), or delete the pin targets.windows.tables", keyOf(r), w, p.width, w)
 			}
 			x.width, x.group, x.order = p.width, p.table, p.order
 		} else if w == 0 && r.attrs == 0 {

@@ -18,6 +18,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/yakbd/yakbd-cli/convert/klckbl"
+	"github.com/yakbd/yakbd-cli/knownvalues"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
@@ -238,6 +239,16 @@ func (im *importer) meta(opt Options) {
 	if st.LocaleName != nil && regexp.MustCompile(`^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`).MatchString(*st.LocaleName) {
 		l.Metadata.ID = *st.LocaleName
 	}
+	idNote := ""
+	if l.Metadata.ID == "und" {
+		// The language of the LANGID, when it is a known one with a tag (kbl D285 lists).
+		if v := knownvalues.Get("windowsLangId").Find(langID); langID != "" && v != nil && v.Tag != "" {
+			l.Metadata.ID = v.Tag
+			idNote = fmt.Sprintf("; metadata.id %s is the language of LANGID %s (%s)", v.Tag, langID, v.Label)
+		} else {
+			idNote = "; metadata.id stays \"und\" (no known LANGID): set it to the layout's language tag, since it names the built files (the macOS bundle identifier, the XKB and Keyman file names) and the language of the Windows strings"
+		}
+	}
 	if n, ok := st.LayoutName[langID]; ok {
 		l.Metadata.Name = n
 	} else if len(st.LayoutName) > 0 {
@@ -337,7 +348,7 @@ func (im *importer) meta(opt Options) {
 	if *reg != (model.Registration{}) {
 		w.Registration = reg
 	}
-	im.loss("dll.registrationMissing", "a DLL holds no registration data: %s are not set%s", strings.Join(missing, ", "), note)
+	im.loss("dll.registrationMissing", "a DLL holds no registration data: %s are not set%s%s", strings.Join(missing, ", "), note, idNote)
 	if n := im.im.NLS; n != nil {
 		oem, info := int(n.OEMIdentifier), int(n.LayoutInformation)
 		nls := &model.NLS{OEMIdentifier: &oem, LayoutInformation: &info}
@@ -923,7 +934,26 @@ func (im *importer) rows() {
 			tables[mr.table].Rows = append(tables[mr.table].Rows, model.TableRow{VK: vk.Name(r.VK)})
 			continue
 		}
+		// A position without a name (scNN) whose VK a named position also gives (kbdda.dll: 7C gives TAB, as Tab does)
+		// gets no bindings of its own: Windows types them through the shared VK, and no other target has a key for
+		// it, so its bindings would only stop those builds (macos.keyCodeMissing, xkb.keyNameMissing).
+		var bound []*position
 		for _, p := range ps {
+			if !unnamed(p) {
+				bound = append(bound, p)
+			}
+		}
+		if len(bound) == 0 {
+			bound = ps
+		}
+		for _, p := range ps {
+			if len(bound) < len(ps) && unnamed(p) {
+				im.r.Add(loss.Info, "dll.sharedVK", loss.Where{File: im.name, Path: "/positions/" + p.id},
+					"scan code %s gives %s, as %s does: its bindings are left to %s (Windows types them through the shared VK; a position without a name has no key on other targets)",
+					scanText(p.scan), vk.Name(r.VK), bound[0].id, bound[0].id)
+			}
+		}
+		for _, p := range bound {
 			for c, cl := range cells {
 				if !cl.empty() {
 					im.layers[c].Bindings[p.id] = cl.binding()
@@ -935,7 +965,7 @@ func (im *importer) rows() {
 				im.kanaLock(p, cells)
 			}
 		}
-		tables[mr.table].Rows = append(tables[mr.table].Rows, model.TableRow{Position: ps[0].id})
+		tables[mr.table].Rows = append(tables[mr.table].Rows, model.TableRow{Position: bound[0].id})
 	}
 	for _, lg := range t.Ligatures {
 		if !usedLig[[2]int{int(lg.VK), int(lg.Column)}] {
@@ -1145,3 +1175,6 @@ func sortedKeys[V any](m map[string]V) []string {
 	sort.Strings(out)
 	return out
 }
+
+// unnamed reports a position named only by its scan code (scNN, klckbl.PositionID): no target table has it.
+func unnamed(p *position) bool { return p.id == "sc"+scanText(p.scan) }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/macos/build"
+	"github.com/yakbd/yakbd-cli/typing"
 )
 
 // Expectation is one line of the macOS check's expect.tsv (tools/macos-check/README.md): key strokes and the text
@@ -124,7 +125,7 @@ func Expectations(l *model.Layout, res *build.Result, max int) []Expectation {
 				}
 				bk = k
 			}
-			typed := TypeModel(l, []key2{{first.pos, first.st}, {bk.pos, bk.st}})
+			typed := TypeModel(l, []typing.Stroke{{Pos: first.pos, State: first.st}, {Pos: bk.pos, State: bk.st}})
 			deadLines = append(deadLines, Expectation{Name: "dead-" + id + "-" + name(bk.pos, bk.st), Strokes: seq(bk), Want: typed})
 			if e.Result.Kind == model.ValueDeadKey {
 				if f := l.DeadKeys[e.Result.DeadKey]; f != nil {
@@ -134,7 +135,7 @@ func Expectations(l *model.Layout, res *build.Result, max int) []Expectation {
 						}
 						if k3, ok := typer[baseText(fe.Base)]; ok {
 							deadLines = append(deadLines, Expectation{Name: "chain-" + id + "-" + e.Result.DeadKey + "-" + name(k3.pos, k3.st),
-								Strokes: seq(bk, k3), Want: TypeModel(l, []key2{{first.pos, first.st}, {bk.pos, bk.st}, {k3.pos, k3.st}})})
+								Strokes: seq(bk, k3), Want: TypeModel(l, []typing.Stroke{{Pos: first.pos, State: first.st}, {Pos: bk.pos, State: bk.st}, {Pos: k3.pos, State: k3.st}})})
 						}
 					}
 				}
@@ -142,10 +143,10 @@ func Expectations(l *model.Layout, res *build.Result, max int) []Expectation {
 		}
 		if sp, ok := typer[" "]; ok {
 			deadLines = append(deadLines, Expectation{Name: "dead-" + id + "-space", Strokes: seq(sp),
-				Want: TypeModel(l, []key2{{first.pos, first.st}, {sp.pos, sp.st}})})
+				Want: TypeModel(l, []typing.Stroke{{Pos: first.pos, State: first.st}, {Pos: sp.pos, State: sp.st}})})
 		}
 		deadLines = append(deadLines, Expectation{Name: "dead-" + id + "-twice", Strokes: seq(first),
-			Want: TypeModel(l, []key2{{first.pos, first.st}, {first.pos, first.st}})})
+			Want: TypeModel(l, []typing.Stroke{{Pos: first.pos, State: first.st}, {Pos: first.pos, State: first.st}})})
 	}
 	var all []Expectation
 	seenSeq := map[string]bool{}
@@ -175,80 +176,8 @@ func Expectations(l *model.Layout, res *build.Result, max int) []Expectation {
 	return all
 }
 
-type key2 struct {
-	pos string
-	st  model.State
-}
-
-// TypeModel types positions in states with the dead-key machine of SPEC §14.2 and returns the text emitted
-// (markers dropped, each emitted text NFC per settings.normalization, a dead key still pending at the end emits
-// nothing).
-func TypeModel(l *model.Layout, strokes []key2) string {
-	var out []uint16
-	pending := ""
-	// emit normalises each emitted text on its own, as the build normalises each output (CodeUnits stay exact)
-	emit := func(u []uint16, exact bool) {
-		if l.Normalizes() && !exact {
-			u = model.Output{Units: u}.NFC().Units
-		}
-		out = append(out, u...)
-	}
-	spacing := func(id string) []uint16 {
-		if dk := l.DeadKeys[id]; dk != nil {
-			return dk.Spacing.UTF16()
-		}
-		return nil
-	}
-	for _, s := range strokes {
-		o := l.Effective(l.Resolve(s.pos, s.st))
-		if o.None() {
-			continue
-		}
-		if pending == "" {
-			if o.DeadKey != "" {
-				pending = o.DeadKey
-			} else {
-				emit(o.Units, o.Exact)
-			}
-			continue
-		}
-		dk := l.DeadKeys[pending]
-		var entry *model.DeadKeyEntry
-		for i := range dk.Entries {
-			e := &dk.Entries[i]
-			if o.DeadKey != "" && e.Base.Kind == model.ValueDeadKey && e.Base.DeadKey == o.DeadKey ||
-				o.DeadKey == "" && e.Base.Kind != model.ValueDeadKey && string(utf16.Decode(e.Base.UTF16())) == string(utf16.Decode(o.Units)) {
-				entry = e
-				break
-			}
-		}
-		if entry != nil {
-			if entry.Result.Kind == model.ValueDeadKey {
-				pending = entry.Result.DeadKey
-			} else {
-				emit(entry.Result.UTF16(), entry.Result.Kind == model.ValueUnits)
-				pending = ""
-			}
-			continue
-		}
-		t := o.Units
-		if o.DeadKey != "" {
-			t = spacing(o.DeadKey)
-		}
-		switch dk.NoMatch {
-		case "emitText":
-			emit(t, false)
-		case "emitSpacing":
-			emit(spacing(pending), false)
-		case "emitNothing":
-		default:
-			emit(spacing(pending), false)
-			emit(t, false)
-		}
-		pending = ""
-	}
-	return string(utf16.Decode(out))
-}
+// TypeModel types positions in states with the dead-key machine of SPEC §14.2 (typing.Type).
+func TypeModel(l *model.Layout, strokes []typing.Stroke) string { return typing.Type(l, strokes) }
 
 func hasControl(s string) bool {
 	for _, r := range s {

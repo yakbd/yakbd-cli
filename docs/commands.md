@@ -78,6 +78,18 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 
 `-windows` is the same as `-target windows`.
 
+**Tests.** `validate` also runs the file's own `tests` (SPEC §15), with or without `-target`. They run on the
+format's model (SPEC §14: resolution, the dead-key machine, `transforms.simple`), not on a target build, so a test
+checks what the file says, and the build's losses (for example `windows.deadKeyResultUnencodable`) say what a target
+types differently. A check that does not hold is an error `kbl.testFailed` at that step (`/tests/<f>/suites/<s>/tests/<t>/steps/<n>`),
+naming the suite and test (`"suite/test", step 3: check wants "é", the layout types "´e"`). A test that needs
+something the runner does not model is listed as `kbl.testNotRun` (info) with the reason, never counted as passed:
+markers, reorder or backspace transforms, a transform that does not expand to literal rules, a `longPress` other
+than 0 or one on a key without `longPressDefaultKeyId`, a function key other than `backspace`, `space`, `shift`
+and `capsLock`. Repertoires are not run
+(`kbl.testNotRun`). Num Lock counts as on. One `kbl.tests` entry (info) at `/tests` gives the counts. `compile`,
+`installer` and `pin` do not run tests.
+
 Every command reads `.kbl.json` format 0.4 (`"kbl": "0.4"`). A file of the withdrawn previews 0.1 to 0.3 is refused
 (`kbl.schema` at `/kbl`); it becomes a 0.4 file that means the same by changing `"kbl"` to `"0.4"` and `"$schema"` to
 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`. There is no command that does it for you.

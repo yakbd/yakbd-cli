@@ -74,6 +74,7 @@ type lowerer struct {
 	colOf         map[int]int   // state -> column
 	reps          []model.State // column -> representative modifier state
 	modNum        []byte
+	modNumPinned  bool // the file pins modifiers.modNumber
 	pos           []*posInfo
 	posByID       map[string]*posInfo
 	dead          map[string]uint16 // dead-key id -> dead character

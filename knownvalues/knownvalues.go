@@ -108,3 +108,13 @@ func LangIDsFor(id string) []Value {
 	}
 	return append(exact, rest...)
 }
+
+// Find returns the known value v (case-insensitive for hex values), or nil.
+func (l *List) Find(v string) *Value {
+	for i := range l.Values {
+		if strings.EqualFold(l.Values[i].Value, v) {
+			return &l.Values[i]
+		}
+	}
+	return nil
+}

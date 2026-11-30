@@ -590,7 +590,7 @@ func (b *builder) deadKeysyms() {
 		v[id] = name
 		return true
 	}
-	var rest []string
+	var rest, missing []string
 	for _, id := range rule {
 		if !pick(id, "dead_"+id) {
 			rest = append(rest, id)
@@ -607,7 +607,24 @@ func (b *builder) deadKeysyms() {
 			}
 		}
 		if !done {
-			b.lost("xkb.deadKeysymMissing", "/deadKeys/"+model.Escape(id), "no dead keysym is left for the dead key %s", id)
+			missing = append(missing, id)
+		}
+	}
+	// Name the fix: a pin per dead key, each with another dead keysym no dead key has (in the order of §4's list).
+	var free []string
+	for _, n := range deadKeysymNames {
+		if k, _ := xkb.KeysymFromName(n); taken[k] == "" {
+			free = append(free, n)
+		}
+	}
+	for i, id := range missing {
+		fix := "no dead keysym is free"
+		if i < len(free) {
+			fix = fmt.Sprintf("pin targets.xkb.deadKeys.%s.keysym to a dead keysym no other dead key has, for example %q", id, free[i])
+		}
+		b.lost("xkb.deadKeysymMissing", "/deadKeys/"+model.Escape(id), "no dead keysym is left for the dead key %s (dead_%s is not a dead keysym, its spacing gives no free one, and the %d spare keysyms are taken): %s", id, id, len(spareKeysyms), fix)
+		if i < len(free) {
+			b.r.Entries[len(b.r.Entries)-1].Detail = map[string]any{"keysym": free[i]}
 		}
 	}
 	if len(b.syms) > 0 {
@@ -622,16 +639,18 @@ func (b *builder) deadKeysyms() {
 }
 
 // deadKeysyms are the dead keysyms of targets/xkb.md §4.
-var deadKeysyms = func() map[string]bool {
-	m := map[string]bool{}
-	for _, n := range strings.Fields(`dead_grave dead_acute dead_circumflex dead_tilde dead_perispomeni dead_macron
+var deadKeysymNames = strings.Fields(`dead_grave dead_acute dead_circumflex dead_tilde dead_perispomeni dead_macron
 		dead_breve dead_abovedot dead_diaeresis dead_abovering dead_doubleacute dead_caron dead_cedilla dead_ogonek
 		dead_iota dead_voiced_sound dead_semivoiced_sound dead_belowdot dead_hook dead_horn dead_stroke
 		dead_abovecomma dead_psili dead_abovereversedcomma dead_dasia dead_doublegrave dead_belowring
 		dead_belowmacron dead_belowcircumflex dead_belowtilde dead_belowbreve dead_belowdiaeresis dead_invertedbreve
 		dead_belowcomma dead_currency dead_lowline dead_aboveverticalline dead_belowverticalline
 		dead_longsolidusoverlay dead_a dead_A dead_e dead_E dead_i dead_I dead_o dead_O dead_u dead_U
-		dead_small_schwa dead_schwa dead_capital_schwa dead_SCHWA dead_greek dead_hamza dead_apostrophe`) {
+		dead_small_schwa dead_schwa dead_capital_schwa dead_SCHWA dead_greek dead_hamza dead_apostrophe`)
+
+var deadKeysyms = func() map[string]bool {
+	m := map[string]bool{}
+	for _, n := range deadKeysymNames {
 		m[n] = true
 	}
 	return m

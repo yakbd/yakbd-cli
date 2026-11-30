@@ -11,6 +11,7 @@ import (
 	"github.com/yakbd/yakbd-cli/target"
 	"github.com/yakbd/yakbd-cli/target/registry"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
+	"github.com/yakbd/yakbd-cli/typing"
 )
 
 // The commands that build for a target: compile, installer, pin and validate (docs/targets.md). -target picks the
@@ -164,6 +165,9 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	if l == nil || r.HasErrors() {
 		rf.finish(r, stderr)
 		return ExitError
+	}
+	if cmd == "validate" {
+		r.Merge(typing.RunTests(l)) // the file's own tests, on the format's model (docs/commands.md)
 	}
 	var res *target.Result
 	if c != nil {

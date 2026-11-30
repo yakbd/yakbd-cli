@@ -1,6 +1,7 @@
 package xkb
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -173,5 +174,47 @@ func TestLevelFiveWithoutLevelThree(t *testing.T) {
 		if !hasKind(br, tt.kind) {
 			t.Errorf("customTypes %q: %s not reported", tt.types, tt.kind)
 		}
+	}
+}
+
+// TestDeadKeysymMissingNamesFix: when rule deadKeysym runs out of keysyms, each error names a pin with a free dead
+// keysym, a different one per dead key, and the file with those pins builds.
+func TestDeadKeysymMissingNamesFix(t *testing.T) {
+	var pos, base, dks []string
+	for i := 1; i <= 7; i++ {
+		p := fmt.Sprintf("Digit%d", i)
+		pos = append(pos, fmt.Sprintf(`"%s":{"scanCode":"%02X"}`, p, i+1))
+		base = append(base, fmt.Sprintf(`"%s":{"deadKey":"n%d"}`, p, i))
+		dks = append(dks, fmt.Sprintf(`"n%d":{"spacing":"%d","entries":[{"base":" ","result":"%d"}]}`, i, i, i))
+	}
+	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{` + strings.Join(pos, ",") +
+		`},"hardware":{"layers":[{"modifiers":[[]],"bindings":{` + strings.Join(base, ",") + `}}]},"deadKeys":{` + strings.Join(dks, ",") + `}PINS}`
+	read := func(pins string) *model.Layout {
+		l, r := kbljson.Read([]byte(strings.Replace(js, "PINS", pins, 1)), "t.kbl.json")
+		if l == nil || r.HasErrors() {
+			t.Fatal(r.Summary())
+		}
+		return l
+	}
+	_, r := build.Build(read(""), build.Options{})
+	var pins []string
+	seen := map[string]bool{}
+	for _, e := range r.Entries {
+		if e.Code != "xkb.deadKeysymMissing" {
+			continue
+		}
+		k, _ := e.Detail["keysym"].(string)
+		id := strings.TrimPrefix(e.Where.Path, "/deadKeys/")
+		if k == "" || seen[k] || !strings.Contains(e.Message, "pin targets.xkb.deadKeys."+id+".keysym") || !strings.Contains(e.Message, k) {
+			t.Errorf("%s", e)
+		}
+		seen[k] = true
+		pins = append(pins, fmt.Sprintf(`"%s":{"keysym":"%s"}`, id, k))
+	}
+	if len(pins) != 3 {
+		t.Fatalf("%d errors, want 3 (7 dead keys, 4 spare keysyms):\n%s", len(pins), r.Summary())
+	}
+	if _, r := build.Build(read(`,"targets":{"xkb":{"deadKeys":{`+strings.Join(pins, ",")+`}}}`), build.Options{}); r.HasErrors() {
+		t.Errorf("with the pins: %s", r.Summary())
 	}
 }
