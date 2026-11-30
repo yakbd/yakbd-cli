@@ -1,0 +1,246 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kblaltgr",
+    "name": "AltGr letters (example)",
+    "license": "MIT-0",
+    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyD": "d",
+          "KeyO": "o",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyD": "D",
+          "KeyO": "O",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyD": "D",
+          "KeyO": "O"
+        }
+      },
+      {
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyD": "d",
+          "KeyO": "o"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "á",
+          "KeyD": "ð",
+          "KeyO": "ó"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "Á",
+          "KeyD": "Ð",
+          "KeyO": "Ó"
+        }
+      },
+      {
+        "id": "capsAltgr",
+        "modifiers": [
+          [
+            "caps",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "Á",
+          "KeyD": "Ð",
+          "KeyO": "Ó"
+        }
+      },
+      {
+        "id": "capsAltgrShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "á",
+          "KeyD": "ð",
+          "KeyO": "ó"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "altgr letters"
+      },
+      "suites": [
+        {
+          "name": "letters",
+          "tests": [
+            {
+              "name": "AltGr+d",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyD",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "ð"
+                }
+              ]
+            },
+            {
+              "name": "Shift+AltGr+d",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyD",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "Ð"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, a",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "A"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, AltGr+a",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "modifiers": [
+                      "altR"
+                    ],
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "Á"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, Shift+AltGr+o",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyO",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ],
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "ó"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0438"
+      }
+    }
+  }
+}

@@ -13,8 +13,8 @@ import (
 //go:embed kbl.known-values.json
 var file []byte
 
-// SpecCommit is the kbl-spec revision whose schema/0.4/kbl.known-values.json the embedded file equals.
-const SpecCommit = "d7b00079e53bd0b504dad70dd60bd7189b64fbf6"
+// SpecCommit is the kbl-spec revision (release tag) whose schema/0.4/kbl.known-values.json the embedded file equals.
+const SpecCommit = "v0.4.1"
 
 // Value is one known value: Value is its JSON value as text (a string as it is, an integer in decimal).
 type Value struct {
