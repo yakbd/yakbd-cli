@@ -1,0 +1,172 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "ja-t-k0-kblflick",
+    "name": "Gestures (example)",
+    "license": "MIT-0",
+    "description": "Reference example for gestures: flicks (one and two directions), long press with a default choice, and multi-tap, with tests that press each gesture."
+  },
+  "keys": {
+    "ka": {
+      "output": "か",
+      "flickId": "ka-row",
+      "hint": "き"
+    },
+    "ki": {
+      "output": "き"
+    },
+    "ku": {
+      "output": "く"
+    },
+    "ga": {
+      "output": "が"
+    },
+    "o": {
+      "output": "o",
+      "longPressKeyIds": [
+        "o-acute",
+        "o-umlaut"
+      ],
+      "longPressDefaultKeyId": "o-umlaut"
+    },
+    "o-acute": {
+      "output": "ó"
+    },
+    "o-umlaut": {
+      "output": "ö"
+    },
+    "dot": {
+      "output": ".",
+      "multiTapKeyIds": [
+        "comma",
+        "question"
+      ]
+    },
+    "comma": {
+      "output": ","
+    },
+    "question": {
+      "output": "?"
+    }
+  },
+  "flicks": {
+    "ka-row": {
+      "segments": [
+        {
+          "directions": [
+            "w"
+          ],
+          "keyId": "ki"
+        },
+        {
+          "directions": [
+            "n"
+          ],
+          "keyId": "ku"
+        },
+        {
+          "directions": [
+            "s",
+            "e"
+          ],
+          "keyId": "ga"
+        }
+      ]
+    }
+  },
+  "touch": [
+    {
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "ka",
+              "o",
+              "dot"
+            ],
+            [
+              "space"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "info": {
+        "name": "gestures"
+      },
+      "suites": [
+        {
+          "name": "gestures",
+          "tests": [
+            {
+              "name": "flick",
+              "steps": [
+                {
+                  "keystroke": {
+                    "key": "ka",
+                    "flick": [
+                      "w"
+                    ]
+                  }
+                },
+                {
+                  "check": "き"
+                }
+              ]
+            },
+            {
+              "name": "two-direction flick",
+              "steps": [
+                {
+                  "keystroke": {
+                    "key": "ka",
+                    "flick": [
+                      "s",
+                      "e"
+                    ]
+                  }
+                },
+                {
+                  "check": "が"
+                }
+              ]
+            },
+            {
+              "name": "long press default",
+              "steps": [
+                {
+                  "keystroke": {
+                    "key": "o",
+                    "longPress": 0
+                  }
+                },
+                {
+                  "check": "ö"
+                }
+              ]
+            },
+            {
+              "name": "triple tap",
+              "steps": [
+                {
+                  "keystroke": {
+                    "key": "dot",
+                    "tapCount": 3
+                  }
+                },
+                {
+                  "check": "?"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

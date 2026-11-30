@@ -1,0 +1,116 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "ja-t-k0-kblmod",
+    "name": "Custom modifiers (example)",
+    "license": "MIT-0",
+    "description": "Reference example for modifier sets and customModifiers: AltGr written as two sets of one layer, a held custom component (level5) and a lock (kana) without fallback; the positions that operate modifiers have no bindings."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyK": {
+      "scanCode": "25"
+    },
+    "ShiftLeft": {
+      "scanCode": "2A"
+    },
+    "AltRight": {
+      "scanCode": "E038"
+    },
+    "ControlLeft": {
+      "scanCode": "1D"
+    },
+    "AltLeft": {
+      "scanCode": "38"
+    },
+    "IntlBackslash": {
+      "scanCode": "56"
+    },
+    "KanaMode": {
+      "scanCode": "70"
+    }
+  },
+  "customModifiers": {
+    "level5": {
+      "kind": "held",
+      "positions": [
+        "IntlBackslash"
+      ],
+      "description": "Fifth-level shift on the ISO key."
+    },
+    "kana": {
+      "kind": "lock",
+      "positions": [
+        "KanaMode"
+      ],
+      "fallback": false
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyK": "k"
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyK": "K"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "ctrl",
+            "alt"
+          ],
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "æ"
+        }
+      },
+      {
+        "id": "level5",
+        "modifiers": [
+          [
+            "level5"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "α"
+        }
+      },
+      {
+        "id": "kana",
+        "modifiers": [
+          [
+            "kana"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "ち",
+          "KeyK": "の"
+        }
+      }
+    ]
+  }
+}

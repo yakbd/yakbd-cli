@@ -1,0 +1,242 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kbltouch2",
+    "name": "Touch layer sets (example)",
+    "license": "MIT-0",
+    "description": "Reference example for touch: a phone set with relative row heights, a one-shot shift layer (returnLayerId), caps lock on a double tap of shift, a next-keyboard key and a hint; a landscape phone set; and a tablet set whose bottom row the target adds (systemRow)."
+  },
+  "keys": {
+    "shift": {
+      "function": "shift",
+      "layerId": "shift",
+      "multiTapKeyIds": [
+        "capsLock"
+      ]
+    },
+    "unshift": {
+      "function": "shift",
+      "layerId": "base"
+    },
+    "capsLock": {
+      "function": "capsLock",
+      "layerId": "caps"
+    },
+    "capsOff": {
+      "function": "capsLock",
+      "layerId": "base"
+    },
+    "bksp": {
+      "function": "backspace",
+      "width": 1.5
+    },
+    "enter": {
+      "function": "enter",
+      "width": 2
+    },
+    "globe": {
+      "function": "nextKeyboard"
+    },
+    "e": {
+      "output": "e",
+      "longPressKeyIds": [
+        "e-acute"
+      ],
+      "longPressDefaultKeyId": "e-acute",
+      "hint": "é"
+    },
+    "E": {
+      "output": "E",
+      "longPressKeyIds": [
+        "E-acute"
+      ],
+      "longPressDefaultKeyId": "E-acute",
+      "hint": "É"
+    },
+    "e-acute": {
+      "output": "é"
+    },
+    "E-acute": {
+      "output": "É"
+    }
+  },
+  "touch": [
+    {
+      "deviceClass": "phone",
+      "orientation": "portrait",
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r"
+            ],
+            [
+              "shift",
+              "a",
+              "s",
+              "bksp"
+            ],
+            [
+              "globe",
+              "space",
+              "enter"
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            1.2
+          ]
+        },
+        {
+          "id": "shift",
+          "modifiers": [
+            [
+              "shift"
+            ]
+          ],
+          "returnLayerId": "base",
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R"
+            ],
+            [
+              "unshift",
+              "A",
+              "S",
+              "bksp"
+            ],
+            [
+              "globe",
+              "space",
+              "enter"
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            1.2
+          ]
+        },
+        {
+          "id": "caps",
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R"
+            ],
+            [
+              "capsOff",
+              "A",
+              "S",
+              "bksp"
+            ],
+            [
+              "globe",
+              "space",
+              "enter"
+            ]
+          ],
+          "rowHeights": [
+            1,
+            1,
+            1.2
+          ]
+        }
+      ]
+    },
+    {
+      "orientation": "landscape",
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r",
+              "a",
+              "s",
+              "bksp"
+            ],
+            [
+              "globe",
+              "space",
+              "enter"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "minDeviceWidth": 150,
+      "deviceClass": "tablet",
+      "systemRow": true,
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r",
+              "bksp"
+            ],
+            [
+              "shift",
+              "a",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "shift",
+          "returnLayerId": "base",
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "bksp"
+            ],
+            [
+              "unshift",
+              "A",
+              "S"
+            ]
+          ]
+        },
+        {
+          "id": "caps",
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "bksp"
+            ],
+            [
+              "capsOff",
+              "A",
+              "S"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

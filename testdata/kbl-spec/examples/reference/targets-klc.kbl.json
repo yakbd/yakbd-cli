@@ -1,0 +1,144 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kbldoc",
+    "name": "Faroese sample (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "organization": "Example Keyboards",
+    "description": "Example for the reference page of targets.klc: a small layout whose .klc export keeps to what the MSKLC editor keeps, with the VERSION line read from a .klc file and a loss policy for the klc kinds.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Escape": {
+      "scanCode": "01",
+      "name": "Esc"
+    },
+    "Backspace": {
+      "scanCode": "0E",
+      "name": "Backspace"
+    },
+    "Tab": {
+      "scanCode": "0F",
+      "name": "Tab"
+    },
+    "Enter": {
+      "scanCode": "1C",
+      "name": "Enter"
+    },
+    "NumpadEnter": {
+      "scanCode": "E01C",
+      "name": "Num Enter"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Escape": "\u001b",
+          "Backspace": "\b",
+          "Tab": "\t",
+          "Enter": "\r",
+          "NumpadEnter": "\r",
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyA": "a",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyA": "A",
+          "Quote": "\"",
+          "Space": " "
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "windows": {
+      "dllName": "kbldoc",
+      "registration": {
+        "langId": "0438"
+      }
+    },
+    "klc": {
+      "msklcEditorCompatible": true,
+      "versionLine": "1.0",
+      "onLoss": {
+        "kinds": {
+          "klc.editorDropped": "error",
+          "klc.impliedRows": "accept"
+        }
+      }
+    }
+  }
+}

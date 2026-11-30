@@ -31,7 +31,7 @@ type Version struct {
 // kbl-spec `schema/<version>/kbl.schema.json`. A later format version is added to the list.
 var Versions = []*Version{
 	{Kbl: "0.4", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-		SchemaCommit: "8995c989db907a50e6995ebdd87f86144bb14066"},
+		SchemaCommit: "c3ae9fe7f317f8ce99ba12b098d69b6f55febdb8"}, // tag v0.4.0
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its

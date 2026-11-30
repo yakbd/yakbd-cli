@@ -200,10 +200,10 @@ updates.
 
 Versions are compared by their first three fields, as Windows Installer compares ProductVersion for upgrades [UPG]
 (`2.0.0.5` equals `2.0.0.0`). A field counts by its leading digits, so a semantic-version pre-release suffix is
-ignored: `0.1.0-preview.1`, `0.1.0-preview.2` and `0.1.0` are the same version, and installing one over another is a
+ignored: `0.4.0-rehearsal.1`, `0.4.0-rehearsal.2` and `0.4.0` are the same version, and installing one over another is a
 repair in place, never 1638 (**our choice**, simple and the same as Windows Installer for the numbers). The installed
-version is the uninstall entry's `DisplayVersion`, written as given (`0.1.0-preview.1`); the version resource holds
-four numbers, the leading numbers of the version (`0.1.0.0`), and its `FileVersion` and `ProductVersion` strings the
+version is the uninstall entry's `DisplayVersion`, written as given (`0.4.0-rehearsal.1`); the version resource holds
+four numbers, the leading numbers of the version (`0.4.0.0`), and its `FileVersion` and `ProductVersion` strings the
 version as given (docs/installer.md §5.1).
 
 | installed | this installer | `/i` (or no action) | `/f` | `/x` |
@@ -354,7 +354,7 @@ every shortcut target a file of its component, every settings location inside th
   in its own subfolder, which the editor finds without PATH). `editor.json` is the editor's declaration, data the
   editor's release supplies:
 
-      {"version": "0.1.0-preview.3",
+      {"version": "0.4.0",
        "shortcuts": [{"name": "YAKBD Editor", "target": "yakbd-gui.exe"}],
        "userData": [{"kind": "key", "path": "HKCU\\Software\\YAKBD\\YAKBD Editor", "parentIfEmpty": true},
                     {"kind": "dir", "path": "%LOCALAPPDATA%\\YAKBD\\YAKBD Editor", "parentIfEmpty": true}]}
@@ -405,9 +405,9 @@ every shortcut target a file of its component, every settings location inside th
 **Decision** (`toolsetup.Decide`, one function for the wizard and the command line): the components afterwards are
 the installed ones plus `ADDLOCAL` (or the defaults), minus `REMOVE`; `/x` removes all. Then, per component this
 installer carries: not installed → install; this installer's version newer (semantic
-version precedence, so `0.1.0-preview.3` is newer than `0.1.0-preview.2`) → upgrade; the same → repair (every
-differing file written again); older → **kept**, with a note ("YAKBD CLI 0.1.0-preview.4 is installed, newer than
-this installer's 0.1.0-preview.3; it is kept."; exit 0). A component this installer does not carry stays as it is.
+version precedence, so `0.4.1` is newer than `0.4.0` and `0.4.0` newer than `0.4.0-rehearsal.2`) → upgrade; the same → repair (every
+differing file written again); older → **kept**, with a note ("YAKBD CLI 0.4.1 is installed, newer than
+this installer's 0.4.0; it is kept."; exit 0). A component this installer does not carry stays as it is.
 
 **Refused, nothing changed**: the editor without the CLI (`REMOVE=CLI` with the editor staying, `ADDLOCAL=Editor`
 on a machine without the CLI) → 1639; the editor on 32-bit Windows → 1639 ("YAKBD Editor needs 64-bit Windows");

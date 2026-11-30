@@ -1,0 +1,62 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "vi-t-k0-kbldisp",
+    "name": "Displays (example)",
+    "license": "MIT-0",
+    "description": "Reference example for displays: a cap for every key that outputs a combining mark, a cap for one key by id, and a base character for combining marks."
+  },
+  "keys": {
+    "acute": {
+      "output": "\u0301"
+    },
+    "grave": {
+      "output": "\u0300"
+    },
+    "bksp": {
+      "function": "backspace"
+    },
+    "zwnj": {
+      "output": "\u200C"
+    }
+  },
+  "displays": {
+    "entries": [
+      {
+        "output": "\u0301",
+        "display": "´"
+      },
+      {
+        "keyId": "bksp",
+        "display": "⌫"
+      },
+      {
+        "keyId": "zwnj",
+        "display": "ZWNJ"
+      }
+    ],
+    "baseCharacter": "a"
+  },
+  "touch": [
+    {
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "a",
+              "acute",
+              "grave",
+              "bksp"
+            ],
+            [
+              "zwnj",
+              "space"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

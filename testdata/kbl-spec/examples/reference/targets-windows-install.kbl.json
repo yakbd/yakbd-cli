@@ -1,0 +1,150 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "qaa-Latn-t-k0-kbldoc",
+    "name": "Sample language (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "organization": "Example Keyboards",
+    "description": "Example for the reference page of targets.windows.registration and targets.windows.install: a layout of a language Windows has no LCID for (LANGID 0C00), with a fixed KLID and Layout Id, the custom-language registry values, a pinned product code and every installer choice.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Escape": {
+      "scanCode": "01",
+      "name": "Esc"
+    },
+    "Backspace": {
+      "scanCode": "0E",
+      "name": "Backspace"
+    },
+    "Tab": {
+      "scanCode": "0F",
+      "name": "Tab"
+    },
+    "Enter": {
+      "scanCode": "1C",
+      "name": "Enter"
+    },
+    "NumpadEnter": {
+      "scanCode": "E01C",
+      "name": "Num Enter"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Escape": "\u001b",
+          "Backspace": "\b",
+          "Tab": "\t",
+          "Enter": "\r",
+          "NumpadEnter": "\r",
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyA": "a",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyA": "A",
+          "Quote": "\"",
+          "Space": " "
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "windows": {
+      "dllName": "kbldoc",
+      "strings": {
+        "localeName": "qaa-Latn"
+      },
+      "registration": {
+        "langId": "0C00",
+        "klid": "A0000C00",
+        "layoutId": "00C5",
+        "layoutText": "Sample language (example)",
+        "localeName": "qaa-Latn",
+        "customLanguageName": "Sample language",
+        "productCode": "{E1541C08-66C4-5759-9CB5-3E55B35BFAD3}"
+      },
+      "install": {
+        "enableForUser": true,
+        "enableForSignInAndNewUsers": false,
+        "productName": "Sample language keyboard (example)",
+        "productVersion": "1.2.0",
+        "publisher": "Example Keyboards"
+      }
+    }
+  }
+}

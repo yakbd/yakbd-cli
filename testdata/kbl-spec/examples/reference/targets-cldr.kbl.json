@@ -1,0 +1,113 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kbldoc",
+    "name": "Faroese sample (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "organization": "Example Keyboards",
+    "description": "Example for the reference page of targets.cldr: a small layout written as a CLDR keyboard 3.0 file with an explicit conformsTo, a locale other than metadata.id, kbl-only data carried in <special>, and a loss policy for the cldr kinds.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyA": "a",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyA": "A",
+          "Quote": "\"",
+          "Space": " "
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "cldr": {
+      "conformsTo": 46,
+      "locale": "fo",
+      "carryInSpecial": true,
+      "onLoss": {
+        "kinds": {
+          "cldr.customForm": "error",
+          "cldr.windowsOnlyDropped": "accept"
+        }
+      }
+    }
+  }
+}

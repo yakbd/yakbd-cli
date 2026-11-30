@@ -1,0 +1,127 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblset",
+    "name": "Settings (example)",
+    "license": "MIT-0",
+    "description": "Reference example for settings: Caps Lock fallback (the caps layer lists only KeyA, so KeyB falls back to the base layer), Caps Lock released by Shift, and left/right Shift + Backspace typing LRM/RLM."
+  },
+  "settings": {
+    "normalization": "enabled",
+    "capsLockFallback": true,
+    "capsLockOffBy": "shift",
+    "bidiMarksOnShiftBackspace": true
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    },
+    "Backspace": {
+      "scanCode": "0E",
+      "name": "Backspace"
+    },
+    "ShiftLeft": {
+      "scanCode": "2A"
+    },
+    "ShiftRight": {
+      "scanCode": "36"
+    },
+    "CapsLock": {
+      "scanCode": "3A"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyB": "b",
+          "Backspace": "\b"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyB": "B",
+          "Backspace": "\b"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "settings"
+      },
+      "suites": [
+        {
+          "name": "fallback and bidi marks",
+          "tests": [
+            {
+              "name": "caps falls back for KeyB",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyB",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "Ab"
+                }
+              ]
+            },
+            {
+              "name": "right Shift + Backspace types RLM",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Backspace",
+                    "modifiers": [
+                      "shiftR"
+                    ]
+                  }
+                },
+                {
+                  "check": "\u200F"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

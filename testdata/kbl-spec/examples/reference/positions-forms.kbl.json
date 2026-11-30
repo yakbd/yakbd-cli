@@ -1,0 +1,83 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblpos",
+    "name": "Positions and forms (example)",
+    "license": "MIT-0",
+    "description": "Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name."
+  },
+  "positions": {
+    "Escape": {
+      "scanCode": "01",
+      "name": "Esc"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "IntlBackslash": {
+      "scanCode": "56",
+      "description": "The extra key left of Z on ISO keyboards."
+    },
+    "Numpad7": {
+      "scanCode": "47",
+      "name": "Num 7",
+      "numLock": true
+    },
+    "NumpadEnter": {
+      "scanCode": "E01C",
+      "name": "Num Enter"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    }
+  },
+  "forms": {
+    "mini": {
+      "rows": [
+        [
+          "KeyQ",
+          "KeyW"
+        ],
+        [
+          "IntlBackslash",
+          "KeyA",
+          "KeyS"
+        ],
+        [
+          "Space"
+        ]
+      ]
+    }
+  },
+  "hardware": {
+    "formId": "mini",
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyA": "a",
+          "KeyS": "s",
+          "IntlBackslash": "<",
+          "Numpad7": "7",
+          "NumpadEnter": "\r",
+          "Space": " "
+        }
+      }
+    ]
+  }
+}

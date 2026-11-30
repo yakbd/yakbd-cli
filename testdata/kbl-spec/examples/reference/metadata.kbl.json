@@ -1,0 +1,52 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kblmeta",
+    "locales": [
+      "da"
+    ],
+    "name": "Faroese (metadata example)",
+    "localizedNames": {
+      "fo": "Føroyskt (dømi)",
+      "da": "Færøsk (eksempel)"
+    },
+    "description": "Reference example for metadata: every member of metadata and the provenance members of a file written by hand (cldrConformsTo and cldrImports apply to CLDR sources), on a layout of one key.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors",
+        "url": "https://yakbd.github.io/"
+      }
+    ],
+    "attribution": "Example design",
+    "layoutPattern": "QWERTY",
+    "indicator": "FO",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "copyright": "No rights reserved (MIT-0)",
+    "organization": "Example Keyboards",
+    "draft": "contributed",
+    "provenance": {
+      "source": "written by hand",
+      "format": "kbl",
+      "notes": "Not imported; cldrConformsTo and cldrImports describe CLDR sources."
+    }
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        }
+      }
+    ]
+  }
+}

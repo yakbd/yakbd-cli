@@ -35,9 +35,9 @@ on:
         type: boolean
         default: false
       version:
-        description: 'yakbd release to build with, such as 0.3.0-preview.2, or latest. The default is the release of the tag you call this workflow at'
+        description: 'yakbd release to build with, such as 0.4.0, or latest. The default is the release of the tag you call this workflow at'
         type: string
-        default: '0.3.0-preview.2' # the tool's version at this commit (internal/cli VersionString; go test ./tools/release checks it)
+        default: '0.4.0' # the tool's version at this commit (internal/cli VersionString; go test ./tools/release checks it)
       artifact-name:
         description: 'Name of the uploaded artifact'
         type: string
@@ -88,7 +88,7 @@ jobs:
             VERSION="${url##*/tag/v}"
           fi
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::version '$VERSION' is not a yakbd version such as 0.3.0-preview.2 (no leading v), or latest"; exit 1
+            echo "::error::version '$VERSION' is not a yakbd version such as 0.4.0 (no leading v), or latest"; exit 1
           fi
           case "$(uname -m)" in
             x86_64) asset=yakbd-linux-amd64.tar.gz ;;

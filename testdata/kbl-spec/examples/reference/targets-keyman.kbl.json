@@ -1,0 +1,151 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kblkmn",
+    "locales": [
+      "da"
+    ],
+    "name": "Nordic Latin for Keyman (example)",
+    "version": "2.1",
+    "license": "MIT-0",
+    "copyright": "© 2026 The YAKBD contributors",
+    "description": "Reference example for targets.keyman: a small Latin layout with an AltGr layer and an acute dead key, built as a desktop Keyman package from a CLDR keyboard source, every member of targets.keyman pinned.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyA": "a",
+          "KeyS": "s",
+          "KeyD": "d",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyA": "A",
+          "KeyS": "S",
+          "KeyD": "D",
+          "Quote": "\"",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "æ",
+          "KeyD": "ð",
+          "KeyQ": "ø"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "keyman": {
+      "keyboardId": "yakbd_fo_t_k0_kblkmn",
+      "packageId": "yakbd_fo_t_k0_kblkmn",
+      "name": "Nordic Latin (example)",
+      "version": "2.1.0",
+      "copyright": "© 2026 The YAKBD contributors",
+      "languages": [
+        "fo",
+        "da"
+      ],
+      "kmcVersion": "18.0.255",
+      "route": "ldml",
+      "onLoss": {
+        "default": "warning",
+        "kinds": {
+          "keymanDefault.*": "error",
+          "keymanDefault.form": "accept",
+          "keyman.desktopOnly": "accept",
+          "cldr.*": "accept",
+          "general.metadataDropped": "accept"
+        }
+      }
+    }
+  }
+}

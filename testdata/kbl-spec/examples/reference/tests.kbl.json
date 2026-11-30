@@ -1,0 +1,129 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kbltests",
+    "name": "Tests (example)",
+    "license": "MIT-0",
+    "description": "Reference example for tests: a test file with a repertoire, and a suite whose tests use hardware keystrokes with modifiers and locks, a key keystroke, emit, backspace, check and a start context."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    },
+    "Backspace": {
+      "scanCode": "0E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyB": "b",
+          "Backspace": "\b"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyB": "B"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyB": "B"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "Tests example",
+        "author": "The YAKBD contributors",
+        "keyboard": "tests.kbl.json"
+      },
+      "repertoires": [
+        {
+          "name": "letters",
+          "chars": "[abAB]",
+          "type": "hardware"
+        }
+      ],
+      "suites": [
+        {
+          "name": "typing",
+          "tests": [
+            {
+              "name": "shift and caps",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "modifiers": [
+                      "shift"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyB",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "AB"
+                }
+              ]
+            },
+            {
+              "name": "start context, emit and backspace",
+              "startContext": "x",
+              "steps": [
+                {
+                  "emit": "y"
+                },
+                {
+                  "keystroke": {
+                    "key": "a"
+                  }
+                },
+                {
+                  "backspace": true
+                },
+                {
+                  "keystroke": {
+                    "position": "Backspace"
+                  }
+                },
+                {
+                  "check": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

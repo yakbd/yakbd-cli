@@ -11,8 +11,8 @@ import (
 //go:embed chromeos-default-code.tsv
 var table string
 
-// SpecCommit is the kbl-spec commit the embedded table was copied from.
-const SpecCommit = "71832f6"
+// SpecCommit is the kbl-spec revision (release tag) whose file the embedded table equals.
+const SpecCommit = "v0.4.0"
 
 // Row is one row of the table.
 type Row struct {

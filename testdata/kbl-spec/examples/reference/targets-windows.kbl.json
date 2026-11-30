@@ -1,0 +1,387 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-winref",
+    "name": "Windows reference example",
+    "version": "1.4.0",
+    "license": "MIT-0",
+    "copyright": "Copyright 2026 The YAKBD contributors",
+    "organization": "The YAKBD contributors",
+    "description": "Reference example for targets.windows: a small QWERTY fragment with an AltGr layer, Caps Lock layers, a grave dead key and a comma on the number-pad decimal key (an extra row), whose Windows choices are pinned. Not a usable layout.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Escape": {
+      "scanCode": "01",
+      "name": "Esc"
+    },
+    "Digit1": {
+      "scanCode": "02"
+    },
+    "Backspace": {
+      "scanCode": "0E",
+      "name": "Backspace"
+    },
+    "Tab": {
+      "scanCode": "0F",
+      "name": "Tab"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "Enter": {
+      "scanCode": "1C",
+      "name": "Enter"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "Backquote": {
+      "scanCode": "29"
+    },
+    "ShiftLeft": {
+      "scanCode": "2A",
+      "name": "Shift"
+    },
+    "ShiftRight": {
+      "scanCode": "36",
+      "name": "Right Shift"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    },
+    "CapsLock": {
+      "scanCode": "3A",
+      "name": "Caps Lock"
+    },
+    "AltRight": {
+      "scanCode": "E038",
+      "name": "Right Alt"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Escape": "\u001b",
+          "Digit1": "1",
+          "Backspace": "\b",
+          "Tab": "\t",
+          "KeyE": "e",
+          "KeyO": "o",
+          "Enter": "\r",
+          "KeyA": "a",
+          "Backquote": {
+            "deadKey": "grave"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Escape": "\u001b",
+          "Digit1": "!",
+          "Backspace": "\b",
+          "Tab": "\t",
+          "KeyE": "E",
+          "KeyO": "O",
+          "Enter": "\r",
+          "KeyA": "A",
+          "Backquote": "~",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€",
+          "KeyO": "ø"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyO": "Ø"
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "E",
+          "KeyO": "O",
+          "KeyA": "A"
+        }
+      },
+      {
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "e",
+          "KeyO": "o",
+          "KeyA": "a"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "grave": {
+      "spacing": "`",
+      "name": "GRAVE ACCENT",
+      "entries": [
+        {
+          "base": "a",
+          "result": "à"
+        },
+        {
+          "base": "e",
+          "result": "è"
+        },
+        {
+          "base": "o",
+          "result": "ò"
+        },
+        {
+          "base": "A",
+          "result": "À"
+        },
+        {
+          "base": "E",
+          "result": "È"
+        },
+        {
+          "base": "O",
+          "result": "Ò"
+        },
+        {
+          "base": " ",
+          "result": "`"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "windows": {
+      "dllName": "winref",
+      "builds": [
+        "x86",
+        "x64",
+        "wow64",
+        "arm64x"
+      ],
+      "useTableA": true,
+      "localeFlags": {
+        "altGr": true,
+        "shiftLock": false,
+        "lrmRlm": false
+      },
+      "kbdVersion": 1,
+      "keyboardType": {
+        "type": 0,
+        "subType": 0
+      },
+      "modifiers": {
+        "bits": [
+          {
+            "vk": "SHIFT",
+            "bit": 1,
+            "component": "shift"
+          },
+          {
+            "vk": "CONTROL",
+            "bit": 2,
+            "component": "ctrl"
+          },
+          {
+            "vk": "MENU",
+            "bit": 4,
+            "component": "alt"
+          }
+        ],
+        "modNumber": [
+          0,
+          1,
+          null,
+          null,
+          null,
+          null,
+          2,
+          3
+        ]
+      },
+      "keys": {
+        "Escape": {
+          "vk": "ESCAPE"
+        },
+        "Digit1": {
+          "vk": "1"
+        },
+        "Backspace": {
+          "vk": "BACK"
+        },
+        "Tab": {
+          "vk": "TAB"
+        },
+        "KeyE": {
+          "vk": "E",
+          "attributes": [
+            "CAPLOK"
+          ]
+        },
+        "KeyO": {
+          "vk": "O",
+          "attributes": [
+            "CAPLOK"
+          ]
+        },
+        "Enter": {
+          "vk": "RETURN"
+        },
+        "KeyA": {
+          "vk": "A",
+          "attributes": [
+            "CAPLOK"
+          ]
+        },
+        "Backquote": {
+          "vk": "OEM_3"
+        },
+        "ShiftLeft": {
+          "vk": "LSHIFT"
+        },
+        "ShiftRight": {
+          "vk": "RSHIFT",
+          "scanCodeFlags": [
+            "ext"
+          ]
+        },
+        "Space": {
+          "vk": "SPACE"
+        },
+        "CapsLock": {
+          "vk": "CAPITAL"
+        },
+        "AltRight": {
+          "vk": "RMENU",
+          "scanCodeFlags": [
+            "ext"
+          ]
+        }
+      },
+      "scanCodeTableSize": 127,
+      "tables": [
+        {
+          "width": 1,
+          "rows": [
+            {
+              "vk": "DECIMAL"
+            }
+          ]
+        },
+        {
+          "width": 2,
+          "rows": [
+            "Escape",
+            "Digit1",
+            "Backspace",
+            "Tab",
+            "Enter",
+            "KeyA",
+            "Backquote",
+            "Space"
+          ]
+        },
+        {
+          "width": 3,
+          "rows": [
+            "KeyE"
+          ]
+        },
+        {
+          "width": 4,
+          "rows": [
+            "KeyO"
+          ]
+        }
+      ],
+      "extraRows": [
+        {
+          "vk": "DECIMAL",
+          "cells": [
+            ","
+          ]
+        }
+      ],
+      "deadKeys": {
+        "grave": {
+          "character": "`"
+        }
+      },
+      "strings": {
+        "layoutName": {
+          "0409": "Windows reference example"
+        },
+        "languageName": {
+          "0409": "English"
+        },
+        "localeName": "en-US"
+      },
+      "versionInfo": {
+        "fileVersion": "1.4.0.0",
+        "productVersion": "1.4.0.0",
+        "companyName": "The YAKBD contributors",
+        "legalCopyright": "Copyright 2026 The YAKBD contributors",
+        "fileDescription": "Windows reference example"
+      },
+      "registration": {
+        "langId": "0409",
+        "layoutText": "Windows reference example"
+      },
+      "onLoss": {
+        "kinds": {
+          "windows.ctrlLetterFallback": "accept",
+          "windows.capsUnmatched": "error"
+        }
+      }
+    }
+  }
+}

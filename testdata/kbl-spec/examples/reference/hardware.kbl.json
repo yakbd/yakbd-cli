@@ -1,0 +1,175 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "de-t-k0-kblhw",
+    "name": "Hardware layers (example)",
+    "license": "MIT-0",
+    "description": "Reference example for hardware: a form, base, Shift, Caps Lock and AltGr layers, the shorthand and object bindings, CodeUnits, the explicit nothing that stops Caps Lock fallback (Digit1 with Caps Lock), and an absent binding that falls back (KeyQ with Caps Lock)."
+  },
+  "settings": {
+    "capsLockFallback": true
+  },
+  "positions": {
+    "Digit1": {
+      "scanCode": "02"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "forms": {
+    "row": {
+      "rows": [
+        [
+          "Digit1"
+        ],
+        [
+          "KeyQ",
+          "KeyE"
+        ],
+        [
+          "Space"
+        ]
+      ]
+    }
+  },
+  "hardware": {
+    "formId": "row",
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Digit1": "1",
+          "KeyQ": "q",
+          "KeyE": "e",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ],
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Digit1": "!",
+          "KeyQ": "Q",
+          "KeyE": "E",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "Digit1": {
+            "output": ""
+          },
+          "KeyE": "E"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "ctrl",
+            "alt"
+          ],
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€",
+          "KeyQ": "@",
+          "Digit1": {
+            "utf16": [
+              "D800"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "hardware"
+      },
+      "suites": [
+        {
+          "name": "resolution",
+          "tests": [
+            {
+              "name": "Caps Lock",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyQ",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit1",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyE",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "qE"
+                }
+              ]
+            },
+            {
+              "name": "AltGr",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyE",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "€"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

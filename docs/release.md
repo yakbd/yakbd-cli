@@ -32,8 +32,8 @@ version (on x86-64 through Rosetta 2 when the runner has it). It is unsigned and
 to open it from Finder; from a terminal, remove the download mark with `xattr -d com.apple.quarantine yakbd`.
 
 `yakbd version` prints `yakbd V` and the uninstall entry's `DisplayVersion` is `V`. Windows version resources hold
-four numbers: they get the leading numbers of `V` (`0.1.0.0` for `0.1.0-preview.3`) and their version strings `V`.
-A semantic-version pre-release (such as a preview) and the final release of the same numbers count as the same version when one is installed over the
+four numbers: they get the leading numbers of `V` (`0.4.0.0` for `0.4.0-rehearsal.1`) and their version strings `V`.
+A semantic-version pre-release (such as a rehearsal) and the final release of the same numbers count as the same version when one is installed over the
 other ([`installer-cli.md`](installer-cli.md) §6). The
 arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation only.
 

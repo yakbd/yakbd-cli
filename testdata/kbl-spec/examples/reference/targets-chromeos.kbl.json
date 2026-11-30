@@ -1,0 +1,172 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblcros",
+    "name": "Latin AltGr for ChromeOS (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.chromeos: a small Latin layout with an AltGr layer and an acute dead key, every member of targets.chromeos pinned.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    },
+    "AltRight": {
+      "scanCode": "E038",
+      "name": "AltGr"
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyA": "a",
+          "KeyS": "s",
+          "KeyD": "d",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyA": "A",
+          "KeyS": "S",
+          "KeyD": "D",
+          "Quote": "\"",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€",
+          "KeyA": "æ",
+          "KeyS": "ß",
+          "KeyD": "ð"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "chromeos": {
+      "name": "Latin AltGr (example)",
+      "engineId": "yakbd-en-t-k0-kblcros",
+      "version": "1.2.0",
+      "language": "en",
+      "description": "A small Latin layout with an AltGr layer and an acute dead key.",
+      "systemLayout": "us",
+      "keys": {
+        "KeyQ": {
+          "code": "KeyQ"
+        },
+        "KeyW": {
+          "code": "KeyW"
+        },
+        "KeyE": {
+          "code": "KeyE"
+        },
+        "KeyA": {
+          "code": "KeyA"
+        },
+        "KeyS": {
+          "code": "KeyS"
+        },
+        "KeyD": {
+          "code": "KeyD"
+        },
+        "Quote": {
+          "code": "Quote"
+        },
+        "Space": {
+          "code": "Space"
+        }
+      },
+      "onLoss": {
+        "default": "warning",
+        "kinds": {
+          "chromeosDefault.*": "error",
+          "general.metadataDropped": "accept",
+          "general.normalizationNotApplied": "accept"
+        }
+      }
+    }
+  }
+}

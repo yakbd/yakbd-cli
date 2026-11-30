@@ -1,0 +1,45 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblext",
+    "name": "Extensions (example)",
+    "license": "MIT-0",
+    "description": "Reference example for extensions and cldrSpecial: data of another tool under a reverse-DNS name and under a URI, CLDR special elements kept at the root (one of them belonging to keys, marked with a kbl:parent comment) and at a hardware layer."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        },
+        "cldrSpecial": [
+          "<special xmlns:ex=\"https://example.org/ns\"><ex:layerNote>base</ex:layerNote></special>"
+        ]
+      }
+    ]
+  },
+  "extensions": {
+    "org.example.mytool": {
+      "colour": "blue",
+      "revision": 3
+    },
+    "https://example.org/kbl-ext": [
+      "any",
+      "JSON",
+      1
+    ]
+  },
+  "cldrSpecial": [
+    "<special xmlns:ex=\"https://example.org/ns\"><ex:note>kept verbatim</ex:note></special>",
+    "<!--kbl:parent=keys--><special xmlns:ex=\"https://example.org/ns\"><ex:keysNote>from keys</ex:keysNote></special>"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblloss",
+    "name": "Loss policy (example)",
+    "license": "MIT-0",
+    "description": "Reference example for onLoss: every kind the file does not list becomes a warning (fatal kinds stay errors), dropped metadata is accepted, and every defaulted Windows choice is an error, except the DLL name, which the Windows section accepts for its own build."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        }
+      }
+    ]
+  },
+  "onLoss": {
+    "default": "warning",
+    "kinds": {
+      "general.metadataDropped": "accept",
+      "windowsDefault.*": "error"
+    }
+  },
+  "targets": {
+    "windows": {
+      "onLoss": {
+        "kinds": {
+          "windowsDefault.dllName": "accept"
+        }
+      }
+    }
+  }
+}

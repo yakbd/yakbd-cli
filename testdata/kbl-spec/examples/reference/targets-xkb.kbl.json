@@ -1,0 +1,220 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-xkbref",
+    "name": "Nordic reference (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.xkb: Caps Lock that capitalises levels 1 and 2 but leaves the AltGr letter of KeyT alone (a yakbd key type), a dead key with its Compose sequences, and every targets.xkb member pinned except modifiers.levelFive.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyT": {
+      "scanCode": "14"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    },
+    "AltRight": {
+      "scanCode": "E038"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyE": "e",
+          "KeyT": "t",
+          "KeyD": "ð",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyE": "E",
+          "KeyT": "T",
+          "KeyD": "Ð",
+          "Quote": "\"",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyE": "E",
+          "KeyT": "T",
+          "KeyD": "Ð"
+        }
+      },
+      {
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyE": "e",
+          "KeyT": "t",
+          "KeyD": "ð"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyT": "þ",
+          "KeyE": "€"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyT": "Þ"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        },
+        {
+          "base": {
+            "deadKey": "acute"
+          },
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "xkb": {
+      "symbolsName": "yakbd-fo-t-k0-xkbref",
+      "variant": "basic",
+      "description": "Nordic reference (yakbd example)",
+      "shortDescription": "fo",
+      "languages": [
+        "fao",
+        "dan"
+      ],
+      "characters": "keysyms",
+      "keys": {
+        "KeyA": {
+          "keyName": "AC01",
+          "type": "FOUR_LEVEL_ALPHABETIC"
+        },
+        "KeyD": {
+          "keyName": "AC03",
+          "type": "FOUR_LEVEL_ALPHABETIC"
+        },
+        "KeyE": {
+          "keyName": "AD03",
+          "type": "FOUR_LEVEL_SEMIALPHABETIC"
+        },
+        "KeyT": {
+          "keyName": "AD05",
+          "type": "YAKBD_12213434"
+        },
+        "Quote": {
+          "keyName": "AC11",
+          "type": "FOUR_LEVEL"
+        },
+        "Space": {
+          "keyName": "SPCE",
+          "type": "FOUR_LEVEL"
+        }
+      },
+      "customTypes": true,
+      "modifiers": {
+        "levelThree": "altR"
+      },
+      "deadKeys": {
+        "acute": {
+          "keysym": "dead_acute"
+        }
+      },
+      "compose": {
+        "write": true,
+        "includeLocale": true
+      },
+      "onLoss": {
+        "kinds": {
+          "xkb.customKeyType": "accept",
+          "xkb.deadKeyStacks": "accept",
+          "xkb.deadKeyNoMatchNotCompiled": "accept"
+        }
+      }
+    }
+  }
+}

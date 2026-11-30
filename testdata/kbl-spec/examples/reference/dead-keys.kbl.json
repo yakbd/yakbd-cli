@@ -1,0 +1,215 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fr-t-k0-kbldead",
+    "name": "Dead keys (example)",
+    "license": "MIT-0",
+    "description": "Reference example for deadKeys: an acute dead key with an entry for space and a key-cap display, chained to a double-acute dead key when pressed twice; a circumflex that emits both texts when nothing matches (the default) and a grave that emits only the next text."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "BracketLeft": {
+      "scanCode": "1A"
+    },
+    "Backquote": {
+      "scanCode": "29"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "name": "ACUTE ACCENT",
+      "entries": [
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "o",
+          "result": "ó"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        },
+        {
+          "base": {
+            "deadKey": "acute"
+          },
+          "result": {
+            "deadKey": "doubleAcute"
+          }
+        }
+      ],
+      "display": "◌\u0301"
+    },
+    "doubleAcute": {
+      "spacing": "˝",
+      "name": "DOUBLE ACUTE ACCENT",
+      "entries": [
+        {
+          "base": "o",
+          "result": "ő"
+        }
+      ],
+      "noMatch": "emitSpacing"
+    },
+    "circumflex": {
+      "spacing": "^",
+      "entries": [
+        {
+          "base": "e",
+          "result": "ê"
+        },
+        {
+          "base": "a",
+          "result": "â"
+        }
+      ]
+    },
+    "grave": {
+      "spacing": "`",
+      "entries": [
+        {
+          "base": "e",
+          "result": "è"
+        }
+      ],
+      "noMatch": "emitText"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyE": "e",
+          "KeyO": "o",
+          "Quote": {
+            "deadKey": "acute"
+          },
+          "BracketLeft": {
+            "deadKey": "circumflex"
+          },
+          "Backquote": {
+            "deadKey": "grave"
+          },
+          "Space": " "
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "dead keys"
+      },
+      "suites": [
+        {
+          "name": "compose",
+          "tests": [
+            {
+              "name": "acute e",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyE"
+                  }
+                },
+                {
+                  "check": "é"
+                }
+              ]
+            },
+            {
+              "name": "acute twice, then o",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Quote"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyO"
+                  }
+                },
+                {
+                  "check": "ő"
+                }
+              ]
+            },
+            {
+              "name": "no match emits both",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "BracketLeft"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyO"
+                  }
+                },
+                {
+                  "check": "^o"
+                }
+              ]
+            },
+            {
+              "name": "emitText",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Backquote"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "KeyA"
+                  }
+                },
+                {
+                  "check": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

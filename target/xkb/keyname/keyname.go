@@ -14,8 +14,8 @@ import (
 //go:embed xkb-default-keyname.tsv
 var table string
 
-// SpecCommit is the kbl-spec commit the embedded table was copied from.
-const SpecCommit = "6972db4f96e6d8a0c694682ac82023f40195bf70"
+// SpecCommit is the kbl-spec revision (release tag) whose file the embedded table equals.
+const SpecCommit = "v0.4.0"
 
 // Row is one row of the table.
 type Row struct {

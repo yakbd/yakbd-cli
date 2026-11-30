@@ -76,8 +76,8 @@ const MaxVSC = 0x7F
 var tableA string
 
 // TableASpecTag is the specification release tag whose targets/windows-default-vk.tsv the embedded Table A equals
-// (TestTableAMatchesSpec; the tag is spec commit ac08c88).
-const TableASpecTag = "v0.1.0-preview"
+// (TestTableAMatchesSpec).
+const TableASpecTag = "v0.4.0"
 
 // Defaults is Table A, parsed.
 var Defaults []Default

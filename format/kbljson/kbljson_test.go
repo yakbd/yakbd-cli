@@ -8,7 +8,7 @@ import (
 )
 
 func TestExamplesValidate(t *testing.T) {
-	files, _ := filepath.Glob("../../testdata/kbl-spec/examples/*.kbl.json")
+	files := exampleFiles()
 	if len(files) < 4 {
 		t.Fatalf("examples missing: %v", files)
 	}
@@ -55,7 +55,7 @@ func TestValidateRejects(t *testing.T) {
 }
 
 func TestExamplesRoundTrip(t *testing.T) {
-	files, _ := filepath.Glob("../../testdata/kbl-spec/examples/*.kbl.json")
+	files := exampleFiles()
 	for _, f := range files {
 		b, _ := os.ReadFile(f)
 		l, r := Read(b, f)
@@ -75,4 +75,11 @@ func TestExamplesRoundTrip(t *testing.T) {
 			t.Errorf("%s: second write differs", f)
 		}
 	}
+}
+
+// exampleFiles are the specification's examples copied to testdata: examples/*.kbl.json and examples/reference/*.kbl.json.
+func exampleFiles() []string {
+	files, _ := filepath.Glob("../../testdata/kbl-spec/examples/*.kbl.json")
+	ref, _ := filepath.Glob("../../testdata/kbl-spec/examples/reference/*.kbl.json")
+	return append(files, ref...)
 }

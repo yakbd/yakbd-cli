@@ -1,0 +1,137 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "hi-t-k0-kblxform",
+    "name": "Variables and transforms (example)",
+    "license": "MIT-0",
+    "description": "Reference example for variables and transforms: string, set and uset variables; a key output that inserts a marker and one that inserts a string variable; a simple transform that turns e plus the marker into é; a transform that uses the uset and the string variable with a group ($1); a reorder group with one rule; and a backspace transform that deletes e together with its marker."
+  },
+  "positions": {
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "KeyK": {
+      "scanCode": "25"
+    },
+    "KeyF": {
+      "scanCode": "21"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    }
+  },
+  "variables": [
+    {
+      "id": "virama",
+      "type": "string",
+      "value": "\\u{94D}"
+    },
+    {
+      "id": "consonants",
+      "type": "uset",
+      "value": "[क-ह]"
+    },
+    {
+      "id": "vowelsigns",
+      "type": "set",
+      "value": "\u093F \u0940"
+    }
+  ],
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyE": "e",
+          "Quote": {
+            "output": [
+              {
+                "marker": "acute"
+              }
+            ]
+          },
+          "KeyK": "क",
+          "KeyF": {
+            "output": [
+              {
+                "variable": "virama"
+              }
+            ]
+          },
+          "KeyD": "\u093F"
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "e\\m{acute}",
+            "to": "é"
+          },
+          {
+            "from": "($[consonants])${virama}${virama}",
+            "to": "$1\\u{94D}\\u{200C}"
+          }
+        ]
+      },
+      {
+        "reorders": [
+          {
+            "from": "\\u{93F}",
+            "order": -1
+          }
+        ]
+      }
+    ],
+    "backspace": [
+      {
+        "transforms": [
+          {
+            "from": "e\\m{acute}"
+          }
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "transforms"
+      },
+      "suites": [
+        {
+          "name": "transforms",
+          "tests": [
+            {
+              "name": "marker then transform",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyE"
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Quote"
+                  }
+                },
+                {
+                  "check": "é"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

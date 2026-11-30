@@ -48,12 +48,25 @@ func TestSchemaMatchesSpec(t *testing.T) {
 			}
 		}
 	}
-	examples, _ := filepath.Glob(filepath.Join(dir, "examples", "*.kbl.json"))
-	for _, e := range examples {
-		want, _ := os.ReadFile(e)
-		got, err := os.ReadFile(filepath.Join("..", "..", "testdata", "kbl-spec", "examples", filepath.Base(e)))
-		if err != nil || string(got) != string(want) {
-			t.Errorf("testdata copy of %s differs", filepath.Base(e))
+	// examples/*.kbl.json and examples/reference/*.kbl.json, both ways: every file copied unchanged, no file left over.
+	copyDir := filepath.Join("..", "..", "testdata", "kbl-spec", "examples")
+	for _, sub := range []string{"", "reference"} {
+		examples, _ := filepath.Glob(filepath.Join(dir, "examples", sub, "*.kbl.json"))
+		if len(examples) == 0 {
+			t.Errorf("no examples in %s", filepath.Join(dir, "examples", sub))
+		}
+		for _, e := range examples {
+			want, _ := os.ReadFile(e)
+			got, err := os.ReadFile(filepath.Join(copyDir, sub, filepath.Base(e)))
+			if err != nil || string(got) != string(want) {
+				t.Errorf("testdata copy of %s differs", filepath.Join(sub, filepath.Base(e)))
+			}
+		}
+		copies, _ := filepath.Glob(filepath.Join(copyDir, sub, "*.kbl.json"))
+		for _, c := range copies {
+			if _, err := os.Stat(filepath.Join(dir, "examples", sub, filepath.Base(c))); err != nil {
+				t.Errorf("testdata copy %s is not in the specification", filepath.Join(sub, filepath.Base(c)))
+			}
 		}
 	}
 }

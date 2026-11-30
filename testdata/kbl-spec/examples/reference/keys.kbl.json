@@ -1,0 +1,155 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "es-t-k0-kblkeys",
+    "name": "Keys (example)",
+    "license": "MIT-0",
+    "description": "Reference example for keys: outputs, a dead key, long press with its default and hint, multi-tap, a gap, widths and stretch, function keys, a layer switch, implied keys (a, s, n, space), and a hardware binding to a key of the bag."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyN": {
+      "scanCode": "31"
+    },
+    "Quote": {
+      "scanCode": "28"
+    }
+  },
+  "keys": {
+    "e": {
+      "output": "e",
+      "longPressKeyIds": [
+        "e-acute",
+        "e-grave"
+      ],
+      "longPressDefaultKeyId": "e-acute",
+      "hint": "é"
+    },
+    "e-acute": {
+      "output": "é"
+    },
+    "e-grave": {
+      "output": "è"
+    },
+    "n-tilde": {
+      "output": "ñ"
+    },
+    "acute": {
+      "deadKey": "acute"
+    },
+    "dot": {
+      "output": ".",
+      "multiTapKeyIds": [
+        "comma"
+      ]
+    },
+    "comma": {
+      "output": ","
+    },
+    "spacer": {
+      "gap": true,
+      "width": 0.5
+    },
+    "bksp": {
+      "function": "backspace",
+      "width": 1.5
+    },
+    "enter": {
+      "function": "enter",
+      "width": 1.5
+    },
+    "toSymbols": {
+      "layerId": "symbols",
+      "width": 1.5
+    },
+    "toLetters": {
+      "layerId": "base",
+      "width": 1.5
+    },
+    "space": {
+      "output": " ",
+      "stretch": true,
+      "width": 4
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "a",
+          "result": "á"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyN": {
+            "key": "n-tilde"
+          },
+          "Quote": {
+            "deadKey": "acute"
+          }
+        }
+      }
+    ]
+  },
+  "touch": [
+    {
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "spacer",
+              "a",
+              "s",
+              "e",
+              "n",
+              "n-tilde",
+              "acute",
+              "bksp"
+            ],
+            [
+              "toSymbols",
+              "space",
+              "dot",
+              "enter"
+            ]
+          ]
+        },
+        {
+          "id": "symbols",
+          "rows": [
+            [
+              "1",
+              "2",
+              "3",
+              "bksp"
+            ],
+            [
+              "toLetters",
+              "space",
+              "dot",
+              "enter"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

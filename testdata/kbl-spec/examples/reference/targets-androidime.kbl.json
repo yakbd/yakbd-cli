@@ -1,0 +1,400 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "sv-t-k0-kblimeref",
+    "name": "Swedish reference (example)",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.androidime: a Swedish on-screen keyboard whose phone set lets the target add the bottom row (with comma and period keys of the file around the space bar), a dead acute on touch and on a physical keyboard, long-press choices, Swedish Return-key labels and hardware layers for the physical-key mode.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "BracketLeft": {
+      "scanCode": "1A"
+    },
+    "Semicolon": {
+      "scanCode": "27"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Equal": {
+      "scanCode": "0D"
+    }
+  },
+  "keys": {
+    "shift": {
+      "function": "shift",
+      "layerId": "shift",
+      "multiTapKeyIds": [
+        "capsLock"
+      ],
+      "width": 1.5
+    },
+    "capsLock": {
+      "function": "capsLock",
+      "layerId": "caps"
+    },
+    "unshift": {
+      "function": "shift",
+      "layerId": "base",
+      "width": 1.5
+    },
+    "bksp": {
+      "function": "backspace",
+      "width": 1.5
+    },
+    "acute": {
+      "deadKey": "acute"
+    },
+    "a": {
+      "output": "a",
+      "longPressKeyIds": [
+        "aAcute",
+        "aGrave"
+      ],
+      "longPressDefaultKeyId": "aAcute",
+      "hint": "á"
+    },
+    "aAcute": {
+      "output": "á"
+    },
+    "aGrave": {
+      "output": "à"
+    },
+    "A": {
+      "output": "A",
+      "longPressKeyIds": [
+        "AAcute"
+      ]
+    },
+    "AAcute": {
+      "output": "Á"
+    },
+    "aRing": {
+      "output": "å"
+    },
+    "ARing": {
+      "output": "Å"
+    },
+    "aUml": {
+      "output": "ä"
+    },
+    "AUml": {
+      "output": "Ä"
+    },
+    "oUml": {
+      "output": "ö"
+    },
+    "OUml": {
+      "output": "Ö"
+    },
+    "comma": {
+      "output": ","
+    },
+    "period": {
+      "output": "."
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyE": "e",
+          "BracketLeft": "å",
+          "Semicolon": "ö",
+          "Quote": "ä",
+          "Equal": {
+            "deadKey": "acute"
+          }
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ],
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyE": "E",
+          "BracketLeft": "Å",
+          "Semicolon": "Ö",
+          "Quote": "Ä",
+          "Equal": "`"
+        }
+      }
+    ]
+  },
+  "touch": [
+    {
+      "deviceClass": "phone",
+      "systemRow": true,
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r",
+              "t",
+              "y",
+              "u",
+              "i",
+              "o",
+              "p",
+              "aRing"
+            ],
+            [
+              "a",
+              "s",
+              "d",
+              "f",
+              "g",
+              "h",
+              "j",
+              "k",
+              "l",
+              "oUml",
+              "aUml"
+            ],
+            [
+              "shift",
+              "z",
+              "x",
+              "c",
+              "v",
+              "b",
+              "n",
+              "m",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "shift",
+          "returnLayerId": "base",
+          "modifiers": [
+            [
+              "shift"
+            ]
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "caps",
+          "modifiers": [
+            [
+              "caps"
+            ]
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "symbols",
+          "rows": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "0"
+            ],
+            [
+              "bksp"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "android": {
+      "keys": {
+        "KeyA": {
+          "keyCode": "KEYCODE_A"
+        },
+        "KeyE": {
+          "keyCode": "KEYCODE_E"
+        },
+        "BracketLeft": {
+          "keyCode": "KEYCODE_LEFT_BRACKET"
+        },
+        "Semicolon": {
+          "keyCode": "KEYCODE_SEMICOLON"
+        },
+        "Quote": {
+          "keyCode": "KEYCODE_APOSTROPHE"
+        },
+        "Equal": {
+          "keyCode": "KEYCODE_EQUALS"
+        }
+      }
+    },
+    "androidime": {
+      "packageName": "org.example.keyboards.sv_ref.ime",
+      "language": "sv",
+      "physicalKeys": true,
+      "returnKeyLabels": {
+        "default": "⏎",
+        "go": "Gå",
+        "search": "Sök",
+        "send": "Skicka",
+        "next": "Nästa",
+        "done": "Klar",
+        "previous": "Föregående"
+      },
+      "popupColumns": 5,
+      "systemRow": [
+        "layerSwitch",
+        "nextKeyboard",
+        {
+          "keyId": "comma"
+        },
+        "space",
+        {
+          "keyId": "period"
+        },
+        "enter"
+      ],
+      "onLoss": {
+        "kinds": {
+          "androidimeDefault.*": "error",
+          "androidime.flickPathDropped": "error",
+          "general.normalizationNotApplied": "accept"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "sv-t-k0-kbliosref",
+    "name": "Swedish reference (example)",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.ios: a Swedish keyboard extension with a phone set whose bottom row the target adds (next-keyboard key first, a period key of the file before Return) and a tablet set with its own bottom row, a dead acute, long-press choices and Swedish Return-key labels.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "keys": {
+    "shift": {
+      "function": "shift",
+      "layerId": "shift",
+      "multiTapKeyIds": [
+        "capsLock"
+      ],
+      "width": 1.5
+    },
+    "capsLock": {
+      "function": "capsLock",
+      "layerId": "caps"
+    },
+    "unshift": {
+      "function": "shift",
+      "layerId": "base",
+      "width": 1.5
+    },
+    "bksp": {
+      "function": "backspace",
+      "width": 1.5
+    },
+    "acute": {
+      "deadKey": "acute"
+    },
+    "a": {
+      "output": "a",
+      "longPressKeyIds": [
+        "aAcute",
+        "aGrave"
+      ],
+      "longPressDefaultKeyId": "aAcute",
+      "hint": "á"
+    },
+    "aAcute": {
+      "output": "á"
+    },
+    "aGrave": {
+      "output": "à"
+    },
+    "A": {
+      "output": "A",
+      "longPressKeyIds": [
+        "AAcute"
+      ]
+    },
+    "AAcute": {
+      "output": "Á"
+    },
+    "aRing": {
+      "output": "å"
+    },
+    "ARing": {
+      "output": "Å"
+    },
+    "aUml": {
+      "output": "ä"
+    },
+    "AUml": {
+      "output": "Ä"
+    },
+    "oUml": {
+      "output": "ö"
+    },
+    "OUml": {
+      "output": "Ö"
+    },
+    "comma": {
+      "output": ","
+    },
+    "period": {
+      "output": "."
+    },
+    "globe": {
+      "function": "nextKeyboard"
+    },
+    "toSymbols": {
+      "layerId": "symbols",
+      "width": 1.5
+    },
+    "toLetters": {
+      "layerId": "base",
+      "width": 1.5
+    },
+    "enter": {
+      "function": "enter",
+      "width": 2
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "touch": [
+    {
+      "deviceClass": "phone",
+      "systemRow": true,
+      "layers": [
+        {
+          "id": "base",
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r",
+              "t",
+              "y",
+              "u",
+              "i",
+              "o",
+              "p",
+              "aRing"
+            ],
+            [
+              "a",
+              "s",
+              "d",
+              "f",
+              "g",
+              "h",
+              "j",
+              "k",
+              "l",
+              "oUml",
+              "aUml"
+            ],
+            [
+              "shift",
+              "z",
+              "x",
+              "c",
+              "v",
+              "b",
+              "n",
+              "m",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "shift",
+          "returnLayerId": "base",
+          "modifiers": [
+            [
+              "shift"
+            ]
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "caps",
+          "modifiers": [
+            [
+              "caps"
+            ]
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ]
+          ]
+        },
+        {
+          "id": "symbols",
+          "rows": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "0"
+            ],
+            [
+              "comma",
+              "period",
+              "bksp"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "deviceClass": "tablet",
+      "minDeviceWidth": 100,
+      "layers": [
+        {
+          "id": "base",
+          "rowHeights": [
+            1,
+            1,
+            1,
+            1.2
+          ],
+          "rows": [
+            [
+              "q",
+              "w",
+              "e",
+              "r",
+              "t",
+              "y",
+              "u",
+              "i",
+              "o",
+              "p",
+              "aRing"
+            ],
+            [
+              "a",
+              "s",
+              "d",
+              "f",
+              "g",
+              "h",
+              "j",
+              "k",
+              "l",
+              "oUml",
+              "aUml"
+            ],
+            [
+              "shift",
+              "z",
+              "x",
+              "c",
+              "v",
+              "b",
+              "n",
+              "m",
+              "acute",
+              "bksp"
+            ],
+            [
+              "toSymbols",
+              "globe",
+              "space",
+              "enter"
+            ]
+          ]
+        },
+        {
+          "id": "shift",
+          "returnLayerId": "base",
+          "rowHeights": [
+            1,
+            1,
+            1,
+            1.2
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ],
+            [
+              "toSymbols",
+              "globe",
+              "space",
+              "enter"
+            ]
+          ]
+        },
+        {
+          "id": "caps",
+          "rowHeights": [
+            1,
+            1,
+            1,
+            1.2
+          ],
+          "rows": [
+            [
+              "Q",
+              "W",
+              "E",
+              "R",
+              "T",
+              "Y",
+              "U",
+              "I",
+              "O",
+              "P",
+              "ARing"
+            ],
+            [
+              "A",
+              "S",
+              "D",
+              "F",
+              "G",
+              "H",
+              "J",
+              "K",
+              "L",
+              "OUml",
+              "AUml"
+            ],
+            [
+              "unshift",
+              "Z",
+              "X",
+              "C",
+              "V",
+              "B",
+              "N",
+              "M",
+              "acute",
+              "bksp"
+            ],
+            [
+              "toSymbols",
+              "globe",
+              "space",
+              "enter"
+            ]
+          ]
+        },
+        {
+          "id": "symbols",
+          "rows": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "0"
+            ],
+            [
+              "comma",
+              "period",
+              "bksp"
+            ],
+            [
+              "toLetters",
+              "globe",
+              "space",
+              "enter"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "ios": {
+      "language": "sv",
+      "returnKeyLabels": {
+        "default": "⏎",
+        "go": "Gå",
+        "google": "Google",
+        "join": "Gå med",
+        "next": "Nästa",
+        "route": "Vägbeskrivning",
+        "search": "Sök",
+        "send": "Skicka",
+        "yahoo": "Yahoo",
+        "done": "Klar",
+        "emergencyCall": "Nödsamtal",
+        "continue": "Fortsätt"
+      },
+      "popupColumns": 5,
+      "systemRow": [
+        "nextKeyboard",
+        "layerSwitch",
+        "space",
+        {
+          "keyId": "period"
+        },
+        "enter"
+      ],
+      "onLoss": {
+        "default": "warning",
+        "kinds": {
+          "iosDefault.*": "error",
+          "ios.functionNotSupported": "error",
+          "general.normalizationNotApplied": "accept"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-macref",
+    "name": "Nordic reference (example)",
+    "version": "1.2.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.macos: an ISO layout with an Option layer, a Caps Lock layer, a Command component, two dead keys and a multi-character output, with every targets.macos member pinned.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "settings": {
+    "capsLockFallback": false
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "KeyU": {
+      "scanCode": "16"
+    },
+    "Backquote": {
+      "scanCode": "29"
+    },
+    "IntlBackslash": {
+      "scanCode": "56"
+    },
+    "Space": {
+      "scanCode": "39"
+    },
+    "MetaLeft": {
+      "scanCode": "E05B"
+    },
+    "MetaRight": {
+      "scanCode": "E05C"
+    }
+  },
+  "customModifiers": {
+    "cmd": {
+      "kind": "held",
+      "positions": [
+        "MetaLeft",
+        "MetaRight"
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "ng",
+          "KeyE": "e",
+          "KeyA": "a",
+          "KeyO": "o",
+          "KeyU": "u",
+          "Backquote": "§",
+          "IntlBackslash": "<",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ],
+          [
+            "shift",
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "NG",
+          "KeyE": "E",
+          "KeyA": "A",
+          "KeyO": "O",
+          "KeyU": "U",
+          "Backquote": "±",
+          "IntlBackslash": ">",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "NG",
+          "KeyE": "E",
+          "KeyA": "A",
+          "KeyO": "O",
+          "KeyU": "U",
+          "Backquote": "§",
+          "IntlBackslash": "<",
+          "Space": " "
+        }
+      },
+      {
+        "id": "option",
+        "modifiers": [
+          [
+            "alt"
+          ],
+          [
+            "alt",
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyE": {
+            "deadKey": "acute"
+          },
+          "KeyU": {
+            "deadKey": "diaeresis"
+          },
+          "KeyA": "æ",
+          "KeyO": "ø",
+          "Space": " "
+        }
+      },
+      {
+        "id": "command",
+        "modifiers": [
+          [
+            "cmd"
+          ],
+          [
+            "cmd",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyE": "e",
+          "KeyA": "a",
+          "KeyO": "o",
+          "KeyU": "u"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "o",
+          "result": "ó"
+        },
+        {
+          "base": "u",
+          "result": "ú"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    },
+    "diaeresis": {
+      "spacing": "¨",
+      "entries": [
+        {
+          "base": "a",
+          "result": "ä"
+        },
+        {
+          "base": "o",
+          "result": "ö"
+        },
+        {
+          "base": "u",
+          "result": "ü"
+        },
+        {
+          "base": " ",
+          "result": "¨"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "macos": {
+      "layoutName": "Nordic reference",
+      "bundleName": "Nordic reference",
+      "bundleId": "org.example.keyboardlayout.nordic-reference",
+      "inputSourceId": "org.example.keyboardlayout.nordic-reference.nordic-reference",
+      "language": "fo",
+      "localizedNames": {
+        "en": "Nordic reference",
+        "de": "Nordisch (Referenz)"
+      },
+      "bundleVersion": "1.2.0",
+      "icon": {
+        "icns": "aWNucwAAAAg=",
+        "template": true
+      },
+      "group": 126,
+      "id": -12000,
+      "maxout": 2,
+      "hardwareRanges": [
+        {
+          "first": 0,
+          "last": 255
+        }
+      ],
+      "keys": {
+        "KeyQ": {
+          "keyCode": 12
+        },
+        "KeyE": {
+          "keyCode": 14
+        },
+        "KeyA": {
+          "keyCode": 0
+        },
+        "KeyO": {
+          "keyCode": 31
+        },
+        "KeyU": {
+          "keyCode": 32
+        },
+        "Backquote": {
+          "keyCode": 10
+        },
+        "IntlBackslash": {
+          "keyCode": 50
+        },
+        "Space": {
+          "keyCode": 49
+        },
+        "MetaLeft": {
+          "keyCode": 55
+        },
+        "MetaRight": {
+          "keyCode": 54
+        }
+      },
+      "standardKeys": true,
+      "commandMap": "withoutCommand",
+      "controlMap": "controlCharacters",
+      "modifiers": {
+        "command": "cmd"
+      },
+      "deadKeys": {
+        "acute": {
+          "state": "acute"
+        },
+        "diaeresis": {
+          "state": "diaeresis"
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "macos.deadKeyEndedByEmptyKey": "accept",
+          "macos.sideModifierWidened": "error"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "de-t-k0-kblref",
+    "locales": [
+      "de-AT"
+    ],
+    "name": "German reference (example)",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.android: a QWERTZ fragment with an AltGr layer and two dead keys, built as a .kcm key character map. Every rule is pinned: the Y and Z positions swap their key codes so that shortcuts follow the letters they type, IntlBackslash keeps the table's PLUS, and the dead keys name their Android accents.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Backquote": {
+      "scanCode": "29"
+    },
+    "Equal": {
+      "scanCode": "0D"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyY": {
+      "scanCode": "15"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "KeyZ": {
+      "scanCode": "2C"
+    },
+    "IntlBackslash": {
+      "scanCode": "56"
+    }
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "o",
+          "result": "ó"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": "O",
+          "result": "Ó"
+        }
+      ]
+    },
+    "circumflex": {
+      "spacing": "^",
+      "entries": [
+        {
+          "base": "a",
+          "result": "â"
+        },
+        {
+          "base": "e",
+          "result": "ê"
+        },
+        {
+          "base": "o",
+          "result": "ô"
+        },
+        {
+          "base": "A",
+          "result": "Â"
+        },
+        {
+          "base": "E",
+          "result": "Ê"
+        },
+        {
+          "base": "O",
+          "result": "Ô"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Backquote": {
+            "deadKey": "circumflex"
+          },
+          "Equal": {
+            "deadKey": "acute"
+          },
+          "KeyQ": "q",
+          "KeyE": "e",
+          "KeyY": "z",
+          "KeyA": "a",
+          "KeyO": "o",
+          "KeyZ": "y",
+          "IntlBackslash": "<"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ],
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "Backquote": "°",
+          "Equal": "`",
+          "KeyQ": "Q",
+          "KeyE": "E",
+          "KeyY": "Z",
+          "KeyA": "A",
+          "KeyO": "O",
+          "KeyZ": "Y",
+          "IntlBackslash": ">"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "@",
+          "KeyE": "€",
+          "IntlBackslash": "|"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "android": {
+      "packageName": "org.example.keyboards.de_ref.kcm",
+      "label": "German (reference example)",
+      "layoutName": "de_ref",
+      "keyboardLocale": [
+        "de",
+        "de-AT"
+      ],
+      "keyboardLayoutType": "qwertz",
+      "keys": {
+        "Backquote": {
+          "keyCode": "KEYCODE_GRAVE",
+          "scanCode": 41
+        },
+        "Equal": {
+          "keyCode": "KEYCODE_EQUALS",
+          "scanCode": 13
+        },
+        "KeyQ": {
+          "keyCode": "KEYCODE_Q",
+          "scanCode": 16
+        },
+        "KeyE": {
+          "keyCode": "KEYCODE_E",
+          "scanCode": 18
+        },
+        "KeyY": {
+          "keyCode": "KEYCODE_Z",
+          "scanCode": 21
+        },
+        "KeyA": {
+          "keyCode": "KEYCODE_A",
+          "scanCode": 30
+        },
+        "KeyO": {
+          "keyCode": "KEYCODE_O",
+          "scanCode": 24
+        },
+        "KeyZ": {
+          "keyCode": "KEYCODE_Y",
+          "scanCode": 44
+        },
+        "IntlBackslash": {
+          "keyCode": "KEYCODE_PLUS",
+          "scanCode": 86
+        }
+      },
+      "deadKeys": {
+        "acute": {
+          "accent": "́"
+        },
+        "circumflex": {
+          "accent": "̂"
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "androidDefault.*": "error",
+          "android.deadKeyEntryDiffers": "error",
+          "general.metadataDropped": "accept",
+          "general.normalizationNotApplied": "accept"
+        }
+      }
+    }
+  }
+}
