@@ -77,6 +77,10 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 
 `-windows` is the same as `-target windows`.
 
+Every command reads `.kbl.json` format 0.4 (`"kbl": "0.4"`). A file of the withdrawn previews 0.1 to 0.3 is refused
+(`kbl.schema` at `/kbl`); it becomes a 0.4 file that means the same by changing `"kbl"` to `"0.4"` and `"$schema"` to
+`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`. There is no command that does it for you.
+
 A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is read like a file by `validate`,
 `compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`); one of several layouts is an error
 (`io.layout`): convert the one you want first (`convert -layout`).
