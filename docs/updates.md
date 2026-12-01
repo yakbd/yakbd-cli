@@ -92,7 +92,7 @@ keeps Windows' download mark and SmartScreen check. Its log says what the check 
 
 **Editor.** "Download and install" in the update bar runs the yakbd it uses,
 `yakbd version -check -json -product editor -current <its version> -download <your Downloads folder>`
-([commands.md](commands.md#downloading-a-release-download-dir)), and shows its progress in the bar with Cancel
+([commands.md](commands.md#downloading-a-release--download-dir)), and shows its progress in the bar with Cancel
 (which stops it and deletes the partial file). The editor's file for your computer is downloaded from the release
 on GitHub (`yakbd-gui-setup.exe` on Windows, `yakbd-gui.dmg` on macOS, the AppImage of your machine on Linux) and
 checked against the release's `release.json` before it gets its name; a file of that name already in Downloads is
