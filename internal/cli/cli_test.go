@@ -296,3 +296,39 @@ func TestValidateRunsTests(t *testing.T) {
 		}
 	}
 }
+
+// TestInstallerSupplies: without langId, validate -target windows and installer pass with the warning
+// installer.supplies in the report (a diagnostic, kbl D290); -langid removes it; compile fails; -strict-defaults
+// still fails the installer by windowsDefault.registration.
+func TestInstallerSupplies(t *testing.T) {
+	dir := t.TempDir()
+	rep := filepath.Join(dir, "r.json")
+	supplies := func() int {
+		n := 0
+		for _, e := range readReport(t, rep).Entries {
+			if e.Kind == "installer.supplies" {
+				if e.Class != "diagnostic" || e.Severity != "warning" || e.Where.Pointer == nil || *e.Where.Pointer != "/targets/windows/registration/langId" || !e.Where.Missing {
+					t.Errorf("entry %+v", e)
+				}
+				n++
+			}
+		}
+		return n
+	}
+	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitOK || supplies() != 1 {
+		t.Errorf("validate: %d %s", code, e)
+	}
+	if code, _, e := run("installer", "-q", "-o", filepath.Join(dir, "a.exe"), "-report", rep, src); code != ExitOK || supplies() != 1 {
+		t.Errorf("installer: %d %s", code, e)
+	}
+	if code, _, e := run("installer", "-q", "-langid", "0409", "-o", filepath.Join(dir, "b.exe"), "-report", rep, src); code != ExitOK || supplies() != 0 {
+		t.Errorf("installer -langid: %d %s", code, e)
+	}
+	if code, _, e := run("compile", "-q", "-o", filepath.Join(dir, "dll"), src); code != ExitError || !strings.Contains(e, "windows.langIdMissing") {
+		t.Errorf("compile: %d %s", code, e)
+	}
+	if code, _, e := run("installer", "-q", "-strict-defaults", "-o", filepath.Join(dir, "c.exe"), src); code != ExitError || !strings.Contains(e, "windowsDefault.registration") {
+		t.Errorf("installer -strict-defaults: %d %s", code, e)
+	}
+}

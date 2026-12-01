@@ -458,7 +458,7 @@ Without `registration.langId` (and without `-langid`) the installer is built for
 (kbl D284, windows-install.md §6.1): the DLL strings are filed under `0000`, the payload's `langId` is empty and it
 always carries `localeName` and `customLanguageName` (for a choice of `0C00` or a per-user language). A fixed `klid`
 needs `langId`. On the machine the installer picks the LANGID as §2.0 says (`LANGID=XXXX`, else the user's
-current keyboard language).
+current keyboard language). The build reports this as the warning `installer.supplies` (kbl D290; [report-file.md](report-file.md) §8).
 
 `-build x64` carries the `x64` and the `wow64` file (inst §2.1 requires both on x64 Windows), `-build arm64` the
 `arm64x` and the `wow64` file, `-build x86` the `x86` file. With the default, a machine kind whose builds the tool

@@ -199,6 +199,7 @@ var targetOfBuild = map[string]windows.Target{
 func (c *installerCmd) Run(j *target.Job) *target.Result {
 	l, r := j.Layout, j.Report
 	applyLangID(l, *c.langID, r)
+	r.Merge(build.SuppliedWarnings(l))
 	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	r.Merge(br)
 	if res == nil {
@@ -265,8 +266,10 @@ type validateCmd struct{}
 func (validateCmd) Check() error { return nil }
 
 // Run builds the layout for Windows without writing anything: the build's report. It judges the file as an
-// installer build does: a file without registration.langId is valid (kbl D284); compile still needs one.
+// installer build does: a file without registration.langId is valid (kbl D284), with the warning installer.supplies
+// (D290); compile still needs one.
 func (validateCmd) Run(j *target.Job) *target.Result {
+	j.Report.Merge(build.SuppliedWarnings(j.Layout))
 	_, br := build.Lower(j.Layout, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	j.Report.Merge(br)
 	return nil

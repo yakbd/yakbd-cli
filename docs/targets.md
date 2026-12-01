@@ -36,7 +36,11 @@ work on a target, picked with `-target`:
   installer: it is valid, the DLL strings are filed under `0000` (LANG_NEUTRAL), and the installer takes the LANGID
   of the user's keyboard when it runs. The report says so in the `windowsDefault.registration` entry
   (`detail.langId: "atInstall"`); `pin` writes every other value but no `langId`, so a pinned file keeps that one
-  entry. A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
+  entry. `installer` and `validate -target windows` also report the warning `installer.supplies` at
+  `/targets/windows/registration/langId` (a diagnostic, not a loss kind, kbl D290): the DLL needs a LANGID, the
+  installer will use the user's keyboard language at install time, a bare DLL (`compile`) needs `langId` set, and
+  how to set it. One list in `target/windows/build` (`InstallerSupplied`) drives both that warning and the error of
+  `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
 - The report file does not change: its entries carry the target's loss kinds (`windows.*`, later `macos.*`,
   `xkb.*`) and defaulted kinds (`windowsDefault.*`, later `macosDefault.*`, ...).
 

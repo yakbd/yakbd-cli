@@ -7,6 +7,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/kbljson"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target/windows"
 )
 
@@ -111,5 +112,39 @@ func TestLangIDAtInstallChecks(t *testing.T) {
 	}
 	if len(res.DLL.Strings) != 3 || res.DLL.Strings[2].ID != windows.StringLocaleName || res.DLL.Strings[2].Lang != 0 {
 		t.Errorf("strings %+v", res.DLL.Strings)
+	}
+}
+
+// TestSuppliedWarnings: a file without langId gets one installer.supplies warning (a tool diagnostic, kbl D290) at
+// the member, naming what the DLL needs, what the installer takes and how to set it; onLoss does not reach it; a
+// file with langId gets none. A DLL build reports the same member as windows.langIdMissing.
+func TestSuppliedWarnings(t *testing.T) {
+	l, _ := kbljson.Read([]byte(noLangID), "nolang")
+	r := SuppliedWarnings(l)
+	if len(r.Entries) != 1 {
+		t.Fatalf("entries %s", r.Summary())
+	}
+	e := r.Entries[0]
+	if e.Class != loss.Diagnostic || e.Severity != loss.Warning || e.Code != KindSupplied || e.Where.Path != "/targets/windows/registration/langId" {
+		t.Errorf("entry %+v", e)
+	}
+	for _, s := range []string{"the DLL needs a LANGID", "keyboard language at install time", "a bare DLL (yakbd compile)", "set targets.windows.registration.langId (for en: 0409", "-langid"} {
+		if !strings.Contains(e.Message, s) {
+			t.Errorf("message %q lacks %q", e.Message, s)
+		}
+	}
+	l.OnLoss = &model.OnLoss{Default: "accept", Kinds: map[string]string{"*": "error"}}
+	policy.Resolve(r, l, "windows", &model.OnLoss{Kinds: map[string]string{"installer.*": "accept"}})
+	if r.Entries[0].Severity != loss.Warning {
+		t.Error("onLoss changed the diagnostic")
+	}
+	l, _ = kbljson.Read([]byte(tiny), "tiny")
+	if r := SuppliedWarnings(l); len(r.Entries) != 0 {
+		t.Errorf("with langId: %s", r.Summary())
+	}
+	for _, s := range InstallerSupplied {
+		if s.Kind == "" || !policy.Known(s.Kind) || policy.Default(s.Kind) != "error" {
+			t.Errorf("%s: DLL kind %q is not an error loss kind", s.Pointer, s.Kind)
+		}
 	}
 }

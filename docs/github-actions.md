@@ -54,6 +54,11 @@ A layout that fails for one target does not stop the others: everything is built
 built, and the job fails at the end when any build failed. Each failure is shown on the run's page with the layout
 file; the step log has yakbd's full report of every build.
 
+Warnings never fail a build: they are counted in the summary's `warnings` column. For example, a Windows file
+without `registration.langId` builds its installer with the warning `installer.supplies` (the installer uses the
+user's keyboard language; [report-file.md](report-file.md) §8). Such a file fails with `command: compile`
+(`windows.langIdMissing`) and with `strict-defaults: true` (`windowsDefault.registration` becomes an error).
+
 The `keyman` target builds its `.kmp` with Keyman's compiler `kmc` ([keyman.md](keyman.md)): when `keyman` is one of the
 targets, the workflow installs `kmc` 18.0.255 with npm first.
 

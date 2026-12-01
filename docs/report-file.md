@@ -137,6 +137,13 @@ version the build wrote.
 | `kbl.testNotRun` | `info` | the test, or `/tests/<f>/repertoires/<r>` | a test the runner does not model, with the reason; every repertoire |
 | `kbl.tests` | `info` | `/tests` | the counts: passed, failed, not run. Not written for a file without tests |
 
+`installer` and `validate -target windows` (since 2026-12-01) add one `diagnostic` entry per member that a layout DLL needs
+and the Windows installer supplies on the machine, when the file lacks it (kbl D290):
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | the DLL needs a LANGID; the installer will use the user's keyboard language at install time (or `LANGID=XXXX`); a bare DLL (`compile`) needs it set, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error) |
+
 Entries whose `detail` a program can use:
 
 | kind | `where` | `detail` |

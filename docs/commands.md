@@ -130,8 +130,17 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 | `-o FILE` | the output file |
 | `-build LIST` | Windows: the machine kinds to carry (`x64`, `arm64`, `x86`); default: all |
 | `-enable`, `-signin` | Windows: `true`/`false`, enable the layout for the user, or also for the sign-in screen and new users |
-| `-langid XXXX` | Windows: LANGID for a file without one; without either, the installer takes the user's keyboard language when it runs |
+| `-langid XXXX` | Windows: LANGID for a file without one; without either, the installer takes the user's keyboard language when it runs (reported as the warning `installer.supplies`, below) |
 | `-kmc PATH`, `-route R` | `keyman`: as for compile; the `.kmp` needs `kmc` (`-kmc off` is refused) |
+
+**Members the installer supplies.** A Windows file without `targets.windows.registration.langId` builds an
+installer (and passes `validate -target windows`) with one warning, `installer.supplies` at that member: the DLL needs a
+LANGID, the installer will use the user's keyboard language at install time (or `LANGID=XXXX` on its command line), a
+bare DLL (`compile`) needs `langId` set, and how to set it (the known LANGIDs of `metadata.id`'s language, or
+`-langid`). It is a diagnostic of the tool, not a loss kind (kbl D290): it never fails a run, and `onLoss`,
+`-accept` and `-strict-defaults` do not change it; setting `langId` or passing `-langid` removes it. `langId` is the
+only such member: `klid` and `layoutId` are allocated by the installer but not needed by a DLL, and
+`keyboardType` is compiled into the DLL, so no installer can supply it ([report-file.md](report-file.md) §8).
 
 What the Windows installer does and its command line: [installer.md](installer.md),
 [installer-cli.md](installer-cli.md).

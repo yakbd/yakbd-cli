@@ -82,8 +82,8 @@ func (b *lowerer) resources() *windows.DLL {
 	langID := reg.LangID
 	// atInstall: the installer chooses the LANGID on the machine (kbl D284, targets/windows-install.md §6.1).
 	atInstall := langID == "" && b.opt.LangIDAtInstall
-	if langID == "" && !atInstall {
-		b.lost("windows.langIdMissing", "/targets/windows/registration/langId", "no LANGID: set targets.windows.registration.langId%s, or build an installer (yakbd installer), which takes the user's keyboard language", langIDHint(l.Metadata.ID))
+	if !b.opt.LangIDAtInstall {
+		b.missingForDLL()
 	}
 	if atInstall && reg.KLID != "" {
 		b.lost("windows.registrationInvalid", "/targets/windows/registration/klid", "a fixed KLID needs langId: its low word (targets/windows-install.md §2)")
