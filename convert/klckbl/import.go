@@ -303,12 +303,13 @@ func (im *importer) positions() {
 			im.vkPos[k.VK] = id
 		}
 	}
+	// Each name goes to the position Windows reports it for (vk.NamedScan): KEYNAME_EXT 45 is Num Lock, KEYNAME 45 Pause.
 	for _, kn := range f.KeyNames {
-		id := ensure(kn.Code & 0xFF)
+		id := ensure(vk.NamedScan(byte(kn.Code), false))
 		l.Positions[id].Name = kn.Name
 	}
 	for _, kn := range f.KeyNamesExt {
-		id := ensure(0xE000 | kn.Code&0xFF)
+		id := ensure(vk.NamedScan(byte(kn.Code), true))
 		l.Positions[id].Name = kn.Name
 	}
 }

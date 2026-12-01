@@ -144,6 +144,13 @@ and the Windows installer supplies on the machine, when the file lacks it (kbl D
 |---|---|---|---|
 | `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | the DLL needs a LANGID; the installer will use the user's keyboard language at install time (or `LANGID=XXXX`); a bare DLL (`compile`) needs it set, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error) |
 
+`compile`, `installer` and `validate -target windows` (from 0.6.1) report two named positions whose names would fill the same
+key-name entry of the DLL (kbl D291):
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `kbl.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. A diagnostic: `onLoss` and `-accept` do not change it |
+
 Entries whose `detail` a program can use:
 
 | kind | `where` | `detail` |

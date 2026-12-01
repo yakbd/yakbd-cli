@@ -1,9 +1,11 @@
 package build
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 
+	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
 	"github.com/yakbd/yakbd-cli/target/windows/vk"
@@ -196,15 +198,44 @@ func (b *lowerer) positions() {
 	sort.SliceStable(b.t.KeyNamesExt, func(i, j int) bool { return b.t.KeyNamesExt[i].Scan < b.t.KeyNamesExt[j].Scan })
 }
 
-// keyName adds a position's name to pKeyNames (unprefixed) or pKeyNamesExt (E0).
+// KindKeyNameShared is the tool diagnostic (error) of two named positions whose names go to the same key-name entry:
+// the Num Lock key (45) and a position E045 both name pKeyNamesExt 45 (kbl D291). A diagnostic, not a loss kind: the
+// 0.4 schema's onLoss kind list is closed.
+const KindKeyNameShared = "kbl.keyNameShared"
+
+// keyName adds a position's name to pKeyNames or pKeyNamesExt, at the entry Windows reads for the key
+// (vk.NameEntry: the Num Lock key's name is pKeyNamesExt 45, the Pause key's pKeyNames 45).
 func (b *lowerer) keyName(pi *posInfo) {
 	if pi.name == "" {
 		return
 	}
-	kn := windows.KeyName{Scan: byte(pi.scan), Name: pi.name}
-	if pi.scan>>8 == vk.PrefixE0 {
+	code, ext, ok := vk.NameEntry(pi.scan)
+	if !ok {
+		return
+	}
+	if b.named == nil {
+		b.named = map[uint16]*posInfo{}
+	}
+	entry := uint16(code)
+	if ext {
+		entry |= vk.PrefixE0 << 8
+	}
+	if prev, dup := b.named[entry]; dup {
+		// Only the Num Lock key (45) and a position E045 can meet here; the report points at the E045 one.
+		num, e0 := prev, pi
+		if num.scan != 0x45 {
+			num, e0 = pi, prev
+		}
+		b.r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Error, Code: KindKeyNameShared,
+			Where:   loss.Where{Path: "/positions/" + e0.id + "/name"},
+			Message: fmt.Sprintf("positions %s and %s both name the Num Lock key (pKeyNamesExt 45): the Num Lock key's name belongs to %s (scan code 45) and the Pause key's to the position with scan code E11D. A file imported by yakbd 0.6.0 or earlier has Pause's name on %s and Num Lock's on %s: move the names and remove %s", num.id, e0.id, num.id, num.id, e0.id, e0.id)})
+		return
+	}
+	b.named[entry] = pi
+	kn := windows.KeyName{Scan: code, Name: pi.name}
+	if ext {
 		b.t.KeyNamesExt = append(b.t.KeyNamesExt, kn)
-	} else if pi.scan>>8 == 0 {
+	} else {
 		b.t.KeyNames = append(b.t.KeyNames, kn)
 	}
 }

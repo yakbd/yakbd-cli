@@ -151,3 +151,43 @@ func DefaultFlags(scan uint16) uint16 {
 	}
 	return f
 }
+
+// The key-name tables hold names by the scan code Windows reports for a key, with the extended bit choosing
+// pKeyNamesExt (reference windows-behaviour §15). For most positions that is the position's own scan code. The one
+// exception is scan code 45: the Num Lock key (45, NUMLOCK|EXT) is reported with the extended bit and takes the name
+// of pKeyNamesExt 45, while the Pause key (E1 1D 45, whose 45 belongs to the Pause sequence, §3.1) takes the name of
+// pKeyNames 45. kbl-spec coverage/windows.md (key names).
+const (
+	numLockScan = 0x45
+	pauseScan   = 0xE11D
+)
+
+// NameEntry returns the key-name entry that holds the name of the position with scan code sc: the code in the
+// table and whether it is pKeyNamesExt (KEYNAME_EXT). ok is false for a scan code with no entry (an E1 code other
+// than E1 1D).
+func NameEntry(sc uint16) (code byte, ext, ok bool) {
+	switch {
+	case sc == numLockScan:
+		return numLockScan, true, true
+	case sc == pauseScan:
+		return numLockScan, false, true
+	case sc>>8 == PrefixNone:
+		return byte(sc), false, true
+	case sc>>8 == PrefixE0:
+		return byte(sc), true, true
+	}
+	return 0, false, false
+}
+
+// NamedScan is the inverse of NameEntry: the scan code of the position that a key-name entry names.
+func NamedScan(code byte, ext bool) uint16 {
+	switch {
+	case code == numLockScan && ext:
+		return numLockScan
+	case code == numLockScan:
+		return pauseScan
+	case ext:
+		return PrefixE0<<8 | uint16(code)
+	}
+	return uint16(code)
+}

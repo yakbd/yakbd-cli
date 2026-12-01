@@ -243,7 +243,7 @@
     },
     "NumLock": {
       "scanCode": "45",
-      "name": "Pause"
+      "name": "Num Lock"
     },
     "Numpad0": {
       "scanCode": "52",
@@ -308,6 +308,10 @@
       "scanCode": "E049",
       "name": "Page Up"
     },
+    "Pause": {
+      "scanCode": "E11D",
+      "name": "Pause"
+    },
     "Period": {
       "scanCode": "34"
     },
@@ -347,10 +351,6 @@
     "Tab": {
       "scanCode": "0F",
       "name": "Tab"
-    },
-    "scE045": {
-      "scanCode": "E045",
-      "name": "Num Lock"
     }
   },
   "hardware": {

@@ -68,6 +68,8 @@ type lowerer struct {
 	file *model.WindowsTarget // the file's pins (never nil)
 	pin  *model.WindowsTarget // every decided value
 
+	named map[uint16]*posInfo // key-name entry (E0 prefix for pKeyNamesExt) → the position that named it
+
 	altGr         bool
 	bits          []modBit
 	states        []int         // column -> representative state

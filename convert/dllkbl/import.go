@@ -1073,15 +1073,16 @@ func (im *importer) capsBindings(p *position, r, next, capsDead *windows.CharRow
 	}
 }
 
-// keyNames writes the key names into the positions (a position of its own for a named scan code without one).
+// keyNames writes the key names into the positions (a position of its own for a named scan code without one): each
+// entry names the position of the scan code Windows reports it for (vk.NamedScan).
 func (im *importer) keyNames() {
 	for _, tbl := range []struct {
-		prefix uint16
-		list   []windows.KeyName
-	}{{0, im.t.KeyNames}, {0xE000, im.t.KeyNamesExt}} {
+		ext  bool
+		list []windows.KeyName
+	}{{false, im.t.KeyNames}, {true, im.t.KeyNamesExt}} {
 		seen := map[uint16]bool{}
 		for _, kn := range tbl.list {
-			sc := tbl.prefix | uint16(kn.Scan)
+			sc := vk.NamedScan(kn.Scan, tbl.ext) // pKeyNamesExt 45 is Num Lock, pKeyNames 45 Pause (E11D)
 			if seen[sc] {
 				im.loss("dll.unreachableData", "a second name for scan code %s", scanText(sc))
 				continue
