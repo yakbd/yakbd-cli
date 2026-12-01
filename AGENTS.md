@@ -54,7 +54,8 @@ with `--repo <named repo>`.
   raises `touchRuntime` (§1 there). `go test ./target/touchrt` runs the schema cases.
 - The default of the `version` input of `.github/workflows/build-layouts.yml` is the tool's version
   (`TestReusableWorkflowDefaultIsToolVersion` in `tools/release`): a version change sets both (docs/release.md §2).
-- `internal/update` is the only code of `yakbd` that uses the network (the update check, docs/updates.md). Its tests and
+- `internal/update` is the only code of `yakbd` that uses the network (the update check and `version -check
+  -download`, docs/updates.md; a download is checked against `release.json` and never run). Its tests and
   `internal/cli`'s use `httptest` servers through `YAKBD_UPDATE_URL`, never the real address; the automatic check
   needs a terminal on stderr, so `go test` never starts it. The layout installer stub must not import it.
 - `installer/cmdline` tests read their tables from `docs/installer-cli.md`: editing that document's tables changes

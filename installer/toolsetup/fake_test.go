@@ -3,6 +3,7 @@ package toolsetup
 import (
 	"encoding/binary"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -18,7 +19,8 @@ type fake struct {
 	files     map[string][]byte // lower-case path
 	dirs      map[string]bool
 	keys      map[string]map[string]setup.Value // lower-case key -> lower-case name
-	inUse     map[string]bool
+	inUse     map[string]string                 // lower-case path -> the program that uses it
+	rmFails   bool                              // InUse fails (Restart Manager cannot tell)
 	atReboot  []string
 	broadcast int
 	noProgs   bool   // CommonPrograms fails
@@ -30,7 +32,7 @@ type fake struct {
 
 func newFake() *fake {
 	f := &fake{machine: payload.MachineAMD64, elevated: true, self: `C:\Users\t\Downloads\yakbd-setup.exe`,
-		files: map[string][]byte{}, dirs: map[string]bool{}, keys: map[string]map[string]setup.Value{}, inUse: map[string]bool{}}
+		files: map[string][]byte{}, dirs: map[string]bool{}, keys: map[string]map[string]setup.Value{}, inUse: map[string]string{}}
 	f.files[strings.ToLower(f.self)] = []byte("MZ yakbd-setup itself")
 	for _, d := range []string{`c:\program files`, `c:\windows\temp`, `c:\users\t\downloads`, strings.ToLower(progsDir)} {
 		f.dirs[d] = true
@@ -62,7 +64,7 @@ func (f *fake) WriteFile(p string, d []byte) error {
 	if f.failWrite != "" && strings.HasSuffix(strings.ToLower(p), f.failWrite) {
 		return fmt.Errorf("disk full")
 	}
-	if f.inUse[strings.ToLower(p)] {
+	if f.inUse[strings.ToLower(p)] != "" {
 		return setup.ErrInUse
 	}
 	if !f.parentExists(p) {
@@ -72,7 +74,7 @@ func (f *fake) WriteFile(p string, d []byte) error {
 	return nil
 }
 func (f *fake) Rename(from, to string) error {
-	if f.inUse[strings.ToLower(to)] || f.inUse[strings.ToLower(from)] {
+	if f.inUse[strings.ToLower(to)] != "" || f.inUse[strings.ToLower(from)] != "" {
 		return setup.ErrInUse
 	}
 	b, ok := f.files[strings.ToLower(from)]
@@ -84,7 +86,7 @@ func (f *fake) Rename(from, to string) error {
 	return nil
 }
 func (f *fake) Remove(p string) error {
-	if f.inUse[strings.ToLower(p)] {
+	if f.inUse[strings.ToLower(p)] != "" {
 		return setup.ErrInUse
 	}
 	if _, ok := f.files[strings.ToLower(p)]; !ok {
@@ -122,9 +124,17 @@ func (f *fake) DeleteAtReboot(p string) error {
 	f.atReboot = append(f.atReboot, "delete "+strings.ToLower(p))
 	return nil
 }
-func (f *fake) MoveAtReboot(from, to string) error {
-	f.atReboot = append(f.atReboot, "move "+strings.ToLower(from)+" "+strings.ToLower(to))
-	return nil
+func (f *fake) InUse(paths []string) ([]string, error) {
+	if f.rmFails {
+		return nil, fmt.Errorf("RmStartSession: the service is not running")
+	}
+	var out []string
+	for _, p := range paths {
+		if who := f.inUse[strings.ToLower(p)]; who != "" && !slices.Contains(out, who) {
+			out = append(out, who)
+		}
+	}
+	return out, nil
 }
 func (f *fake) CreateKey(p string) (bool, error) {
 	if f.keys[strings.ToLower(p)] != nil {

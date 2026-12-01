@@ -600,7 +600,7 @@ func (c *checker) tool() {
 	c.unchanged(s, installed)
 	s.end()
 
-	s = c.begin("T-upgrade-in-use-3010")
+	s = c.begin("T-upgrade-in-use-1603")
 	// The three versions carry the same yakbd.exe bytes: make the installed one differ, so the upgrade must replace it.
 	if f, err := os.OpenFile(exe, os.O_APPEND|os.O_WRONLY, 0); err == nil {
 		f.Write([]byte{0})
@@ -610,15 +610,19 @@ func (c *checker) tool() {
 	if err != nil {
 		s.failf("cannot hold yakbd.exe: %v", err)
 	}
-	c.expect(s, 3010, c.t2, "/quiet", "/norestart", "/log", c.log("t-upgrade"))
+	// Restart Manager names this program as the one that uses yakbd.exe: nothing changes (docs/installer-cli.md §12.2).
+	c.expect(s, 1603, c.t2, "/quiet", "/norestart", "/log", c.log("t-upgrade"))
 	if rel != nil {
 		rel()
 	}
-	if v := regString(hklm, arp, "DisplayVersion"); v != "0.3.0.0" {
+	if v := regString(hklm, arp, "DisplayVersion"); v != "0.2.0.0" {
 		s.failf("DisplayVersion %q", v)
 	}
-	if p := pending(); !strings.Contains(strings.ToLower(p), "yakbd.exe.yakbd-new") {
-		s.failf("no pending replacement: %s", p)
+	if p := pending(); strings.Contains(strings.ToLower(p), "yakbd") {
+		s.failf("a pending operation names yakbd: %s", p)
+	}
+	if b, err := os.ReadFile(c.log("t-upgrade")); err != nil || !strings.Contains(string(b), "files in use") {
+		s.failf("the log does not say \"files in use\"")
 	}
 	s.end()
 

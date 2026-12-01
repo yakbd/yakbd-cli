@@ -1,7 +1,8 @@
 # Update checks
 
-yakbd, the editor and the YAKBD setup wizard can tell you that a newer release exists. They never download or
-install it themselves: they show the release page, and you download the new version as you downloaded this one.
+yakbd, the editor and the YAKBD setup wizard can tell you that a newer release exists. When you ask for it, the
+editor downloads the new version into your Downloads folder and offers to install it ([below](#downloading-an-update));
+nothing is ever downloaded or installed without that click, and yakbd and the setup wizard only show where to get it.
 This page says what is asked, when, what is sent, and how to turn it off. Layout installers made with
 `yakbd installer` never check anything and never use the network.
 
@@ -23,7 +24,9 @@ used.
 What the request sends: the address above, the header `User-Agent: yakbd/<the running yakbd's version>` and
 `Accept: application/json`, and `Accept-Encoding: gzip` (added by Go). No cookies (GitHub sets some on the redirect; yakbd keeps none), no identifier, nothing
 about the machine, the layouts or the user. GitHub sees the IP address of the request, as with any download from
-the release page. The answer is not stored except for the time of the check and the version found (below).
+the release page. The answer is not stored except for the time of the check and the version found (below). A
+download that you ask for ([below](#downloading-an-update)) sends one more `GET`, for the release's file, with the
+same `User-Agent` and nothing else of yours; its redirects are the same as above.
 
 The release page shown is built by yakbd from the repository above and the version found,
 `https://github.com/yakbd/<repo>/releases/tag/v<version>`, never taken from the downloaded file.
@@ -66,11 +69,12 @@ for an answer (the request itself gives up after 3 seconds). It checks only when
 **Editor**: on start it asks the yakbd it runs (`yakbd version -check -json -product editor -current <its version>`)
 in the background, at most once in 24 hours, when "Check for updates automatically" is on in Preferences (the
 default) and the editor is a release (`0.4.0`; a development or rehearsal build checks by itself only with
-`YAKBD_UPDATE_URL` set). A newer version shows a bar above the window's content with Download (opens the release
-page in the browser) and Dismiss (that version is not shown again by the automatic check). Help › Check for Updates…
-checks at once, whatever the setting, and shows the answer in the same bar: the newer version, "up to date", or why
-the check failed (no yakbd, a yakbd before 0.4.0, no network). The editor keeps the time of the last check, the
-version found and the dismissed version with its other settings. The editor itself uses no network.
+`YAKBD_UPDATE_URL` set). A newer version shows a bar above the window's content with "Download and install"
+([below](#downloading-an-update)) and Dismiss (that version is not shown again by the automatic check). Help › Check
+for Updates… checks at once, whatever the setting, and shows the answer in the same bar: the newer version, "up to
+date", or why the check failed (no yakbd, a yakbd before 0.4.0, no network). The editor keeps the time of the last
+check, the version found and the dismissed version with its other settings. The editor itself uses no network: the
+check and the download are yakbd's.
 
 **YAKBD setup wizard** (`yakbd-cli-setup.exe`, `yakbd-gui-setup.exe`): while its first page shows, it fetches its
 own product's `release.json` once in the background (3 seconds at most): yakbd's for `yakbd-cli-setup.exe`, the
@@ -83,6 +87,45 @@ uninstalling, in its elevated part, when started with Run as administrator (it w
 administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), or when it is a development or rehearsal
 installer (unless `YAKBD_UPDATE_URL` is set). It does not download or run anything itself: the browser's download
 keeps Windows' download mark and SmartScreen check. Its log says what the check found (`update check: …`).
+
+## Downloading an update
+
+**Editor.** "Download and install" in the update bar runs the yakbd it uses,
+`yakbd version -check -json -product editor -current <its version> -download <your Downloads folder>`
+([commands.md](commands.md#downloading-a-release-download-dir)), and shows its progress in the bar with Cancel
+(which stops it and deletes the partial file). The editor's file for your computer is downloaded from the release
+on GitHub (`yakbd-gui-setup.exe` on Windows, `yakbd-gui.dmg` on macOS, the AppImage of your machine on Linux) and
+checked against the release's `release.json` before it gets its name; a file of that name already in Downloads is
+never overwritten. Then the bar says where the file is and offers:
+
+| system | button | what it does |
+|---|---|---|
+| Windows | Install now | asks you to save unsaved changes (Cancel keeps the editor open), starts `yakbd-gui-setup.exe` as Explorer would (so Windows checks the downloaded file first, and the setup asks for administrator rights itself), and closes the editor. The setup asks you to close the editor if it still runs ([installer-cli.md](installer-cli.md#125-the-wizard)): no restart is needed afterwards |
+| macOS | Install now | asks you to save, opens `yakbd-gui.dmg` (Finder mounts it and shows the editor beside your Applications folder: drag it there and replace the old one) and closes the editor so that it can be replaced |
+| Linux | Start the new version | only for an editor run as an AppImage: asks you to save, starts the new AppImage (made executable) and closes this editor. The old AppImage file stays where it is: delete it when the new one works. An editor run otherwise (built from source, a distribution's package) is not downloaded: its bar opens the release page |
+| all | Show in folder | opens your Downloads folder |
+
+A failed download (no network, a proxy, a file that does not match `release.json`, a yakbd before 0.6.0 that has no
+`-download`) shows the reason with "Open release page", which opens the release page in the browser as before.
+
+**What the check of the file means.** The size and SHA-256 come from `release.json`, which is downloaded from the
+same release, through the same GitHub addresses, as the file itself: they catch a broken or cut download and a file
+from another release, not a release that someone else made or changed. The build attestations ([release.md](release.md)
+§3) are the check against forgery; `gh attestation verify` runs it on the downloaded file.
+
+**Windows' download mark.** On Windows yakbd writes the mark a browser writes on a download (the `Zone.Identifier`
+stream, `[ZoneTransfer]` with `ZoneId=3`, the Internet zone; Microsoft's MS-FSCC "Zone.Identifier Stream Name") on
+the file before it gets its name. The installers are not code-signed ([code-signing-policy.md](code-signing-policy.md)),
+so without the mark Windows would treat the file as made on this computer and skip the checks it applies to
+downloads, Microsoft Defender SmartScreen among them ([windows-security-prompts.md](windows-security-prompts.md)); with
+it, starting the setup from the editor looks the same as starting it from a browser's download. Only the two
+documented lines are written (no address of the download). On a disk without alternate data streams (FAT32,
+exFAT) the mark cannot be written: yakbd warns and goes on. On macOS no quarantine mark is written (the Go standard
+library has no call for it); on Linux there is no such mark.
+
+**yakbd and the setup wizard** do not download anything by themselves: yakbd's notice names the release page, and
+`yakbd version -check -download DIR` downloads only when you run it. The setup wizard's Download button opens the
+browser (above).
 
 ## Turning it off
 
@@ -109,7 +152,9 @@ the person has not changed it:
 `YAKBD_UPDATE_URL` is the address of a `release.json` to use instead of the release's, for tests: an `https://`
 address, or an `http://` address on this computer (`127.0.0.1`, `::1` or `localhost`); any other is refused. With
 it set, development and rehearsal builds check too, and the cache only holds back a check of the same address. The
-release page shown is still built from the constant repository.
+release page shown is still built from the constant repository. `yakbd version -check -download` fetches the file
+from the same folder as that `release.json`, and only from an address on this computer (an `https://` address
+elsewhere is refused for downloads).
 
 ## release.json
 

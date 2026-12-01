@@ -111,6 +111,7 @@ var (
 	pDeleteDC                 = gdi32w.NewProc("DeleteDC")
 	pSelectObject             = gdi32w.NewProc("SelectObject")
 	pShellExecuteW            = shell32w.NewProc("ShellExecuteW")
+	pMessageBoxW              = user32w.NewProc("MessageBoxW")
 )
 
 const (
@@ -253,6 +254,7 @@ type control struct {
 type wizardUI struct {
 	w       *toolsetup.Wizard
 	exec    func(toolsetup.Request) (int, []string)
+	inUse   func(toolsetup.Request) string
 	hwnd    uintptr
 	page    int
 	dpi     uint32
@@ -273,10 +275,10 @@ type execResult struct {
 
 var ui *wizardUI
 
-func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []string), check func() string) int {
+func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []string), inUse func(toolsetup.Request) string, check func() string) int {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	u := &wizardUI{w: w, exec: exec, code: cmdline.UserExit, result: make(chan execResult, 1), latest: make(chan string, 1)}
+	u := &wizardUI{w: w, exec: exec, inUse: inUse, code: cmdline.UserExit, result: make(chan execResult, 1), latest: make(chan string, 1)}
 	switch {
 	case w.Uninstall:
 		u.verb = "Remove"
@@ -776,9 +778,17 @@ func (u *wizardUI) next() {
 		if _, err := u.w.Plan(); err != nil {
 			return
 		}
+		req := u.w.Request()
+		// Programs that use the files to replace: ask to close them (Retry, Cancel), on this thread, before the work
+		// (docs/installer-cli.md §12.5).
+		for text := u.inUse(req); text != ""; text = u.inUse(req) {
+			r, _, _ := pMessageBoxW.Call(u.hwnd, uintptr(unsafe.Pointer(w16(text))), uintptr(unsafe.Pointer(w16("YAKBD Setup"))), mbRetryCancel|mbIconWarning)
+			if r != idRetry {
+				return // Cancel: the ready page stays, nothing changed
+			}
+		}
 		u.page, u.running = pageProgress, true
 		u.show()
-		req := u.w.Request()
 		hwnd := u.hwnd
 		go func() {
 			runtime.LockOSThread() // ShellExecuteExW wants an initialized COM apartment on its thread
@@ -792,3 +802,10 @@ func (u *wizardUI) next() {
 		pDestroyWindow.Call(u.hwnd)
 	}
 }
+
+// MessageBoxW (Microsoft Learn): the files-in-use question's buttons and icon, and the Retry answer.
+const (
+	mbRetryCancel = 0x5
+	mbIconWarning = 0x30
+	idRetry       = 4
+)

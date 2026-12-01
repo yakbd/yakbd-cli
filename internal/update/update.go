@@ -2,8 +2,10 @@
 // release carries a small file, release.json (the Manifest), fetched from the release's constant download address
 // https://github.com/yakbd/<repo>/releases/latest/download/release.json. The request sends no identifiers: a
 // generic User-Agent, no cookies, nothing about the machine. Proxies come from the environment
-// (net/http.ProxyFromEnvironment). Nothing here downloads or runs a program; a caller shows the release page, built
-// from the constant repository and the checked version, never from the downloaded file.
+// (net/http.ProxyFromEnvironment). The release page a caller shows is built from the constant repository and the
+// checked version, never from the downloaded file. Download fetches a release's file for this machine only when the
+// person asks (`yakbd version -check -download`, the editor's "Download and install"), checks it against the
+// release.json and runs nothing.
 //
 // The layout installers (installer/stub) never import this package: they stay offline.
 package update
@@ -123,6 +125,8 @@ type Result struct {
 	Page    string `json:"page,omitempty"`
 	Newer   bool   `json:"newer"`
 	Error   string `json:"error,omitempty"`
+	File    string `json:"file,omitempty"` // with -download: the downloaded file
+	Kind    string `json:"kind,omitempty"` // with -download: what the file is (KindSetup ...)
 }
 
 // Options of a check. The zero value checks the product's constant URL with a 3 s timeout.
@@ -165,15 +169,32 @@ func isLoopback(h string) bool {
 
 // Check fetches the product's release.json and compares its version with current.
 func Check(ctx context.Context, p Product, current string, o Options) Result {
-	r := Result{Product: p.Name, Current: current}
-	m, err := fetch(ctx, p, o)
-	if err != nil {
-		r.Error = err.Error()
-		return r
-	}
-	r.Latest, r.Page = m.Version, p.Page(m.Version)
-	r.Newer = semver.Compare(m.Version, current) > 0
+	r, _ := CheckManifest(ctx, p, current, o)
 	return r
+}
+
+// newClient is the HTTP client of a check (timeout: the whole request) or a download (timeout 0: the caller bounds
+// it): proxies from the environment, at most 10 redirects, never from https to http.
+func newClient(o Options, timeout time.Duration) *http.Client {
+	tr := o.Transport
+	if tr == nil {
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		t.Proxy = http.ProxyFromEnvironment
+		tr = t
+	}
+	return &http.Client{
+		Transport: tr,
+		Timeout:   timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 10 {
+				return errors.New("more than 10 redirects")
+			}
+			if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+				return fmt.Errorf("redirect from https to %s refused", req.URL.Scheme)
+			}
+			return nil
+		},
+	}
 }
 
 func fetch(ctx context.Context, p Product, o Options) (*Manifest, error) {
@@ -188,25 +209,7 @@ func fetch(ctx context.Context, p Product, o Options) (*Manifest, error) {
 	if timeout == 0 {
 		timeout = DefaultTimeout
 	}
-	tr := o.Transport
-	if tr == nil {
-		t := http.DefaultTransport.(*http.Transport).Clone()
-		t.Proxy = http.ProxyFromEnvironment
-		tr = t
-	}
-	client := &http.Client{
-		Transport: tr,
-		Timeout:   timeout,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= 10 {
-				return errors.New("more than 10 redirects")
-			}
-			if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
-				return fmt.Errorf("redirect from https to %s refused", req.URL.Scheme)
-			}
-			return nil
-		},
-	}
+	client := newClient(o, timeout)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, addr, nil)
 	if err != nil {
 		return nil, err

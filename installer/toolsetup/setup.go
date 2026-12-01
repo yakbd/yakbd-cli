@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -29,7 +30,9 @@ type System interface {
 	MkdirAll(path string) error
 	RemoveDir(path string) error
 	DeleteAtReboot(path string) error
-	MoveAtReboot(from, to string) error
+	// InUse asks Restart Manager which programs use any of the files, in one session (docs/installer-cli.md
+	// §12.2): one line per program, its name and process id; none when no program does.
+	InUse(paths []string) ([]string, error)
 	CreateKey(path string) (created bool, err error)
 	DeleteKey(path string) error
 	Values(path string) ([]setup.Value, error)
@@ -419,9 +422,9 @@ func (s *Setup) Decide(st *State, build string, req Request) (*Plan, error) {
 	return p, nil
 }
 
-// place writes one file: beside it, renamed over it, read back; when the file is in use, the new bytes wait beside
-// it and replace it at the next restart. fresh tells whether the file was not there before (so that a rollback
-// deletes it).
+// place writes one file: beside it, renamed over it, read back. A file in use fails the run (FilesInUse asked
+// before; nothing is replaced at the next restart). fresh tells whether the file was not there before (so that a
+// rollback deletes it).
 func (s *Setup) place(path string, data []byte, res *Result) (fresh bool, err error) {
 	old, rerr := s.Sys.ReadFile(path)
 	if rerr == nil && bytes.Equal(old, data) {
@@ -434,19 +437,10 @@ func (s *Setup) place(path string, data []byte, res *Result) (fresh bool, err er
 	}
 	if err := s.Sys.Rename(tmp, path); err != nil {
 		_ = s.Sys.Remove(tmp)
-		if !errors.Is(err, setup.ErrInUse) {
-			return false, fmt.Errorf("cannot write %s: %v", path, err)
+		if errors.Is(err, setup.ErrInUse) {
+			return false, fmt.Errorf("%s is in use: close the program that uses it and run the setup again", path)
 		}
-		next := path + ".yakbd-new"
-		if err := s.Sys.WriteFile(next, data); err != nil {
-			return false, fmt.Errorf("cannot write %s: %v", next, err)
-		}
-		if err := s.Sys.MoveAtReboot(next, path); err != nil {
-			return false, fmt.Errorf("cannot schedule the replacement of %s: %v", path, err)
-		}
-		s.logf("%s is in use: replaced at the next restart", path)
-		res.Reboot = true
-		return false, nil
+		return false, fmt.Errorf("cannot write %s: %v", path, err)
 	}
 	if back, err := s.Sys.ReadFile(path); err != nil || !bytes.Equal(back, data) {
 		return rerr != nil, fmt.Errorf("%s did not read back as written", path)
@@ -632,6 +626,12 @@ func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 		if p := s.pendingDeletion(root); p != "" {
 			return nil, fail(cmdline.InstallFailure, "%s will be deleted when Windows restarts (an earlier uninstall). Restart Windows, then run the installer again. Nothing was changed.", p)
 		}
+	}
+	if busy, err := s.FilesInUse(st, plan); err != nil {
+		s.logf("files in use: Restart Manager cannot tell (%v); going on", err)
+	} else if busy != nil {
+		s.logf("files in use: %s", strings.Join(busy.Programs, "; "))
+		return nil, fail(cmdline.InstallFailure, "%s Nothing was changed.", busy.Line())
 	}
 	s.logf("plan: %s; installed before: %s", plan, describe(st))
 	res := &Result{Notes: append([]string(nil), plan.Notes...)}
@@ -881,6 +881,63 @@ func (s *Setup) Apply(st *State, plan *Plan) (*Result, error) {
 		res.Notes = append(res.Notes, "A file of YAKBD is in use; restart Windows to finish.")
 	}
 	return res, nil
+}
+
+// Busy is what FilesInUse found: the programs that use the files, and whether they use the editor's.
+type Busy struct {
+	Programs []string // "name (process N)", as Restart Manager names them
+	Editor   bool     // one of them uses a file of YAKBD Editor
+}
+
+// head is the instruction the wizard's box and the error begin with (docs/installer-cli.md §12.2).
+func (b *Busy) head() string {
+	if b.Editor {
+		return "Close YAKBD Editor to continue."
+	}
+	return "Close the programs that use YAKBD CLI to continue."
+}
+
+// Box is the wizard's message (Retry, Cancel): the instruction, then the programs one per line.
+func (b *Busy) Box() string {
+	return b.head() + "\n\nIn use by:\n" + strings.Join(b.Programs, "\n") + "\n\nChoose Retry when they are closed."
+}
+
+// Line is the same on one line, for the log, the end message and the elevated copy's result.
+func (b *Busy) Line() string {
+	return b.head() + " In use by: " + strings.Join(b.Programs, "; ") + "."
+}
+
+// FilesInUse asks which programs use the files the plan replaces or deletes (docs/installer-cli.md §12.2): every
+// installed file of a component it upgrades, repairs or removes, the editor's first (one Restart Manager session
+// per component, so that the message can say whether the editor is open). nil when none is in use or nothing is
+// replaced.
+func (s *Setup) FilesInUse(st *State, plan *Plan) (*Busy, error) {
+	b := &Busy{}
+	for _, id := range []string{Editor, CLI} {
+		switch plan.Comp[id] {
+		case Upgrade, Repair, Remove:
+		default:
+			continue
+		}
+		var paths []string
+		for _, r := range st.Installed[id].Files {
+			paths = append(paths, join(join(st.Root, id), r))
+		}
+		got, err := s.Sys.InUse(paths)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range got {
+			if !slices.Contains(b.Programs, p) {
+				b.Programs = append(b.Programs, p)
+			}
+		}
+		b.Editor = b.Editor || id == Editor && len(got) > 0
+	}
+	if len(b.Programs) == 0 {
+		return nil, nil
+	}
+	return b, nil
 }
 
 // writeEntry writes the uninstall entry's values (docs/installer-cli.md §12.2).

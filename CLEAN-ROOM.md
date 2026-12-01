@@ -847,3 +847,25 @@ GetLocaleInfoEx (.../nf-winnls-getlocaleinfoex) and the LOCALE_SLOCALIZED* const
 (https://learn.microsoft.com/en-us/windows/win32/intl/locale-slocalized-constants: LOCALE_SLOCALIZEDDISPLAYNAME, the
 locale's full name in the user interface language, Windows 7 and later). The value 2 of LOCALE_SLOCALIZEDDISPLAYNAME
 is from Microsoft's `windows-sys` crate 0.61.2, module Win32::Globalization (NOTICE).
+
+## Files in use, downloading an update (2026-12-01)
+
+The YAKBD installers' files-in-use check (`installer/toolsetup` `FilesInUse`, `installer/toolstub/rm_windows.go`,
+docs/installer-cli.md §12.2) follows these Microsoft Learn pages, read 2026-12-01 for facts and signatures: Using
+Restart Manager with a Primary Installer (https://learn.microsoft.com/en-us/windows/win32/rstmgr/using-restart-manager-with-a-primary-installer:
+the order RmStartSession, RmRegisterResources, RmGetList, RmEndSession; register all files in one call), the pages of
+RmStartSession (flags 0, a key buffer of CCH_RM_SESSION_KEY + 1 characters, at most 64 sessions per user session),
+RmRegisterResources, RmGetList (ERROR_MORE_DATA, 234, when the array is too small; pnProcInfoNeeded), RmEndSession,
+RM_PROCESS_INFO, RM_UNIQUE_PROCESS and RM_APP_TYPE (https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/),
+Using Windows Installer with Restart Manager (https://learn.microsoft.com/en-us/windows/win32/msi/using-windows-installer-with-restart-manager:
+silent installs shut applications down), MsiRMFilesInUse Dialog, FilesInUse Dialog, MSIRMSHUTDOWN and System Reboots
+(https://learn.microsoft.com/en-us/windows/win32/msi/). The constant values and the member types come from Microsoft's
+`windows-sys` crate on docs.rs (NOTICE). MessageBoxW's MB_RETRYCANCEL (5), MB_ICONWARNING (0x30) and IDRETRY (4) are
+from Microsoft Learn's MessageBox page (https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-messageboxw).
+
+`yakbd version -check -download` (`internal/update/download.go`, docs/updates.md) writes Windows' download mark as
+Microsoft's MS-FSCC "Zone.Identifier Stream Name" describes it
+(https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/6e3f7352-d11c-4d76-8c39-2516a9df36e8: the
+stream `<file>:Zone.Identifier`, text `[ZoneTransfer]` / `ZoneId=3`). Other lines that browsers write (the address of
+a download) are not documented on the Microsoft pages read and are not written. Go's documentation of `net/http`
+and `os` is the source for the rest.

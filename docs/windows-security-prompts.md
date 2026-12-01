@@ -39,6 +39,9 @@ and its GitHub release attestation (§3).
 | `yakbd-cli-setup.exe`, `yakbd-gui-setup.exe` and every layout installer | **blocked** **[measured]**: an unsigned program in the Downloads folder was blocked, with and without the download mark | "Windows protected your PC", with "Run anyway" | yellow prompt, no verified publisher |
 | `yakbd.exe`, installed by `yakbd-cli-setup.exe` | unsigned, so treated like any unsigned program: expect it to be blocked (not yet tested) | not shown: it is not a download | none: `yakbd.exe` needs no administrator rights |
 
+The editor's "Download and install" ([updates.md](updates.md#downloading-an-update)) writes the download mark on
+`yakbd-gui-setup.exe` as a browser does and starts it as File Explorer does, so the same checks and prompts apply.
+
 Smart App Control checks every program it starts, not only downloads
 ([SmartScreen reputation for apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)).
 With Smart App Control on, the `yakbd.exe` that `yakbd-cli-setup.exe` installs is expected to be blocked like any

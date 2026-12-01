@@ -33,9 +33,11 @@ type host interface {
 	// User is the starting user's side, for the settings (this process's user).
 	User() toolsetup.UserSystem
 	// Wizard shows the wizard and runs exec when its main button is pressed; it returns the exit code exec gave, or
-	// 1602 when the user cancelled. check, when not nil, is run once in the background while the wizard shows; the
-	// version it returns goes to the wizard's SetLatest.
-	Wizard(w *toolsetup.Wizard, exec func(req toolsetup.Request) (int, []string), check func() string) int
+	// 1602 when the user cancelled. Before exec, inUse tells which programs to close (the message, or ""); the
+	// wizard asks with Retry and Cancel until none is left or the user cancels (docs/installer-cli.md §12.5). check,
+	// when not nil, is run once in the background while the wizard shows; the version it returns goes to the
+	// wizard's SetLatest.
+	Wizard(w *toolsetup.Wizard, exec func(req toolsetup.Request) (int, []string), inUse func(req toolsetup.Request) string, check func() string) int
 }
 
 const title = "YAKBD setup"
@@ -231,7 +233,7 @@ func run(args []string, h host) int {
 		if err != nil {
 			return end(codeOf(err), err.Error())
 		}
-		code := h.Wizard(w, exec, updateCheck(w, h.Elevated(), os.Getenv, logf))
+		code := h.Wizard(w, exec, inUse(s, st, build, logf), updateCheck(w, h.Elevated(), os.Getenv, logf))
 		logf("wizard: exit code %d", code)
 		if cmdline.Succeeded(code) {
 			code = restart(c, h, code, logf)
@@ -253,6 +255,28 @@ func run(args []string, h host) int {
 		code = restart(c, h, code, logf)
 	}
 	return end(code, text)
+}
+
+// inUse is the wizard's question before it starts the work (docs/installer-cli.md §12.2): the programs that use
+// the files the request replaces or deletes, as the wizard's message, or "" (also when Restart Manager cannot tell:
+// the elevated copy asks again).
+func inUse(s *toolsetup.Setup, st *toolsetup.State, build string, logf func(string, ...any)) func(toolsetup.Request) string {
+	return func(req toolsetup.Request) string {
+		plan, err := s.Decide(st, build, req)
+		if err != nil {
+			return ""
+		}
+		busy, err := s.FilesInUse(st, plan)
+		if err != nil {
+			logf("files in use: Restart Manager cannot tell (%v)", err)
+			return ""
+		}
+		if busy == nil {
+			return ""
+		}
+		logf("files in use: %s; asking to close them", strings.Join(busy.Programs, "; "))
+		return busy.Box()
+	}
 }
 
 // updateCheck is the wizard's check for a newer release of its own product (docs/updates.md, "YAKBD setup wizard"):

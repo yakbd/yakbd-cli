@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"runtime"
 	"time"
 
 	"github.com/yakbd/yakbd-cli/internal/semver"
@@ -31,6 +33,7 @@ func versionCmd(args []string, stdout, stderr io.Writer) int {
 	asJSON := fs.Bool("json", false, "with -check: print one JSON object")
 	product := fs.String("product", "yakbd", "with -check: yakbd or editor")
 	cur := fs.String("current", "", "with -check: the version to compare with (default: this tool's own; required with -product editor)")
+	dir := fs.String("download", "", "with -check: download the newer release's file for this computer into this folder")
 	if err := fs.Parse(args); err != nil {
 		return ExitUsage
 	}
@@ -42,7 +45,7 @@ func versionCmd(args []string, stdout, stderr io.Writer) int {
 		set := false
 		fs.Visit(func(f *flag.Flag) { set = true })
 		if set {
-			fmt.Fprintln(stderr, "yakbd version: -json, -product and -current need -check")
+			fmt.Fprintln(stderr, "yakbd version: -json, -product, -current and -download need -check")
 			return ExitUsage
 		}
 		fmt.Fprintf(stdout, "yakbd %s\n", current())
@@ -64,7 +67,11 @@ func versionCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "yakbd version: -current %q is not a semantic version such as 0.4.0\n", c)
 		return ExitUsage
 	}
-	r := update.Check(context.Background(), p, c, update.Options{URL: os.Getenv("YAKBD_UPDATE_URL"), UserAgent: userAgent()})
+	o := update.Options{URL: os.Getenv("YAKBD_UPDATE_URL"), UserAgent: userAgent()}
+	if *dir != "" {
+		return download(p, c, *dir, *asJSON, o, stdout, stderr)
+	}
+	r := update.Check(context.Background(), p, c, o)
 	if r.Error != "" {
 		fmt.Fprintf(stderr, "yakbd version: %s\n", r.Error)
 	}
@@ -73,6 +80,67 @@ func versionCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "%s\n", b)
 	} else if r.Error == "" {
 		fmt.Fprintln(stdout, r.Message(p))
+	}
+	return ExitOK
+}
+
+// download is `version -check -download DIR` (docs/commands.md "Downloading a release"): the check, then, when a
+// newer release exists, its file for this machine into dir. Exit 1 when the check or the download failed or Ctrl+C
+// stopped it (the .part file is deleted).
+func download(p update.Product, current, dir string, asJSON bool, o update.Options, stdout, stderr io.Writer) int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	line := func(v any) {
+		b, _ := json.Marshal(v)
+		fmt.Fprintf(stdout, "%s\n", b)
+	}
+	r, m := update.CheckManifest(ctx, p, current, o)
+	if r.Error == "" && r.Newer {
+		d, err := update.Download(ctx, p, m, update.DownloadOptions{Options: o, Dir: dir, GOOS: runtime.GOOS, GOARCH: runtime.GOARCH,
+			Progress: func(e update.Event) {
+				if !asJSON {
+					return
+				}
+				switch e.Event {
+				case "download":
+					line(struct {
+						Event string `json:"event"`
+						Part  string `json:"part"`
+						Size  int64  `json:"size"`
+					}{e.Event, e.Part, e.Size})
+				case "progress":
+					line(struct {
+						Event    string `json:"event"`
+						Received int64  `json:"received"`
+						Size     int64  `json:"size"`
+					}{e.Event, e.Received, e.Size})
+				}
+			}})
+		switch {
+		case err != nil && ctx.Err() != nil:
+			r.Error = "the download was interrupted"
+		case err != nil:
+			r.Error = err.Error()
+		default:
+			r.File, r.Kind = d.File, d.Kind
+			if d.Warning != "" {
+				fmt.Fprintf(stderr, "yakbd version: %s\n", d.Warning)
+			}
+		}
+	}
+	if r.Error != "" {
+		fmt.Fprintf(stderr, "yakbd version: %s\n", r.Error)
+	}
+	switch {
+	case asJSON:
+		line(r)
+	case r.File != "":
+		fmt.Fprintf(stdout, "%s %s downloaded: %s\n", p.Display, r.Latest, r.File)
+	case r.Error == "":
+		fmt.Fprintln(stdout, r.Message(p))
+	}
+	if r.Error != "" {
+		return ExitError
 	}
 	return ExitOK
 }

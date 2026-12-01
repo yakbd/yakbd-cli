@@ -672,3 +672,80 @@ func TestPayloadRefusals(t *testing.T) {
 		t.Error("a shortcut to a missing file accepted")
 	}
 }
+
+// TestFilesInUse: a run that would replace or delete a file a program uses changes nothing and says which program
+// to close (docs/installer-cli.md §12.2); a first installation asks nothing; nothing is replaced at the next restart.
+func TestFilesInUse(t *testing.T) {
+	const editorExe = root + `\editor\yakbd-gui.exe`
+	const cliExe = root + `\cli\yakbd.exe`
+	for _, c := range []struct {
+		name   string
+		held   map[string]string
+		req    Request
+		editor bool // the message names the editor
+	}{
+		{"upgrade, editor open", map[string]string{editorExe: "YAKBD Editor (process 42)"}, Request{}, true},
+		{"upgrade, yakbd running", map[string]string{cliExe: "Command Prompt (process 7)"}, Request{}, false},
+		{"upgrade, both", map[string]string{editorExe: "YAKBD Editor (process 42)", cliExe: "YAKBD Editor (process 42)"}, Request{}, true},
+		{"uninstall, editor open", map[string]string{editorExe: "YAKBD Editor (process 42)"}, Request{Uninstall: true}, true},
+		{"remove the editor", map[string]string{root + `\editor\qt\qt6core.dll`: "YAKBD Editor (process 42)"}, Request{Remove: []string{Editor}}, true},
+	} {
+		f := newFake()
+		mustRun(t, guiSetup(t, f, "0.4.0", "0.4.0"), Request{})
+		for p, who := range c.held {
+			f.inUse[p] = who
+		}
+		before := f.snapshot()
+		s := guiSetup(t, f, "0.4.1", "0.4.1")
+		st, _ := s.Detect()
+		b, _ := s.Machine()
+		plan, err := s.Decide(st, b, c.req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		busy, err := s.FilesInUse(st, plan)
+		if err != nil || busy == nil || busy.Editor != c.editor || len(busy.Programs) == 0 {
+			t.Fatalf("%s: %+v %v", c.name, busy, err)
+		}
+		head := map[bool]string{true: "Close YAKBD Editor to continue.", false: "Close the programs that use YAKBD CLI to continue."}[c.editor]
+		if !strings.HasPrefix(busy.Box(), head+"\n\nIn use by:\n") || strings.Count(busy.Line(), "\n") != 0 {
+			t.Errorf("%s: box %q line %q", c.name, busy.Box(), busy.Line())
+		}
+		if strings.Count(busy.Box(), "(process 42)") > 1 {
+			t.Errorf("%s: a program named twice: %q", c.name, busy.Box())
+		}
+		_, err = s.Apply(st, plan)
+		if ExitCode(err) != cmdline.InstallFailure || !strings.HasPrefix(err.Error(), head) || !strings.HasSuffix(err.Error(), "Nothing was changed.") {
+			t.Errorf("%s: %v", c.name, err)
+		}
+		if f.snapshot() != before || len(f.atReboot) != 0 {
+			t.Errorf("%s: changed the machine (%v)", c.name, f.atReboot)
+		}
+		// Closed: the same run goes on.
+		f.inUse = map[string]string{}
+		if _, _, err := run(s, c.req); err != nil {
+			t.Errorf("%s, closed: %v", c.name, err)
+		}
+	}
+
+	// A first installation replaces nothing: Restart Manager is not asked.
+	f := newFake()
+	f.rmFails = true
+	f.inUse[editorExe] = "YAKBD Editor (process 42)"
+	s := guiSetup(t, f, "0.4.0", "0.4.0")
+	st, _ := s.Detect()
+	if busy, err := s.FilesInUse(st, &Plan{Comp: map[string]Action{CLI: Install, Editor: Install}}); busy != nil || err != nil {
+		t.Errorf("first installation asked: %+v %v", busy, err)
+	}
+
+	// Restart Manager cannot tell: the run goes on, and a file that is in use fails it where it is, with no
+	// replacement at the next restart.
+	f = newFake()
+	mustRun(t, guiSetup(t, f, "0.4.0", "0.4.0"), Request{})
+	f.rmFails = true
+	f.inUse[editorExe] = "YAKBD Editor (process 42)"
+	_, _, err := run(guiSetup(t, f, "0.4.1", "0.4.1"), Request{})
+	if ExitCode(err) != cmdline.InstallFailure || !strings.Contains(err.Error(), "is in use: close the program") || len(f.atReboot) != 0 {
+		t.Errorf("%v %v", err, f.atReboot)
+	}
+}

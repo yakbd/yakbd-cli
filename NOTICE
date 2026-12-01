@@ -51,6 +51,9 @@ from the `windows-sys` crate, version 0.61.2 (modules Win32::UI::WindowsAndMessa
 Win32::UI::Accessibility), as above.
 LOCALE_SLOCALIZEDDISPLAYNAME (2), used by the layout installer to name a language, comes from the same `windows-sys`
 crate, version 0.61.2 (module Win32::Globalization).
+CCH_RM_SESSION_KEY (32), CCH_RM_MAX_APP_NAME (255), CCH_RM_MAX_SVC_NAME (63) and the members of RM_PROCESS_INFO,
+used by the YAKBD installers to find the programs that use their files (installer/toolstub), come from the
+`windows-sys` crate as published on docs.rs on 2026-12-01 (version 0.101.0, module Win32::System::RestartManager).
 
 Only the eight names and their values are used. No header of the Windows SDK or WDK is a source for any name.
 

@@ -36,6 +36,7 @@ Microsoft's public documentation only (read 2026-11-26); each rule names its sou
 | [CM] | Create applications in Configuration Manager, https://learn.microsoft.com/en-us/intune/configmgr/apps/deploy-use/create-applications |
 | [SHUT] | InitiateShutdownW, https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-initiateshutdownw ; System Shutdown Reason Codes, https://learn.microsoft.com/en-us/windows/win32/shutdown/system-shutdown-reason-codes |
 | [ENV] | Environment Variables, https://learn.microsoft.com/en-us/windows/win32/procthread/environment-variables ; WM_SETTINGCHANGE, https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-settingchange ; WOW64 Implementation Details, https://learn.microsoft.com/en-us/windows/win32/winprog64/wow64-implementation-details |
+| [RM] | Restart Manager (read 2026-12-01): Using Restart Manager with a Primary Installer, https://learn.microsoft.com/en-us/windows/win32/rstmgr/using-restart-manager-with-a-primary-installer ; RmStartSession, RmRegisterResources, RmGetList, RmEndSession, RM_PROCESS_INFO, RM_UNIQUE_PROCESS, RM_APP_TYPE, https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/ ; Using Windows Installer with Restart Manager, https://learn.microsoft.com/en-us/windows/win32/msi/using-windows-installer-with-restart-manager ; MsiRMFilesInUse Dialog, https://learn.microsoft.com/en-us/windows/win32/msi/msirmfilesinuse-dialog ; MSIRMSHUTDOWN, https://learn.microsoft.com/en-us/windows/win32/msi/msirmshutdown |
 
 Where the pages say nothing, the rule is marked **our choice** and listed again in §14.
 
@@ -122,8 +123,8 @@ Switches of ours that msiexec covers were removed without aliases (prototype, no
 | `TRANSFORMS=...` | transforms | refused, 1624 (empty value: no-op) |
 | `PATCH=...`, `MSIPATCHREMOVE=...` | patches | refused, 1635 (empty value: no-op) |
 | `TARGETDIR`, `INSTALLDIR`, `INSTALLLOCATION`, `APPLICATIONFOLDER` | install location (winget's default InstallLocation switch for MSI types is `TARGETDIR="<INSTALLPATH>"` [WINGET-SRC]) | refused, 1639: the layout files go into the system folders, the tool into `%ProgramFiles%\YAKBD` |
-| `MSIRESTARTMANAGERCONTROL=0\|Disable\|DisableShutdown` | whether Restart Manager is used for files in use [RMC] | no-op: these installers never close applications; a file in use is replaced or deleted at the next restart (§5) |
-| `MSIDISABLERMRESTART`, `MSIRMSHUTDOWN` | Restart Manager behaviour [REBOOT] | no-op, as above |
+| `MSIRESTARTMANAGERCONTROL=0\|Disable\|DisableShutdown` | whether Restart Manager is used for files in use [RMC] | no-op: these installers never close applications. A layout installer replaces or deletes a file in use at the next restart (§5); the YAKBD installers find the programs that use their files with Restart Manager and ask to close them, or refuse with 1603 (§12.2) |
+| `MSIDISABLERMRESTART`, `MSIRMSHUTDOWN` | Restart Manager behaviour [REBOOT] [RM] | no-op, as above |
 | any other `NAME=value` | sets a public property the package may read | accepted, logged as "accepted without effect" (as Windows Installer sets a property no table reads) |
 
 [CLO] says `/f` ignores properties on the command line. Ours honour `REBOOT`, `REBOOTPROMPT`, `ENABLE`, `SIGNIN` and `FORCE`
@@ -139,7 +140,7 @@ tests: every code in `installer/cmdline` has a row here with its name.)
 | 0 | ERROR_SUCCESS | done | done; also an install whose enabling for the user was skipped by design (another account, LocalSystem: docs/installer.md §3) |
 | 740 | ERROR_ELEVATION_REQUIRED | the requested operation requires elevation [SYS] | not elevated, and the UI level allows no elevation prompt (`/quiet`, `/qn`); **our choice**: msiexec elevates through its service and has no such case |
 | 1602 | ERROR_INSTALL_USEREXIT | user cancelled | the user said No to our question or declined the elevation prompt (ShellExecuteEx reports 1223 ERROR_CANCELLED for the prompt [SYS]; the program returns 1602, as msiexec would) |
-| 1603 | ERROR_INSTALL_FAILURE | fatal error during installation | failed and rolled back, or refused with nothing changed: the language cannot be told or is refused (`LANGID`, §3), foreign file, KLID or Layout Id taken, file waiting for deletion at restart, uninstall refused because the layout is a user's only layout or the only layout of the sign-in screen (`FORCE=1` overrides); and an install whose enabling for the user failed (the machine part stays installed; run the installer again, or add the layout in Settings), or whose sign-in screen step (`SIGNIN`, docs/installer.md §2.5) failed (the machine part and the user's enabling stay; nothing is left on the sign-in screen or in the Default profile) |
+| 1603 | ERROR_INSTALL_FAILURE | fatal error during installation | failed and rolled back, or refused with nothing changed: the language cannot be told or is refused (`LANGID`, §3), foreign file, KLID or Layout Id taken, file waiting for deletion at restart, a file of the YAKBD installers in use by a program (§12.2), uninstall refused because the layout is a user's only layout or the only layout of the sign-in screen (`FORCE=1` overrides); and an install whose enabling for the user failed (the machine part stays installed; run the installer again, or add the layout in Settings), or whose sign-in screen step (`SIGNIN`, docs/installer.md §2.5) failed (the machine part and the user's enabling stay; nothing is left on the sign-in screen or in the Default profile) |
 | 1605 | ERROR_UNKNOWN_PRODUCT | action only valid for installed products | `/x` or `/f` when the product is not installed; a product code that is not this program's |
 | 1618 | ERROR_INSTALL_ALREADY_RUNNING | another installation is in progress | another yakbd installer (layout or tool) is changing the machine (§8) |
 | 1619 | ERROR_INSTALL_PACKAGE_OPEN_FAILED | package could not be opened | the operand names a file that is not this program's package (§1) |
@@ -169,8 +170,11 @@ RPC_S_INVALID_NET_ADDR in [SYS] and is never returned.
 | none (`/q`, `/qn`, `/quiet`) | no | no | no: not elevated gives 740 |
 | none with `+` (`/qn+`) | no | yes | no |
 
-**Restarts.** A run needs a restart when a file was in use: an upgrade writes the new file for the next restart,
-an uninstall deletes it then (docs/installer.md §2.2, §2.4). At the end of a successful run the program decides as
+**Restarts.** A layout installer's run needs a restart when a file was in use: an upgrade writes the new file for the next restart,
+an uninstall deletes it then (docs/installer.md §2.2, §2.4). The YAKBD installers replace no file at the next restart:
+they ask to close the programs that use their files first (§12.2); they need a restart only for their own copy that
+runs an uninstall, and for a file a program took after their check, which is then deleted at the next restart. At
+the end of a successful run the program decides as
 Windows Installer does with `REBOOT` and `REBOOTPROMPT` [REBOOT] [STD]:
 
 | `REBOOT` | restart needed | UI none, or `REBOOTPROMPT=S` (`/passive`) | other UI levels |
@@ -388,9 +392,33 @@ every shortcut target a file of its component, every settings location inside th
   `YakbdPathAdded`, `YakbdShortcuts`, `YakbdUserData` (the editor's settings declaration, so that any installer can
   remove them). Every path read back from the record is checked again; nothing outside the folders, the common
   Programs folder and the user's settings is ever named.
-- **Files** are written beside, renamed over and read back; a file in use is replaced or deleted at the next restart
-  (3010; §5's restart rules). A first installation that fails is rolled back; one over an installed YAKBD stops
-  where it failed (as §6). A pending deletion of the folder (an uninstall waiting for the restart) refuses with 1603.
+- **Files** are written beside, renamed over and read back. A first installation that fails is rolled back; one over
+  an installed YAKBD stops where it failed (as §6). A pending deletion of the folder (an uninstall waiting for the
+  restart) refuses with 1603.
+- **Files in use.** Before it changes anything, a run asks Restart Manager [RM] which programs use the files it will
+  replace or delete: every installed file of a component it upgrades, repairs or removes (in `CLI\` and `Editor\`,
+  never `setup.exe`, which may be the running installer), one session per component, the editor's first
+  (`RmStartSession`, one
+  `RmRegisterResources` with all paths, `RmGetList`, `RmEndSession`). This finds YAKBD Editor of any version, a
+  `yakbd.exe` that runs, and any other program that has one of the files open. When there are such
+  programs:
+  - the wizard (§12.5) says "Close YAKBD Editor to continue." (or, when only the CLI's files are used, "Close the
+    programs that use YAKBD CLI to continue."), names them as Restart Manager does (`strAppName`, with the process
+    id), and offers Retry and Cancel. Retry asks again; Cancel returns to the ready page with nothing changed. The
+    check runs in the wizard's own, unelevated process, so Retry needs no new permission prompt; the elevated copy
+    checks again before it changes anything;
+  - every other run (`/quiet`, `/passive`, `/qb`, `/qr`, and the elevated copy) changes nothing and ends with 1603;
+    the log names the programs ("files in use: …"), and with a UI that shows the end, the message says the same.
+    **Our choice**, not msiexec's: Windows Installer's silent installs shut such programs down through Restart
+    Manager [RM] ("Silent UI level installations always shut down applications and services"), which could close an
+    editor with unsaved work without asking anyone. A deployment that sees 1603 asks the user to close YAKBD and
+    runs again.
+
+  The installers never close a program themselves (no `RmShutdown`; `MSIRMSHUTDOWN` stays a no-op): the editor's
+  own update closes itself after asking to save (updates.md, "Downloading an update"). No file of a component is
+  replaced at the next restart any more. When Restart Manager itself fails (it is a service of Windows), the run
+  logs it and goes on; a file that is then in use, or that a program took after the check, makes the run fail
+  where it was (1603, "close … and run the setup again"); only a file to delete is left for the next restart (3010).
 
 ### 12.3 What a run does: components, versions, PATH, settings
 
@@ -479,6 +507,11 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   browser as administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), and in a development or rehearsal
   installer unless `YAKBD_UPDATE_URL` is set. Each run logs its outcome (`update check: …`). The layout installers
   never check anything (their program has no network code; a test keeps it so).
+- **Files in use** (§12.2): Install, Change or Remove on the ready page first asks Restart Manager; when a program
+  uses the files, a message box owned by the wizard (title "YAKBD Setup", warning icon, Retry and Cancel: the
+  system's ids 4 and 2) says "Close YAKBD Editor to continue." with the programs, one per line. Retry asks again
+  (and goes on when they are closed); Cancel leaves the wizard on the ready page. When the elevated copy still finds
+  one (another account's program), the finish page shows its message and the exit code is 1603.
 - **Control ids** (a contract with the guest checkers): 1 the main button, 2 Cancel, 3 Back; check boxes 101 editor,
   102 CLI, 103 PATH, 104 settings, 105 remove from PATH; texts 201 title, 202 what is installed, 203/204 the notes of
   the editor and CLI boxes, 205 the summary, 206 progress, 207 finish, 208 the update note; 4 its Download button;
@@ -494,7 +527,20 @@ The state table of `installer/toolsetup` (`table_test.go`): nothing, the CLI (wi
 CLI + editor × both installers × `ADDLOCAL`, `REMOVE`, `ADDTOPATH`, `/x`, `/f` × x86, x64, arm64, each refusal
 leaving the machine unchanged and each success followed by `/x` leaving nothing; the wizard's boxes as they start
 give the command line's plan in every state; rollbacks at each step of a first installation; the shortcut read-back;
-the settings rules; the payload by `FuzzDecode`.
+the settings rules; the payload by `FuzzDecode`. Files in use (`TestFilesInUse`): an upgrade with the editor or
+`yakbd.exe` in use, an uninstall and the editor's removal with the editor open each refuse with 1603 and leave the
+machine unchanged, with the message naming the editor or the CLI; once closed, the same run succeeds; a first
+installation asks nothing; when Restart Manager cannot tell, a file in use fails the run with nothing scheduled for
+the restart.
+
+Files in use on Windows 11 25H2 x64 (2026-12-01, installers built from this checkout, an editor build of the
+editor's main branch): the installed editor's "Download and install" downloaded `yakbd-gui-setup.exe` from a
+`release.json` served on 127.0.0.1 (download mark `ZoneId=3` present, no `.part` left), Install now closed the editor
+and started the setup; with the editor opened again, the wizard's Install asked "Close YAKBD Editor to continue."
+(Retry with the editor still open asked again), and after it was closed, Retry went on: exit 0, the new version
+installed, no pending restart operation. `/f /quiet /norestart` and `/x /quiet /norestart` with the editor open: 1603,
+"files in use: YAKBD Editor (process N)" in the log, nothing changed; closed: `/x` 0. The whole chain ran with
+administrator rights (the test task is elevated), so the unelevated wizard with its permission prompt was not run.
 
 Windows test: `go run ./tools/instbundle -guest w11suite -assets DIR [-version V] -o OUT` (the release draft's
 files): the clean-machine checks of docs/release.md §3, a silent subset of the state table, and the wizard in 14
@@ -642,7 +688,8 @@ the default.
 4. Unknown properties accepted and logged; the install-location properties refused (§3).
 5. 740 for "no UI, not elevated" (§4); 0 for an enabling skipped by design, 1603 for an enabling that failed.
 6. 1602 for a declined elevation prompt (§4).
-7. Conflicting restart options refused (§2); no `SHUTDOWN_FORCE_OTHERS` (§5).
+7. Conflicting restart options refused (§2); no `SHUTDOWN_FORCE_OTHERS` (§5). The YAKBD installers ask to close
+   programs that use their files and, without the wizard, refuse with 1603 instead of shutting them down (§12.2).
 8. Versions compared by three fields and a downgrade refused on every run (§6).
 9. One log level; default log under a fixed name (§7).
 10. Our own mutex, `_MSIExecute` not used (§8).

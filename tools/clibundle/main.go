@@ -152,7 +152,7 @@ Scenarios (one PASS/FAIL line each):
   T-downgrade-refused-1638     0.1.0 over 0.2.0 -> 1638
   T-another-installer-running-1618
   T-repair-modifypath          yakbd.exe deleted; ModifyPath /quiet /norestart -> 0, back
-  T-upgrade-in-use-3010        yakbd.exe held open; 0.3.0 /quiet /norestart -> 3010, pending .yakbd-new
+  T-upgrade-in-use-1603        yakbd.exe held open; 0.3.0 /quiet /norestart -> 1603, nothing changed, "files in use" logged
   T-quiet-uninstall-string-path-removed  QuietUninstallString -> 0; Path entry, files, entry gone
   T-uninstall-by-product-code  install, /x {code} -> 0, /x again -> 1605, INSTALLDIR= -> 1639
   R-prepare-quiet-restart-1641 v1 installed, the layout file held; then v2 /quiet (no /norestart): Windows restarts

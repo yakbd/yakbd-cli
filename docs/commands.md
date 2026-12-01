@@ -13,7 +13,7 @@ come before or after the file names.
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
 | [`pin`](#pin) | writes every default choice of a target into the `.kbl.json` file |
 | [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` for programs |
-| [`version`](#version) | prints `yakbd` and its version; `-check` asks whether a newer release exists |
+| [`version`](#version) | prints `yakbd` and its version; `-check` asks whether a newer release exists, `-download` fetches it |
 
 ## Targets
 
@@ -181,6 +181,7 @@ commands. `-json` prints one object, for programs such as the editor that would 
     yakbd version -check                            # asks whether a newer release exists
     yakbd version -check -json                      # the same for programs
     yakbd version -check -json -product editor -current 0.4.0   # for the editor: its own release
+    yakbd version -check -download ~/Downloads      # downloads the newer release's installer for this computer
 
 `version` prints `yakbd` and the tool's version. With `-check` it fetches the small file `release.json` of the newest
 release ([updates.md](updates.md): the address, what is sent, and how the automatic notice is turned off) and prints
@@ -194,9 +195,10 @@ either way: a failed check is not an error of the tool.
 | `-json` | print one JSON object (below) instead of the line |
 | `-product P` | `yakbd` (the default) or `editor`: whose newest release to ask for |
 | `-current V` | the version to compare with (a semantic version such as `0.4.0`); the default is the tool's own version with `-product yakbd`, and it is required with `-product editor` |
+| `-download DIR` | when a newer release exists, download its file for this computer into the folder `DIR` (below) |
 
-`-json`, `-product` and `-current` need `-check`. `-json` prints one object on stdout, a contract for programs such
-as the editor (additive changes only):
+`-json`, `-product`, `-current` and `-download` need `-check`. `-json` prints one object on stdout, a contract for
+programs such as the editor (additive changes only):
 
 | member | meaning |
 |---|---|
@@ -205,7 +207,9 @@ as the editor (additive changes only):
 | `latest` | the newest release's version, `major.minor.patch`; absent when the check failed |
 | `page` | the newest release's page on GitHub, `https://github.com/yakbd/<repo>/releases/tag/v<latest>`, built by the tool from the constant repository and the checked version, never taken from the downloaded file; absent when the check failed |
 | `newer` | `true` when `latest` is above `current` (semantic-version precedence, numbers compared as integers, a pre-release below its release); `false` otherwise and when the check failed |
-| `error` | present only when the check failed: one line saying why (the same line is printed on stderr) |
+| `error` | present only when the check (or, with `-download`, the download) failed: one line saying why (the same line is printed on stderr) |
+| `file` | with `-download`: the downloaded file's full path; absent when nothing was downloaded |
+| `kind` | with `-download`, beside `file`: what the file is, `setup` (a Windows installer: run it), `dmg` (a macOS disk image: open it, drag the app to Applications), `appimage` (the Linux editor itself, made executable: start it) or `archive` (a `.tar.gz` of yakbd: unpack it) |
 
     {"product":"yakbd","current":"0.4.0","latest":"0.4.1","page":"https://github.com/yakbd/yakbd-cli/releases/tag/v0.4.1","newer":true}
     {"product":"editor","current":"0.4.0","newer":false,"error":"fetching the editor's release.json: timeout after 3s"}
@@ -213,6 +217,51 @@ as the editor (additive changes only):
 `-product editor` asks for `yakbd/yakbd-gui`; `<repo>` is `yakbd-cli` for `yakbd`. A newest release whose
 `release.json` has a pre-release version, another product or another format is not used: the check fails with an
 `error`.
+
+### Downloading a release: `-download DIR`
+
+With `-download DIR` and a newer release, `version` downloads that release's file for this computer into `DIR` (an
+existing folder) and checks it before giving it its name. Without a newer release it downloads nothing and answers as
+`-check` does. The editor's "Download and install" runs it ([updates.md](updates.md#downloading-an-update)).
+
+| product | Windows (any) | macOS | Linux x86-64 | Linux ARM64 |
+|---|---|---|---|---|
+| `yakbd` | `yakbd-cli-setup.exe` | `yakbd-macos.tar.gz` | `yakbd-linux-amd64.tar.gz` | `yakbd-linux-arm64.tar.gz` |
+| `editor` | `yakbd-gui-setup.exe` | `yakbd-gui.dmg` | `yakbd-gui-x86_64.AppImage` | `yakbd-gui-aarch64.AppImage` |
+
+The file name comes from this table (the machine `yakbd` was built for), never from `release.json`; it must be listed
+there with its size and SHA-256. The address is built from the constant repository and the checked version,
+`https://github.com/yakbd/<repo>/releases/download/v<latest>/<file>`.
+
+1. The file is written as `<file>.part` in `DIR` (an earlier `.part` of the same name is replaced). An answer whose
+   length differs from the size in `release.json` is refused at once; more bytes than that size are never read; when
+   no byte arrives for 30 seconds the download fails.
+2. When all bytes are there, their size and SHA-256 must equal `release.json`'s; otherwise the `.part` file is deleted
+   and the download fails. These values come from the same release as the file: they catch a broken download, not a
+   forged release ([updates.md](updates.md#downloading-an-update)).
+3. On Windows the file gets Windows' download mark (the `Zone.Identifier` stream with `ZoneId=3`, the Internet zone),
+   as a browser's download does, so that Windows checks it before it runs ([updates.md](updates.md#downloading-an-update)).
+   A disk that cannot hold the mark (FAT32, exFAT) gives a warning on stderr, not a failure. An AppImage is made
+   executable (mode 0755).
+4. The `.part` file is renamed to `<file>`. A file of that name already in `DIR` is never overwritten: when it has the
+   same bytes, it is the result and the `.part` file is deleted; otherwise the name gets ` (1)`, ` (2)` ... before
+   its suffix (`yakbd-gui-setup (1).exe`, `yakbd-linux-amd64 (1).tar.gz`).
+5. It prints the full path, `YAKBD Editor 0.4.1 downloaded: <path>`, on stdout.
+
+Interrupted (Ctrl+C) or failed, it deletes its `.part` file and exits with 1 (also when the check itself failed); a
+program that ends it otherwise deletes the `.part` file named in the first JSON line. With `-json` it prints JSON
+Lines: first `{"event":"download","part":"<path of the .part file>","size":<bytes>}`, then
+`{"event":"progress","received":<bytes>,"size":<bytes>}` at most every 200 ms, and last the object above with
+`file` and `kind` (or `error`). Lines with `event` are additive: a reader ignores events it does not know.
+
+    {"event":"download","part":"C:\\Users\\me\\Downloads\\yakbd-gui-setup.exe.part","size":51868780}
+    {"event":"progress","received":8388608,"size":51868780}
+    {"product":"editor","current":"0.4.0","latest":"0.4.1","page":"https://github.com/yakbd/yakbd-gui/releases/tag/v0.4.1","newer":true,"file":"C:\\Users\\me\\Downloads\\yakbd-gui-setup.exe","kind":"setup"}
+
+`YAKBD_UPDATE_URL` ([updates.md](updates.md#testing-yakbd_update_url)) moves the download too: the file is fetched
+from the same folder as that `release.json`, and only when that address is on this computer (`127.0.0.1`, `::1` or
+`localhost`); another address is refused for `-download`. A computer without a file in the table (another system or
+machine) gets an `error`.
 
 Every other command may print one more line on stderr after it finishes, at most once a day, when a newer yakbd
 exists; see [updates.md](updates.md) for when and how to turn it off. It never changes the exit code or stdout.
