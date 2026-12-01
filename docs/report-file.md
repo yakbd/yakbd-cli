@@ -149,7 +149,7 @@ key-name entry of the DLL (kbl D291):
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `kbl.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. A diagnostic: `onLoss` and `-accept` do not change it |
+| `kbl.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. A diagnostic: `onLoss` and `-accept` do not change it. From 0.6.2 `detail` names the two positions and, for such a file, carries the repair (below) |
 
 Entries whose `detail` a program can use:
 
@@ -158,3 +158,11 @@ Entries whose `detail` a program can use:
 | `windows.deadKeyResultUnencodable` | one entry per dead key, at `/deadKeys/<id>` (before 2026-11-30: one per entry, at `/deadKeys/<id>/entries/<i>`) | `deadCharacter`: the dead key's Windows dead character; `entries`: one object per dropped entry, `entry` (its index in `entries`), `base`, `result` and `windowsTypes`, what Windows types for the dead key and that base instead (the dead character and the base, or under `noMatch` `emitText` the base alone) |
 | `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
 | `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |
+| `kbl.keyNameShared` (from 0.6.2) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
+
+A `detail.fix` (since 0.6.2) is a repair of the input document a program can apply as it is: a list of
+[JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations, applied in order, each `add`, `remove`, `replace`
+or `move` with `path` (and `from`, `value`) as JSON Pointers into the input document. The operations are computed
+from the file the report is for; a program checks that each still applies (a `from` or a removed `path` is there)
+before it applies them, and runs the command again afterwards. The editor offers it as the entry's Fix.
+Only the kinds listed above with `fix` carry one.

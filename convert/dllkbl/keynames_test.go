@@ -1,7 +1,9 @@
 package dllkbl
 
 import (
+	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/yakbd/yakbd-cli/convert/klckbl"
@@ -83,5 +85,119 @@ func TestNumLockPauseNames(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("a named E045 position is not reported: %s", br.Summary())
+	}
+}
+
+// TestKeyNameSharedFix: the kbl.keyNameShared entry of a file in the form yakbd 0.6.0 and earlier imported (Pause's
+// name on NumLock, Num Lock's on scE045) carries the positions and its repair as JSON Patch operations
+// (docs/report-file.md §8); applying them gives a file that builds, with each name at its key.
+func TestKeyNameSharedFix(t *testing.T) {
+	b, err := os.ReadFile("../../testdata/klc/msklc-style.klc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kf, _ := klc.Parse(b, "msklc-style.klc")
+	base, _ := klckbl.FromKLC(kf, "msklc-style.klc")
+	base.Targets.Windows.Registration = &model.Registration{LangID: "0409"}
+	old := func(edit func(l *model.Layout)) *model.Layout {
+		raw, err := json.Marshal(base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var l model.Layout
+		if err := json.Unmarshal(raw, &l); err != nil {
+			t.Fatal(err)
+		}
+		l.Positions["NumLock"].Name = "Pause"
+		l.Positions["Pause"].Name = ""
+		l.Positions["scE045"] = &model.Position{ScanCode: "E045", Name: "Num Lock"}
+		if edit != nil {
+			edit(&l)
+		}
+		return &l
+	}
+	entry := func(l *model.Layout) *loss.Entry {
+		t.Helper()
+		_, br := build.Lower(l, build.Options{Policy: rebuildPolicy})
+		for i, e := range br.Entries {
+			if e.Code == build.KindKeyNameShared {
+				return &br.Entries[i]
+			}
+		}
+		t.Fatalf("no %s: %s", build.KindKeyNameShared, br.Summary())
+		return nil
+	}
+	ops := func(e *loss.Entry) string {
+		raw, _ := json.Marshal(e.Detail["fix"])
+		return string(raw)
+	}
+	cases := []struct {
+		name string
+		edit func(l *model.Layout)
+		want string
+	}{
+		{"imported", nil, `[{"from":"/positions/NumLock/name","op":"move","path":"/positions/Pause/name"},` +
+			`{"from":"/positions/scE045/name","op":"move","path":"/positions/NumLock/name"},{"op":"remove","path":"/positions/scE045"}]`},
+		{"Pause named", func(l *model.Layout) { l.Positions["Pause"].Name = "Break" },
+			`[{"from":"/positions/scE045/name","op":"move","path":"/positions/NumLock/name"},{"op":"remove","path":"/positions/scE045"}]`},
+		{"no Pause", func(l *model.Layout) { delete(l.Positions, "Pause") },
+			`[{"op":"add","path":"/positions/Pause","value":{"scanCode":"E11D"}},{"from":"/positions/NumLock/name","op":"move","path":"/positions/Pause/name"},` +
+				`{"from":"/positions/scE045/name","op":"move","path":"/positions/NumLock/name"},{"op":"remove","path":"/positions/scE045"}]`},
+		{"E045 has a VK", func(l *model.Layout) { l.Targets.Windows.Keys["scE045"] = &model.WindowsKey{VK: "NUMLOCK"} }, `null`},
+	}
+	for _, c := range cases {
+		l := old(c.edit)
+		e := entry(l)
+		if got := ops(e); got != c.want {
+			t.Errorf("%s: fix = %s, want %s", c.name, got, c.want)
+		}
+		if p, _ := json.Marshal(e.Detail["positions"]); string(p) != `["NumLock","scE045"]` {
+			t.Errorf("%s: positions = %s", c.name, p)
+		}
+		if c.want == `null` {
+			continue
+		}
+		// Apply the operations to the document and build again.
+		raw, _ := json.Marshal(l)
+		var doc map[string]any
+		_ = json.Unmarshal(raw, &doc)
+		for _, op := range e.Detail["fix"].([]map[string]any) {
+			at := func(p string) (map[string]any, string) {
+				parts := strings.Split(p, "/")[1:]
+				m := doc
+				for _, k := range parts[:len(parts)-1] {
+					m = m[k].(map[string]any)
+				}
+				return m, parts[len(parts)-1]
+			}
+			switch op["op"] {
+			case "add":
+				m, k := at(op["path"].(string))
+				m[k] = op["value"]
+			case "move":
+				fm, fk := at(op["from"].(string))
+				m, k := at(op["path"].(string))
+				m[k] = fm[fk]
+				delete(fm, fk)
+			case "remove":
+				m, k := at(op["path"].(string))
+				delete(m, k)
+			}
+		}
+		raw, _ = json.Marshal(doc)
+		var fixed model.Layout
+		if err := json.Unmarshal(raw, &fixed); err != nil {
+			t.Fatal(err)
+		}
+		res, br := build.Lower(&fixed, build.Options{Policy: rebuildPolicy})
+		if res == nil || br.HasErrors() {
+			t.Fatalf("%s: build after the fix: %s", c.name, br.Summary())
+		}
+		if n := fixed.Positions["NumLock"].Name; n != "Num Lock" {
+			t.Errorf("%s: NumLock name %q", c.name, n)
+		}
+		if _, ok := fixed.Positions["scE045"]; ok {
+			t.Errorf("%s: scE045 kept", c.name)
+		}
 	}
 }

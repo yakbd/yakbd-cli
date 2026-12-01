@@ -226,9 +226,14 @@ func (b *lowerer) keyName(pi *posInfo) {
 		if num.scan != 0x45 {
 			num, e0 = pi, prev
 		}
-		b.r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Error, Code: KindKeyNameShared,
+		e := loss.Entry{Class: loss.Diagnostic, Severity: loss.Error, Code: KindKeyNameShared,
 			Where:   loss.Where{Path: "/positions/" + e0.id + "/name"},
-			Message: fmt.Sprintf("positions %s and %s both name the Num Lock key (pKeyNamesExt 45): the Num Lock key's name belongs to %s (scan code 45) and the Pause key's to the position with scan code E11D. A file imported by yakbd 0.6.0 or earlier has Pause's name on %s and Num Lock's on %s: move the names and remove %s", num.id, e0.id, num.id, num.id, e0.id, e0.id)})
+			Message: fmt.Sprintf("positions %s and %s both name the Num Lock key (pKeyNamesExt 45): the Num Lock key's name belongs to %s (scan code 45) and the Pause key's to the position with scan code E11D. A file imported by yakbd 0.6.0 or earlier has Pause's name on %s and Num Lock's on %s: move the names and remove %s", num.id, e0.id, num.id, num.id, e0.id, e0.id)}
+		e.Detail = map[string]any{"positions": []string{num.id, e0.id}}
+		if fix := b.keyNameFix(num, e0); fix != nil {
+			e.Detail["fix"] = fix
+		}
+		b.r.Append(e)
 		return
 	}
 	b.named[entry] = pi
@@ -238,6 +243,60 @@ func (b *lowerer) keyName(pi *posInfo) {
 	} else {
 		b.t.KeyNames = append(b.t.KeyNames, kn)
 	}
+}
+
+// keyNameFix is the repair of a kbl.keyNameShared entry as JSON Patch operations (RFC 6902) on the input document
+// (docs/report-file.md §8): the Pause key's name (on the Num Lock key in files imported by yakbd 0.6.0 or earlier) to
+// the position with scan code E11D, unless that one is named already (created when the file has none), the E045
+// position's name to the Num Lock key, and the E045 position removed. Nil when the E045 position is used by anything
+// but its name: then the file is not such an import and only its author knows which name is meant.
+func (b *lowerer) keyNameFix(num, e0 *posInfo) []map[string]any {
+	p := b.l.Positions[e0.id]
+	if p == nil || p.NumLock != nil || p.Description != "" || b.bound(e0.id) || b.file.Keys[e0.id] != nil {
+		return nil
+	}
+	for _, cm := range b.l.CustomModifiers {
+		for _, id := range cm.Positions {
+			if id == e0.id {
+				return nil
+			}
+		}
+	}
+	for _, t := range b.file.Tables {
+		for _, r := range t.Rows {
+			if r.Position == e0.id {
+				return nil
+			}
+		}
+	}
+	ptr := func(id string, member ...string) string {
+		s := "/positions/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(id)
+		for _, m := range member {
+			s += "/" + m
+		}
+		return s
+	}
+	var ops []map[string]any
+	pause := ""
+	for _, id := range sortedKeys(b.l.Positions) {
+		if sc, ok := scanOf(b.l.Positions[id].ScanCode); ok && sc == 0xE11D {
+			pause = id
+			break
+		}
+	}
+	if pause == "" {
+		if _, taken := b.l.Positions["Pause"]; taken {
+			return nil
+		}
+		pause = "Pause"
+		ops = append(ops, map[string]any{"op": "add", "path": ptr(pause), "value": map[string]any{"scanCode": "E11D"}})
+	}
+	if len(ops) > 0 || b.l.Positions[pause].Name == "" {
+		ops = append(ops, map[string]any{"op": "move", "from": ptr(num.id, "name"), "path": ptr(pause, "name")})
+	}
+	return append(ops,
+		map[string]any{"op": "move", "from": ptr(e0.id, "name"), "path": ptr(num.id, "name")},
+		map[string]any{"op": "remove", "path": ptr(e0.id)})
 }
 
 // tableAShares reports a VK that Table A itself gives to two positions (D38): Enter and NumpadEnter, the number-pad
