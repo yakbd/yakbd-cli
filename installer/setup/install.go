@@ -511,7 +511,16 @@ func (s *Setup) inProfile(sid, klid string) bool {
 // layout's tables (inst §3.3 T7; measured in yakbd VM runs, 2026-11-30). A fresh install skips these KLIDs and Layout
 // Ids. The keys are volatile (REG_OPTION_VOLATILE): Windows drops them at the next restart, which also ends every
 // session (kbl targets/windows-install.md §5 "Removed since start-up").
-const RemovedRoot = `HKLM\SOFTWARE\YAKBD\Removed`
+//
+// RemovedRoot sits directly below HKLM\SOFTWARE and holds nothing else. A volatile key can have volatile children
+// only (RegCreateKeyExW, ERROR_CHILD_MUST_BE_VOLATILE), and RegCreateKeyExW creates missing parents with the same
+// option: 0.5.1 kept the records at removedRoot051, which made HKLM\SOFTWARE\YAKBD volatile on a machine without it,
+// so the editor's admin key HKLM\Software\YAKBD\YAKBD Editor (docs/updates.md) could not be created until a restart.
+const RemovedRoot = `HKLM\SOFTWARE\YAKBD-Removed`
+
+// removedRoot051 is where installers built with yakbd 0.5.1 record their removals. It is read too, so that removing
+// a layout built with 0.5.1 and installing one built later in the same boot still gets new ids.
+const removedRoot051 = `HKLM\SOFTWARE\YAKBD\Removed`
 
 // recordRemoved records a KLID the uninstall deleted (RemovedRoot). A failure is logged only: the record is a guard
 // for a later install, not part of the uninstall.
@@ -529,19 +538,21 @@ func (s *Setup) recordRemoved(klid string, id uint16, hasID bool) {
 	s.logf("KLID %s recorded as removed until Windows restarts", klid)
 }
 
-// removedSinceStart reads RemovedRoot: KLID (lower case) -> Layout Id (0 when it had none).
+// removedSinceStart reads RemovedRoot and removedRoot051: KLID (lower case) -> Layout Id (0 when it had none).
 func (s *Setup) removedSinceStart() map[string]uint16 {
 	out := map[string]uint16{}
-	subs, err := s.Sys.SubKeys(RemovedRoot)
-	if err != nil {
-		return out
-	}
-	for _, k := range subs {
-		id := uint16(0)
-		if v, ok := s.values(RemovedRoot + `\` + k)["layout id"]; ok {
-			id = hex16(v.Str) & 0xFFF
+	for _, root := range []string{removedRoot051, RemovedRoot} {
+		subs, err := s.Sys.SubKeys(root)
+		if err != nil {
+			continue
 		}
-		out[strings.ToLower(k)] = id
+		for _, k := range subs {
+			id := uint16(0)
+			if v, ok := s.values(root + `\` + k)["layout id"]; ok {
+				id = hex16(v.Str) & 0xFFF
+			}
+			out[strings.ToLower(k)] = id
+		}
 	}
 	return out
 }

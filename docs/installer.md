@@ -115,11 +115,14 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    that another KLID of the same LANGID uses is a refusal. Otherwise the highest free id from `00ff` down to `00c0`
    (inst §10 step 2; §3.3 "counting down from 00ff"); none free → refuse.
    **Removed since Windows started** (kbl windows-install.md §5, D288): the uninstall (§2.4 step 4) records every KLID
-   it deletes, with its Layout Id, as a volatile key `HKLM\SOFTWARE\YAKBD\Removed\<klid>` (value `Layout Id`), created
-   with `REG_OPTION_VOLATILE`: Windows keeps it in memory only and drops it at the next restart. A fresh install skips
-   those KLIDs (step 4) and counts those Layout Ids as used; a pinned KLID or Layout Id among them is refused ("Restart
-   Windows, then run the installer again"). Windows keeps a removed layout's tables in the session until sign-out
-   (inst §5), also after its HKL has left `GetKeyboardLayoutList`, and a new layout with the same KLID and Layout Id
+   it deletes, with its Layout Id, as a volatile key `HKLM\SOFTWARE\YAKBD-Removed\<klid>` (value `Layout Id`), created
+   with `REG_OPTION_VOLATILE`: Windows keeps it in memory only and drops it at the next restart. The root sits directly
+   below `HKLM\SOFTWARE` and holds nothing else: a volatile key can only have volatile children, and Windows creates
+   missing parents volatile too, so a record below `HKLM\SOFTWARE\YAKBD` (yakbd 0.5.1, `HKLM\SOFTWARE\YAKBD\Removed`)
+   blocked the editor's admin key `HKLM\Software\YAKBD\YAKBD Editor` until a restart. Records at the 0.5.1 place are
+   read too. A fresh install skips those KLIDs (step 4) and counts those Layout Ids as used; a pinned KLID or Layout Id
+   among them is refused ("Restart Windows, then run the installer again"). Windows keeps a removed layout's tables in the
+   session until sign-out (inst §5), also after its HKL has left `GetKeyboardLayoutList`, and a new layout with the same KLID and Layout Id
    types the removed one's tables (inst §3.3 T7; measured in a VM on 2026-11-30 with yakbd 0.4.0 and 0.5.0: an uninstall
    and a fresh install of an edited layout of the same LANGID in one session got the same KLID and Layout Id and typed
    the old tables, while the list no longer showed the HKL). An upgrade that replaces the file of a loaded layout keeps

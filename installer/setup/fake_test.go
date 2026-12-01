@@ -155,7 +155,18 @@ func (f *fakeSys) MoveAtReboot(from, to string) error {
 	f.atReboot = append(f.atReboot, "move "+strings.ToLower(from)+" "+strings.ToLower(to))
 	return nil
 }
-func (f *fakeSys) CreateKey(p string) (bool, error) { return f.mk(p), nil }
+
+// CreateKey fails below a volatile key, as RegCreateKeyExW does (ERROR_CHILD_MUST_BE_VOLATILE, 1021): a key that
+// Windows keeps across restarts cannot have a parent that it drops.
+func (f *fakeSys) CreateKey(p string) (bool, error) {
+	parts := strings.Split(p, `\`)
+	for i := range parts {
+		if q := strings.ToLower(strings.Join(parts[:i+1], `\`)); f.volatile[q] && f.keys[q] != nil {
+			return false, errors.New("child must be volatile")
+		}
+	}
+	return f.mk(p), nil
+}
 func (f *fakeSys) CreateVolatileKey(p string) (bool, error) {
 	if f.volatile == nil {
 		f.volatile = map[string]bool{}

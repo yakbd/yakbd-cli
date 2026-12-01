@@ -200,8 +200,13 @@ func TestRemovedSinceStart(t *testing.T) {
 	if _, err := s.Uninstall(false); err != nil {
 		t.Fatal(err)
 	}
-	if val(t, f, RemovedRoot+`\a0000409`, "Layout Id").Str != "00ff" || !f.volatile[strings.ToLower(RemovedRoot)] {
+	if val(t, f, RemovedRoot+`\a0000409`, "Layout Id").Str != "00ff" || !f.volatile[strings.ToLower(RemovedRoot)] || f.keys[`hklm\software\yakbd`] != nil {
 		t.Fatal("removed KLID not recorded in a volatile key")
+	}
+	// The record owns no other key: the editor's admin policy key (docs/updates.md) can still be created, and it
+	// survives the restart.
+	if _, err := f.CreateKey(`HKLM\Software\YAKBD\YAKBD Editor`); err != nil {
+		t.Fatalf("admin key after an uninstall: %v", err)
 	}
 	res, err = s.Install()
 	if err != nil || res.KLID != "a0010409" || res.LayoutID != "00fe" {
@@ -230,6 +235,9 @@ func TestRemovedSinceStart(t *testing.T) {
 	if len(s.removedSinceStart()) != 0 {
 		t.Fatal("records survived the restart")
 	}
+	if f.keys[`hklm\software\yakbd\yakbd editor`] == nil {
+		t.Fatal("the admin key did not survive the restart")
+	}
 	res, err = s.Install()
 	if err != nil || res.KLID != "a0000409" || res.LayoutID != "00ff" {
 		t.Fatalf("after restart: %+v %v", res, err)
@@ -243,5 +251,19 @@ func TestRemovedSinceStart(t *testing.T) {
 	r2, err := up.Install()
 	if err != nil || !strings.Contains(strings.Join(r2.Notes, " "), "Sign out") {
 		t.Fatalf("%+v %v", r2, err)
+	}
+}
+
+// TestRemovedSince051: a layout built with yakbd 0.5.1 recorded its removal at the 0.5.1 place; an install in the
+// same boot still skips that KLID and Layout Id.
+func TestRemovedSince051(t *testing.T) {
+	f := newFake()
+	if _, err := f.CreateVolatileKey(removedRoot051 + `\a0000409`); err != nil {
+		t.Fatal(err)
+	}
+	f.set(removedRoot051+`\a0000409`, Value{Name: "Layout Id", Type: RegSZ, Str: "00ff"})
+	res, err := newSetup(t, f, allBuilds, nil).Install()
+	if err != nil || res.KLID != "a0010409" || res.LayoutID != "00fe" {
+		t.Fatalf("%+v %v", res, err)
 	}
 }
