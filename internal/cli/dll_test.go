@@ -49,3 +49,44 @@ func TestDLLCommands(t *testing.T) {
 		t.Errorf("bad DLL: %d %s", code, e)
 	}
 }
+
+// TestStockDLLNameAfterConvert: a DLL imported under the name of a layout DLL that ships with Windows keeps that
+// dllName; validate -target windows and installer fail with installer.dllNameTaken (with a suggestion and a fix),
+// compile only warns. A file imported from a DLL of a name Windows does not ship gets a warning (kbl D300).
+func TestStockDLLNameAfterConvert(t *testing.T) {
+	dir := t.TempDir()
+	if code, _, e := run("compile", "-o", dir, "-build", "x64", kbdtst); code != ExitOK {
+		t.Fatal(e)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "x64", "kbdtst.dll"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	stock := filepath.Join(dir, "KBDDA.DLL")
+	os.WriteFile(stock, data, 0o644)
+	kbl := filepath.Join(dir, "da.kbl.json")
+	if code, _, e := run("convert", stock, "-o", kbl, "-langid", "0406"); code != ExitOK {
+		t.Fatalf("convert: %s", e)
+	}
+	if b, _ := os.ReadFile(kbl); !strings.Contains(string(b), `"dllName": "kbdda"`) {
+		t.Fatalf("the import does not keep dllName kbdda")
+	}
+	code, _, e := run("validate", "-target", "windows", kbl)
+	if code != ExitError || !strings.Contains(e, "installer.dllNameTaken") || !strings.Contains(e, "ships with Windows") || !strings.Contains(e, "Pick a new name") {
+		t.Errorf("validate -target windows: %d %s", code, e)
+	}
+	if code, _, e := run("installer", "-o", filepath.Join(dir, "da-setup.exe"), kbl); code != ExitError || !strings.Contains(e, "installer.dllNameTaken") {
+		t.Errorf("installer: %d %s", code, e)
+	}
+	if code, _, e := run("compile", "-o", filepath.Join(dir, "re"), "-build", "x64", kbl); code != ExitOK || !strings.Contains(e, "installer.dllNameTaken") {
+		t.Errorf("compile: %d %s", code, e)
+	}
+	// Not a Windows name, but the DLL the file came from: a warning.
+	own := filepath.Join(dir, "kbdtst.kbl.json")
+	if code, _, e := run("convert", filepath.Join(dir, "x64", "kbdtst.dll"), "-o", own, "-langid", "0409"); code != ExitOK {
+		t.Fatalf("convert: %s", e)
+	}
+	if code, _, e := run("validate", "-target", "windows", own); code != ExitOK || !strings.Contains(e, "installer.dllNameTaken") || !strings.Contains(e, "imported from") {
+		t.Errorf("validate of an own DLL's import: %d %s", code, e)
+	}
+}

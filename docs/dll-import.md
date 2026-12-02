@@ -86,7 +86,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   references, names from `pKeyNamesDead`.
 - **Flags and the rest**: `localeFlags`, `kbdVersion`, `scanCodeTableSize` pinned where the rules give others (`keyboardType` only with `-keep-keyboard-type`); `KLLF_SHIFTLOCK`
   and `KLLF_LRM_RLM` also as `settings`; key names → `positions.<p>.name` (each on the position Windows reports it for: `pKeyNamesExt` 45 names the Num Lock key, scan code 45, and `pKeyNames` 45 the Pause key, E11D; before 0.6.1 they went to positions 45 and E045, kbl D291); `dllName` from the file name (the
-  export directory's name is not reliable, dll §1.3); `metadata.id` from string 1200, else the language tag of the
+  export directory's name is not reliable, dll §1.3; an import of one of Windows' own DLLs keeps its name, which the installer cannot install: `validate -target windows` reports `installer.dllNameTaken` with a free name to use, kbl D300); `metadata.id` from string 1200, else the language tag of the
   LANGID (`-langid` or the registry) from the known values (`0406` gives `da-DK`), else `und`, which
   `dll.registrationMissing` then asks the person to set: it names the built files (the macOS bundle identifier, the XKB
   and Keyman file names) and the language of the Windows strings; `metadata.name` from string

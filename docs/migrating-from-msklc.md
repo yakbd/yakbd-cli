@@ -102,7 +102,7 @@ give the yakbd build its own DLL name and a display name you can tell apart:
    letter, for example `kbdmine` → `kbdminey`), and give the layout a name you can tell apart, for example
    "My Layout (yakbd)": in `metadata.name` and in every entry of `targets.windows.strings.layoutName`, which the
    import fills from the `.klc` file.
-3. `yakbd validate -windows my-layout.kbl.json`, then `yakbd installer my-layout.kbl.json`, which writes
+3. `yakbd validate -windows my-layout.kbl.json` (from 0.7.1 it warns, `installer.dllNameTaken`, while `dllName` is still the `.klc` file's name), then `yakbd installer my-layout.kbl.json`, which writes
    `kbdminey-setup.exe`.
 4. On Windows, run `kbdminey-setup.exe`. It adds the layout to your input list.
 5. Switch to the new layout (Windows key + Space) and type with it in a few apps, including the keys with dead

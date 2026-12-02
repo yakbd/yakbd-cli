@@ -151,6 +151,13 @@ key-name entry of the DLL (kbl D291):
 |---|---|---|---|
 | `kbl.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. A diagnostic: `onLoss` and `-accept` do not change it. From 0.6.2 `detail` names the two positions and, for such a file, carries the repair (below) |
 
+`installer` and `validate -target windows` (error) and `compile` (warning) report, from 0.7.1, a DLL name the installer
+cannot use (kbl D300):
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `installer.dllNameTaken` | `error` (`installer`, `validate -target windows`), `warning` (`compile`) | `/targets/windows/dllName`; `/metadata/id` when the file has no `dllName` and rule `dllName` gives the name | the name is that of a layout DLL Windows ships (`kbdda`, from a list of the files in a Windows 11 System32): the installer never overwrites such a file and refuses to install. Pick a new name of 1 to 8 characters; the message suggests one. Also a `warning`, everywhere, for a `dllName` equal to the DLL or `.klc` file the layout was imported from (`metadata.provenance.source` without its extension). A diagnostic: `onLoss` and `-accept` do not change it |
+
 Entries whose `detail` a program can use:
 
 | kind | `where` | `detail` |
@@ -159,6 +166,7 @@ Entries whose `detail` a program can use:
 | `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
 | `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |
 | `kbl.keyNameShared` (from 0.6.2) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
+| `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name (rule `dllName` on `metadata.id`, else on `metadata.name`, with a digit when that is taken); `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
 
 A `detail.fix` (since 0.6.2) is a repair of the input document a program can apply as it is: a list of
 [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations, applied in order, each `add`, `remove`, `replace`

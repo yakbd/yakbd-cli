@@ -41,6 +41,8 @@ work on a target, picked with `-target`:
   installer will use the user's keyboard language at install time, a bare DLL (`compile`) needs `langId` set, and
   how to set it. One list in `target/windows/build` (`InstallerSupplied`) drives both that warning and the error of
   `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
+  From 0.7.1 `installer` and `validate -target windows` also report a `dllName` the installer cannot use as the error
+  `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
 - The report file does not change: its entries carry the target's loss kinds (`windows.*`, later `macos.*`,
   `xkb.*`) and defaulted kinds (`windowsDefault.*`, later `macosDefault.*`, ...).
 

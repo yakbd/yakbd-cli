@@ -143,6 +143,16 @@ bare DLL (`compile`) needs `langId` set, and how to set it (the known LANGIDs of
 only such member: `klid` and `layoutId` are allocated by the installer but not needed by a DLL, and
 `keyboardType` is compiled into the DLL, so no installer can supply it ([report-file.md](report-file.md) §8).
 
+**A DLL name the installer cannot use** (from 0.7.1, kbl D300). The installer never overwrites a file it does not
+own, so it refuses a `targets.windows.dllName` (or the name rule `dllName` makes from `metadata.id`) that is the name
+of a layout DLL Windows ships, such as `kbdda` or `kbdus`, which an import of one of Windows' own DLLs keeps.
+`installer` and `validate -target windows` report it as the error `installer.dllNameTaken`, `compile` as a warning (a
+bare DLL of that name can still be built, for example to compare it with Windows' file). The message suggests a
+free name from `metadata.id` or `metadata.name`; pick any new name of 1 to 8 characters (a letter, then letters,
+digits or `_`). A `dllName` equal to the DLL or `.klc` file the layout was imported from
+(`metadata.provenance.source`) is a warning: where that layout is installed, its file has the name. A diagnostic,
+not a loss kind: `onLoss` and `-accept` do not change it ([report-file.md](report-file.md) §8).
+
 What the Windows installer does and its command line: [installer.md](installer.md),
 [installer-cli.md](installer-cli.md).
 

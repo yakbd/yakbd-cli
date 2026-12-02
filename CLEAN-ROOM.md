@@ -875,3 +875,13 @@ reference specification, revision 10: `spec/dll-format/README.md` §4.2 (table o
 `spec/windows-behaviour/README.md` §3.2 (Num Lock and Shift) and §14 (`VkKeyScanExW` searches tables, rows and
 columns in order, which is why an imported column and table order stays pinned; the same §14 is why a pinned
 `modNumber` and `tables` grow after their pinned columns and tables, kbl D299, and §4.3 for the column a state selects), and from the kbl specification.
+
+## Layout DLL names Windows ships (2026-12-02)
+
+`target/windows/build/windows-dll-names.txt` lists the base names, in lower case, of the 216 files `kbd*.dll` in
+`C:\Windows\System32` of a Windows 11 25H2 (build 26200) x64 test virtual machine of this project, listed on
+2026-12-02 by our own test (a directory listing, nothing else read). Names only: a measured fact, like the other
+measurements in this file. The reference specification says only that Windows keeps its layout files in System32
+(inst §2.3, 218 registry entries) and that an installer never overwrites a file it does not own; it has no list of
+names. The check `installer.dllNameTaken` (kbl D300) reads the list. A name not in it may still be taken on another
+edition or language of Windows, or by another program.
