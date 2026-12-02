@@ -52,8 +52,8 @@ func TestMetadataIDFromLangID(t *testing.T) {
 	dll := encodeForeign(randomTables(7), shape{arch: windows.AMD64, seed: 1})
 	for _, c := range []struct{ langID, id, msg string }{
 		{"0438", "fo-FO", "metadata.id fo-FO is the language of LANGID 0438"},
-		{"0C00", "und", `metadata.id stays "und"`},
-		{"", "und", "macOS bundle identifier"},
+		{"0C00", "und", `metadata.id to the layout's language tag (it stays "und")`},
+		{"", "und", "it names the built files"},
 	} {
 		l, r := FromDLL(dll, "x.dll", Options{LangID: c.langID})
 		if l.Metadata.ID != c.id || !strings.Contains(r.Summary(), c.msg) {

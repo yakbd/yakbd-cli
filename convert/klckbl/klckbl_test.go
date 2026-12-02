@@ -170,8 +170,10 @@ func TestImportConventions(t *testing.T) {
 	if s6 := l.Hardware.Layers[3]; len(s6.Modifiers) != 2 || s6.Modifiers[0][0] != "altR" {
 		t.Errorf("s6 modifiers %v", s6.Modifiers)
 	}
-	if nd := l.Positions["NumpadDecimal"]; nd == nil || nd.NumLock == nil || !*nd.NumLock || l.Targets.Windows.Keys["NumpadDecimal"].VK != "DELETE" {
-		t.Errorf("D33 number-pad row: %+v %+v", nd, l.Targets.Windows.Keys["NumpadDecimal"])
+	// The VK DELETE is the rule vk's (Table A), so the import does not pin it (D296); pinning writes it.
+	pinned, _ := build.Pin(l, build.Options{})
+	if nd := l.Positions["NumpadDecimal"]; nd == nil || nd.NumLock == nil || !*nd.NumLock || pinned == nil || pinned.Targets.Windows.Keys["NumpadDecimal"].VK != "DELETE" {
+		t.Errorf("D33 number-pad row: %+v", nd)
 	}
 	if dk := l.DeadKeys["u0060"]; dk == nil || len(dk.Entries) != 3 || dk.Name != "GRAVE ACCENT" {
 		t.Errorf("dead key %+v", dk)
@@ -225,8 +227,9 @@ func TestD41AltL(t *testing.T) {
 		t.Fatal(r.Summary())
 	}
 	l, _ := FromKLC(f, "t")
-	if !*l.Targets.Windows.LocaleFlags.AltGr {
-		t.Error("altGr not pinned")
+	// KLLF_ALTGR is what the rule altGr gives for the altR layer, so the import leaves it to the rule (D296).
+	if p, _ := build.Pin(l, build.Options{LangIDAtInstall: true}); p == nil || !*p.Targets.Windows.LocaleFlags.AltGr {
+		t.Error("altGr not set")
 	}
 	var s4, s6 []string
 	for _, layer := range l.Hardware.Layers {

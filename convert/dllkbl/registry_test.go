@@ -20,11 +20,11 @@ func fakeRegistry(list ...KeyboardLayout) Registry {
 func registryEntry(t *testing.T, r *loss.Report) loss.Entry {
 	t.Helper()
 	for _, e := range r.Entries {
-		if e.Code == "dll.registrationMissing" {
+		if e.Code == "dll.registrationMissing" || e.Code == "dll.registration" {
 			return e
 		}
 	}
-	t.Fatalf("no dll.registrationMissing:\n%s", r.Summary())
+	t.Fatalf("no dll.registrationMissing or dll.registration:\n%s", r.Summary())
 	return loss.Entry{}
 }
 
@@ -58,7 +58,8 @@ func TestRegistryLookup(t *testing.T) {
 	if got == nil || got.LangID != "0406" || got.LayoutText != "Danish" || got.KLID != "" || got.LayoutID != "" {
 		t.Fatalf("registration %+v", got)
 	}
-	if !strings.Contains(e.Message, `langId 0406, layoutText taken from Keyboard Layouts\00000406`) || strings.Contains(e.Message, "langId,") {
+	// Nothing left to supply: an informative diagnostic, not a warning (D298).
+	if e.Code != "dll.registration" || e.Severity != loss.Info || !strings.Contains(e.Message, `langId 0406, layoutText taken from Keyboard Layouts\00000406`) {
 		t.Errorf("message %q", e.Message)
 	}
 	if d, _ := e.Detail["registry"].(map[string]any); d == nil || d["klid"] != "00000406" || d["langId"] != "0406" {
@@ -77,7 +78,7 @@ func TestRegistryLookup(t *testing.T) {
 		t.Errorf("different LANGIDs: %+v", got)
 	}
 	if d, _ := e.Detail["registry"].(map[string]any); d == nil || len(d["candidates"].([]map[string]any)) != 2 || d["langId"] != nil ||
-		!strings.Contains(e.Message, "00000406 (Danish), 0000046F (Greenlandic)") || !strings.Contains(e.Message, "langId,") {
+		!strings.Contains(e.Message, "00000406 (Danish), 0000046F (Greenlandic)") || e.Code != "dll.registrationMissing" || e.Severity != loss.Warning {
 		t.Errorf("candidates: %q %v", e.Message, e.Detail)
 	}
 
@@ -90,7 +91,7 @@ func TestRegistryLookup(t *testing.T) {
 	if called || got.LangID != "0409" || got.LayoutText != "" {
 		t.Errorf("-langid: called %v, %+v", called, got)
 	}
-	if _, e = reg(t, "kbdda.dll", Options{Registry: func() ([]KeyboardLayout, error) { return nil, errors.New("Access is denied.") }}); !strings.Contains(e.Message, "not read (Access is denied.)") {
+	if _, e = reg(t, "kbdda.dll", Options{Registry: func() ([]KeyboardLayout, error) { return nil, errors.New("Access is denied.") }}); !strings.Contains(e.Message, "not read: Access is denied.") {
 		t.Errorf("error: %q", e.Message)
 	}
 

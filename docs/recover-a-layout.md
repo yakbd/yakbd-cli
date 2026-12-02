@@ -36,14 +36,15 @@ Copy the DLL to a machine with `yakbd` (any operating system) and run:
 `-langid` gives the language id from step 1. Without it the file has none: run on the Windows machine where the
 layout is installed, `yakbd` takes it from the registry; otherwise an installer built from the file takes the
 language of the user's keyboard when it runs, and only a bare DLL build (`compile`) asks for one. The
-report lists what the DLL could not tell:
+report says what the import took and what the DLL could not tell:
 
-    0 error(s), 2 warning(s), 0 accepted, 0 info; 2 loss(es), 0 default(s) used
-    kbdmine.dll: warning (loss): version string InternalName, version string OriginalFilename, version string ProductName [dll.resourceDropped]
-    kbdmine.dll: warning (loss): a DLL holds no registration data: klid, layoutId, layoutText, productCode, customLanguageName are not set [dll.registrationMissing]
+    0 error(s), 0 warning(s), 0 accepted, 1 info; 0 loss(es), 0 default(s) used
+    kbdmine.dll: info: langId 0409 from -langid [dll.registration]
 
-Both warnings are expected. The registration (the identifier and the name Windows shows) lives in the registry,
-not in the DLL, so the installer chooses them again by its default rules. Everything else the DLL holds is in the
+Without `-langid` (and not on the machine where the layout is installed) it is a warning instead,
+`dll.registrationMissing`, which asks for the language id and, when the DLL names no language tag either, for
+`metadata.id`. The rest of the registration (the identifier and the name Windows shows) lives in the registry, not in
+the DLL, so the installer chooses it again by its default rules, as for every layout. Everything else the DLL holds is in the
 file: every key on every layer, dead keys, ligatures, Caps Lock behaviour, key names, modifier settings and flags,
 and the layout's name and copyright from the DLL's resources (its company name goes to `metadata.attribution`). What the reader accepts and how it maps each
 part is in [`dll-import.md`](dll-import.md).

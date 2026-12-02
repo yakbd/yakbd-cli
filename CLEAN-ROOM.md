@@ -869,3 +869,9 @@ Microsoft's MS-FSCC "Zone.Identifier Stream Name" describes it
 stream `<file>:Zone.Identifier`, text `[ZoneTransfer]` / `ZoneId=3`). Other lines that browsers write (the address of
 a download) are not documented on the Microsoft pages read and are not written. Go's documentation of `net/http`
 and `os` is the source for the rest.
+
+`build.Unpin` (the importers' pins, kbl D296) and the number-pad Shift check (kbl D297) are written from the
+reference specification, revision 10: `spec/dll-format/README.md` §4.2 (table order) and
+`spec/windows-behaviour/README.md` §3.2 (Num Lock and Shift) and §14 (`VkKeyScanExW` searches tables, rows and
+columns in order, which is why an imported column and table order stays pinned; the same §14 is why a pinned
+`modNumber` and `tables` grow after their pinned columns and tables, kbl D299, and §4.3 for the column a state selects), and from the kbl specification.

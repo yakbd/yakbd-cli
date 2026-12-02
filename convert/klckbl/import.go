@@ -1,6 +1,7 @@
 // Package klckbl converts between `.klc` files (format/klc) and the format-neutral model, by the import
 // conventions of the kbl specification's coverage/windows.md §7 and §10 (decisions D28, D33, D36). The import
-// pins every Windows value the file states into targets.windows, so that the layout builds the same tables; the
+// pins the Windows values the file states into targets.windows, so that the layout builds the same tables, but not
+// those the default rules give anyway (build.Unpin, kbl D296); the
 // export goes through the Windows build (target/windows/build), so that every `.klc` value comes from the same
 // rules as a DLL.
 package klckbl
@@ -14,6 +15,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/klc"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/target/windows/build"
 	"github.com/yakbd/yakbd-cli/target/windows/vk"
 )
 
@@ -69,6 +71,9 @@ func FromKLC(f *klc.File, name string) (*model.Layout, *loss.Report) {
 		caps: map[string]*model.HardwareLayer{}, byID: map[string]*model.HardwareLayer{},
 		posOf: map[uint16]string{}, vkPos: map[byte]string{}}
 	im.run()
+	if im.l != nil && !im.r.HasErrors() {
+		im.l, _ = build.Unpin(im.l, build.Options{}) // kbl D296: only the pins the default rules do not reproduce
+	}
 	return im.l, im.r
 }
 

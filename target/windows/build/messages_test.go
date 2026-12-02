@@ -96,10 +96,11 @@ func TestStalePinMessages(t *testing.T) {
 		}
 		return nil
 	}
-	e := lower(`,"modifiers":{"modNumber":[0,1,null,null,null,null,2]}`)
-	if e == nil || e.Code != "windows.capsNotExpressible" || !strings.Contains(e.Message, "Shift+AltGr (state 7) has no column in the pinned targets.windows.modifiers.modNumber") {
+	// A pinned modNumber without state 7 gets a column for it after the pinned ones (D299).
+	if e := lower(`,"modifiers":{"modNumber":[0,1,null,null,null,null,2]}`); e != nil {
 		t.Errorf("no column 7: %v", e)
 	}
+	var e *loss.Entry
 	if e := lower(`,"modifiers":{"modNumber":[0,1,null,null,null,null,2,3]}`); e != nil {
 		t.Errorf("with column 7: %v", e)
 	}
@@ -109,5 +110,43 @@ func TestStalePinMessages(t *testing.T) {
 	}
 	if e := lower(`,"keys":{"KeyA":{"attributes":["CAPLOK","CAPLOKALTGR"]}}`); e != nil {
 		t.Errorf("attributes as the layers: %v", e)
+	}
+}
+
+// TestPinsTakeNewLayers: a pinned modNumber without Shift+AltGr and a pinned table too narrow for it build the new
+// cells: state 7 gets the next column, the wider row moves to a table after the pinned one (D299).
+func TestPinsTakeNewLayers(t *testing.T) {
+	const pins = `,"modifiers":{"modNumber":[0,1,null,null,null,null,2]},"tables":[{"width":3,"rows":["KeyA","KeyB"]}]`
+	src := strings.Replace(altGrCaps, "PINS", pins, 1)
+	src = strings.Replace(src, `"KeyA":{"scanCode":"1E"}`, `"KeyA":{"scanCode":"1E"},"KeyB":{"scanCode":"30"}`, 1)
+	src = strings.Replace(src, `"bindings":{"KeyA":"a"}`, `"bindings":{"KeyA":"a","KeyB":"b"}`, 1)
+	l, r := kbljson.Read([]byte(src), "t")
+	if l == nil {
+		t.Fatal(r.Summary())
+	}
+	res, r := Lower(l, Options{})
+	if res == nil {
+		t.Fatal(r.Summary())
+	}
+	for _, e := range r.Entries {
+		if e.Code == "windows.pinOverridesModel" || e.Code == "windows.capsNotExpressible" || e.Code == "windows.unreachableState" {
+			t.Errorf("%s", e)
+		}
+	}
+	tb := res.DLL.Tables
+	if mn := tb.Modifiers.ModNumber; len(mn) != 8 || mn[6] != 2 || mn[7] != 3 {
+		t.Errorf("modNumber %v", mn)
+	}
+	if ct := tb.CharTables; len(ct) != 2 || ct[0].Width != 3 || ct[0].Rows[0].VK != 'B' || ct[1].Width != 4 || ct[1].Rows[0].VK != 'A' {
+		t.Errorf("tables %+v", ct)
+	}
+	e := &wincheck.Emulator{T: &tb}
+	for _, c := range []struct {
+		mods []byte
+		want string
+	}{{nil, "a"}, {[]byte{0x10}, "A"}, {[]byte{0x11, 0x12}, "á"}, {[]byte{0x10, 0x11, 0x12}, "Á"}} {
+		if _, u := e.ToUnicode(wincheck.Press{VK: 'A', Mods: c.mods}, 0); string(utf16.Decode(u)) != c.want {
+			t.Errorf("%v: %q, want %q", c.mods, string(utf16.Decode(u)), c.want)
+		}
 	}
 }

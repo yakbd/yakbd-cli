@@ -1,18 +1,17 @@
 // Package dllkbl converts an existing Windows keyboard-layout DLL into the format-neutral model (docs/dll-import.md).
 //
-// The import pins every Windows value the DLL states into targets.windows (keys, flags, modifiers, columns, table
+// The import states every Windows value of the DLL in targets.windows (keys, flags, modifiers, columns, table
 // order, scan-code table size, version word, keyboard type), so that the Windows build of the result gives the
-// same tables again; the general data (positions, layers, dead keys) says what the tables mean, by the
-// conventions of the kbl specification's coverage/windows.md §10 (layer ids s<state>, dead keys u<hex>, positions
-// by SPEC Appendix A or sc<hex>; coverage/windows.md §11, D53-D55). What the result cannot carry is reported
-// with a dll.* loss kind.
+// same tables again, and then leaves out the pins the default rules give anyway (build.Unpin, kbl D296). The
+// general data (positions, layers, dead keys) says what the tables mean, by the conventions of the kbl
+// specification's coverage/windows.md §10 (layer ids s<state>, dead keys u<hex>, positions by SPEC Appendix A or
+// sc<hex>; coverage/windows.md §11, D53-D55). What the result cannot carry is reported with a dll.* loss kind.
 package dllkbl
 
 import (
 	"fmt"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 	"unicode/utf16"
@@ -23,6 +22,7 @@ import (
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target/windows"
+	"github.com/yakbd/yakbd-cli/target/windows/build"
 	"github.com/yakbd/yakbd-cli/target/windows/vk"
 )
 
@@ -99,7 +99,6 @@ type importer struct {
 	comps     map[byte]string // bit -> component
 	deadIDs   map[uint16]string
 	lost      map[string][]string
-	noName    bool
 	kanaLayer *model.HardwareLayer
 	langID    string
 	lostKind  []string
@@ -130,6 +129,9 @@ func FromImage(img *windows.Image, name string, opt Options) (*model.Layout, *lo
 		posOf: map[uint16]*position{}, modVK: map[byte]bool{}, caps: map[string]*model.HardwareLayer{},
 		comps: map[byte]string{}, deadIDs: map[uint16]string{}, lost: map[string][]string{}}
 	im.run(opt)
+	if !im.r.HasErrors() {
+		im.l, _ = build.Unpin(im.l, build.Options{}) // kbl D296: only the pins the default rules do not reproduce
+	}
 	for _, kind := range im.lostKind {
 		items := im.lost[kind]
 		msg := strings.Join(items, "; ")
@@ -172,9 +174,7 @@ func (im *importer) run(opt Options) {
 	base := strings.ToLower(filepath.Base(im.name))
 	base = strings.TrimSuffix(base, ".dll")
 	if reDLLName.MatchString(base) {
-		w.DLLName = base
-	} else {
-		im.noName = true
+		w.DLLName = base // else rule dllName names the file
 	}
 	_ = d
 	f := false
@@ -245,8 +245,6 @@ func (im *importer) meta(opt Options) {
 		if v := knownvalues.Get("windowsLangId").Find(langID); langID != "" && v != nil && v.Tag != "" {
 			l.Metadata.ID = v.Tag
 			idNote = fmt.Sprintf("; metadata.id %s is the language of LANGID %s (%s)", v.Tag, langID, v.Label)
-		} else {
-			idNote = "; metadata.id stays \"und\" (no known LANGID): set it to the layout's language tag, since it names the built files (the macOS bundle identifier, the XKB and Keyman file names) and the language of the Windows strings"
 		}
 	}
 	if n, ok := st.LayoutName[langID]; ok {
@@ -275,6 +273,9 @@ func (im *importer) meta(opt Options) {
 				l.Metadata.Attribution = kv.Value
 			case "FileVersion", "ProductVersion":
 				// the fixed numbers are carried
+			case "InternalName", "OriginalFilename", "ProductName":
+				// every build writes its own (the DLL's file name, yakbd's product name), as for CompanyName: nothing of
+				// the layout is lost (kbl D298)
 			default:
 				dropped = append(dropped, "version string "+kv.Key)
 			}
@@ -304,28 +305,28 @@ func (im *importer) meta(opt Options) {
 	case im.t.Type != 0 || im.t.SubType != 0:
 		im.loss("dll.keyboardTypeNotTrusted", "dwType %d and dwSubType %d are not kept (dll-format §3; -keep-keyboard-type keeps them)", im.t.Type, im.t.SubType)
 	}
-	missing := []string{"klid", "layoutId", "layoutText", "productCode", "customLanguageName"}
-	if im.noName {
-		missing = append(missing, "dllName")
-	}
+	// Registration (coverage/windows.md §11 item 14, kbl D298). klid, layoutId, productCode, layoutText and the
+	// custom-language values are never in a DLL; the installer and the rules give them to every layout, so they are
+	// not reported, nor dllName when the file name is not one (rule dllName names the file). What the person has to
+	// supply is langId (unless given or found in the registry) and metadata.id when nothing gave it.
 	reg := &model.Registration{LangID: langID}
 	var taken []string
 	if langID != "" {
 		taken = append(taken, "langId "+langID)
-	} else {
-		missing = append([]string{"langId"}, missing...)
 	}
-	note := ""
+	note, source := "", ""
+	if opt.LangID != "" {
+		source = "; langId " + langID + " from -langid"
+	}
 	if rm != nil {
 		switch {
 		case rm.err != nil:
-			note = fmt.Sprintf("; Keyboard Layouts of this machine not read (%v)", rm.err)
+			note = fmt.Sprintf(" (Keyboard Layouts of this machine not read: %v)", rm.err)
 		case rm.chosen != nil:
 			c := rm.chosen
 			if c.LayoutText != "" {
 				reg.LayoutText = c.LayoutText
 				taken = append(taken, "layoutText")
-				missing = slices.DeleteFunc(missing, func(s string) bool { return s == "layoutText" })
 			}
 			if langID == "0C00" {
 				reg.LocaleName, reg.CustomLanguageName = c.LocaleName, c.CustomLanguageName
@@ -334,21 +335,40 @@ func (im *importer) meta(opt Options) {
 				}
 				if c.CustomLanguageName != "" {
 					taken = append(taken, "customLanguageName")
-					missing = slices.DeleteFunc(missing, func(s string) bool { return s == "customLanguageName" })
 				}
 			}
-			note = fmt.Sprintf("; %s taken from Keyboard Layouts\\%s on this machine", strings.Join(taken, ", "), c.KLID)
+			source = fmt.Sprintf("; %s taken from Keyboard Layouts\\%s on this machine", strings.Join(taken, ", "), c.KLID)
 		case len(rm.candidates) > 0:
-			note = "; Keyboard Layouts of this machine names this file under several languages, nothing taken: " + rm.candidateList()
-		}
-		if len(rm.candidates) > 0 {
-			im.detail("dll.registrationMissing", "registry", rm.detail())
+			note = " (Keyboard Layouts of this machine names this file under several languages, nothing taken: " + rm.candidateList() + ")"
 		}
 	}
 	if *reg != (model.Registration{}) {
 		w.Registration = reg
 	}
-	im.loss("dll.registrationMissing", "a DLL holds no registration data: %s are not set%s%s", strings.Join(missing, ", "), note, idNote)
+	var ask []string
+	if langID == "" {
+		ask = append(ask, "a DLL does not name its language"+note+": set targets.windows.registration.langId (4 hex digits; the editor lists the known ones; or convert with -langid), else the installer takes the user's keyboard language when it runs")
+	}
+	if l.Metadata.ID == "und" {
+		ask = append(ask, "set metadata.id to the layout's language tag (it stays \"und\"): it names the built files and the language of the Windows strings")
+	}
+	var registry map[string]any
+	if rm != nil && len(rm.candidates) > 0 {
+		registry = rm.detail()
+	}
+	if len(ask) > 0 {
+		if registry != nil {
+			im.detail("dll.registrationMissing", "registry", registry)
+		}
+		im.loss("dll.registrationMissing", "%s", strings.Join(ask, "; "))
+	} else if msg := strings.TrimPrefix(source+idNote, "; "); msg != "" {
+		// Nothing to supply: what the import took is an informative diagnostic (SPEC §17.1).
+		e := loss.Entry{Class: loss.Diagnostic, Severity: loss.Info, Code: "dll.registration", Where: loss.Where{File: im.name}, Message: msg}
+		if registry != nil {
+			e.Detail = map[string]any{"registry": registry}
+		}
+		im.r.Append(e)
+	}
 	if n := im.im.NLS; n != nil {
 		oem, info := int(n.OEMIdentifier), int(n.LayoutInformation)
 		nls := &model.NLS{OEMIdentifier: &oem, LayoutInformation: &info}

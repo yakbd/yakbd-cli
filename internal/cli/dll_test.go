@@ -20,7 +20,7 @@ func TestDLLCommands(t *testing.T) {
 	for _, a := range []string{"x64", "wow64", "x86"} {
 		in := filepath.Join(dir, a, "kbdtst.dll")
 		out := filepath.Join(dir, a, "kbdtst.kbl.json")
-		if code, _, e := run("convert", in, "-o", out, "-langid", "0409"); code != ExitOK || !strings.Contains(e, "dll.registrationMissing") {
+		if code, _, e := run("convert", in, "-o", out, "-langid", "0409"); code != ExitOK || !strings.Contains(e, "dll.registration") {
 			t.Fatalf("%s: convert: %d %s", a, code, e)
 		}
 		if code, _, e := run("convert", in, filepath.Join(dir, a, "kbdtst.klc")); code != ExitOK {

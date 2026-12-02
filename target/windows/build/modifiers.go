@@ -3,6 +3,7 @@ package build
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
@@ -65,7 +66,6 @@ func (b *lowerer) modifiers() {
 
 	// Columns.
 	if f.Modifiers != nil && len(f.Modifiers.ModNumber) > 0 {
-		b.modNumPinned = true
 		b.modNum = make([]byte, len(f.Modifiers.ModNumber))
 		for i, c := range f.Modifiers.ModNumber {
 			b.modNum[i] = windows.SHFT_INVALID
@@ -73,6 +73,7 @@ func (b *lowerer) modifiers() {
 				b.modNum[i] = byte(*c)
 			}
 		}
+		b.extendModNumber()
 	} else {
 		b.modNum = b.defaultModNumber()
 		b.defaulted("modNumber", []string{"/targets/windows/modifiers/modNumber"}, modNumberPin(b.modNum), "ModNumber from the layers' states")
@@ -174,7 +175,9 @@ func (b *lowerer) stateOf(m model.ModifierSet) (int, bool) {
 	return s, true
 }
 
-func (b *lowerer) defaultModNumber() []byte {
+// layerStates are the states of the hardware layers' modifier sets (without caps, locks and other), and whether an
+// ["other"] layer exists (§4).
+func (b *lowerer) layerStates() (map[int]bool, bool) {
 	set := map[int]bool{}
 	other := false
 	if b.l.Hardware != nil {
@@ -189,6 +192,45 @@ func (b *lowerer) defaultModNumber() []byte {
 			}
 		}
 	}
+	return set, other
+}
+
+// extendModNumber gives each state of the layers that the pinned ModNumber does not list (beyond its end, or null) a
+// new column after the pinned ones, in ascending state order (§4, kbl D299). Alt-only states are left out (Windows
+// never reaches them: windows.altOnlyLayer). A pinned entry is never changed.
+func (b *lowerer) extendModNumber() {
+	set, _ := b.layerStates()
+	var states []int
+	for s := range set {
+		states = append(states, s)
+	}
+	sort.Ints(states)
+	cols := 0
+	for _, c := range b.modNum {
+		if c != windows.SHFT_INVALID {
+			cols = max(cols, int(c)+1)
+		}
+	}
+	var added []string
+	for _, s := range states {
+		if s&4 != 0 && s&2 == 0 || s < len(b.modNum) && b.modNum[s] != windows.SHFT_INVALID {
+			continue
+		}
+		for len(b.modNum) <= s {
+			b.modNum = append(b.modNum, windows.SHFT_INVALID)
+		}
+		b.modNum[s] = byte(cols)
+		added = append(added, fmt.Sprintf("state %d in column %d", s, cols))
+		cols++
+	}
+	if len(added) > 0 {
+		b.defaulted("modNumber", []string{"/targets/windows/modifiers/modNumber"}, modNumberPin(b.modNum),
+			"the pinned ModNumber lists not every state of the layers: %s", strings.Join(added, ", "))
+	}
+}
+
+func (b *lowerer) defaultModNumber() []byte {
+	set, other := b.layerStates()
 	set[0] = set[0] || len(set) == 0
 	var states []int
 	for s := range set {

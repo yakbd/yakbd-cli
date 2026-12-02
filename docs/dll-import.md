@@ -22,7 +22,7 @@ Sections cited as "dll §4.2" are `spec/dll-format/README.md` of the reference s
 | zero pointers | pDeadKey, the three key-name tables, E0, E1, pLigature, pVkToWcharTable (dll §9.1); pCharModifiers and pusVSCtoVK must be set |
 | export ordinal 2 | `KBDNLSTABLES` read into `targets.windows.nls` (carried, not compiled: `windows.nlsNotCompiled` on build); a table that cannot be read is skipped with `dll.nlsUnreadable` |
 | exports 3, 5, 6 (dispatchers, dll §6.3) | they are code that names other files; nothing is read: `dll.dispatcherNotRead`. Their own ordinal 1 table is imported when it has a known descriptor shape |
-| resources | strings 1000, 1100, 1200 per language → `targets.windows.strings`; the version resource's file and product version, LegalCopyright and FileDescription → `targets.windows.versionInfo` (and `metadata.copyright`); CompanyName → `metadata.attribution` only, never `metadata.organization` or `versionInfo.companyName`: a rebuilt file is made by yakbd (D58, dll §1.6). Everything else, and a resource that cannot be read (the layout is still read), → `dll.resourceDropped` |
+| resources | strings 1000, 1100, 1200 per language → `targets.windows.strings`; the version resource's file and product version, LegalCopyright and FileDescription → `targets.windows.versionInfo` (and `metadata.copyright`); CompanyName → `metadata.attribution` only, never `metadata.organization` or `versionInfo.companyName`: a rebuilt file is made by yakbd (D58, dll §1.6). ProductName, InternalName and OriginalFilename are not carried and not reported: every build writes its own (D298). Everything else, and a resource that cannot be read (the layout is still read), → `dll.resourceDropped` |
 
 **Never trust the file.** Every pointer is converted with bounds checks and must lead into raw data; every
 array walk is bounded (64 character tables, 4096 rows per table, 65536 dead-key and ligature entries, 256
@@ -35,17 +35,35 @@ writer → Windows build) cover this; CI runs their seeds, the fuzzer runs local
 
 ## 2. What goes where
 
-The import follows `coverage/windows.md` of the kbl specification (§1–§6) and its importer conventions (§10):
+The import follows `coverage/windows.md` of the kbl specification (§1–§6) and its importer conventions (§10, §11).
+
+**Only the pins the rules do not give** (kbl D296, since 0.7.0; `build.Unpin`, also for `.klc` imports): the import
+first states every Windows value of the DLL, then removes each pin of a default rule (`localeFlags.*`, `kbdVersion`,
+`keyboardType`, `modifiers.bits`, `modifiers.modNumber`, `scanCodeTableSize`, `tables`, `keys.<p>.vk`,
+`.scanCodeFlags`, `.attributes`) whose value the rule gives for the imported layers anyway, and keeps the rest. It
+checks the result: the file without those pins must build the same DLL (tables, strings, version resource) with no
+loss the full file does not have; a group of pins (one member, or one member of every key) that fails the check
+stays. So a person can add a layer or an AltGr letter without first deleting pins, and what stays pinned is what the
+DLL does differently from the rules. A file of the tool's own writer imports with no such pin. Windows' own files
+keep `modifiers.modNumber` and `tables` (they put the AltGr column before the Ctrl columns and order their tables
+3, 4, 5, 2, 1: the order is what `VkKeyScanEx` searches in, windows-behaviour §14, so it is not the rules' to change),
+every `vk` (with `useTableA: false` no rule gives one), `useTableA`, `dllName`, `strings`, `versionInfo` and
+`registration`, which are data of the file, not results of a rule. The kept `modNumber` and `tables` take new layers (kbl D299): a
+state the pinned `modNumber` does not list gets the next column after the pinned ones, and a row that now needs more
+columns than its pinned table moves to a table after the pinned ones (both reported as `windowsDefault.*`), so a
+Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need no pin edit. `yakbd pin` writes every rule's value back.
+
 
 - **Positions**: one per entry of `pusVSCtoVK` (index = scan code), of the E0 and of the E1 table, ids from
-  SPEC Appendix A or `sc<hex>`; `targets.windows.keys.<p>.vk` and `.scanCodeFlags` pinned for every one.
+  SPEC Appendix A or `sc<hex>`; `targets.windows.keys.<p>.vk` pinned for every one, `.scanCodeFlags` where the
+  rule gives others.
   `numLock: true` where the entry has `KBDNUMPAD` and a navigation VK (windows-behaviour §3.2).
 - **Table A off**: `useTableA: false` is written (D54), so the build holds exactly the DLL's scan codes: no Table A
   row is added for a scan code the DLL leaves unmapped, and no position gets a VK the DLL does not give it. A scan
   code whose entry is VK FF *with* flags is pinned `vk: "_none_"` with those flags; such a position is written as
   FF with its flags, left out of E0/E1 when it has no flags,. Under `useTableA: false` several scan codes may share a VK
   without `windows.vkDuplicate` (D59).
-- **Modifiers**: `VK_TO_BIT` and `ModNumber` pinned exactly; bits 8, 10, 20, 40, 80 become `held` custom
+- **Modifiers**: `VK_TO_BIT` and `ModNumber` pinned exactly where the rules give others; bits 8, 10, 20, 40, 80 become `held` custom
   modifiers `kana`, `roya`, `loya`, `bit40`, `grpSelTap` on the positions with the entry's VK (a position
   `vk<NAME>` without scan code when none has it). One layer per reachable column, id `s<lowest state>`, with
   the modifier sets of every state that reaches it (AltGr as in §10 item 2: `KLLF_ALTGR` gives `altR` and
@@ -62,26 +80,30 @@ The import follows `coverage/windows.md` of the kbl specification (§1–§6) an
   VM-7). The Caps Lock row of an SGCAPS key is read in columns 0 and 1 only (targets/windows.md §6 rule 1, D65);
   in the shared FF row of an SGCAPS key with dead keys, every cell under a `WCH_DEAD` (AltGr columns included) is a
   dead character, and its other cells above column 1 are `dll.unreachableData` (VM-8 tests whether Windows reads
-  them). Row attributes, table widths and the order of tables and rows are pinned (`keys.<p>.attributes`,
-  `tables`), so tables of equal width stay apart and Windows' order (3, 4, 2, 1, …) is kept.
+  them). Row attributes, table widths and the order of tables and rows are pinned where the rules give others
+  (`keys.<p>.attributes`, `tables`), so tables of equal width stay apart and Windows' order (3, 4, 2, 1, …) is kept.
 - **Dead keys**: one per dead character, id `u<hex>`, entries in file order, `DKF_DEAD` results as dead-key
   references, names from `pKeyNamesDead`.
-- **Flags and the rest**: `localeFlags`, `kbdVersion`, `scanCodeTableSize` pinned (`keyboardType` only with `-keep-keyboard-type`); `KLLF_SHIFTLOCK`
+- **Flags and the rest**: `localeFlags`, `kbdVersion`, `scanCodeTableSize` pinned where the rules give others (`keyboardType` only with `-keep-keyboard-type`); `KLLF_SHIFTLOCK`
   and `KLLF_LRM_RLM` also as `settings`; key names → `positions.<p>.name` (each on the position Windows reports it for: `pKeyNamesExt` 45 names the Num Lock key, scan code 45, and `pKeyNames` 45 the Pause key, E11D; before 0.6.1 they went to positions 45 and E045, kbl D291); `dllName` from the file name (the
   export directory's name is not reliable, dll §1.3); `metadata.id` from string 1200, else the language tag of the
   LANGID (`-langid` or the registry) from the known values (`0406` gives `da-DK`), else `und`, which
-  `dll.registrationMissing` then names: it names the built files (the macOS bundle identifier, the XKB and Keyman file
-  names) and the language of the Windows strings, so set it; `metadata.name` from string
+  `dll.registrationMissing` then asks the person to set: it names the built files (the macOS bundle identifier, the XKB
+  and Keyman file names) and the language of the Windows strings; `metadata.name` from string
   1000 (the `-langid` LANGID first, else the lowest), else FileDescription, else the file name.
-- **Registration**: a DLL has none. `-langid` (convert and compile) pins `registration.langId`; KLID, Layout Id and
-  Layout Text stay to the installer; `dll.registrationMissing` (accept) lists what is not set.
+- **Registration** (kbl D298): a DLL has none. `-langid` (convert and compile) pins `registration.langId`; KLID, Layout Id,
+  Layout Text, product code and the custom-language values are the installer's and the rules' for every layout, and
+  are not reported. `dll.registrationMissing` (warning) is reported only for what the person should supply: no
+  `langId` (no `-langid`, nothing in the registry; an installer then takes the user's keyboard language when it
+  runs), and `metadata.id` still `und`. When nothing is missing, the informative diagnostic `dll.registration` says
+  where `langId` came from and which `metadata.id` it gave.
 - **Registry** (kbl D286; only the Windows build of `yakbd`, only `convert`): without `-langid`, the import reads
   `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layouts` (read-only) for the KLIDs whose `Layout File` is the input's
   file name (case-insensitive; the folder and the bytes are not compared, a renamed copy matches nothing). When every
   such KLID has the same LANGID (its low word), it pins `registration.langId` and `layoutText` (`Layout Text`), and
   for LANGID `0C00` also `localeName` and `customLanguageName` when present, from the lowest KLID (high word `0000`
-  first). It never pins `klid` or `layoutId`. With several LANGIDs nothing is pinned. `dll.registrationMissing` then
-  says where the values came from, or lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
+  first). It never pins `klid` or `layoutId`. With several LANGIDs nothing is pinned. `dll.registration` (info) then
+  says where the values came from, or `dll.registrationMissing` lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
   `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off, for
   reproducible imports. Without a LANGID the file still builds an installer, which takes the user's keyboard
   language when it runs ([targets.md](targets.md)).
@@ -102,7 +124,7 @@ names, unreferenced ligatures, `nLgMax`, a one-unit ligature that is an ordinary
 bits other than `DKF_DEAD` (dll §4.3: ignored). Everything else must be equal. The tests hold the import to this:
 
 - every corpus layout (the 47 `.klc` inputs, the four kbl examples, the CLDR keyboards) built for x64, WOW64 and
-  x86 by the tool's writer imports and builds back to the same tables, with no import warning beyond the expected `dll.registrationMissing` and `dll.resourceDropped`, and the imported file builds with no policy of the test (only what the import itself writes into `targets.windows.onLoss`: `windows.capsNotExpressible` and `windows.sgcapsLigature` where a Caps Lock cell is reported as `dll.capsCellUnexpressed`);
+  x86 by the tool's writer imports and builds back to the same tables, with no import warning beyond `dll.registrationMissing` where the test gives no LANGID, and the imported file builds with no policy of the test (only what the import itself writes into `targets.windows.onLoss`: `windows.capsNotExpressible` and `windows.sgcapsLigature` where a Caps Lock cell is reported as `dll.capsCellUnexpressed`);
 - 300 random Windows-like tables (dll §8 shapes: table orders, two tables of one width, unmapped and moved keys,
   `bMaxVSCtoVK` 60/7C/7F/80, FF entries with flags, E0 subsets in any order, dead keys and chains, ligatures,
   CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK, extra rows, a Kana or OEM_8 column, keyboard types) written by a second, independent
@@ -125,12 +147,12 @@ The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `polic
 | `dll.architectureUnsupported` | error | a Machine other than x64, i386, ARM64 |
 | `dll.containerIgnored` | accept | sections other than the shipped ones, entry point, imports, debug directory, exports above 2, the x64 view of an ARM64X file |
 | `dll.keyboardTypeNotTrusted` | accept | dwType/dwSubType not kept (§1) |
-| `dll.resourceDropped` | warning | resources and version strings not carried |
+| `dll.resourceDropped` | warning | resources and version strings not carried (not the product name and the internal and original file names: every build writes its own, D298) |
 | `dll.unreachableColumn` | warning | a ModNumber entry ≥ 15, or a column only states with an unnamed bit reach |
 | `dll.duplicateRow` | warning | a second row for a VK |
 | `dll.ligatureMismatch` | warning | a `WCH_LGTR` cell without its entry (Windows gives nothing), or an entry no cell uses |
 | `dll.unknownFlags` | warning | row attribute bits 10, 20, 40; locale-flag bits other than the three |
-| `dll.registrationMissing` | warning | `langId` (unless `-langid` or the registry, §2), `klid`, `layoutId`, `layoutText`, `productCode`, `customLanguageName`, and `dllName` when the file name is not one |
+| `dll.registrationMissing` | warning | what the person should supply (D298): `langId` (unless `-langid` or the registry, §2) and `metadata.id` when it stays `und` |
 | `dll.unreachableData` | warning | stray FF rows, empty tables, cells of dead-character rows outside the dead columns, second DEADKEY entries for one pair, second E0/E1 entries for one scan code, second or empty key names, columns beyond 15, a `VK_TO_BIT` entry with no bit |
 | `dll.unusualShape` | warning | a dead-character row whose VK is not FF, an SGCAPS row at the end of its table |
 | `dll.modifierDropped` | error | a `VK_TO_BIT` entry with several bits (D61): the file is not imported |

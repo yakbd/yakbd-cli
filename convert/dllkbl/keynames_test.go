@@ -143,7 +143,12 @@ func TestKeyNameSharedFix(t *testing.T) {
 		{"no Pause", func(l *model.Layout) { delete(l.Positions, "Pause") },
 			`[{"op":"add","path":"/positions/Pause","value":{"scanCode":"E11D"}},{"from":"/positions/NumLock/name","op":"move","path":"/positions/Pause/name"},` +
 				`{"from":"/positions/scE045/name","op":"move","path":"/positions/NumLock/name"},{"op":"remove","path":"/positions/scE045"}]`},
-		{"E045 has a VK", func(l *model.Layout) { l.Targets.Windows.Keys["scE045"] = &model.WindowsKey{VK: "NUMLOCK"} }, `null`},
+		{"E045 has a VK", func(l *model.Layout) {
+			if l.Targets.Windows.Keys == nil {
+				l.Targets.Windows.Keys = map[string]*model.WindowsKey{}
+			}
+			l.Targets.Windows.Keys["scE045"] = &model.WindowsKey{VK: "NUMLOCK"}
+		}, `null`},
 	}
 	for _, c := range cases {
 		l := old(c.edit)

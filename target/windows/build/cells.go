@@ -2,11 +2,12 @@ package build
 
 import (
 	"fmt"
+	"reflect"
+	"slices"
+	"sort"
+	"strings"
 
 	"github.com/yakbd/yakbd-cli/loss"
-	"reflect"
-	"sort"
-
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
 	"github.com/yakbd/yakbd-cli/target/windows/vk"
@@ -109,9 +110,9 @@ func (b *lowerer) rows() {
 		for c := 0; c < cols; c++ {
 			bnd := b.l.Resolve(pi.id, b.reps[c])
 			r.cells[c] = b.cellOf(b.l.Effective(bnd), b.bindingPath(pi.id, bnd))
-			if pi.numLock && b.states[c]&1 != 0 && !r.cells[c].empty() {
-				b.lost("windows.numpadShiftUnreachable", "/positions/"+pi.id, "%s has outputs with Shift; Windows turns Shift+number pad into navigation", pi.id)
-			}
+		}
+		if pi.numLock {
+			b.numpadShift(pi.id, r.cells)
 		}
 		b.checkSameState(pi.id)
 		if pi.vk == 0x08 && b.t.LocaleFlags&windows.KLLF_LRM_RLM != 0 {
@@ -314,9 +315,9 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 		case eq(c6, o7) && eq(c7, o6):
 			attrs |= windows.CAPLOKALTGR
 		default:
-			if _, ok := b.colOf[7]; !ok && b.modNumPinned {
+			if _, ok := b.colOf[7]; !ok {
 				// CAPLOKALTGR swaps the AltGr and Shift+AltGr columns: without the latter it cannot be expressed.
-				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: Shift+AltGr (state 7) has no column in the pinned targets.windows.modifiers.modNumber. Give index 7 a column (and widen the pinned tables to it), or delete the pins modifiers.modNumber and tables", pi.id)
+				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: Windows swaps AltGr and Shift+AltGr (CAPLOKALTGR), and the file has no Shift+AltGr layer", pi.id)
 			} else {
 				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed", pi.id)
 			}
@@ -398,6 +399,7 @@ func (b *lowerer) tables(rows []*row) {
 		}
 		return r.pos
 	}
+	var moved []string
 	var all []*built
 	ligs := []windows.Ligature{}
 	for _, r := range rows {
@@ -413,11 +415,12 @@ func (b *lowerer) tables(rows []*row) {
 			}
 		}
 		x := &built{r: r, width: max(w, 1), group: -1}
-		if p, ok := pinned[keyOf(r)]; ok {
-			if p.width < w {
-				b.lost("windows.pinOverridesModel", "/targets/windows/tables", "row %s needs width %d, pinned %d: columns are cut. Widen that pinned table to %d (or move the row to a wider one), or delete the pin targets.windows.tables", keyOf(r), w, p.width, w)
-			}
+		if p, ok := pinned[keyOf(r)]; ok && p.width >= w {
 			x.width, x.group, x.order = p.width, p.table, p.order
+		} else if ok {
+			// The row needs more columns than its pinned table has: it goes to a table of the rule after the pinned
+			// ones, so nothing is cut and the pinned order is searched first (§7, kbl D299).
+			moved = append(moved, keyOf(r))
 		} else if w == 0 && r.attrs == 0 {
 			continue // an empty row says nothing, unless the file pins it
 		}
@@ -441,6 +444,8 @@ func (b *lowerer) tables(rows []*row) {
 	})
 	if len(b.file.Tables) == 0 && len(all) > 0 {
 		b.defaulted("tables", []string{"/targets/windows/tables"}, nil, "rows by width, then by scan code")
+	} else if len(moved) > 0 {
+		b.defaulted("tables", []string{"/targets/windows/tables"}, moved, "rows wider than their pinned table, in tables by the rule after the pinned ones: %s", strings.Join(moved, ", "))
 	}
 	for _, x := range all {
 		r, w := x.r, x.width
@@ -557,4 +562,21 @@ func (b *lowerer) vkBound(v byte) bool {
 // bindingPath is the JSON pointer of a binding of position pos (model.Layout.BindingPointer).
 func (b *lowerer) bindingPath(pos string, bnd *model.Binding) string {
 	return b.l.BindingPointer(pos, bnd)
+}
+
+// numpadShift reports a number-pad key with a Shift output Windows never types (Shift turns the key into its
+// navigation key, wb §3.2), once per key. A Shift output equal to the output of the same state without Shift
+// (Windows' own layouts repeat the base in the Shift column) asks for nothing the key does not already do, so it is
+// not reported (kbl D297).
+func (b *lowerer) numpadShift(id string, cells []cell) {
+	for c, s := range b.states {
+		if s&1 == 0 || cells[c].empty() {
+			continue
+		}
+		if u, ok := b.colOf[s&^1]; ok && u < len(cells) && slices.Equal(cells[u].units, cells[c].units) && cells[u].dead == cells[c].dead {
+			continue
+		}
+		b.lost("windows.numpadShiftUnreachable", "/positions/"+id, "%s has outputs with Shift; Windows turns Shift+number pad into navigation", id)
+		return
+	}
 }
