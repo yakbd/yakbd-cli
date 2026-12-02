@@ -280,12 +280,18 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		importOptions.Registry = dllkbl.SystemRegistry()
 	}
 	defer func() { importOptions = dllkbl.Options{} }()
+	want, missing, hint := 2, "the input and the output file", "convert takes an input and an output file"
+	switch {
+	case *outFlag != "":
+		want, missing, hint = 1, "the input file", "-o already names the output"
+	case len(pos) == 1:
+		missing = "the output file (a second argument, or -o)"
+	}
+	if !argsFit(fs, "convert", pos, want, want, missing, hint, stderr) {
+		return ExitUsage
+	}
 	if *outFlag != "" {
 		pos = append(pos, *outFlag)
-	}
-	if len(pos) != 2 {
-		fs.Usage()
-		return ExitUsage
 	}
 	in, outPath := pos[0], pos[1]
 	rf.input = in
@@ -382,4 +388,23 @@ func writePinned(l *model.Layout, r *loss.Report) []byte {
 	data, wr := kbljson.Write(l)
 	r.Merge(wr)
 	return data
+}
+
+// argsFit checks the number of positional arguments of a command: between min and max. When it is not, it prints
+// one error line (the first unexpected argument with hint, or what is missing) and then the usage once, and returns
+// false; the caller exits with ExitUsage.
+func argsFit(fs *flag.FlagSet, cmd string, pos []string, min, max int, missing, hint string, stderr io.Writer) bool {
+	switch {
+	case len(pos) > max:
+		if hint != "" {
+			hint = ": " + hint
+		}
+		fmt.Fprintf(stderr, "yakbd %s: unexpected argument %q%s\n", cmd, pos[max], hint)
+	case len(pos) < min:
+		fmt.Fprintf(stderr, "yakbd %s: missing %s\n", cmd, missing)
+	default:
+		return true
+	}
+	fs.Usage()
+	return false
 }

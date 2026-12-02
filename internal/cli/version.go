@@ -37,8 +37,7 @@ func versionCmd(args []string, stdout, stderr io.Writer) int {
 	if err := fs.Parse(args); err != nil {
 		return ExitUsage
 	}
-	if fs.NArg() > 0 {
-		fs.Usage()
+	if !argsFit(fs, "version", fs.Args(), 0, 0, "", "version takes no arguments", stderr) {
 		return ExitUsage
 	}
 	if !*check {

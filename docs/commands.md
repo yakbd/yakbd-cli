@@ -42,7 +42,8 @@ How a target plugs into the command line: [targets.md](targets.md).
 | `-accept KINDS` | `compile`, `installer`: comma-separated loss kinds (or `prefix.*`) to accept for this run |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
-(unknown flag, wrong arguments, unknown target).
+(unknown flag, wrong arguments, unknown target): one line names the problem, such as `yakbd installer: unexpected
+argument "out/": the output goes with -o`, then the command's usage follows once.
 
 ## convert
 

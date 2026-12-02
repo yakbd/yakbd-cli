@@ -107,8 +107,7 @@ func targetsCmd(args []string, stdout, stderr io.Writer) int {
 	if err := fs.Parse(args); err != nil {
 		return ExitUsage
 	}
-	if fs.NArg() != 0 {
-		fs.Usage()
+	if !argsFit(fs, "targets", fs.Args(), 0, 0, "", "targets takes no arguments", stderr) {
 		return ExitUsage
 	}
 	c := capabilities()

@@ -140,8 +140,14 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return ExitUsage
 	}
-	if len(pos) < 1 || len(pos) > 1 && cmd != "pin" || len(pos) > 2 {
-		fs.Usage()
+	maxArgs, hint := 1, cmd+" takes one layout"
+	switch {
+	case cmd == "pin":
+		maxArgs, hint = 2, "pin takes a layout and the output file"
+	case fs.Lookup("o") != nil:
+		hint = "the output goes with -o"
+	}
+	if !argsFit(fs, cmd, pos, 1, maxArgs, "the layout file", hint, stderr) {
 		return ExitUsage
 	}
 	outPath := pos[0]
