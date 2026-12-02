@@ -21,8 +21,8 @@ import (
 )
 
 // Version of the tool: the numbers (what DLL and installer version resources carry, which hold four numbers) and the
-// pre-release suffix of a semantic version; VersionString joins them ("0.6.2", or "0.6.3-dev" between releases).
-var Version = [4]uint16{0, 6, 2, 0}
+// pre-release suffix of a semantic version; VersionString joins them ("0.7.0", or "0.7.1-dev" between releases).
+var Version = [4]uint16{0, 7, 0, 0}
 
 // PreRelease is the semantic-version pre-release suffix after "-", or empty for a final release.
 const PreRelease = ""
