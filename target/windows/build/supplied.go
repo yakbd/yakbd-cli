@@ -51,8 +51,8 @@ func SuppliedWarnings(l *model.Layout) *loss.Report {
 	for _, s := range InstallerSupplied {
 		if s.Missing(l) {
 			r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Warning, Code: KindSupplied, Where: loss.Where{Path: s.Pointer},
-				Message: fmt.Sprintf("no %s: the DLL needs %s; the installer will use %s; a bare DLL (yakbd compile) needs it: %s",
-					s.Field, s.Need, s.Supply, s.How(l))})
+				Message: fmt.Sprintf("no %s: fine if the layout should install for whatever keyboard language is active (leaving it out is supported: the installer then uses %s); to fix it to one language, or for a bare DLL (yakbd compile), which needs %s, %s",
+					s.Field, s.Supply, s.Need, s.How(l))})
 		}
 	}
 	return r

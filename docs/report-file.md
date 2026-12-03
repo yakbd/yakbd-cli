@@ -142,7 +142,7 @@ and the Windows installer supplies on the machine, when the file lacks it (kbl D
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | the DLL needs a LANGID; the installer will use the user's keyboard language at install time (or `LANGID=XXXX`); a bare DLL (`compile`) needs it set, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error) |
+| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error) |
 
 `compile`, `installer` and `validate -target windows` (from 0.6.1) report two named positions whose names would fill the same
 key-name entry of the DLL (kbl D291):

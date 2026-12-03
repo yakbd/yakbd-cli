@@ -128,7 +128,7 @@ func TestSuppliedWarnings(t *testing.T) {
 	if e.Class != loss.Diagnostic || e.Severity != loss.Warning || e.Code != KindSupplied || e.Where.Path != "/targets/windows/registration/langId" {
 		t.Errorf("entry %+v", e)
 	}
-	for _, s := range []string{"the DLL needs a LANGID", "keyboard language at install time", "a bare DLL (yakbd compile)", "set targets.windows.registration.langId (for en: 0409", "-langid"} {
+	for _, s := range []string{"fine if the layout should install for whatever keyboard language is active", "leaving it out is supported", "keyboard language at install time", "to fix it to one language, or for a bare DLL (yakbd compile), which needs a LANGID", "set targets.windows.registration.langId (for en: 0409", "-langid"} {
 		if !strings.Contains(e.Message, s) {
 			t.Errorf("message %q lacks %q", e.Message, s)
 		}

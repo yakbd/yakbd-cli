@@ -37,9 +37,9 @@ work on a target, picked with `-target`:
   of the user's keyboard when it runs. The report says so in the `windowsDefault.registration` entry
   (`detail.langId: "atInstall"`); `pin` writes every other value but no `langId`, so a pinned file keeps that one
   entry. `installer` and `validate -target windows` also report the warning `installer.supplies` at
-  `/targets/windows/registration/langId` (a diagnostic, not a loss kind, kbl D290): the DLL needs a LANGID, the
-  installer will use the user's keyboard language at install time, a bare DLL (`compile`) needs `langId` set, and
-  how to set it. One list in `target/windows/build` (`InstallerSupplied`) drives both that warning and the error of
+  `/targets/windows/registration/langId` (a diagnostic, not a loss kind, kbl D290): leaving `langId` out is supported (the installer then uses the
+  user's keyboard language at install time); to fix the layout to one language, or for a bare DLL (`compile`), which
+  needs it, set it, and how. One list in `target/windows/build` (`InstallerSupplied`) drives both that warning and the error of
   `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
   From 0.7.1 `installer` and `validate -target windows` also report a `dllName` the installer cannot use as the error
   `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
