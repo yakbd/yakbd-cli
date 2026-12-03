@@ -15,7 +15,7 @@ import (
 var table string
 
 // SpecCommit is the kbl-spec revision (release tag) whose file the embedded table equals.
-const SpecCommit = "v0.4.6"
+const SpecCommit = "v0.4.7"
 
 // Row is one row of the table.
 type Row struct {
