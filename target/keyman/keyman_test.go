@@ -52,19 +52,6 @@ func TestRules(t *testing.T) {
 	if got := strings.Join(Languages("pt-t-k0-abnt2", []string{"pt-BR", "PT", "fo-x-priv"}), " "); got != "pt pt-BR fo" {
 		t.Errorf("Languages: %s", got)
 	}
-	h := func(ps ...string) *model.Hardware {
-		b := map[string]*model.Binding{}
-		for _, p := range ps {
-			b[p] = model.TextBinding("x")
-		}
-		return &model.Hardware{Layers: []*model.HardwareLayer{{Bindings: b}}}
-	}
-	for want, hw := range map[string]*model.Hardware{"us": h("KeyA"), "iso": h("IntlBackslash"), "jis": h("IntlYen"),
-		"abnt2": h("IntlRo", "IntlBackslash")} {
-		if got := FormFor(hw); got != want {
-			t.Errorf("FormFor: %s, want %s", got, want)
-		}
-	}
 }
 
 func TestBuild(t *testing.T) {

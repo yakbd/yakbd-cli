@@ -580,3 +580,33 @@ func TestFunctionsReported(t *testing.T) {
 		t.Errorf("bs not a gap:\n%s", data)
 	}
 }
+
+// TestFormFor: a file with no hardware.formId and not exactly one form is written on the smallest implied form that
+// holds the ISO, JIS and ABNT2 keys it binds (the Keyman LDML build picks the same), so an ISO layout's
+// IntlBackslash has a place.
+func TestFormFor(t *testing.T) {
+	h := func(ps ...string) *model.Hardware {
+		b := map[string]*model.Binding{}
+		for _, p := range ps {
+			b[p] = model.TextBinding("x")
+		}
+		return &model.Hardware{Layers: []*model.HardwareLayer{{Modifiers: []model.ModifierSet{{}}, Bindings: b}}}
+	}
+	for want, hw := range map[string]*model.Hardware{"us": h("KeyA"), "iso": h("KeyA", "IntlBackslash"),
+		"jis": h("IntlYen"), "abnt2": h("IntlRo", "IntlBackslash")} {
+		if got := FormFor(hw); got != want {
+			t.Errorf("FormFor: %s, want %s", got, want)
+		}
+	}
+	if got := FormFor(nil); got != "us" {
+		t.Errorf("FormFor(nil): %s, want us", got)
+	}
+	l := &model.Layout{Kbl: "0.4", Metadata: model.Metadata{ID: "en", Name: "x"}, Hardware: h("KeyA", "IntlBackslash")}
+	out, r := Write(l)
+	if !strings.Contains(string(out), `<layers formId="iso"`) {
+		t.Errorf("no formId iso in\n%s", out)
+	}
+	if strings.Contains(strings.Join(r.Codes(), " "), "cldr.positionNotInForm") {
+		t.Errorf("IntlBackslash not placed: %v", r.Codes())
+	}
+}

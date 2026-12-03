@@ -118,3 +118,25 @@ func InlineImpliedForm(l *model.Layout, id string) bool {
 	l.Positions, l.Forms = positions, forms
 	return true
 }
+
+// FormFor is the form of a layout with no hardware.formId and not exactly one form: the smallest implied form
+// holding the ISO, JIS and ABNT2 keys the hardware layers bind (the CLDR XML export and the Keyman LDML build).
+func FormFor(h *model.Hardware) string {
+	bound := map[string]bool{}
+	if h != nil {
+		for _, ly := range h.Layers {
+			for p := range ly.Bindings {
+				bound[p] = true
+			}
+		}
+	}
+	switch {
+	case bound["IntlBackslash"] && bound["IntlRo"]:
+		return "abnt2"
+	case bound["IntlRo"] || bound["IntlYen"]:
+		return "jis"
+	case bound["IntlBackslash"]:
+		return "iso"
+	}
+	return "us"
+}

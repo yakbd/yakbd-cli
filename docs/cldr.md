@@ -20,7 +20,10 @@ self-contained `.kbl.json`:
   kept as they are; a CLDR test file becomes the file's `tests`.
 
 `yakbd convert k.kbl.json k.xml` writes CLDR back. What CLDR elements cannot hold goes, by default, into one kbl
-`<special>` element that the reader restores, so `.kbl.json` → CLDR → `.kbl.json` gives the same file.
+`<special>` element that the reader restores, so `.kbl.json` → CLDR → `.kbl.json` gives the same file. The
+hardware layers go on `hardware.formId`, else the file's only form, else the implied form the bound keys need (`iso`
+when `IntlBackslash` is bound, `jis` for `IntlRo` or `IntlYen`, `abnt2` for both `IntlRo` and `IntlBackslash`, else
+`us`), the form the Keyman LDML build picks.
 
 ## 2. What a Windows build loses, and why
 

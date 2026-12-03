@@ -459,7 +459,7 @@ func (wr *writer) formOf() (string, [][]string) {
 		if len(l.Forms) == 1 {
 			id = sortedKeys(l.Forms)[0]
 		} else {
-			id = "us"
+			id = FormFor(l.Hardware)
 		}
 	}
 	if f, ok := l.Forms[id]; ok {

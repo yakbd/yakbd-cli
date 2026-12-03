@@ -187,25 +187,6 @@ func Languages(id string, locales []string) []string {
 	return out
 }
 
-// FormFor is rule form: the smallest implied form holding the ISO, JIS and ABNT2 keys the hardware layers bind.
-func FormFor(h *model.Hardware) string {
-	bound := map[string]bool{}
-	for _, ly := range h.Layers {
-		for p := range ly.Bindings {
-			bound[p] = true
-		}
-	}
-	switch {
-	case bound["IntlBackslash"] && bound["IntlRo"]:
-		return "abnt2"
-	case bound["IntlRo"] || bound["IntlYen"]:
-		return "jis"
-	case bound["IntlBackslash"]:
-		return "iso"
-	}
-	return "us"
-}
-
 // keymanCopy is the Keyman copy of the layout (targets/keyman.md §3); the layout itself is not changed.
 func (b *builder) keymanCopy() (*model.Layout, error) {
 	l := b.l
@@ -267,7 +248,7 @@ func (b *builder) keymanCopy() (*model.Layout, error) {
 			b.p.Form = id
 		}
 	default:
-		b.p.Form = FormFor(h)
+		b.p.Form = cldr.FormFor(h)
 		h.FormID = b.p.Form
 		b.defaulted("form", "/hardware/formId", b.p.Form, "form %s (the ISO, JIS and ABNT2 keys the layout binds)", b.p.Form)
 	}
