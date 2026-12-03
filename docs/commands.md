@@ -59,7 +59,7 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | flag | meaning |
 |---|---|
 | `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder) |
-| `-o FILE` | the output file, instead of the second argument (a file, not a directory: its suffix gives the format) |
+| `-o FILE` | the output file, instead of the second argument (its suffix gives the format; a folder only for a kbdgen bundle or several layouts) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
 | `-include DIRS` | XKB input: folders of included symbols files; `.kps` input: folders of the keyboards' `.kmn` sources; separated by `:` |

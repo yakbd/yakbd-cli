@@ -39,7 +39,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <name>-setup.exe), or an existing directory to write that file into")
+		c.out = fs.String("o", "", "output file (default <dllName>-setup.exe), or an existing directory to write that file into")
 		c.machines = fs.String("build", "", "comma-separated machine kinds to carry: x64 (x64 + wow64 files), arm64 (arm64x + wow64), x86; default: every kind the tool can build for")
 		c.enable = fs.String("enable", "", "true or false: override install.enableForUser (default: the file, else rule enableForUser = true)")
 		c.signIn = fs.String("signin", "", "true or false: override install.enableForSignInAndNewUsers (default: the file, else rule enableForSignInAndNewUsers = false)")
@@ -298,7 +298,7 @@ func (Target) Output(command string) target.Output {
 	case "compile":
 		return target.Dir
 	case "installer":
-		return target.FileOutput("<name>-setup.exe", ".exe")
+		return target.FileOutput("<dllName>-setup.exe", ".exe")
 	}
 	return target.Output{}
 }
