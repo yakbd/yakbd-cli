@@ -33,7 +33,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <symbolsName>[-<variant>].tar.gz)")
+		c.out = fs.String("o", "", "output file (default <symbolsName>[-<variant>].tar.gz), or an existing directory to write that file into")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -89,10 +89,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	if err != nil {
 		return &target.Result{Fail: err.Error()}
 	}
-	p := *c.out
-	if p == "" {
-		p = Folder(res) + ".tar.gz"
-	}
+	p := target.OutFile(*c.out, Folder(res)+".tar.gz")
 	return &target.Result{Files: []target.File{{Path: p, Data: data,
 		Line: fmt.Sprintf("%s\t%d bytes\t%s/: xkb/, install.sh (--uninstall), README", p, len(data), Folder(res))}}}
 }

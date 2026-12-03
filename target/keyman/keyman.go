@@ -34,7 +34,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <packageId>.kmp)")
+		c.out = fs.String("o", "", "output file (default <packageId>.kmp), or an existing directory to write that file into")
 		c.kmc = fs.String("kmc", "", "Keyman's compiler kmc (default: kmc on PATH); the package needs it")
 		c.route = fs.String("route", "", routeHelp)
 		return c
@@ -202,10 +202,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	if built == nil {
 		return nil
 	}
-	p := *c.out
-	if p == "" {
-		p = s.pins.PackageID + ".kmp"
-	}
+	p := target.OutFile(*c.out, s.pins.PackageID+".kmp")
 	out := &target.Result{Files: []target.File{{Path: p, Data: built.Files[s.kmp],
 		Line: fmt.Sprintf("%s\tkeyboard %s\tpackage %q\t%s; install it with Keyman", p, s.pins.KeyboardID, s.pins.Name, s.where)}}}
 	for _, m := range built.Messages {

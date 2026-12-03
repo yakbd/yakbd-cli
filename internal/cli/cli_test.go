@@ -332,3 +332,24 @@ func TestInstallerSupplies(t *testing.T) {
 		t.Errorf("installer -strict-defaults: %d %s", code, e)
 	}
 }
+
+// TestOutputDirectory: -o naming an existing directory writes a one-file build's default file name into it
+// (target.OutFile); convert to a directory fails with one line before any report.
+func TestOutputDirectory(t *testing.T) {
+	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
+	for _, tg := range []string{"windows", "xkb", "macos"} {
+		dir := t.TempDir()
+		if code, out, e := run("installer", "-q", "-target", tg, "-o", dir, src); code != ExitOK || !strings.HasPrefix(out, dir+string(filepath.Separator)) {
+			t.Errorf("%s: %d %q %s", tg, code, out, e)
+			continue
+		}
+		if m, _ := filepath.Glob(filepath.Join(dir, "*")); len(m) != 1 {
+			t.Errorf("%s: files %v", tg, m)
+		}
+	}
+	dir := t.TempDir()
+	code, out, e := run("convert", "-to", "klc", src, dir)
+	if code != ExitUsage || out != "" || e != "yakbd convert: "+dir+" is a directory; name the output file (its suffix gives the format)\n" {
+		t.Errorf("convert to a directory: %d %q %q", code, out, e)
+	}
+}

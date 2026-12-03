@@ -38,7 +38,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <engineId>.zip)")
+		c.out = fs.String("o", "", "output file (default <engineId>.zip), or an existing directory to write that file into")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -170,10 +170,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	if err != nil {
 		return &target.Result{Fail: err.Error()}
 	}
-	p := *c.out
-	if p == "" {
-		p = res.Pins.EngineID + ".zip"
-	}
+	p := target.OutFile(*c.out, res.Pins.EngineID+".zip")
 	return &target.Result{Files: []target.File{{Path: p, Data: data,
 		Line: fmt.Sprintf("%s\t%d bytes\tmanifest.json, background.js, layout.js (load unpacked or upload to the Chrome Web Store)", p, len(data))}}}
 }

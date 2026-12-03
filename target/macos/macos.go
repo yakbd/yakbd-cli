@@ -32,7 +32,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <bundleName>.zip)")
+		c.out = fs.String("o", "", "output file (default <bundleName>.zip), or an existing directory to write that file into")
 		return c
 	case "pin":
 		return pinCmd{}
@@ -91,10 +91,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	if err != nil {
 		return &target.Result{Fail: err.Error()}
 	}
-	p := *c.out
-	if p == "" {
-		p = res.Pins.BundleName + ".zip"
-	}
+	p := target.OutFile(*c.out, res.Pins.BundleName+".zip")
 	return &target.Result{Files: []target.File{{Path: p, Data: data,
 		Line: fmt.Sprintf("%s\t%d bytes\t%s.bundle and README.txt\tunsigned", p, len(data), res.Pins.BundleName)}}}
 }

@@ -66,11 +66,11 @@ func TestTargetOutputs(t *testing.T) {
 			u := of.Usage
 			switch o.Kind {
 			case "dir":
-				if !strings.Contains(u, "directory") || of.DefValue != o.Default {
+				if !strings.HasPrefix(u, "output directory") || of.DefValue != o.Default {
 					t.Errorf("%s: dir %q, -o %q default %q", where, o.Default, u, of.DefValue)
 				}
 			case "folder", "file":
-				if strings.Contains(u, "directory") || (o.Kind == "folder") != strings.Contains(u, "folder") ||
+				if strings.HasPrefix(u, "output directory") || (o.Kind == "folder") != strings.Contains(u, "folder") ||
 					!strings.Contains(u, "(default "+o.Default+")") {
 					t.Errorf("%s: %s %q, -o %q", where, o.Kind, o.Default, u)
 				}

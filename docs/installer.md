@@ -1,6 +1,6 @@
 # The yakbd installer
 
-`yakbd installer layout.kbl.json` writes **one Windows program**, `<name>-setup.exe`, that carries every build of the
+`yakbd installer layout.kbl.json` writes **one Windows program**, `<dllName>-setup.exe` (the DLL's name, `targets.windows.dllName` or its rule), that carries every build of the
 layout (x86, x64, WOW64, and ARM64X once the tool can make it) and installs the files the machine it runs on needs.
 Double-click it: it asks once, Windows asks for administrator rights, it installs, and the layout is listed under
 "Installed apps", where it can be removed. It adds the layout to the input list of the user who runs it (rule `enableForUser`,
@@ -448,7 +448,7 @@ that exact Go version. `yakbd` itself needs no Go, WiX or MSVC at run time, on a
 ## 7. `yakbd installer`
 
     yakbd installer [flags] layout.kbl.json|layout.klc|layout.xml
-      -o file           output (default <name>-setup.exe in the current directory)
+      -o file           output (default <dllName>-setup.exe in the current directory; an existing directory: that name in it)
       -build list       machines to carry: x86, x64, arm64 (default: all the tool can build for)
       -enable true|false  override install.enableForUser (default: the file, else rule enableForUser = true)
       -signin true|false  override install.enableForSignInAndNewUsers (default: the file, else rule enableForSignInAndNewUsers = false)

@@ -39,7 +39,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		return c
 	case "installer":
 		c := &installerCmd{}
-		c.out = fs.String("o", "", "output file (default <name>-setup.exe)")
+		c.out = fs.String("o", "", "output file (default <name>-setup.exe), or an existing directory to write that file into")
 		c.machines = fs.String("build", "", "comma-separated machine kinds to carry: x64 (x64 + wow64 files), arm64 (arm64x + wow64), x86; default: every kind the tool can build for")
 		c.enable = fs.String("enable", "", "true or false: override install.enableForUser (default: the file, else rule enableForUser = true)")
 		c.signIn = fs.String("signin", "", "true or false: override install.enableForSignInAndNewUsers (default: the file, else rule enableForSignInAndNewUsers = false)")
@@ -238,10 +238,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	if err != nil {
 		return &target.Result{Fail: err.Error()}
 	}
-	path := *c.out
-	if path == "" {
-		path = strings.TrimSuffix(res.DLL.FileName, ".dll") + "-setup.exe"
-	}
+	path := target.OutFile(*c.out, strings.TrimSuffix(res.DLL.FileName, ".dll")+"-setup.exe")
 	return &target.Result{Files: []target.File{{Path: path, Data: data,
 		Line: fmt.Sprintf("%s\t%d bytes\tfor %s Windows\tfiles %s\tproduct %s\tunsigned", path, len(data),
 			strings.Join(pkg.Machines, ", "), strings.Join(pkg.Builds, ", "), pkg.Manifest.Product.Code)}}}

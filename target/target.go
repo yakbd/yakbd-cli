@@ -5,6 +5,8 @@ package target
 
 import (
 	"flag"
+	"os"
+	"path/filepath"
 	"sort"
 
 	"github.com/yakbd/yakbd-cli/loss"
@@ -87,6 +89,18 @@ type File struct {
 	MkDir bool
 	// Line is printed on stdout once the file is written; empty for none.
 	Line string
+}
+
+// OutFile is the path of a command that writes one file: the -o value o, or name when o is empty; when o names an
+// existing directory, name inside it (so `-o out/` writes out/<default name>).
+func OutFile(o, name string) string {
+	if o == "" {
+		return name
+	}
+	if fi, err := os.Stat(o); err == nil && fi.IsDir() {
+		return filepath.Join(o, name)
+	}
+	return o
 }
 
 // Names returns the names of ts, sorted.

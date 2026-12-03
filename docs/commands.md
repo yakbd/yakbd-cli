@@ -59,7 +59,7 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | flag | meaning |
 |---|---|
 | `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder) |
-| `-o FILE` | the output file, instead of the second argument |
+| `-o FILE` | the output file, instead of the second argument (a file, not a directory: its suffix gives the format) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
 | `-include DIRS` | XKB input: folders of included symbols files; `.kps` input: folders of the keyboards' `.kmn` sources; separated by `:` |
@@ -121,23 +121,23 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 
 ## installer
 
-    yakbd installer layout.kbl.json                  # <name>-setup.exe for every Windows architecture
+    yakbd installer layout.kbl.json                  # <dllName>-setup.exe for every Windows architecture
     yakbd installer -target macos layout.kbl.json    # <bundleName>.zip: the bundle and a README
     yakbd installer -target xkb layout.kbl.json      # <name>.tar.gz: the files, install.sh and a README
     yakbd installer -target keyman layout.kbl.json   # <packageId>.kmp, built with kmc
 
 | flag | meaning |
 |---|---|
-| `-o FILE` | the output file |
+| `-o FILE` | the output file; an existing directory gets the default file name inside it (`-o out` writes `out/<dllName>-setup.exe`) |
 | `-build LIST` | Windows: the machine kinds to carry (`x64`, `arm64`, `x86`); default: all |
 | `-enable`, `-signin` | Windows: `true`/`false`, enable the layout for the user, or also for the sign-in screen and new users |
 | `-langid XXXX` | Windows: LANGID for a file without one; without either, the installer takes the user's keyboard language when it runs (reported as the warning `installer.supplies`, below) |
 | `-kmc PATH`, `-route R` | `keyman`: as for compile; the `.kmp` needs `kmc` (`-kmc off` is refused) |
 
 **Members the installer supplies.** A Windows file without `targets.windows.registration.langId` builds an
-installer (and passes `validate -target windows`) with one warning, `installer.supplies` at that member: the DLL needs a
-LANGID, the installer will use the user's keyboard language at install time (or `LANGID=XXXX` on its command line), a
-bare DLL (`compile`) needs `langId` set, and how to set it (the known LANGIDs of `metadata.id`'s language, or
+installer (and passes `validate -target windows`) with one warning, `installer.supplies` at that member. It says that leaving `langId` out is a supported choice (the
+installer then uses the user's keyboard language at install time, or `LANGID=XXXX` on its command line), and offers a
+value only as the way to fix the layout to one language or to build a bare DLL (`compile`), which needs one (the known LANGIDs of `metadata.id`'s language, or
 `-langid`). It is a diagnostic of the tool, not a loss kind (kbl D290): it never fails a run, and `onLoss`,
 `-accept` and `-strict-defaults` do not change it; setting `langId` or passing `-langid` removes it. `langId` is the
 only such member: `klid` and `layoutId` are allocated by the installer but not needed by a DLL, and

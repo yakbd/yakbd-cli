@@ -352,6 +352,10 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s)\n", outPath, extList(true))
 		return ExitUsage
 	}
+	if f.name != "kbdgen" && isDir(outPath) {
+		fmt.Fprintf(stderr, "yakbd convert: %s is a directory; name the output file (its suffix gives the format)\n", outPath)
+		return ExitUsage
+	}
 	if f.name == "kbdgen" {
 		r.Merge(writeBundle(l, outPath, rf.extra()))
 		if !rf.finish(r, stderr) {
@@ -378,6 +382,13 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, s.path)
 	}
 	return ExitOK
+}
+
+// isDir reports whether path is an existing directory: an output file there fails before the report (-o of an
+// installer writes its default file name into it, target.OutFile).
+func isDir(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && st.IsDir()
 }
 
 // pinOutput reports whether path can be pin's output.

@@ -184,6 +184,14 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 		res = c.Run(&target.Job{Layout: l, Report: r, Policy: policy, StrictPolicy: rf.extra(), ToolVersion: Version,
 			ToolName: "yakbd " + VersionString()})
 	}
+	if res != nil {
+		for _, f := range res.Files {
+			if isDir(f.Path) {
+				fmt.Fprintf(stderr, "yakbd %s: %s is a directory; name the output file\n", cmd, f.Path)
+				return ExitUsage
+			}
+		}
+	}
 	var pinned []byte
 	if cmd == "pin" {
 		if res == nil || res.Layout == nil {
