@@ -885,3 +885,19 @@ measurements in this file. The reference specification says only that Windows ke
 (inst §2.3, 218 registry entries) and that an installer never overwrites a file it does not own; it has no list of
 names. The check `installer.dllNameTaken` (kbl D300) reads the list. A name not in it may still be taken on another
 edition or language of Windows, or by another program.
+
+## Indicator icon: .ico, icon resources, PNG, LayoutIcon (2026-12-08)
+
+- Microsoft Learn, archived "Icons" article (https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10)),
+  the source of (as already for `installer/exeres`): the `.ico` container (ICONDIR, ICONDIRENTRY, 0 meaning 256), the image forms (a DIB with twice the
+  height, XOR pixels and AND mask; PNG images), and the icon group of a PE file (GRPICONDIR, GRPICONDIRENTRY with a
+  resource id in place of the offset). Microsoft Learn "Resource Types"
+  (https://learn.microsoft.com/en-us/windows/win32/menurc/resource-types): RT_ICON 3, RT_GROUP_ICON 14. Used by
+  `format/ico`, `format/ico/icoconv` and the DLL's icon resources.
+- W3C PNG specification, third edition (https://www.w3.org/TR/png-3/), the source of: chunk layout, IHDR, colour type 6,
+  the five filters and the filter-choice heuristic (§12.8). Used by `format/ico/icoconv`'s own PNG writer.
+- Lanczos resampling: the windowed sinc kernel with a = 3 (public, textbook definition); no third-party code read.
+- The LayoutIcon key, its two values, where explorer reads them and when, the frames it picks, and that an icon group
+  in the layout DLL at index 0 works: this project's own guest measurements of 2026-12-08 (kbl
+  `targets/windows-vm-tests.md` VM-N1 to VM-N6), black-box only (registry, Procmon, screen grabs); nothing
+  disassembled. Microsoft documents none of it (kbl `targets/windows-install.md` §7.2).

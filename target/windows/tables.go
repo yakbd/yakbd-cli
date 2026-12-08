@@ -9,6 +9,8 @@
 // Names of structures, fields and constants are those of the windows-sys crate (see NOTICE).
 package windows
 
+import "github.com/yakbd/yakbd-cli/format/ico"
+
 // Modifier bits of VK_TO_BIT.ModBits (dll-format §4.1).
 const (
 	KBDSHIFT     = 0x01
@@ -176,4 +178,8 @@ type DLL struct {
 	Tables   Tables
 	Strings  []String
 	Version  *VersionInfo // nil: no version resource
+	// Icon is the indicator icon (kbl targets.windows.indicatorIcon placement "dll"): the frames of its .ico file,
+	// written as one RT_ICON resource each (ids 1, 2, ...) and one RT_GROUP_ICON (id 1), all LANG_NEUTRAL, so that
+	// icon index 0 of the file is this icon. Nil: no icon resources.
+	Icon []ico.Frame
 }

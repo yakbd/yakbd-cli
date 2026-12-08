@@ -81,6 +81,11 @@ func (s *Setup) Uninstall(force bool) (*Result, error) {
 	for _, r := range refs {
 		s.removeFromHive(r, set, sid, lang)
 	}
+	for _, h := range s.hives() {
+		for _, k := range sortedKeys(set) {
+			s.removeIcon(h, k)
+		}
+	}
 
 	// 2. KLID keys.
 	for _, k := range klids {
@@ -232,6 +237,11 @@ func (s *Setup) removeFromHive(r hiveRefs, set map[string]bool, sid, lang string
 // moves itself into the temporary folder and is deleted there at the next restart.
 func (s *Setup) removeInstallDir(dir string) {
 	exe := joinPath(dir, "setup.exe")
+	if err := s.Sys.Remove(joinPath(dir, IconFileName)); err == nil {
+		s.logf("%s deleted", joinPath(dir, IconFileName))
+	} else if !errors.Is(err, ErrNotFound) {
+		_ = s.Sys.DeleteAtReboot(joinPath(dir, IconFileName))
+	}
 	self := s.Sys.SelfPath()
 	if samePath(self, exe) {
 		tmp := joinPath(s.Sys.TempDir(), "yakbd-uninstall-"+strings.Trim(s.m().Product.Code, "{}")+".exe")

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/yakbd/yakbd-cli/format/ico"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/pe"
 )
@@ -99,13 +100,20 @@ func compile(d *DLL, a Arch, r *loss.Report) ([]byte, *loss.Report) {
 		return nil, r
 	}
 	checkImage(r, out, lay, enc)
+	if len(out) > MaxFileSize && len(d.Icon) > 0 {
+		n := 0
+		for _, f := range d.Icon {
+			n += len(f.Data)
+		}
+		r.Errorf("win.size", loss.Where{Path: "DLL"}, "the indicator icon takes %d bytes of it: use a smaller .ico, or placement \"file\" (kbl targets.windows.indicatorIcon)", n)
+	}
 	if r.HasErrors() {
 		return nil, r
 	}
 	return out, r
 }
 
-// resourcesOf returns the string blocks and the version resource of d.
+// resourcesOf returns the string blocks, the version resource and the icon of d.
 func resourcesOf(d *DLL) ([]pe.Resource, error) {
 	var res []pe.Resource
 	blocks, err := encodeStrings(d.Strings)
@@ -117,6 +125,12 @@ func resourcesOf(d *DLL) ([]pe.Resource, error) {
 	}
 	if d.Version != nil {
 		res = append(res, pe.Resource{Type: pe.RTVersion, Name: 1, Lang: d.Version.Lang, Data: encodeVersion(d.Version)})
+	}
+	if len(d.Icon) > 0 {
+		for i, f := range d.Icon {
+			res = append(res, pe.Resource{Type: pe.RTIcon, Name: uint16(i + 1), Lang: 0, Data: f.Data})
+		}
+		res = append(res, pe.Resource{Type: pe.RTGroupIcon, Name: 1, Lang: 0, Data: ico.Group(d.Icon, 1)})
 	}
 	return res, nil
 }

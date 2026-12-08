@@ -1,14 +1,28 @@
 // Package model is the format-neutral in-memory layout: the hub every format reader writes into and every writer
-// and compiler reads from. Its types follow the `.kbl.json` format 0.4 (kbl-spec SPEC.md and
-// schema/0.4/kbl.schema.json) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
+// and compiler reads from. Its types follow the `.kbl.json` formats 0.4 and 0.5 (kbl-spec SPEC.md and
+// schema/0.5/kbl.schema.json, which is 0.4 plus targets.windows.indicatorIcon) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
 // same meaning. Union types of the format (Binding, MarkedText, TextOrUnits, ...) have their own JSON methods in
 // json.go. The semantic rules of the format (resolution, matching) are in resolve.go.
 package model
 
 import "encoding/json"
 
-// FormatVersion is the `kbl` value this package implements: what a converter writes into a new layout.
+// FormatVersion is the `kbl` value a converter writes into a new layout: the oldest format version this package
+// implements, which every file without a member of a later version keeps (kbl COMPATIBILITY.md).
 const FormatVersion = "0.4"
+
+// NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
+// targets.windows.indicatorIcon to 0.4; MinFormatVersion tells which one a layout needs.
+const NewestFormatVersion = "0.5"
+
+// MinFormatVersion is the oldest format version that can hold the layout: 0.5 when it has a member that 0.5 added,
+// else 0.4.
+func (l *Layout) MinFormatVersion() string {
+	if l.Targets != nil && l.Targets.Windows != nil && l.Targets.Windows.IndicatorIcon != nil {
+		return "0.5"
+	}
+	return FormatVersion
+}
 
 // Layout is one `.kbl.json` file (SPEC §3).
 type Layout struct {
@@ -439,7 +453,21 @@ type WindowsTarget struct {
 	NLS               *NLS                       `json:"nls,omitempty"`
 	Dispatcher        *Dispatcher                `json:"dispatcher,omitempty"`
 	OnLoss            *OnLoss                    `json:"onLoss,omitempty"`
+	IndicatorIcon     *IndicatorIcon             `json:"indicatorIcon,omitempty"`
 }
+
+// IndicatorIcon is targets.windows.indicatorIcon (format 0.5): the icon the taskbar's input indicator shows for the
+// layout, an .ico file in base64, and where the installer puts it.
+type IndicatorIcon struct {
+	ICO       string `json:"ico"`
+	Placement string `json:"placement,omitempty"` // "dll" (default) or "file"
+}
+
+// Icon placements.
+const (
+	IconInDLL  = "dll"
+	IconAsFile = "file"
+)
 
 // LocaleFlags pins KLLF_*.
 type LocaleFlags struct {

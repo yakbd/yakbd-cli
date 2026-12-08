@@ -32,10 +32,10 @@ func Read(data []byte, name string) (*model.Layout, *loss.Report) {
 // Write encodes a layout as `.kbl.json`: UTF-8, two-space indentation, object properties in a fixed order (struct
 // fields in schema order, map keys sorted), no HTML escaping, a final newline. The output is validated; a
 // layout the schema refuses gives a report with errors and no bytes. A layout without `kbl` is written as
-// model.FormatVersion; `kbl` and `$schema` are otherwise written as they are.
+// the oldest version that holds it (model.Layout.MinFormatVersion); `kbl` and `$schema` are otherwise written as they are.
 func Write(l *model.Layout) ([]byte, *loss.Report) {
 	if l.Kbl == "" {
-		l.Kbl = model.FormatVersion
+		l.Kbl = l.MinFormatVersion()
 	}
 	var buf bytes.Buffer
 	e := json.NewEncoder(&buf)

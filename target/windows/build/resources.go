@@ -1,11 +1,15 @@
 package build
 
 import (
+	"encoding/base64"
 	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/yakbd/yakbd-cli/format/ico"
+	"github.com/yakbd/yakbd-cli/format/ico/icoconv"
 	"github.com/yakbd/yakbd-cli/knownvalues"
+	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
 )
@@ -236,6 +240,7 @@ func (b *lowerer) resources() *windows.DLL {
 		b.r.Append(e)
 	}
 	p.Registration = reg
+	b.indicatorIcon(d)
 	return d
 }
 
@@ -283,4 +288,37 @@ func langIDHint(id string) string {
 		s = append(s, v.Value+" "+v.Label)
 	}
 	return fmt.Sprintf(" (for %s: %s)", strings.ToLower(strings.Split(id, "-")[0]), strings.Join(s, ", "))
+}
+
+// indicatorIcon checks targets.windows.indicatorIcon (format 0.5) and, for placement "dll", puts its frames into the
+// DLL (targets/windows.md): an .ico that cannot be used is the error icon.invalid; a non-square frame and sizes the
+// file lacks are the warnings icon.notSquare and icon.sizesMissing. Placement "file" leaves the DLL as it is (the
+// installer writes the .ico as a file of its own). The file's value is carried into the pins as it is.
+func (b *lowerer) indicatorIcon(d *windows.DLL) {
+	ic := b.file.IndicatorIcon
+	if ic == nil {
+		return
+	}
+	b.pin.IndicatorIcon = ic
+	const at = "/targets/windows/indicatorIcon/ico"
+	data, err := base64.StdEncoding.DecodeString(ic.ICO)
+	if err != nil {
+		b.r.Errorf(icoconv.CodeInvalid, loss.Where{Path: at}, "not base64: %v", err)
+		return
+	}
+	res := icoconv.Check(data)
+	for _, dg := range res.Diags {
+		if dg.Error {
+			b.r.Errorf(dg.Code, loss.Where{Path: at}, "%s", dg.Message)
+		} else {
+			b.r.Warnf(dg.Code, loss.Where{Path: at}, "%s", dg.Message)
+			if dg.Missing != nil {
+				b.r.Entries[len(b.r.Entries)-1].Detail = map[string]any{"sizes": dg.Missing}
+			}
+		}
+	}
+	if res.HasErrors() || ic.Placement == model.IconAsFile {
+		return
+	}
+	d.Icon, _ = ico.Parse(data)
 }

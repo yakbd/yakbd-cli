@@ -1,5 +1,5 @@
 // Package kbljson reads and writes `.kbl.json` files, the YAKBD canonical format (kbl-spec). It reads every format
-// version it implements (0.4, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
+// version it implements (0.4 and 0.5, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
 // `kbl` it does not implement is an error (D3, D108). The withdrawn previews 0.1 to 0.3 are not read; their error
 // says how such a file becomes a 0.4 file (kbl COMPATIBILITY.md, D281).
 package kbljson
@@ -32,6 +32,8 @@ type Version struct {
 var Versions = []*Version{
 	{Kbl: "0.4", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
 		SchemaCommit: "c3ae9fe7f317f8ce99ba12b098d69b6f55febdb8"}, // tag v0.4.0
+	{Kbl: "0.5", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json",
+		SchemaCommit: "d3e0f0af6cc8b0a96753210468d114d7240f7528"},
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its
@@ -52,8 +54,8 @@ func init() {
 		}
 		v.schemaJSON = b
 	}
-	if Versions[len(Versions)-1].Kbl != model.FormatVersion {
-		panic("kbljson: the newest version is not model.FormatVersion")
+	if Versions[len(Versions)-1].Kbl != model.NewestFormatVersion || Versions[0].Kbl != model.FormatVersion {
+		panic("kbljson: Versions do not run from model.FormatVersion to model.NewestFormatVersion")
 	}
 }
 
@@ -68,10 +70,9 @@ func VersionOf(kbl string) *Version {
 }
 
 // notRead is the error message for a `kbl` value this package does not implement: for a withdrawn preview, how the
-// file becomes a file of the newest version (the two strings of kbl COMPATIBILITY.md); else that a newer yakbd may
-// read it.
+// file becomes a 0.4 file (the two strings of kbl COMPATIBILITY.md); else that a newer yakbd may read it.
 func notRead(kbl string) string {
-	newest := Versions[len(Versions)-1]
+	oldest := Versions[0]
 	var list []string
 	for _, v := range Versions {
 		list = append(list, v.Kbl)
@@ -80,7 +81,7 @@ func notRead(kbl string) string {
 	for _, w := range Withdrawn {
 		if w == kbl {
 			return fmt.Sprintf("format version %q is not read by this yakbd (it reads %s); %s–%s files become %s files by changing \"kbl\" to %q and \"$schema\" to %s",
-				kbl, reads, Withdrawn[0], Withdrawn[len(Withdrawn)-1], newest.Kbl, newest.Kbl, newest.SchemaID)
+				kbl, reads, Withdrawn[0], Withdrawn[len(Withdrawn)-1], oldest.Kbl, oldest.Kbl, oldest.SchemaID)
 		}
 	}
 	return fmt.Sprintf("format version %q is not read by this yakbd (it reads %s); a newer yakbd may read it", kbl, reads)
@@ -119,6 +120,10 @@ func Validate(data []byte, name string) *loss.Report {
 		}
 	}
 	for _, e := range v.schema.Validate(doc) {
+		if since := addedIn(v, e); since != nil {
+			r.Errorf("kbl.schema", w(e.Path), "%s: a member of format %s; set \"kbl\" to %q and \"$schema\" to %s", e.Message, since.Kbl, since.Kbl, since.SchemaID)
+			continue
+		}
 		r.Errorf("kbl.schema", w(e.Path), "%s", e.Message)
 	}
 	return r
@@ -167,3 +172,30 @@ func loneSurrogate(b []byte) (int, bool) {
 
 // ErrNotImplemented is returned by the parts of phase 2 that do not exist yet.
 var ErrNotImplemented = fmt.Errorf("kbljson: decoding into the model is not implemented yet")
+
+// Added are the members a format version added, by JSON Pointer: a file of an
+// older version that has one gets the schema's "unknown property" error with the fix.
+var Added = map[string][]string{
+	"0.5": {"/targets/windows/indicatorIcon"},
+}
+
+// addedIn returns the version that added the unknown member of a schema error in a file of version v, nil when
+// none did.
+func addedIn(v *Version, e jsonschema.Error) *Version {
+	if e.Message != "unknown property" {
+		return nil
+	}
+	seen := false
+	for _, later := range Versions {
+		if !seen {
+			seen = later == v
+			continue
+		}
+		for _, p := range Added[later.Kbl] {
+			if p == e.Path {
+				return later
+			}
+		}
+	}
+	return nil
+}

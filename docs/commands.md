@@ -1,6 +1,6 @@
 # Commands
 
-`yakbd` has seven commands. Each but `targets` and `version` reads one layout file and prints a report: errors,
+`yakbd` has eight commands. Each but `icon`, `targets` and `version` reads one layout file and prints a report: errors,
 warnings, losses (what a format or platform could not hold), and every choice taken from a default rule.
 `yakbd <command> -h` lists a command's flags; `yakbd <command> -target T -h` adds that target's own flags. Flags may
 come before or after the file names.
@@ -12,6 +12,7 @@ come before or after the file names.
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
 | [`pin`](#pin) | writes every default choice of a target into the `.kbl.json` file |
+| [`icon`](#icon) | makes the taskbar icon of a Windows layout from a `.png` (or checks an `.ico`) and puts it into a `.kbl.json` file |
 | [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` for programs |
 | [`version`](#version) | prints `yakbd` and its version; `-check` asks whether a newer release exists, `-download` fetches it |
 
@@ -165,6 +166,35 @@ What the Windows installer does and its command line: [installer.md](installer.m
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target. One
 exception: a Windows file without `registration.langId` stays without one, because the installer takes the user's
 keyboard language when it runs ([targets.md](targets.md) §1).
+
+## icon
+
+    yakbd icon logo.png                               # writes logo.ico beside it
+    yakbd icon logo.png -into layout.kbl.json         # puts the icon into the layout (placement dll)
+    yakbd icon logo.ico -into layout.kbl.json -placement file
+    yakbd icon logo.png -json                         # {"ico": base64, "frames": [...], "diagnostics": [...]}
+
+The icon a Windows layout shows in the taskbar's input indicator and in the Windows key + Space list instead of the
+language's abbreviation (`targets.windows.indicatorIcon`, format 0.5; kbl `targets/windows.md` §2.2). Only `.png`
+and `.ico` are read:
+
+- a `.png` (any colour type, 8 or 16 bits, with or without alpha) becomes an `.ico` with square frames of 16, 20, 24,
+  28, 32, 40, 48, 56, 64 and 80 px, the sizes Windows picks predictably at 100 % to 250 % display scaling; each frame
+  is resampled with Lanczos3 on premultiplied alpha and stored as a 32-bit PNG. A non-square image is centred on a
+  transparent square (warning `icon.notSquare`), an image smaller than 80 px is upscaled (warning `icon.small`).
+  Draw for 16 px: the indicator draws the icon in a 16 px square at 100 % (32 px at 200 %), never larger.
+- an `.ico` is checked and kept byte for byte: it must parse and every frame must be a decodable PNG or bitmap
+  (error `icon.invalid`); non-square frames (`icon.notSquare`) and sizes of the set above it lacks
+  (`icon.sizesMissing`, the detail lists them) are warnings.
+
+Without `-o`, `-json` or `-into`, a `.png` is written as an `.ico` of the same name beside it and an `.ico` is only
+checked. `-into FILE` sets `targets.windows.indicatorIcon` of a `.kbl.json` file and writes it back in the writer's form;
+a 0.4 file becomes a 0.5 file (`kbl` and a `$schema` that named the 0.4 schema change; nothing else does). `-placement
+dll|file` (with `-into`; without it the file's placement stays) chooses where the installer puts the icon: `dll`
+(the default) builds it into the layout DLL as its only icon group; `file` installs the `.ico` as a file of its own
+([installer.md](installer.md) §2.6), which can be replaced without a restart. `validate -target windows`, `compile` and
+`installer` check the icon of a file with the same diagnostics. `-q` prints only errors and warnings; `-report` and
+`-strict-defaults` do not apply.
 
 ## targets
 

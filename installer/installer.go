@@ -7,6 +7,7 @@ package installer
 
 import (
 	_ "embed"
+	"encoding/base64"
 	"fmt"
 	"slices"
 	"strings"
@@ -178,6 +179,25 @@ func NewPackage(l *model.Layout, res *build.Result, set *windows.BuildSet, opt O
 	}
 	if p.Manifest.Layout.LayoutText == "" {
 		p.Manifest.Layout.LayoutText = l.Metadata.Name
+	}
+	if ic := res.Pins.IndicatorIcon; ic != nil {
+		p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconInDLL}
+		if ic.Placement == model.IconAsFile {
+			// The lowering checked the bytes (icon.invalid).
+			data, _ := base64.StdEncoding.DecodeString(ic.ICO)
+			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconAsFile, ICO: data}
+		}
+	}
+	if ic := res.Pins.IndicatorIcon; ic != nil {
+		if ic.Placement == model.IconAsFile {
+			data, err := base64.StdEncoding.DecodeString(ic.ICO)
+			if err != nil {
+				r.Errorf("icon.invalid", loss.Where{Path: "/targets/windows/indicatorIcon/ico"}, "not base64: %v", err)
+			}
+			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconAsFile, ICO: data}
+		} else {
+			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconInDLL}
+		}
 	}
 	if err := p.Manifest.Check(); err != nil {
 		r.Errorf("installer.manifest", loss.Where{}, "%v", err)

@@ -127,6 +127,8 @@ func (s *Setup) Install() (*Result, error) {
 	if err := s.writeEntry(res, &u); err != nil {
 		return failRollback(err)
 	}
+	s.placeIconFile(&u)
+	s.iconNote(res)
 	s.logf("installed: KLID %s, Layout Id %s", res.KLID, res.LayoutID)
 	return res, nil
 }
@@ -425,6 +427,9 @@ func (s *Setup) upgrade(pl []Placement, ks []klidInfo, owned []klidInfo, rec rec
 	if err := s.writeEntry(res, &u); err != nil {
 		return nil, err
 	}
+	s.placeIconFile(&u)
+	s.iconForUser(klid)
+	s.iconNote(res)
 	if res.Reboot {
 		res.note("A layout file is in use; restart Windows to finish.")
 	} else if lang := hex16(klid[4:]); res.replaced && !strings.EqualFold(klid[4:], "0C00") && s.loaded(HKL(lang, id)) {
@@ -458,6 +463,10 @@ func (s *Setup) Enable() (*Result, error) {
 	str := lang + ":" + strings.ToUpper(rec.klid)
 	if err := s.addToList(sid, rec.klid, str); err != nil {
 		return nil, err
+	}
+	s.trySetIcon(sid, lang, rec.klid)
+	if s.iconFailed {
+		s.iconNote(res)
 	}
 	hkl := HKL(hex16(lang), hex16(rec.layoutID))
 	if !s.loaded(hkl) {

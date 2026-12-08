@@ -73,6 +73,8 @@ const (
 
 // Resource types (Win32 resource type ids, https://learn.microsoft.com/en-us/windows/win32/menurc/resource-types).
 const (
-	RTString  = 6
-	RTVersion = 16
+	RTIcon      = 3
+	RTString    = 6
+	RTGroupIcon = 14
+	RTVersion   = 16
 )

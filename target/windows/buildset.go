@@ -101,7 +101,15 @@ func CompileSet(d *DLL, targets []Target, unverified bool) *BuildSet {
 			set.Report.Lost(sev, "win.build.unsupported", loss.Where{Path: string(t)}, "target %s is not supported yet; no file is built", t)
 			continue
 		}
-		b, r := Compile(d, a)
+		dt := d
+		if a == WOW64 && d.Icon != nil {
+			// The indicator reads the icon from the System32 file (IconFile %SystemRoot%\system32\<dll>, kbl
+			// targets/windows-install.md); the SysWOW64 copy carries none.
+			c := *d
+			c.Icon = nil
+			dt = &c
+		}
+		b, r := Compile(dt, a)
 		if !validated {
 			set.Report.Merge(r)
 			validated = true

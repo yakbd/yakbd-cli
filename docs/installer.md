@@ -272,6 +272,29 @@ KLID with its `Preload` entry (Preload renumbered); languages stay, except a tag
 layout as the only layout of the sign-in screen (`.DEFAULT`) is a refusal with nothing changed (`FORCE=1` overrides). A Default profile that
 cannot be loaded is skipped with a note (stale entries there are ignored, inst §4.7).
 
+### 2.6 Indicator icon (kbl windows-install.md §7.2, format 0.5)
+
+A layout with `targets.windows.indicatorIcon` gets its own icon in the taskbar's input indicator and the Windows key +
+Space list. Microsoft does not document this; it is what Windows 11 was measured to read, so it is best effort. The
+installer writes `HKU\<user>\Software\Microsoft\CTF\LayoutIcon\<LLLL>\<KLID>` with `IconFile` (REG_EXPAND_SZ) and
+`IconIndex` = 0 (REG_DWORD), `<LLLL>` the LANGID the layout is in that list under (a per-user one for `0C00`):
+
+- **Places**: the user who runs the installer (with the enabling, §3; an upgrade or repair writes it again when that
+  user has the layout), and, when §2.5 is applied, `.DEFAULT` and the Default profile. Not `S-1-5-19` and `S-1-5-20`.
+- **`IconFile`**: placement `dll`: `%SystemRoot%\system32\<dll>`; the x64, x86 and ARM64X builds carry the icon as
+  their only icon group (RT_ICON ids 1..n, RT_GROUP_ICON 1, LANG_NEUTRAL), the WOW64 build none (explorer reads the
+  System32 file). Placement `file`: `<install folder>\indicator.ico`, the folder of the installed `setup.exe` (§2.3,
+  `Program Files\YAKBD\<product code>`, `Program Files (x86)` on 64-bit Windows: the stub is a 32-bit program); every
+  upgrade and repair keeps the folder and writes the file again when it differs, uninstall deletes it.
+- **When it shows**: explorer reads the key when it starts, so the end message says the icon shows after signing out
+  and in. With placement `file` a new `.ico` written over the old one shows at the next switch to the layout. With
+  placement `dll` a new DLL that is in use waits for the restart (§2.2).
+- **Upgrade and repair**: the key is written again with the new version's values; a version without the field deletes
+  the key and the `.ico`; a change of placement changes `IconFile` and writes or deletes the `.ico`.
+- **Uninstall**: the `<KLID>` key is deleted in every loaded user hive and in the Default profile, and its `<LLLL>` key
+  when that leaves it empty; the `.ico` goes with the install folder.
+- **Failure**: a key or the `.ico` that cannot be written is logged and named in the end message; the install goes on.
+
 ## 3. Elevation and who is enabled (inst §4.3 "over the shoulder", §10 notes)
 
 Double-click → the program (unelevated, the user at the screen) asks "Install <layout>?", then starts itself again
@@ -375,14 +398,14 @@ Manifest:
   "tool": "yakbd 0.2.0",
   "product": {"name": "...", "version": "1.0.0.0", "publisher": "...", "code": "{8-4-4-4-12 GUID, upper case}"},
   "layout": {"file": "kbdtst.dll", "langId": "0409", "layoutText": "...", "klid": "", "layoutId": "",
-             "localeName": "", "customLanguageName": ""},
+             "localeName": "", "customLanguageName": "", "icon": {"placement": "file", "ico": "<base64>"}},
   "enable": false,
   "signIn": true,
   "files": [{"build": "x64", "machine": 34404, "offset": 0, "size": 5632, "sha256": "..."}]
 }
 ```
 
-`signIn` is written only when true (§2.5). `build` is one of `x86`, `x64`, `wow64`, `arm64x`. The writer is deterministic: the same input and tool give the
+`signIn` is written only when true (§2.5). `icon` is written only for a layout with an indicator icon (§2.6): `placement` `dll` without bytes, or `file` with the `.ico` (base64). `build` is one of `x86`, `x64`, `wow64`, `arm64x`. The writer is deterministic: the same input and tool give the
 same bytes (no time stamps, fixed order).
 
 ### 5.1 Resources: manifest, icon, version

@@ -75,6 +75,16 @@ type Layout struct {
 	LayoutID           string `json:"layoutId,omitempty"`
 	LocaleName         string `json:"localeName,omitempty"`
 	CustomLanguageName string `json:"customLanguageName,omitempty"`
+	// Icon is the indicator icon (kbl targets.windows.indicatorIcon), nil without one.
+	Icon *Icon `json:"icon,omitempty"`
+}
+
+// Icon is how the installer registers the indicator icon (kbl targets/windows-install.md): placement "dll" = icon
+// index 0 of the layout DLL in System32; "file" = ICO written as a file of its own (setup.IconFileName in the
+// install folder).
+type Icon struct {
+	Placement string `json:"placement"`
+	ICO       []byte `json:"ico,omitempty"`
 }
 
 // File is one layout file of the payload.
@@ -201,6 +211,9 @@ func (m *Manifest) Check() error {
 	}
 	if m.Layout.LayoutText == "" || m.Product.Name == "" {
 		return errors.New("layout text and product name must not be empty")
+	}
+	if ic := m.Layout.Icon; ic != nil && !(ic.Placement == "dll" && len(ic.ICO) == 0 || ic.Placement == "file" && len(ic.ICO) > 0) {
+		return fmt.Errorf("icon placement %q with %d bytes: want dll without bytes or file with them", ic.Placement, len(ic.ICO))
 	}
 	seen := map[string]bool{}
 	for _, f := range m.Files {

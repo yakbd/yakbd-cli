@@ -6,6 +6,7 @@ import (
 	"sort"
 	"unicode/utf16"
 
+	"github.com/yakbd/yakbd-cli/format/ico"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/pe"
 )
@@ -172,6 +173,8 @@ func ReadImage(b []byte) (*Image, *loss.Report) {
 	if err != nil {
 		r.Warnf("dll.resourceDropped", dllWhere(), "resources skipped: %v", err)
 	}
+	icons := map[uint16]pe.Resource{}
+	var groups []pe.Resource
 	for _, rs := range res {
 		switch rs.Type {
 		case pe.RTString:
@@ -188,11 +191,60 @@ func ReadImage(b []byte) (*Image, *loss.Report) {
 				continue
 			}
 			im.DLL.Version = v
+		case pe.RTIcon:
+			if _, dup := icons[rs.Name]; dup {
+				im.OtherResources = append(im.OtherResources, fmt.Sprintf("%d/%d/%04x", rs.Type, rs.Name, rs.Lang))
+				continue
+			}
+			icons[rs.Name] = rs
+		case pe.RTGroupIcon:
+			groups = append(groups, rs)
 		default:
 			im.OtherResources = append(im.OtherResources, fmt.Sprintf("%d/%d/%04x", rs.Type, rs.Name, rs.Lang))
 		}
 	}
+	im.DLL.Icon = iconOf(groups, icons, &im.OtherResources)
 	return im, r
+}
+
+// iconOf reads the indicator icon back: one icon group whose entries all name an icon resource. Anything else (more
+// groups, an entry without its image, images no group names) is listed in other.
+func iconOf(groups []pe.Resource, icons map[uint16]pe.Resource, other *[]string) []ico.Frame {
+	list := func(rs pe.Resource) { *other = append(*other, fmt.Sprintf("%d/%d/%04x", rs.Type, rs.Name, rs.Lang)) }
+	var frames []ico.Frame
+	used := map[uint16]bool{}
+	if len(groups) == 1 {
+		if es, err := ico.ParseGroup(groups[0].Data); err == nil {
+			for _, e := range es {
+				ic, ok := icons[e.ID]
+				if !ok || used[e.ID] {
+					frames = nil
+					break
+				}
+				used[e.ID] = true
+				f := e.Frame
+				f.Data = ic.Data
+				frames = append(frames, f)
+			}
+		}
+	}
+	if frames == nil {
+		used = map[uint16]bool{}
+		for _, g := range groups {
+			list(g)
+		}
+	}
+	var ids []int
+	for id := range icons {
+		if !used[id] {
+			ids = append(ids, int(id))
+		}
+	}
+	sort.Ints(ids)
+	for _, id := range ids {
+		list(icons[uint16(id)])
+	}
+	return frames
 }
 
 // container lists what the file has beyond the shape the tool writes (dll-format §1): none of it is layout data.

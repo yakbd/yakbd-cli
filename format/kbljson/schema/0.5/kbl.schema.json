@@ -1,0 +1,3669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json",
+  "title": ".kbl.json keyboard layout, version 0.5",
+  "description": "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names."
+    },
+    "kbl": {
+      "type": "string",
+      "const": "0.5",
+      "description": "The format version, \"0.5\"."
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "settings": {
+      "$ref": "#/$defs/Settings"
+    },
+    "positions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/PositionId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Position"
+      },
+      "description": "Physical keys by PositionId (SPEC §6.1)."
+    },
+    "forms": {
+      "type": "object",
+      "propertyNames": {
+        "description": "A FormId; \"touch\" is reserved, and us, iso, abnt2, jis and ks mean CLDR's implied forms.",
+        "not": {
+          "const": "touch"
+        },
+        "$ref": "#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Form"
+      },
+      "description": "Hardware forms by FormId (SPEC §6.2)."
+    },
+    "customModifiers": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+        "description": "The name of a custom component: a letter, then letters or digits; never a built-in name.",
+        "not": {
+          "enum": [
+            "none",
+            "other",
+            "shift",
+            "ctrl",
+            "ctrlL",
+            "ctrlR",
+            "alt",
+            "altL",
+            "altR",
+            "caps"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/CustomModifier"
+      },
+      "description": "Custom modifier components by name (SPEC §7.2)."
+    },
+    "keys": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Key"
+      },
+      "description": "CLDR's bag of keys by KeyId (SPEC §8)."
+    },
+    "hardware": {
+      "$ref": "#/$defs/Hardware"
+    },
+    "touch": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TouchLayerSet"
+      },
+      "description": "Touch layouts (SPEC §9.4), one layer set per device width and orientation."
+    },
+    "deadKeys": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/DeadKey"
+      },
+      "description": "Dead keys by DeadKeyId (SPEC §10)."
+    },
+    "flicks": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Flick"
+      },
+      "description": "Flicks by FlickId (SPEC §11.1)."
+    },
+    "displays": {
+      "$ref": "#/$defs/Displays"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Variable"
+      },
+      "description": "CLDR variables in order (SPEC §13.1); a value refers only to earlier ones."
+    },
+    "transforms": {
+      "$ref": "#/$defs/Transforms"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TestFile"
+      },
+      "description": "Test files (SPEC §15), CLDR keyboard tests held in the layout."
+    },
+    "targets": {
+      "$ref": "#/$defs/Targets"
+    },
+    "onLoss": {
+      "description": "Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.",
+      "$ref": "#/$defs/OnLoss"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\\.[a-z0-9-]+)+)$",
+        "description": "An absolute URI or a reverse-DNS name owned by the writer."
+      },
+      "additionalProperties": {},
+      "description": "Data of other tools, by URI or reverse-DNS name (SPEC §18)."
+    },
+    "cldrSpecial": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+      },
+      "description": "Complete XML text of each CLDR <special> element whose parent corresponds to keyboard3 (and keys, flicks, variables with a kbl:parent comment), in document order (SPEC §18)."
+    }
+  },
+  "required": [
+    "kbl",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Metadata": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale."
+        },
+        "locales": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A BCP 47 tag of a further language the keyboard supports."
+          },
+          "description": "Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales)."
+        },
+        "name": {
+          "description": "The keyboard's name (CLDR info/@name); the default display name everywhere.",
+          "$ref": "#/$defs/Text"
+        },
+        "localizedNames": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "description": "A BCP 47 language tag."
+          },
+          "additionalProperties": {
+            "description": "The name in that language.",
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The name in further languages, per BCP 47 tag."
+        },
+        "description": {
+          "description": "Free text describing the keyboard.",
+          "$ref": "#/$defs/Text"
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Author"
+          },
+          "description": "The authors of the layout, in order."
+        },
+        "attribution": {
+          "description": "The originating entity of the design, if not the author (CLDR info/@attribution).",
+          "$ref": "#/$defs/Text"
+        },
+        "layoutPattern": {
+          "type": "string",
+          "description": "The layout pattern, such as QWERTY, AZERTY or INSCRIPT (CLDR info/@layout); not localised."
+        },
+        "indicator": {
+          "type": "string",
+          "description": "Short identifier for a layout switcher, such as FR (CLDR info/@indicator)."
+        },
+        "version": {
+          "type": "string",
+          "description": "Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/@number)."
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX licence expression for the layout data, such as CC0-1.0 or MIT."
+        },
+        "copyright": {
+          "description": "Copyright statement (.klc COPYRIGHT).",
+          "$ref": "#/$defs/Text"
+        },
+        "organization": {
+          "description": "Publishing organisation (.klc COMPANY).",
+          "$ref": "#/$defs/Text"
+        },
+        "draft": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "contributed",
+            "provisional",
+            "unconfirmed"
+          ],
+          "description": "CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed."
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "Descriptive data (SPEC §4): id, name, authors, licence, version and provenance."
+    },
+    "Text": {
+      "type": "string",
+      "description": "Text (SPEC §2.1): a JSON string of Unicode scalar values; no lone surrogates."
+    },
+    "Author": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The author's name.",
+          "$ref": "#/$defs/Text"
+        },
+        "email": {
+          "type": "string",
+          "description": "The author's e-mail address."
+        },
+        "url": {
+          "type": "string",
+          "description": "The author's web address."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "An author: a name, and optionally an e-mail address and a web address."
+    },
+    "Provenance": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The source the data came from, such as a file name."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "cldr",
+            "klc",
+            "windowsDll",
+            "kbl",
+            "keylayout",
+            "xkb",
+            "kcm",
+            "kbdgen",
+            "kmn",
+            "keymantouch",
+            "other"
+          ],
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other."
+        },
+        "cldrConformsTo": {
+          "type": "integer",
+          "minimum": 45,
+          "description": "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45."
+        },
+        "cldrImports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "One CLDR import path that was inlined."
+          },
+          "description": "CLDR import paths that were inlined (cldr: prefix for base=cldr)."
+        },
+        "notes": {
+          "description": "Free text about where the data came from.",
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Informative record of where the data came from; never changes behaviour."
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "normalization": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "disabled"
+          ],
+          "description": "CLDR normalisation: enabled (default; NFC output, NFD matching) or disabled (exact code points)."
+        },
+        "capsLockFallback": {
+          "type": "boolean",
+          "description": "With Caps Lock on and no binding in the matched layer, resolve again without Caps Lock (default true)."
+        },
+        "capsLockOffBy": {
+          "type": "string",
+          "enum": [
+            "capsLock",
+            "shift"
+          ],
+          "description": "What turns Caps Lock off: capsLock (default) or shift (Shift Lock, typewriter rule)."
+        },
+        "bidiMarksOnShiftBackspace": {
+          "type": "boolean",
+          "description": "Left/right Shift + Backspace type LRM/RLM (default false)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Behaviour settings (SPEC §5): normalisation, Caps Lock fallback and release, bidi marks."
+    },
+    "PositionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+      "description": "A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _; W3C UI Events code values are recommended."
+    },
+    "Position": {
+      "type": "object",
+      "properties": {
+        "scanCode": {
+          "type": "string",
+          "pattern": "^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$",
+          "description": "PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions."
+        },
+        "name": {
+          "description": "The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).",
+          "$ref": "#/$defs/Text"
+        },
+        "numLock": {
+          "type": "boolean",
+          "description": "true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false."
+        },
+        "description": {
+          "description": "Free text about the position.",
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour."
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[^\\s,]{1,64}$",
+      "description": "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5): 1–64 characters, no blank, no comma."
+    },
+    "Form": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/PositionId"
+            },
+            "description": "One row, its positions left to right."
+          },
+          "description": "Rows top to bottom, each a list of positions left to right; only the non-frame keys."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this form, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": false,
+      "description": "A hardware form (SPEC §6.2): rows of positions (CLDR form)."
+    },
+    "CustomModifier": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "held",
+            "lock"
+          ],
+          "description": "held: active while one of its positions is held (like Shift); lock: toggled by a press (like Caps Lock)."
+        },
+        "positions": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "uniqueItems": true,
+          "description": "The positions that operate the component; at least one, each once."
+        },
+        "fallback": {
+          "type": "boolean",
+          "description": "lock only: with the lock on and no binding in the matched layer, resolve again without it (SPEC §9.3). Default true."
+        },
+        "description": {
+          "description": "Free text about the component.",
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "kind",
+        "positions"
+      ],
+      "additionalProperties": false,
+      "description": "A custom modifier component (SPEC §7.2): held or lock, and the positions that operate it."
+    },
+    "Key": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "description": "The text emitted when the key is pressed (CLDR key/@output); excludes deadKey.",
+          "$ref": "#/$defs/MarkedText"
+        },
+        "deadKey": {
+          "description": "The key is this dead key of `deadKeys` (SPEC §10); excludes output.",
+          "$ref": "#/$defs/Id"
+        },
+        "gap": {
+          "type": "boolean",
+          "const": true,
+          "description": "true: the key is empty space of its width (CLDR key/@gap); excludes every member except width."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100,
+          "description": "Width in key units, 0.01–100, default 1 (CLDR key/@width)."
+        },
+        "stretch": {
+          "type": "boolean",
+          "const": true,
+          "description": "true: a touch layout may stretch the key to fill its row (CLDR key/@stretch)."
+        },
+        "layerId": {
+          "description": "Pressing switches the touch layout to this layer, after the output if any (CLDR key/@layerId).",
+          "$ref": "#/$defs/Id"
+        },
+        "flickId": {
+          "description": "The key's flicks, a FlickId of `flicks` (CLDR key/@flickId).",
+          "$ref": "#/$defs/Id"
+        },
+        "longPressKeyIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "description": "A KeyId offered on long press.",
+            "$ref": "#/$defs/Id"
+          },
+          "description": "Long-press choices, in order (CLDR key/@longPressKeyIds)."
+        },
+        "longPressDefaultKeyId": {
+          "description": "The default long-press choice; MUST be one of longPressKeyIds.",
+          "$ref": "#/$defs/Id"
+        },
+        "multiTapKeyIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "description": "The KeyId a further quick tap emits.",
+            "$ref": "#/$defs/Id"
+          },
+          "description": "Keys emitted by 2, 3, … quick taps (CLDR key/@multiTapKeyIds); never the key itself."
+        },
+        "function": {
+          "type": "string",
+          "enum": [
+            "backspace",
+            "enter",
+            "tab",
+            "escape",
+            "shift",
+            "capsLock",
+            "space",
+            "nextKeyboard"
+          ],
+          "description": "The touch key's identity (backspace, enter, tab, escape, shift, capsLock, space, nextKeyboard)."
+        },
+        "hint": {
+          "description": "A small secondary label on the touch key cap, such as its long-press default; display only.",
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A CLDR key (SPEC §8): an output or dead key with gestures and touch properties.",
+      "anyOf": [
+        {
+          "required": [
+            "output"
+          ]
+        },
+        {
+          "required": [
+            "deadKey"
+          ]
+        },
+        {
+          "required": [
+            "gap"
+          ]
+        },
+        {
+          "required": [
+            "layerId"
+          ]
+        },
+        {
+          "required": [
+            "function"
+          ]
+        }
+      ],
+      "not": {
+        "required": [
+          "output",
+          "deadKey"
+        ]
+      }
+    },
+    "VariableId": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z_]{1,32}$",
+      "description": "A variable id (SPEC §13.1): 1–32 ASCII letters, digits or underscores, as CLDR."
+    },
+    "MarkedText": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "marker": {
+                    "description": "The MarkerId of the marker inserted at this point.",
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "required": [
+                  "marker"
+                ],
+                "additionalProperties": false,
+                "description": "A CLDR marker (SPEC §13.3): an invisible item in the input context."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "description": "The id of a string variable whose value is inserted at this point.",
+                    "$ref": "#/$defs/VariableId"
+                  }
+                },
+                "required": [
+                  "variable"
+                ],
+                "additionalProperties": false,
+                "description": "The value of a string variable (SPEC §13.1), inserted at this point."
+              }
+            ],
+            "description": "One item: literal Text, a marker or a string variable."
+          },
+          "description": "Items concatenated in order; at least one."
+        }
+      ],
+      "description": "MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variables."
+    },
+    "Hardware": {
+      "type": "object",
+      "properties": {
+        "formId": {
+          "description": "The form the layout was designed on (CLDR layers/@formId); MUST be in `forms`.",
+          "$ref": "#/$defs/Id"
+        },
+        "minDeviceWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999,
+          "description": "CLDR layers/@minDeviceWidth, millimetres, 1–999."
+        },
+        "layers": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HardwareLayer"
+          },
+          "description": "The hardware layers; at least one."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to the hardware layers element, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "additionalProperties": false,
+      "description": "The physical keyboard's layers (SPEC §9.1), at most one hardware layer set."
+    },
+    "HardwareLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The layer's id (CLDR layer/@id); optional on hardware.",
+          "$ref": "#/$defs/Id"
+        },
+        "modifiers": {
+          "description": "The modifier sets this layer serves; the layer applies when one of them matches.",
+          "$ref": "#/$defs/Modifiers"
+        },
+        "bindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          },
+          "description": "Binding per position; an absent position does nothing in this layer."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "modifiers",
+        "bindings"
+      ],
+      "additionalProperties": false,
+      "description": "A hardware layer (SPEC §9.1): the modifier sets it serves and a binding per position."
+    },
+    "ModifierSet": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+        "description": "A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one."
+      },
+      "uniqueItems": true,
+      "description": "A modifier set (SPEC §7.1): components active together; [] means none, [\"other\"] means no other layer matches."
+    },
+    "Modifiers": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModifierSet"
+      },
+      "description": "The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers)."
+    },
+    "Binding": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "Shorthand for {\"output\": text}: the key emits this non-empty Text."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "output": {
+              "description": "The emitted text; \"\" is the explicit nothing, which stops resolution.",
+              "$ref": "#/$defs/MarkedText"
+            }
+          },
+          "required": [
+            "output"
+          ],
+          "additionalProperties": false,
+          "description": "The key emits this MarkedText."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The KeyId of a Key of `keys` or an implied key.",
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false,
+          "description": "The key behaves as this Key of `keys` (or an implied key)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "deadKey": {
+              "description": "The DeadKeyId of a dead key of `deadKeys`.",
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "deadKey"
+          ],
+          "additionalProperties": false,
+          "description": "The key is this dead key."
+        },
+        {
+          "$ref": "#/$defs/CodeUnits"
+        }
+      ],
+      "description": "What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUnits."
+    },
+    "CodeUnits": {
+      "type": "object",
+      "properties": {
+        "utf16": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{4}$",
+            "description": "One UTF-16 code unit: exactly four hexadecimal digits, either case."
+          },
+          "description": "The UTF-16 code units in order, each four hex digits; at least one."
+        }
+      },
+      "required": [
+        "utf16"
+      ],
+      "additionalProperties": false,
+      "description": "CodeUnits (SPEC §2.2): exact UTF-16 code units, for values a Text cannot hold (Windows)."
+    },
+    "TouchLayerSet": {
+      "type": "object",
+      "properties": {
+        "minDeviceWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999,
+          "description": "The minimum width of the touch surface in millimetres (1–999) from which the set applies."
+        },
+        "layers": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TouchLayer"
+          },
+          "description": "The set's layers; one of them has the id base."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layers element, in document order (SPEC §18)."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ],
+          "description": "The screen orientation the set is for: portrait or landscape; default both."
+        },
+        "deviceClass": {
+          "type": "string",
+          "enum": [
+            "phone",
+            "tablet"
+          ],
+          "description": "The device class the set is for (phone or tablet), a label for formats that name one."
+        },
+        "systemRow": {
+          "type": "boolean",
+          "description": "true: the rows leave out the bottom row and the target adds its own. Default false."
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "additionalProperties": false,
+      "description": "A touch layer set (SPEC §9.4): the layers of one touch layout for a device width and orientation."
+    },
+    "TouchLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The layer's id; one layer of each set is base.",
+          "$ref": "#/$defs/Id"
+        },
+        "modifiers": {
+          "description": "The modifier states the layer stands for; they never change what its keys emit.",
+          "$ref": "#/$defs/Modifiers"
+        },
+        "rows": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "description": "A KeyId placed in this row.",
+              "$ref": "#/$defs/Id"
+            },
+            "description": "One row, its KeyIds left to right."
+          },
+          "description": "The rows, top to bottom, each an array of KeyIds left to right."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18)."
+        },
+        "rowHeights": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100,
+            "description": "The height of one row relative to the others, 0.01–100."
+          },
+          "description": "The height of each row, in order, relative to the others; exactly one per row; default 1 each."
+        },
+        "returnLayerId": {
+          "description": "After a key of this layer without a layerId of its own, switch to this layer (a one-shot layer).",
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "id",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "description": "A touch layer (SPEC §9.4): an id, rows of KeyIds, row heights and an optional return layer."
+    },
+    "DeadKey": {
+      "type": "object",
+      "properties": {
+        "spacing": {
+          "description": "What the dead key stands for when it does not combine; emitted by emitBoth and emitSpacing.",
+          "$ref": "#/$defs/TextOrUnits"
+        },
+        "name": {
+          "description": "The dead key's name (Windows dead-key names, .klc KEYNAME_DEAD).",
+          "$ref": "#/$defs/Text"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeadKeyEntry"
+          },
+          "description": "The composition table, in order; the first entry whose base matches wins. May be empty."
+        },
+        "noMatch": {
+          "type": "string",
+          "enum": [
+            "emitBoth",
+            "emitText",
+            "emitSpacing",
+            "emitNothing"
+          ],
+          "description": "What happens when the next input has no entry: emitBoth (default), emitText, emitSpacing or emitNothing."
+        },
+        "display": {
+          "description": "Key-cap text when it should differ from spacing.",
+          "$ref": "#/$defs/MarkedText"
+        }
+      },
+      "required": [
+        "spacing",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "description": "A dead key (SPEC §10): its spacing text, composition table and no-match behaviour."
+    },
+    "TextOrUnits": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "$ref": "#/$defs/CodeUnits"
+        }
+      ],
+      "description": "A Text, or a CodeUnits value for what a Text cannot hold."
+    },
+    "DeadKeyEntry": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "$ref": "#/$defs/DeadKeyRef"
+            },
+            {
+              "$ref": "#/$defs/CodeUnits"
+            }
+          ],
+          "description": "The input that composes: the text a key produced, another dead key, or code units."
+        },
+        "result": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "$ref": "#/$defs/DeadKeyRef"
+            },
+            {
+              "$ref": "#/$defs/CodeUnits"
+            }
+          ],
+          "description": "The result: emitted text of any length, a chained dead key that becomes pending, or code units."
+        }
+      },
+      "required": [
+        "base",
+        "result"
+      ],
+      "additionalProperties": false,
+      "description": "A dead-key table entry (SPEC §10): a base input and its result."
+    },
+    "DeadKeyRef": {
+      "type": "object",
+      "properties": {
+        "deadKey": {
+          "description": "The DeadKeyId of a dead key of `deadKeys`.",
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "deadKey"
+      ],
+      "additionalProperties": false,
+      "description": "A reference to a dead key of `deadKeys`, {\"deadKey\": DeadKeyId}."
+    },
+    "Flick": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlickSegment"
+          },
+          "description": "The flick paths and the keys they emit; at least one."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this flick, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "segments"
+      ],
+      "additionalProperties": false,
+      "description": "A flick set (SPEC §11.1): paths of directions and the keys they emit."
+    },
+    "FlickSegment": {
+      "type": "object",
+      "properties": {
+        "directions": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "n",
+              "e",
+              "s",
+              "w",
+              "ne",
+              "nw",
+              "se",
+              "sw"
+            ],
+            "description": "A direction: n, e, s, w, ne, nw, se or sw."
+          },
+          "description": "The flick's path, a non-empty sequence of directions."
+        },
+        "keyId": {
+          "description": "The key a flick along this path emits; its own gestures are ignored.",
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "directions",
+        "keyId"
+      ],
+      "additionalProperties": false,
+      "description": "One flick path and the key it emits."
+    },
+    "Displays": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DisplayRule"
+          },
+          "description": "The display rules, each for an output or for one key."
+        },
+        "baseCharacter": {
+          "description": "A hint: show combining marks on this character instead of U+25CC (CLDR displayOptions/@baseCharacter).",
+          "$ref": "#/$defs/Text"
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to displays, in document order (SPEC §18)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Key-cap display data (SPEC §12): display rules and a base for combining marks."
+    },
+    "DisplayRule": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "description": "Every key whose output equals this gets the cap; excludes keyId.",
+          "$ref": "#/$defs/MarkedText"
+        },
+        "keyId": {
+          "description": "The KeyId of the key that gets this cap; excludes output.",
+          "$ref": "#/$defs/Id"
+        },
+        "display": {
+          "description": "The text to show on the key cap; a non-spacing mark stands on U+25CC.",
+          "$ref": "#/$defs/MarkedText"
+        }
+      },
+      "required": [
+        "display"
+      ],
+      "additionalProperties": false,
+      "description": "One display rule: the cap for keys with this output, or for the key keyId.",
+      "oneOf": [
+        {
+          "required": [
+            "output"
+          ]
+        },
+        {
+          "required": [
+            "keyId"
+          ]
+        }
+      ]
+    },
+    "Variable": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The variable's id, unique across all types (CLDR variable/@id).",
+          "$ref": "#/$defs/VariableId"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "set",
+            "uset"
+          ],
+          "description": "string, set (whitespace-separated strings) or uset (a UnicodeSet)."
+        },
+        "value": {
+          "description": "The value in CLDR syntax; may refer only to variables earlier in the array.",
+          "$ref": "#/$defs/Pattern"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "A CLDR variable (SPEC §13.1): an id, a type and a value."
+    },
+    "Pattern": {
+      "type": "string",
+      "description": "A CLDR transform/reorder pattern or variable value, verbatim in CLDR syntax (SPEC §2.4)."
+    },
+    "Transforms": {
+      "type": "object",
+      "properties": {
+        "simple": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TransformGroup"
+              },
+              {
+                "$ref": "#/$defs/ReorderGroup"
+              }
+            ],
+            "description": "A transform group: transforms or reorders, never both (SPEC §13.2)."
+          },
+          "description": "Groups run in order after each key event that put text or a marker into the context."
+        },
+        "backspace": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TransformGroup"
+              },
+              {
+                "$ref": "#/$defs/ReorderGroup"
+              }
+            ],
+            "description": "A transform group: transforms or reorders, never both (SPEC §13.2)."
+          },
+          "description": "Groups run when the backspace action happens; without a match the last character is deleted."
+        },
+        "cldrSpecial": {
+          "type": "object",
+          "properties": {
+            "simple": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+              },
+              "description": "Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=simple, in document order (SPEC §18)."
+            },
+            "backspace": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+              },
+              "description": "Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=backspace, in document order (SPEC §18)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The <special> children of the two CLDR transforms elements, simple and backspace."
+        }
+      },
+      "additionalProperties": false,
+      "description": "CLDR transforms (SPEC §13.2): the simple and backspace transform groups."
+    },
+    "TransformGroup": {
+      "type": "object",
+      "properties": {
+        "transforms": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "description": "Transform rules in order; the first whose from matches applies, then the next group runs."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "transforms"
+      ],
+      "additionalProperties": false,
+      "description": "A group of transforms (CLDR transformGroup); at most one of its rules applies per run."
+    },
+    "Transform": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The pattern matched at the end of the context (CLDR transform/@from).",
+          "$ref": "#/$defs/Pattern"
+        },
+        "to": {
+          "description": "The replacement (CLDR transform/@to); absent deletes the match.",
+          "$ref": "#/$defs/Pattern"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "additionalProperties": false,
+      "description": "A transform: replace a match of from at the end of the context by to."
+    },
+    "ReorderGroup": {
+      "type": "object",
+      "properties": {
+        "reorders": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reorder"
+          },
+          "description": "The group's reorder rules; at least one."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "reorders"
+      ],
+      "additionalProperties": false,
+      "description": "A group of reorders (CLDR transformGroup with reorder children)."
+    },
+    "Reorder": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The characters matched (CLDR reorder/@from).",
+          "$ref": "#/$defs/Pattern"
+        },
+        "before": {
+          "description": "The context that must precede the match (CLDR reorder/@before).",
+          "$ref": "#/$defs/Pattern"
+        },
+        "order": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": -128,
+              "maximum": 127,
+              "description": "One primary weight (−128…127) for every matched element."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -128,
+                "maximum": 127,
+                "description": "The primary weight (−128…127) of one matched element."
+              },
+              "description": "One primary weight (−128…127) per matched element, in order; the last repeats."
+            }
+          ],
+          "description": "Primary weights, −128…127: one for all, or one per matched element (the last repeats)."
+        },
+        "tertiary": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": -128,
+              "maximum": 127,
+              "description": "One tertiary weight (−128…127) for every matched element."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -128,
+                "maximum": 127,
+                "description": "The tertiary weight (−128…127) of one matched element."
+              },
+              "description": "One tertiary weight (−128…127) per matched element, in order; the last repeats."
+            }
+          ],
+          "description": "Tertiary weights, −128…127: one for all, or one per matched element (the last repeats)."
+        },
+        "tertiaryBase": {
+          "oneOf": [
+            {
+              "type": "boolean",
+              "description": "One flag for every matched element."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "boolean",
+                "description": "The flag of one matched element."
+              },
+              "description": "One flag per matched element, in order; the last repeats."
+            }
+          ],
+          "description": "May carry tertiary characters (CLDR reorder/@tertiaryBase): one value for all, or one per element."
+        },
+        "preBase": {
+          "oneOf": [
+            {
+              "type": "boolean",
+              "description": "One flag for every matched element."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "boolean",
+                "description": "The flag of one matched element."
+              },
+              "description": "One flag per matched element, in order; the last repeats."
+            }
+          ],
+          "description": "Typed before the base (CLDR reorder/@preBase): one value for all, or one per element."
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "additionalProperties": false,
+      "description": "A reorder rule (CLDR reorder): the matched characters and their sort weights."
+    },
+    "TestFile": {
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The test file's name."
+            },
+            "author": {
+              "description": "The test file's author.",
+              "$ref": "#/$defs/Text"
+            },
+            "keyboard": {
+              "type": "string",
+              "description": "The file name of the tested keyboard (CLDR info/@keyboard)."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "description": "Test file information (CLDR info): name, author and tested keyboard."
+        },
+        "repertoires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Repertoire"
+          },
+          "description": "The repertoire tests."
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TestSuite"
+          },
+          "description": "The test suites."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this test file, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "info"
+      ],
+      "additionalProperties": false,
+      "description": "A test file (SPEC §15): a CLDR keyboard test file held in the layout, plus hardware keystrokes."
+    },
+    "Repertoire": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The repertoire test's name."
+        },
+        "chars": {
+          "type": "string",
+          "description": "A UnicodeSet in CLDR test syntax, verbatim (\\uXXXX escapes, not \\u{…})."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "default",
+            "simple",
+            "gesture",
+            "flick",
+            "longPress",
+            "multiTap",
+            "hardware"
+          ],
+          "description": "How the characters must be typeable: default, simple, gesture, flick, longPress, multiTap or hardware."
+        }
+      },
+      "required": [
+        "name",
+        "chars"
+      ],
+      "additionalProperties": false,
+      "description": "A repertoire test (CLDR repertoire): a set of characters that must be typeable."
+    },
+    "TestSuite": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The suite's name."
+        },
+        "tests": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Test"
+          },
+          "description": "The suite's tests; at least one."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this suite, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "name",
+        "tests"
+      ],
+      "additionalProperties": false,
+      "description": "A test suite (CLDR tests): a name and its tests."
+    },
+    "Test": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The test's name."
+        },
+        "startContext": {
+          "description": "The text before the insertion point when the test starts.",
+          "$ref": "#/$defs/Text"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TestStep"
+          },
+          "description": "The steps, in order, with cumulative effect."
+        },
+        "cldrSpecial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
+          },
+          "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this test, in document order (SPEC §18)."
+        }
+      },
+      "required": [
+        "name",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "description": "A test (CLDR test): a name, a start context and steps."
+    },
+    "TestStep": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/KeystrokeStep"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "emit": {
+              "description": "The text input as if a key produced it.",
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "emit"
+          ],
+          "additionalProperties": false,
+          "description": "Input this text as if a key produced it (CLDR emit)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "backspace": {
+              "type": "boolean",
+              "const": true,
+              "description": "Always true."
+            }
+          },
+          "required": [
+            "backspace"
+          ],
+          "additionalProperties": false,
+          "description": "The backspace action (SPEC §14.3)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "check": {
+              "description": "The text that must be before the insertion point.",
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "required": [
+            "check"
+          ],
+          "additionalProperties": false,
+          "description": "Check that the text before the insertion point (with startContext) equals this."
+        }
+      ],
+      "description": "One test step (SPEC §15): a keystroke, emit, backspace or check."
+    },
+    "KeystrokeStep": {
+      "type": "object",
+      "properties": {
+        "keystroke": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/KeyPress"
+            },
+            {
+              "$ref": "#/$defs/PositionPress"
+            }
+          ],
+          "description": "A CLDR key press with an optional gesture, or a hardware position press."
+        }
+      },
+      "required": [
+        "keystroke"
+      ],
+      "additionalProperties": false,
+      "description": "A keystroke step: press a Key or a hardware position."
+    },
+    "KeyPress": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The KeyId of the key pressed.",
+          "$ref": "#/$defs/Id"
+        },
+        "flick": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "n",
+              "e",
+              "s",
+              "w",
+              "ne",
+              "nw",
+              "se",
+              "sw"
+            ],
+            "description": "A direction: n, e, s, w, ne, nw, se or sw."
+          },
+          "description": "Flick the key along this path of directions."
+        },
+        "longPress": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Long-press the key and choose this item; 0 = the default choice."
+        },
+        "tapCount": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Tap the key this many times quickly, at least 2."
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false,
+      "description": "Press a Key (CLDR keystroke), with at most one gesture: flick, longPress or tapCount.",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "flick",
+              "longPress"
+            ]
+          },
+          {
+            "required": [
+              "flick",
+              "tapCount"
+            ]
+          },
+          {
+            "required": [
+              "longPress",
+              "tapCount"
+            ]
+          }
+        ]
+      }
+    },
+    "PositionPress": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "description": "The hardware position pressed.",
+          "$ref": "#/$defs/PositionId"
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+            "description": "A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one."
+          },
+          "uniqueItems": true,
+          "description": "Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components."
+        },
+        "locks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+            "description": "A lock that is on: caps or a custom lock component."
+          },
+          "uniqueItems": true,
+          "description": "Locks on during the press: caps, custom lock components."
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "additionalProperties": false,
+      "description": "Press a hardware position with these modifiers held and these locks on (kbl extension)."
+    },
+    "Targets": {
+      "type": "object",
+      "properties": {
+        "windows": {
+          "$ref": "#/$defs/TargetsWindows"
+        },
+        "klc": {
+          "$ref": "#/$defs/TargetsKlc"
+        },
+        "cldr": {
+          "$ref": "#/$defs/TargetsCldr"
+        },
+        "macos": {
+          "$ref": "#/$defs/TargetsMacos"
+        },
+        "xkb": {
+          "$ref": "#/$defs/TargetsXkb"
+        },
+        "android": {
+          "$ref": "#/$defs/TargetsAndroid"
+        },
+        "androidime": {
+          "$ref": "#/$defs/TargetsAndroidime"
+        },
+        "ios": {
+          "$ref": "#/$defs/TargetsIos"
+        },
+        "chromeos": {
+          "$ref": "#/$defs/TargetsChromeos"
+        },
+        "keyman": {
+          "$ref": "#/$defs/TargetsKeyman"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules."
+    },
+    "TargetsWindows": {
+      "type": "object",
+      "properties": {
+        "dllName": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,7}$",
+          "description": "The DLL's file name without .dll: a letter, then up to 7 letters, digits or underscores (rule dllName)."
+        },
+        "builds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "x86",
+              "x64",
+              "wow64",
+              "arm64x"
+            ],
+            "description": "A DLL build: x86, x64, wow64 or arm64x (targets/windows.md §2.1)."
+          },
+          "uniqueItems": true,
+          "description": "The DLL builds to make, each one file, each at most once (rule builds)."
+        },
+        "useTableA": {
+          "type": "boolean",
+          "description": "false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5)."
+        },
+        "localeFlags": {
+          "type": "object",
+          "properties": {
+            "altGr": {
+              "type": "boolean",
+              "description": "KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr)."
+            },
+            "shiftLock": {
+              "type": "boolean",
+              "description": "KLLF_SHIFTLOCK: pressing Shift turns Caps Lock off (rule shiftLock)."
+            },
+            "lrmRlm": {
+              "type": "boolean",
+              "description": "KLLF_LRM_RLM: Shift+Backspace types LRM (left Shift) or RLM (right Shift) (rule lrmRlm)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules altGr, shiftLock, lrmRlm)."
+        },
+        "kbdVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "The high word of fLocaleFlags, the version word KBD_VERSION, 0–65535 (rule kbdVersion)."
+        },
+        "keyboardType": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295,
+              "description": "dwType: the keyboard type the layout reports, an unsigned 32-bit integer."
+            },
+            "subType": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295,
+              "description": "dwSubType: the keyboard subtype the layout reports, an unsigned 32-bit integer."
+            }
+          },
+          "required": [
+            "type",
+            "subType"
+          ],
+          "additionalProperties": false,
+          "description": "dwType and dwSubType, the keyboard type and subtype the layout reports (rule keyboardType)."
+        },
+        "modifiers": {
+          "$ref": "#/$defs/WindowsModifiers"
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/WindowsKey"
+          },
+          "description": "Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes."
+        },
+        "scanCodeTableSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "description": "bMaxVSCtoVK, the number of entries of the unprefixed scan-code table, 1–255 (rule scanCodeTableSize)."
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WindowsTable"
+          },
+          "description": "The character tables in order, each with its width and rows (rule tables)."
+        },
+        "extraRows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WindowsExtraRow"
+          },
+          "description": "Character rows for virtual keys that no position of the file produces (no default: none)."
+        },
+        "deadKeys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "character": {
+                "description": "The dead character, one UTF-16 unit, written after WCH_DEAD (rule deadCharacter).",
+                "$ref": "#/$defs/TextOrUnits"
+              }
+            },
+            "additionalProperties": false,
+            "description": "The Windows data of one dead key: its dead character."
+          },
+          "description": "Windows data per dead key (DeadKeyId → {character}): the dead character of each."
+        },
+        "strings": {
+          "type": "object",
+          "properties": {
+            "layoutName": {
+              "description": "String 1000 (the layout name) per LANGID.",
+              "$ref": "#/$defs/LangIdText"
+            },
+            "languageName": {
+              "description": "String 1100 (the language name) per LANGID.",
+              "$ref": "#/$defs/LangIdText"
+            },
+            "localeName": {
+              "type": "string",
+              "description": "String 1200, the locale name of the layout."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The DLL's string resources 1000, 1100 and 1200 (rule strings)."
+        },
+        "versionInfo": {
+          "type": "object",
+          "properties": {
+            "fileVersion": {
+              "description": "FileVersion of the version resource, a.b.c.d.",
+              "$ref": "#/$defs/Version4"
+            },
+            "productVersion": {
+              "description": "ProductVersion of the version resource, a.b.c.d.",
+              "$ref": "#/$defs/Version4"
+            },
+            "companyName": {
+              "description": "CompanyName of the version resource: who makes this file.",
+              "$ref": "#/$defs/Text"
+            },
+            "legalCopyright": {
+              "description": "LegalCopyright of the version resource.",
+              "$ref": "#/$defs/Text"
+            },
+            "fileDescription": {
+              "description": "FileDescription of the version resource.",
+              "$ref": "#/$defs/Text"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The DLL's version resource: file and product version, company, copyright, description (rule versionInfo)."
+        },
+        "registration": {
+          "$ref": "#/$defs/WindowsRegistration"
+        },
+        "install": {
+          "$ref": "#/$defs/WindowsInstall"
+        },
+        "nls": {
+          "$ref": "#/$defs/WindowsNls"
+        },
+        "dispatcher": {
+          "$ref": "#/$defs/WindowsDispatcher"
+        },
+        "onLoss": {
+          "description": "Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2.",
+          "$ref": "#/$defs/OnLoss"
+        },
+        "indicatorIcon": {
+          "type": "object",
+          "properties": {
+            "ico": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+              "description": "The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator."
+            },
+            "placement": {
+              "type": "string",
+              "enum": [
+                "dll",
+                "file"
+              ],
+              "description": "Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own."
+            }
+          },
+          "required": [
+            "ico"
+          ],
+          "additionalProperties": false,
+          "description": "The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Windows build choices (SPEC §16.1, targets/windows.md)."
+    },
+    "WindowsModifiers": {
+      "type": "object",
+      "properties": {
+        "bits": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "vk": {
+                "type": "string",
+                "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+                "description": "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1)."
+              },
+              "bit": {
+                "type": "number",
+                "enum": [
+                  1,
+                  2,
+                  4,
+                  8,
+                  16,
+                  32,
+                  64,
+                  128
+                ],
+                "description": "The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits)."
+              },
+              "component": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+                "description": "The modifier component this bit stands for: shift, ctrl, alt or a custom modifier name."
+              }
+            },
+            "required": [
+              "vk",
+              "bit",
+              "component"
+            ],
+            "additionalProperties": false,
+            "description": "One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands for."
+          },
+          "description": "The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule modifierBits)."
+        },
+        "modNumber": {
+          "minItems": 1,
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 14,
+                "description": "The column (0–14) of the character tables that this bit combination selects."
+              },
+              {
+                "type": "null",
+                "description": "SHFT_INVALID: this bit combination selects no column."
+              }
+            ],
+            "description": "The column of one bit combination, or null when it selects none (SHFT_INVALID)."
+          },
+          "description": "ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber)."
+        },
+        "kanaLockComponent": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+          "description": "The custom lock component that is Windows' Kana lock (KANALOK rows)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The MODIFIERS table: modifier VKs and bits, and the column of each bit combination (rules modifierBits, modNumber)."
+    },
+    "WindowsKey": {
+      "type": "object",
+      "properties": {
+        "vk": {
+          "type": "string",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+          "description": "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk)."
+        },
+        "scanCodeFlags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ext",
+              "multiVk",
+              "special",
+              "numpad",
+              "unicode",
+              "injectedVk",
+              "mappedVk",
+              "break"
+            ],
+            "description": "A scan-code flag: ext, multiVk, special, numpad, unicode, injectedVk, mappedVk, break (KBDEXT … KBDBREAK)."
+          },
+          "uniqueItems": true,
+          "description": "The flags of the position's scan-code entry, each at most once (rule scanCodeFlags)."
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "CAPLOK",
+              "SGCAPS",
+              "CAPLOKALTGR",
+              "KANALOK",
+              "GRPSELTAP"
+            ],
+            "description": "A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6)."
+          },
+          "uniqueItems": true,
+          "description": "The attributes of the position's character row, each at most once (rule attributes)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The Windows data of one position: its virtual key, scan-code flags and row attributes."
+    },
+    "WindowsTable": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15,
+          "description": "The number of columns (1–15) of every row of this table."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "description": "A position, for the row of its virtual key.",
+                "$ref": "#/$defs/PositionId"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vk": {
+                    "type": "string",
+                    "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+                    "description": "The VK of an entry of extraRows, a VK name without VK_ or 0xNN."
+                  }
+                },
+                "required": [
+                  "vk"
+                ],
+                "additionalProperties": false,
+                "description": "The row of an extraRows entry, named by its VK."
+              }
+            ],
+            "description": "One row: a PositionId, or {vk} for a row of extraRows."
+          },
+          "description": "The rows of this table in order: a position, or {vk} for a row of extraRows."
+        }
+      },
+      "required": [
+        "width",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "description": "One character table: its width and its rows in order (rule tables)."
+    },
+    "WindowsExtraRow": {
+      "type": "object",
+      "properties": {
+        "vk": {
+          "type": "string",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+          "description": "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN."
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "CAPLOK",
+              "SGCAPS",
+              "CAPLOKALTGR",
+              "KANALOK",
+              "GRPSELTAP"
+            ],
+            "description": "A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6)."
+          },
+          "uniqueItems": true,
+          "description": "The attributes of this row, each at most once; no default (none)."
+        },
+        "cells": {
+          "minItems": 1,
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WinCell"
+          },
+          "description": "The row's cells, one per column from column 0 (1–15 cells)."
+        }
+      },
+      "required": [
+        "vk",
+        "cells"
+      ],
+      "additionalProperties": false,
+      "description": "A character row for a virtual key that no position of the file produces."
+    },
+    "WinCell": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "$ref": "#/$defs/CodeUnits"
+        },
+        {
+          "$ref": "#/$defs/DeadKeyRef"
+        },
+        {
+          "type": "null",
+          "description": "No character (WCH_NONE)."
+        }
+      ],
+      "description": "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE)."
+    },
+    "LangIdText": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[0-9A-Fa-f]{4}$",
+        "description": "A Windows LANGID: four hexadecimal digits."
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "Text per Windows LANGID (four hex digits)."
+    },
+    "Version4": {
+      "type": "string",
+      "pattern": "^(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$",
+      "description": "A Windows four-part version a.b.c.d (each 0–65535)."
+    },
+    "WindowsRegistration": {
+      "type": "object",
+      "properties": {
+        "klid": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{8}$",
+          "description": "A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5)."
+        },
+        "langId": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}$",
+          "description": "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing)."
+        },
+        "layoutId": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}$",
+          "description": "A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5)."
+        },
+        "layoutText": {
+          "description": "The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name).",
+          "$ref": "#/$defs/Text"
+        },
+        "localeName": {
+          "type": "string",
+          "description": "The Layout Locale Name registry value and the language tag enabled for a 0C00 layout (rule registration: strings.localeName)."
+        },
+        "customLanguageName": {
+          "description": "The Custom Language Name registry value of a 0C00 layout, the language's name (rule registration: the languageName string).",
+          "$ref": "#/$defs/Text"
+        },
+        "productCode": {
+          "type": "string",
+          "pattern": "^\\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\\}$",
+          "description": "Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2)."
+    },
+    "WindowsInstall": {
+      "type": "object",
+      "properties": {
+        "enableForUser": {
+          "type": "boolean",
+          "description": "Add the layout to the installing user's input list (rule enableForUser, default true)."
+        },
+        "enableForSignInAndNewUsers": {
+          "type": "boolean",
+          "description": "Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1)."
+        },
+        "productName": {
+          "description": "Display name of the uninstall entry (rule uninstallEntry: metadata.name).",
+          "$ref": "#/$defs/Text"
+        },
+        "productVersion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version shown in the uninstall entry, free text (rule uninstallEntry: the resolved versionInfo.productVersion)."
+        },
+        "publisher": {
+          "description": "Publisher of the uninstall entry (rule uninstallEntry: metadata.organization; none when that is absent).",
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Installer choices: whom the layout is enabled for, and the uninstall entry's name, version and publisher (targets/windows-install.md)."
+    },
+    "WindowsNls": {
+      "type": "object",
+      "properties": {
+        "oemIdentifier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "OEMIdentifier of the KbdNlsLayerDescriptor table, 0 to 65535."
+        },
+        "layoutInformation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "LayoutInformation of the KbdNlsLayerDescriptor table, 0 to 65535."
+        },
+        "vkToF": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WindowsVkF"
+          },
+          "description": "The VK_F entries of the KbdNlsLayerDescriptor table, in order."
+        },
+        "mouseVKeys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "vk": {
+                "type": "string",
+                "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+                "description": "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN."
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ext",
+                    "multiVk",
+                    "special",
+                    "numpad"
+                  ],
+                  "description": "A flag of the entry: ext, multiVk, special or numpad."
+                },
+                "uniqueItems": true,
+                "description": "The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once."
+              }
+            },
+            "required": [
+              "vk"
+            ],
+            "additionalProperties": false,
+            "description": "One pusMouseVKey entry: a VK and its flags."
+          },
+          "description": "The pusMouseVKey entries of the KbdNlsLayerDescriptor table, in order."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The KbdNlsLayerDescriptor table of a layout DLL (export 2): carried, not compiled."
+    },
+    "WindowsVkF": {
+      "type": "object",
+      "properties": {
+        "vk": {
+          "type": "string",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
+          "description": "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN."
+        },
+        "procType": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "NLSFEProcType of this VK_F entry, 0 to 2."
+        },
+        "procCurrent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "NLSFEProcCurrent of this VK_F entry, one byte (0–255)."
+        },
+        "procSwitch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "NLSFEProcSwitch of this VK_F entry, one byte (0–255)."
+        },
+        "proc": {
+          "minItems": 8,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProc."
+              },
+              "param": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295,
+                "description": "NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProc."
+              }
+            },
+            "required": [
+              "index",
+              "param"
+            ],
+            "additionalProperties": false,
+            "description": "One VK_FPARAM entry of NLSFEProc: NLSFEProcIndex and NLSFEProcParam."
+          },
+          "description": "NLSFEProc: exactly eight VK_FPARAM entries, in order."
+        },
+        "procAlt": {
+          "minItems": 8,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15,
+                "description": "NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProcAlt."
+              },
+              "param": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295,
+                "description": "NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProcAlt."
+              }
+            },
+            "required": [
+              "index",
+              "param"
+            ],
+            "additionalProperties": false,
+            "description": "One VK_FPARAM entry of NLSFEProcAlt: NLSFEProcIndex and NLSFEProcParam."
+          },
+          "description": "NLSFEProcAlt: exactly eight VK_FPARAM entries, in order."
+        }
+      },
+      "required": [
+        "vk",
+        "procType",
+        "procCurrent",
+        "procSwitch",
+        "proc",
+        "procAlt"
+      ],
+      "additionalProperties": false,
+      "description": "One VK_F entry of the KbdNlsLayerDescriptor table: a VK and its NLSFEProc data."
+    },
+    "WindowsDispatcher": {
+      "type": "object",
+      "properties": {
+        "tables": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dllName": {
+                "type": "string",
+                "description": "The file name of a layout DLL that this KBDTABLE_DESC entry lists."
+              },
+              "type": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type)."
+              },
+              "subType": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType)."
+              }
+            },
+            "required": [
+              "dllName",
+              "type",
+              "subType"
+            ],
+            "additionalProperties": false,
+            "description": "One KBDTABLE_DESC entry: a layout DLL file name with its dwType and dwSubType."
+          },
+          "description": "The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order."
+        },
+        "realDllFile": {
+          "type": "string",
+          "description": "The file name that the dispatcher's KbdLayerRealDllFile export returns."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only."
+    },
+    "Policy": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "accept"
+      ],
+      "description": "error: the build or conversion fails; warning: reported; accept: reported as accepted."
+    },
+    "OnLoss": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "Policy for every kind that `kinds` does not name, directly or by its prefix wildcard.",
+          "$ref": "#/$defs/Policy"
+        },
+        "kinds": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "cldr.*",
+              "cldr.capsFallbackExpanded",
+              "cldr.customForm",
+              "cldr.customModifierDropped",
+              "cldr.keyIdGenerated",
+              "cldr.positionNotInForm",
+              "cldr.windowsOnlyDropped",
+              "dll.*",
+              "dll.architectureUnsupported",
+              "dll.capsCellUnexpressed",
+              "dll.containerIgnored",
+              "dll.dispatcherNotRead",
+              "dll.duplicateRow",
+              "dll.keyboardTypeNotTrusted",
+              "dll.ligatureMismatch",
+              "dll.malformed",
+              "dll.modifierDropped",
+              "dll.nlsUnreadable",
+              "dll.registrationMissing",
+              "dll.resourceDropped",
+              "dll.unknownFlags",
+              "dll.unreachableColumn",
+              "dll.unreachableData",
+              "dll.unusualShape",
+              "general.*",
+              "general.displayDropped",
+              "general.duplicateDeadKeyEntry",
+              "general.extensionDropped",
+              "general.importInlined",
+              "general.layerOverlap",
+              "general.metadataDropped",
+              "general.noLayers",
+              "general.normalizationNotApplied",
+              "general.outputNormalized",
+              "general.bindingOnModifier",
+              "general.codeUnitsAreText",
+              "general.duplicateScanCode",
+              "general.duplicateVariableId",
+              "general.longPressDefaultInvalid",
+              "general.modifierSetInvalid",
+              "general.multiTapSelf",
+              "general.touchBaseMissing",
+              "general.testsDropped",
+              "general.touchDropped",
+              "general.unresolvedReference",
+              "klc.*",
+              "klc.editorDropped",
+              "klc.impliedRows",
+              "klc.nameTooLong",
+              "klc.notRepresentable",
+              "windows.*",
+              "windows.altGrConflict",
+              "windows.altOnlyLayer",
+              "windows.architectureUnsupported",
+              "windows.bidiMarksConflict",
+              "windows.capsNotExpressible",
+              "windows.capsUnmatched",
+              "windows.ctrlLetterFallback",
+              "windows.deadCharacterCollision",
+              "windows.deadCharacterInvalid",
+              "windows.deadKeyBaseUnencodable",
+              "windows.deadKeyFirstUnitComposes",
+              "windows.deadKeyNoMatchExpanded",
+              "windows.deadKeyNoMatchNotExpressible",
+              "windows.deadKeyResultUnencodable",
+              "windows.dispatcherNotCompiled",
+              "windows.frameKeyWithoutText",
+              "windows.installerMachinesMissing",
+              "windows.kanaLockNotExpressible",
+              "windows.langIdMissing",
+              "windows.ligatureTooLong",
+              "windows.ligatureTruncatedTyped",
+              "windows.lockUnmapped",
+              "windows.markerNotCompiled",
+              "windows.modifierUnmapped",
+              "windows.nlsNotCompiled",
+              "windows.noHardwareLayers",
+              "windows.numpadShiftUnreachable",
+              "windows.outputUnencodable",
+              "windows.pinOverridesModel",
+              "windows.registrationInvalid",
+              "windows.scanCodeMissing",
+              "windows.scanCodeUnsupported",
+              "windows.sgcapsDeadKey",
+              "windows.sgcapsLigature",
+              "windows.sharedVkRowConflict",
+              "windows.sideModifierWidened",
+              "windows.sizeLimit",
+              "windows.stringLanguageUnmapped",
+              "windows.tooManyColumns",
+              "windows.transformNotCompiled",
+              "windows.unreachableState",
+              "windows.versionUnrepresentable",
+              "windows.vkDuplicate",
+              "windows.vkMissing",
+              "windows.wow64Missing",
+              "windowsDefault.*",
+              "windowsDefault.altGr",
+              "windowsDefault.attributes",
+              "windowsDefault.builds",
+              "windowsDefault.deadCharacter",
+              "windowsDefault.dllName",
+              "windowsDefault.enableForSignInAndNewUsers",
+              "windowsDefault.enableForUser",
+              "windowsDefault.kbdVersion",
+              "windowsDefault.keyboardType",
+              "windowsDefault.lrmRlm",
+              "windowsDefault.modNumber",
+              "windowsDefault.modifierBits",
+              "windowsDefault.productCode",
+              "windowsDefault.registration",
+              "windowsDefault.scanCodeFlags",
+              "windowsDefault.scanCodeTableSize",
+              "windowsDefault.shiftLock",
+              "windowsDefault.strings",
+              "windowsDefault.tables",
+              "windowsDefault.uninstallEntry",
+              "windowsDefault.versionInfo",
+              "windowsDefault.vk",
+              "macos.*",
+              "macos.deadKeyEndedByEmptyKey",
+              "macos.deadKeyNoMatchExpanded",
+              "macos.keyCodeDuplicate",
+              "macos.keyCodeMissing",
+              "macos.keyCodeUnknown",
+              "macos.keyMapSetDropped",
+              "macos.lockUnmapped",
+              "macos.malformed",
+              "macos.markerNotCompiled",
+              "macos.modifierUnmapped",
+              "macos.noHardwareLayers",
+              "macos.numLockIgnored",
+              "macos.outputBeyondMaxout",
+              "macos.outputUnencodable",
+              "macos.positionWithoutKey",
+              "macos.rangeActionDropped",
+              "macos.settingNotCompiled",
+              "macos.sideModifierDropped",
+              "macos.sideModifierWidened",
+              "macos.stateNameDuplicate",
+              "macos.stateNotExpressible",
+              "macos.transformNotCompiled",
+              "macos.xmlDetailsIgnored",
+              "macosDefault.*",
+              "macosDefault.bundleId",
+              "macosDefault.bundleName",
+              "macosDefault.bundleVersion",
+              "macosDefault.commandMap",
+              "macosDefault.controlMap",
+              "macosDefault.group",
+              "macosDefault.hardwareRanges",
+              "macosDefault.inputSourceId",
+              "macosDefault.isoKeys",
+              "macosDefault.keyCode",
+              "macosDefault.keyboardId",
+              "macosDefault.language",
+              "macosDefault.layoutName",
+              "macosDefault.localizedNames",
+              "macosDefault.maxout",
+              "macosDefault.standardKeys",
+              "macosDefault.stateName",
+              "xkb.*",
+              "xkb.actionsDropped",
+              "xkb.capsLockNotExpressible",
+              "xkb.capsLockStacks",
+              "xkb.composeBaseNotSingle",
+              "xkb.composeSequenceDropped",
+              "xkb.controlAltLayerDropped",
+              "xkb.customKeyType",
+              "xkb.deadKeyChainCut",
+              "xkb.deadKeyNoCompose",
+              "xkb.deadKeyNoMatchNotCompiled",
+              "xkb.deadKeyStacks",
+              "xkb.deadKeysymDuplicate",
+              "xkb.deadKeysymMissing",
+              "xkb.groupDropped",
+              "xkb.includeUnresolved",
+              "xkb.keyNameDuplicate",
+              "xkb.keyNameMissing",
+              "xkb.keyNameUnknown",
+              "xkb.keyTypeNotExact",
+              "xkb.keyTypeUnknown",
+              "xkb.keysymNotText",
+              "xkb.lockUnmapped",
+              "xkb.malformed",
+              "xkb.markerNotCompiled",
+              "xkb.modifierUnmapped",
+              "xkb.multiCharacterOutput",
+              "xkb.noHardwareLayers",
+              "xkb.numLockKeyReduced",
+              "xkb.outputUnencodable",
+              "xkb.positionWithoutKey",
+              "xkb.settingNotCompiled",
+              "xkb.syntaxDetailsIgnored",
+              "xkb.systemComposeSequences",
+              "xkb.systemLayoutShadowed",
+              "xkb.tooManyLevels",
+              "xkb.transformNotCompiled",
+              "xkb.typeModifierDropped",
+              "xkb.utf8Characters",
+              "xkbDefault.*",
+              "xkbDefault.characters",
+              "xkbDefault.compose",
+              "xkbDefault.deadKeysym",
+              "xkbDefault.description",
+              "xkbDefault.keyName",
+              "xkbDefault.keyType",
+              "xkbDefault.levelThree",
+              "xkbDefault.shortDescription",
+              "xkbDefault.symbolsName",
+              "xkbDefault.variant",
+              "cldr.touchDataDropped",
+              "general.deviceClassDerived",
+              "general.rowHeightsMismatch",
+              "android.*",
+              "android.combiningIsDeadKey",
+              "android.deadKeyEntryDiffers",
+              "android.deadKeyNoAccent",
+              "android.kcmFallbackDropped",
+              "android.kcmLabelDropped",
+              "android.kcmModifierDropped",
+              "android.kcmNotOverlay",
+              "android.kcmUsageMapDropped",
+              "android.keyCodeDuplicate",
+              "android.keyCodeMissing",
+              "android.keyCodeUnknown",
+              "android.modifierUnmapped",
+              "android.nameInvalid",
+              "android.noHardwareLayers",
+              "android.numLockKeyReduced",
+              "android.outputMultiCharacter",
+              "android.outputOutsideBmp",
+              "android.outputUnencodable",
+              "android.scanCodeDuplicate",
+              "android.settingNotCompiled",
+              "android.systemKeyKept",
+              "android.transformNotCompiled",
+              "androidDefault.*",
+              "androidDefault.deadKeyAccent",
+              "androidDefault.keyCode",
+              "androidDefault.keyboardLocale",
+              "androidDefault.label",
+              "androidDefault.layoutName",
+              "androidDefault.packageName",
+              "androidDefault.scanCode",
+              "androidime.*",
+              "androidime.flickPathDropped",
+              "androidime.keyCodeMissing",
+              "androidime.layerNotDerived",
+              "androidime.modifierUnmapped",
+              "androidime.noTouchLayout",
+              "androidime.outputUnencodable",
+              "androidime.settingNotCompiled",
+              "androidime.sideModifierWidened",
+              "androidime.tooManyMarkers",
+              "androidime.transformNotCompiled",
+              "androidimeDefault.*",
+              "androidimeDefault.keyCode",
+              "androidimeDefault.language",
+              "androidimeDefault.packageName",
+              "androidimeDefault.physicalKeys",
+              "androidimeDefault.popupColumns",
+              "androidimeDefault.returnKeyLabels",
+              "androidimeDefault.systemRow",
+              "androidimeDefault.touchFromHardware",
+              "ios.*",
+              "ios.flickPathDropped",
+              "ios.functionNotSupported",
+              "ios.hardwareDropped",
+              "ios.layerNotDerived",
+              "ios.noTouchLayout",
+              "ios.outputUnencodable",
+              "ios.tooManyMarkers",
+              "ios.transformNotCompiled",
+              "iosDefault.*",
+              "iosDefault.language",
+              "iosDefault.nextKeyboardKey",
+              "iosDefault.popupColumns",
+              "iosDefault.returnKeyLabels",
+              "iosDefault.systemRow",
+              "iosDefault.touchFromHardware",
+              "chromeos.*",
+              "chromeos.codeDuplicate",
+              "chromeos.codeMissing",
+              "chromeos.controlCharacterDropped",
+              "chromeos.markerNotCompiled",
+              "chromeos.modifierUnmapped",
+              "chromeos.noHardwareLayers",
+              "chromeos.outputUnencodable",
+              "chromeos.positionWithoutCode",
+              "chromeos.reorderNotCompiled",
+              "chromeos.settingNotCompiled",
+              "chromeos.shortcutsFollowSystemLayout",
+              "chromeos.transformNotCompiled",
+              "chromeosDefault.*",
+              "chromeosDefault.code",
+              "chromeosDefault.description",
+              "chromeosDefault.engineId",
+              "chromeosDefault.language",
+              "chromeosDefault.name",
+              "chromeosDefault.systemLayout",
+              "chromeosDefault.version",
+              "keyman.*",
+              "keyman.compilerRejected",
+              "keyman.controlKeyLeftOut",
+              "keyman.desktopOnly",
+              "keyman.kmcVersionUntested",
+              "keyman.noHardwareLayers",
+              "keyman.positionUnreachable",
+              "keyman.touchNotCompiled",
+              "keymanDefault.*",
+              "keymanDefault.copyright",
+              "keymanDefault.form",
+              "keymanDefault.keyboardId",
+              "keymanDefault.kmcVersion",
+              "keymanDefault.languages",
+              "keymanDefault.name",
+              "keymanDefault.packageId",
+              "keymanDefault.route",
+              "keymanDefault.version",
+              "kbdgen.*",
+              "kbdgen.bundleDataDropped",
+              "kbdgen.deadKeyNotExpressible",
+              "kbdgen.geometryDropped",
+              "kbdgen.gestureDropped",
+              "kbdgen.hardwareSectionsDiffer",
+              "kbdgen.layerNotExpressible",
+              "kbdgen.layerUnmapped",
+              "kbdgen.layerUnreachable",
+              "kbdgen.layoutDataDropped",
+              "kbdgen.malformed",
+              "kbdgen.setNotExpressible",
+              "kbdgen.specialKeyDropped",
+              "kbdgen.touchSectionDropped",
+              "kbdgen.transformNotExpressible",
+              "kmn.*",
+              "kmn.beginDropped",
+              "kmn.capsRuleDropped",
+              "kmn.contextRuleAsTransform",
+              "kmn.deadKeyNotExpressible",
+              "kmn.languageUnknown",
+              "kmn.layerNotExpressible",
+              "kmn.malformed",
+              "kmn.mnemonicLayout",
+              "kmn.optionFixed",
+              "kmn.outputNotExpressible",
+              "kmn.passThroughKeys",
+              "kmn.positionNotExpressible",
+              "kmn.ruleNotExpressible",
+              "kmn.settingDropped",
+              "kmn.sourceMissing",
+              "kmn.storeDropped",
+              "kmn.touchLayoutMissing",
+              "kmn.transformNotExpressible",
+              "kmn.transformOrderChanged",
+              "keymantouch.*",
+              "keymantouch.flickPathDropped",
+              "keymantouch.geometryDropped",
+              "keymantouch.keyNotExpressible",
+              "keymantouch.malformed",
+              "keymantouch.modifierOverrideDropped",
+              "keymantouch.noOutput",
+              "keymantouch.outputNeedsRules",
+              "keymantouch.platformDropped",
+              "keymantouch.presentationDropped",
+              "keymantouch.setNotExpressible"
+            ],
+            "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Policy"
+          },
+          "description": "Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard."
+    },
+    "TargetsKlc": {
+      "type": "object",
+      "properties": {
+        "msklcEditorCompatible": {
+          "type": "boolean",
+          "description": "Write only what the MSKLC editor keeps, reporting the rest as klc.editorDropped (default false)."
+        },
+        "versionLine": {
+          "type": "string",
+          "description": "The text of the .klc VERSION line, kept from a read file so that a round trip writes it back."
+        },
+        "onLoss": {
+          "description": "Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Choices for writing an MSKLC .klc source file (SPEC §16.2); every other .klc value comes from targets.windows and its default rules."
+    },
+    "TargetsCldr": {
+      "type": "object",
+      "properties": {
+        "conformsTo": {
+          "type": "integer",
+          "minimum": 45,
+          "description": "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data."
+        },
+        "locale": {
+          "type": "string",
+          "description": "The keyboard3/@locale to write when it must differ from metadata.id (default: metadata.id)."
+        },
+        "carryInSpecial": {
+          "type": "boolean",
+          "description": "Write kbl-only data into a root <special> element so that a round trip loses nothing (default true)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the file's own onLoss.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, the <special> carrier and a loss policy."
+    },
+    "TargetsMacos": {
+      "type": "object",
+      "properties": {
+        "layoutName": {
+          "type": "string",
+          "pattern": "^[^/:\\x00-\\x1f\\x7f]{1,128}$",
+          "description": "The layout name: keyboard/@name, the .keylayout and .icns file names and the KLInfo_<name> key of Info.plist (rule layoutName)."
+        },
+        "bundleName": {
+          "type": "string",
+          "pattern": "^[^/:\\x00-\\x1f\\x7f]{1,128}$",
+          "description": "The bundle folder name <bundleName>.bundle (without .bundle) and CFBundleName of Info.plist (rule bundleName)."
+        },
+        "bundleId": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+          "description": "CFBundleIdentifier of Info.plist, a reverse-DNS name of at least two labels (rule bundleId)."
+        },
+        "inputSourceId": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+          "description": "TISInputSourceID in KLInfo_<layoutName>, the reverse-DNS id the system enables and selects the layout by (rule inputSourceId)."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+          "description": "TISIntendedLanguage in KLInfo_<layoutName>: the BCP 47 tag of the language the layout is for (rule language)."
+        },
+        "localizedNames": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+            "description": "A BCP 47 tag: the folder Resources/<tag>.lproj that holds the name."
+          },
+          "additionalProperties": {
+            "description": "The layout name shown in that language (one InfoPlist.strings line).",
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The layout name per language, each written as Resources/<tag>.lproj/InfoPlist.strings (rule localizedNames)."
+        },
+        "bundleVersion": {
+          "type": "string",
+          "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,2}$",
+          "description": "CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in digits (rule bundleVersion)."
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "icns": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+              "description": "The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as Resources/<layoutName>.icns."
+            },
+            "template": {
+              "type": "boolean",
+              "description": "TISIconIsTemplate in KLInfo_<layoutName>: the icon is a template image that the system tints. Default false."
+            }
+          },
+          "required": [
+            "icns"
+          ],
+          "additionalProperties": false,
+          "description": "The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon."
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767,
+          "description": "keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group)."
+        },
+        "id": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId)."
+        },
+        "maxout": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout)."
+        },
+        "hardwareRanges": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "layout/@first: the first hardware keyboard type, 0–255, of the range this <layout> serves."
+              },
+              "last": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "layout/@last: the last hardware keyboard type, 0–255, of the range this <layout> serves."
+              }
+            },
+            "required": [
+              "first",
+              "last"
+            ],
+            "additionalProperties": false,
+            "description": "One <layout first last> element: a range of hardware keyboard types served by the key map set."
+          },
+          "description": "The <layout> elements, in order, each a range of hardware keyboard types, all selecting the one key map set (rule hardwareRanges)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "keyCode": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The position's macOS virtual key code, key/@code, 0–255 (rules keyCode, isoKeys)."
+              }
+            },
+            "required": [
+              "keyCode"
+            ],
+            "additionalProperties": false,
+            "description": "The macOS data of one position: its virtual key code."
+          },
+          "description": "The macOS virtual key code per position, overriding the position table (rules keyCode, isoKeys)."
+        },
+        "standardKeys": {
+          "type": "boolean",
+          "description": "true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true)."
+        },
+        "commandMap": {
+          "type": "string",
+          "enum": [
+            "withoutCommand",
+            "base"
+          ],
+          "description": "What a state with Command that no layer serves types: withoutCommand, the key map of the same state without Command, or base, the base key map (rule commandMap)."
+        },
+        "controlMap": {
+          "type": "string",
+          "enum": [
+            "controlCharacters",
+            "withoutControl",
+            "nothing"
+          ],
+          "description": "What a state with Control that no layer serves types: the key map without Control with A–Z, a–z turned into U+0001–U+001A, that key map unchanged, or nothing (rule controlMap)."
+        },
+        "modifiers": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+              "description": "The custom held component (SPEC §7.2) that is the Command key; layers that use it serve the Command states."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Which custom components are macOS modifier keys: command, the custom component that is the Command key."
+        },
+        "deadKeys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+                "description": "The dead key's .keylayout state name, an XML NMTOKEN of 1–64 characters other than none (rule stateName)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The macOS data of one dead key: its .keylayout state name."
+          },
+          "description": "The .keylayout state name per dead key, by dead-key id (rule stateName)."
+        },
+        "onLoss": {
+          "description": "The loss policy of macOS builds, applied before the file-wide onLoss (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.md)."
+    },
+    "TargetsXkb": {
+      "type": "object",
+      "properties": {
+        "symbolsName": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "description": "The symbols file symbols/<symbolsName> and the layout's name in rules/evdev.xml, the name a user selects (rule symbolsName)."
+        },
+        "variant": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "description": "The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant)."
+        },
+        "description": {
+          "description": "The layout's name as the settings apps show it: name[Group1] in the symbols file and the registry's <description> (rule description).",
+          "$ref": "#/$defs/Text"
+        },
+        "shortDescription": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,16}$",
+          "description": "The registry's <shortDescription>, the short label of the active layout: 1–16 characters, no control character (rule shortDescription)."
+        },
+        "languages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{3}$",
+            "description": "An ISO 639-2 or 639-3 language code: three lower-case letters."
+          },
+          "uniqueItems": true,
+          "description": "The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written)."
+        },
+        "characters": {
+          "type": "string",
+          "enum": [
+            "keysyms",
+            "utf8"
+          ],
+          "description": "How characters are written in the symbols file: keysym names and Uxxxx (any libxkbcommon, xkbcomp) or UTF-8 strings (libxkbcommon 1.9 and later only) (rule characters)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "keyName": {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z_+-]{1,4}$",
+                "description": "The position's XKB key name, 1–4 characters without the angle brackets (rule keyName)."
+              },
+              "type": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "ONE_LEVEL",
+                      "TWO_LEVEL",
+                      "ALPHABETIC",
+                      "FOUR_LEVEL",
+                      "CTRL+ALT",
+                      "FOUR_LEVEL_ALPHABETIC",
+                      "FOUR_LEVEL_SEMIALPHABETIC",
+                      "FOUR_LEVEL_PLUS_LOCK",
+                      "EIGHT_LEVEL",
+                      "EIGHT_LEVEL_ALPHABETIC",
+                      "EIGHT_LEVEL_SEMIALPHABETIC"
+                    ],
+                    "description": "A stock key type of xkeyboard-config that the build uses (targets/xkb.md §3)."
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^YAKBD_[1-8]{8}([1-8]{8})?$",
+                    "description": "A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, Lock always consumed (targets/xkb.md §3)."
+                  }
+                ],
+                "description": "The key type of the position's key: a stock type of targets/xkb.md §3 or a yakbd type YAKBD_<levels> (rule keyType)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The XKB data of one position: its key name and its key type."
+          },
+          "description": "The XKB key name and key type per position, overriding the position table and rule keyType."
+        },
+        "customTypes": {
+          "type": "boolean",
+          "description": "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType)."
+        },
+        "modifiers": {
+          "type": "object",
+          "properties": {
+            "levelThree": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+              "description": "The component that is the level-3 shift (ISO_Level3_Shift): altR, alt or a custom held component (rule levelThree)."
+            },
+            "levelFive": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
+              "description": "The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (ISO_Level5_Shift)."
+        },
+        "deadKeys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "keysym": {
+                "type": "string",
+                "pattern": "^dead_[A-Za-z0-9_]{1,40}$",
+                "description": "The dead_* keysym that the dead key's keys type and its Compose sequences start with (rule deadKeysym)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The XKB data of one dead key: its dead_* keysym."
+          },
+          "description": "The dead_* keysym per dead key, by dead-key id (rule deadKeysym)."
+        },
+        "compose": {
+          "type": "object",
+          "properties": {
+            "write": {
+              "type": "boolean",
+              "description": "Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys."
+            },
+            "includeLocale": {
+              "type": "boolean",
+              "description": "Whether the Compose file starts with include \"%L\", which keeps the system's sequences for the locale; default true."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The Compose file of the build: whether it is written and whether it includes the system's sequences (rule compose)."
+        },
+        "onLoss": {
+          "description": "The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Linux XKB build choices: the symbols file, its registry entry and the Compose file (SPEC §16.5, targets/xkb.md)."
+    },
+    "TargetsAndroid": {
+      "type": "object",
+      "properties": {
+        "packageName": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
+          "description": "The Java package of the layout's receiver class <packageName>.Layouts, part of the layout's descriptor (rule packageName)."
+        },
+        "label": {
+          "description": "The layout's name in Android's physical-keyboard settings, android:label of its keyboard-layout (rule label).",
+          "$ref": "#/$defs/Text"
+        },
+        "layoutName": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,99}$",
+          "description": "The keyboard layout's android:name, the last part of its descriptor, and the name of the raw resource res/raw/<layoutName>.kcm (rule layoutName)."
+        },
+        "keyboardLocale": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+            "description": "A BCP 47 language tag the layout is meant for."
+          },
+          "description": "android:keyboardLocale, the languages the layout is for, by which Android offers it and may choose it (rule keyboardLocale)."
+        },
+        "keyboardLayoutType": {
+          "type": "string",
+          "enum": [
+            "qwerty",
+            "qwertz",
+            "azerty",
+            "dvorak",
+            "colemak",
+            "workman",
+            "turkish_q",
+            "turkish_f",
+            "extended"
+          ],
+          "description": "android:keyboardLayoutType of the keyboard layout; no default rule, not written when absent."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "keyCode": {
+                "type": "string",
+                "pattern": "^KEYCODE_[A-Z0-9_]{1,40}$",
+                "description": "The Android key code of the position, a KEYCODE_ name of KeyEvent (rule keyCode)."
+              },
+              "scanCode": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1023,
+                "description": "The Linux input scan code of the position's key, 0–1023, used for its map key line (rule scanCode)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The Android key code and scan code pinned for one position; each absent member comes from the table."
+          },
+          "description": "Android key codes and scan codes per position, pins over targets/android-default-keycode.tsv (rules keyCode, scanCode)."
+        },
+        "deadKeys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "accent": {
+                "type": "string",
+                "enum": [
+                  "̀",
+                  "́",
+                  "̂",
+                  "̃",
+                  "̄",
+                  "̆",
+                  "̇",
+                  "̈",
+                  "̉",
+                  "̊",
+                  "̋",
+                  "̌",
+                  "̍",
+                  "̎",
+                  "̒",
+                  "̓",
+                  "̔",
+                  "̕",
+                  "̛",
+                  "̣",
+                  "̧",
+                  "̨",
+                  "̩",
+                  "̱",
+                  "̵",
+                  "̀",
+                  "́",
+                  "̓"
+                ],
+                "description": "The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent)."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The Android accent pinned for one dead key; when absent, rule deadKeyAccent chooses it."
+          },
+          "description": "The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule deadKeyAccent)."
+        },
+        "onLoss": {
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Android physical-keyboard build choices: a .kcm key character map and its resources for the developer's app (SPEC §16.6, targets/android.md)."
+    },
+    "TargetsAndroidime": {
+      "type": "object",
+      "properties": {
+        "packageName": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
+          "description": "The Kotlin package of the input method's sources, which also names its resources and asset (rule packageName)."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+          "description": "The language of the input method's one subtype, a BCP 47 tag (rule language)."
+        },
+        "physicalKeys": {
+          "type": "boolean",
+          "description": "true: while this input method is active, a physical keyboard types the file's hardware layers (rule physicalKeys)."
+        },
+        "returnKeyLabels": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "default",
+              "go",
+              "search",
+              "send",
+              "next",
+              "done",
+              "previous"
+            ],
+            "description": "An Android editor action (EditorInfo IME_ACTION_*; default: none or unspecified) of the text field."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The Return key's label per Android editor action of the text field (EditorInfo IME_ACTION_*) (rule returnKeyLabels)."
+        },
+        "popupColumns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Long-press popup: the number of choices per row, 1–16 (rule popupColumns)."
+        },
+        "systemRow": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "layerSwitch",
+                  "nextKeyboard",
+                  "space",
+                  "enter"
+                ],
+                "description": "A key the target makes: layerSwitch (123/ABC, width 1.5), nextKeyboard (width 1), space (width 5, stretch) or enter (width 1.5)."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "keyId": {
+                    "description": "The KeyId of a key of `keys`, or an implied key, placed at this point of the system row.",
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "required": [
+                  "keyId"
+                ],
+                "additionalProperties": false,
+                "description": "A key of the file, by its KeyId, placed in the system row."
+              }
+            ],
+            "description": "One key of the system row: a key the target makes, or a key of the file by KeyId."
+          },
+          "description": "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow)."
+        },
+        "onLoss": {
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Android on-screen keyboard build choices: the sources of one input method for this layout (SPEC §16.7, targets/androidime.md)."
+    },
+    "TargetsIos": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+          "description": "PrimaryLanguage of the keyboard extension's Info.plist, a BCP 47 tag (rule language)."
+        },
+        "returnKeyLabels": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "default",
+              "go",
+              "google",
+              "join",
+              "next",
+              "route",
+              "search",
+              "send",
+              "yahoo",
+              "done",
+              "emergencyCall",
+              "continue"
+            ],
+            "description": "An iOS return key type (UIReturnKeyType) of the text field."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The Return key's label per iOS return key type of the text field (UIReturnKeyType) (rule returnKeyLabels)."
+        },
+        "popupColumns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Long-press popup: the number of choices per row, 1–16 (rule popupColumns)."
+        },
+        "systemRow": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "layerSwitch",
+                  "nextKeyboard",
+                  "space",
+                  "enter"
+                ],
+                "description": "A key the target makes: layerSwitch (123/ABC, width 1.5), nextKeyboard (width 1), space (width 5, stretch) or enter (width 1.5)."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "keyId": {
+                    "description": "The KeyId of a key of `keys`, or an implied key, placed at this point of the system row.",
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "required": [
+                  "keyId"
+                ],
+                "additionalProperties": false,
+                "description": "A key of the file, by its KeyId, placed in the system row."
+              }
+            ],
+            "description": "One key of the system row: a key the target makes, or a key of the file by KeyId."
+          },
+          "description": "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow)."
+        },
+        "onLoss": {
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "iOS on-screen keyboard build choices: the sources of one keyboard extension for this layout (SPEC §16.8, targets/ios.md)."
+    },
+    "TargetsChromeos": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,75}$",
+          "description": "The extension's name and the input method's name in the ChromeOS settings: manifest name and input_components name, at most 75 characters (rule name)."
+        },
+        "engineId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "The input component's id (input_components id), the engine id chrome.input.ime names; not Chrome's extension id (rule engineId)."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])){0,3}|0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])){0,2}|0\\.0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?|0\\.0\\.0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))$",
+          "description": "The manifest version: one to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (rule version)."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+          "description": "The input component's language, a BCP 47 tag (rule language)."
+        },
+        "description": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,132}$",
+          "description": "The manifest description, at most 132 characters (rule description)."
+        },
+        "systemLayout": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:()_+-]{0,63}$",
+          "description": "The input component's layouts entry: the system keyboard layout ChromeOS keeps under the input method, which gives the keys the layout leaves to the system, Control and Alt shortcuts among them (rule systemLayout)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$",
+                "description": "The DOM KeyboardEvent code that ChromeOS reports for this position's key events; the runtime identifies the position by it (rule code)."
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false,
+            "description": "The ChromeOS key of one position: the DOM code that identifies it in key events."
+          },
+          "description": "Per position: the DOM KeyboardEvent code its key events carry; positions left out take the table's code (rule code, targets/chromeos-default-code.tsv)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the ChromeOS build: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md)."
+    },
+    "TargetsKeyman": {
+      "type": "object",
+      "properties": {
+        "keyboardId": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$",
+          "description": "The Keyman keyboard id: the base name of the keyboard source and of the compiled .kmx, the keyboard ID of the package; lower case letters, digits and _, not starting with a digit (rule keyboardId)."
+        },
+        "packageId": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$",
+          "description": "The base name of the package source (.kps) and of the compiled package (.kmp); lower case letters, digits and _, not starting with a digit (rule packageId)."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "description": "The name of the keyboard and of its package, as Keyman shows it; no control character (rule name)."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "description": "The keyboard and package version, major.minor.patch: three integers without leading zeros, as kmc requires (rule version)."
+        },
+        "copyright": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "description": "The package's copyright line (Info Copyright of the .kps); no control character (rule copyright)."
+        },
+        "languages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+            "description": "A BCP 47 tag the package lists for the keyboard."
+          },
+          "uniqueItems": true,
+          "description": "The BCP 47 tags the package lists for the keyboard, in order, at least one, each once (rule languages)."
+        },
+        "kmcVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "description": "The version of Keyman's compiler kmc the build was tested with; a build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion)."
+        },
+        "route": {
+          "type": "string",
+          "enum": [
+            "ldml",
+            "kmn"
+          ],
+          "description": "The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Keyman package build choices (SPEC §16.10, targets/keyman.md)."
+    }
+  }
+}

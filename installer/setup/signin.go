@@ -297,6 +297,11 @@ func (s *Setup) applyPlace(p place, klid, lang string, u *undo, added *[]string)
 			return fmt.Errorf("%s\\%s did not read back as written", k, str)
 		}
 	}
+	// The indicator icon of the place (kbl targets/windows-install.md).
+	if iconPlace(p.hive) {
+		u.push(func() { s.removeIcon(p.hive, klid) })
+		s.trySetIcon(p.hive, lang, klid)
+	}
 	return nil
 }
 
@@ -400,6 +405,9 @@ func (s *Setup) applySignIn(klid string, res *Result) (added []string, err error
 // (Preload renumbered). A tag the installer recorded as added there is removed from both Languages values with its
 // subkeys when no layout value of it is left (D97); other languages stay.
 func (s *Setup) removePlace(hive string, set map[string]bool, lang string, tags []string) error {
+	for k := range set {
+		s.removeIcon(hive, k)
+	}
 	r := s.refsIn(hive, set)
 	up := Users + `\` + hive + `\Control Panel\International\User Profile`
 	backup := Users + `\` + hive + `\Control Panel\International\User Profile System Backup`
@@ -562,6 +570,9 @@ func (s *Setup) SignInStep(res *Result) {
 		return
 	}
 	record(true)
+	if s.iconFailed {
+		s.iconNote(res)
+	}
 	if len(added) > 0 {
 		var all []string
 		for p, ts := range s.recordedTags() {

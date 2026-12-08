@@ -106,6 +106,9 @@ type Setup struct {
 	filedTag string
 	// langSource is where the LANGID came from (ChooseLangID), written as RecLangIDSource; "" writes nothing.
 	langSource string
+	// iconFailed is set when writing an indicator icon key or file failed in this run (logged; not an error, kbl
+	// targets/windows-install.md §7.2).
+	iconFailed bool
 }
 
 // checkFile runs CheckFile, or the Machine check when it is nil.
