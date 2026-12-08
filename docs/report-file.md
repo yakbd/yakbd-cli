@@ -158,6 +158,17 @@ cannot use (kbl D300):
 |---|---|---|---|
 | `installer.dllNameTaken` | `error` (`installer`, `validate -target windows`), `warning` (`compile`) | `/targets/windows/dllName`; `/metadata/id` when the file has no `dllName` and rule `dllName` gives the name | the name is that of a layout DLL Windows ships (`kbdda`, from a list of the files in a Windows 11 System32): the installer never overwrites such a file and refuses to install. Pick a new name of 1 to 8 characters; the message suggests one. Also a `warning`, everywhere, for a `dllName` equal to the DLL or `.klc` file the layout was imported from (`metadata.provenance.source` without its extension). A diagnostic: `onLoss` and `-accept` do not change it |
 
+From 0.8.0 `validate -target windows`, `compile`, `installer` and `yakbd icon` check the indicator icon
+(`targets.windows.indicatorIcon.ico`, format 0.5, kbl D304, D307; `yakbd icon` reports the same kinds with the input
+file's name in `path`):
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `icon.invalid` | `error` | `/targets/windows/indicatorIcon/ico` | not base64, not an `.ico`, or a frame that is neither a decodable PNG nor a bitmap |
+| `icon.notSquare` | `warning` | `/targets/windows/indicatorIcon/ico` | a frame (or the `.png` given to `yakbd icon`) is not square; Windows squeezes it into the square |
+| `icon.sizesMissing` | `warning` | `/targets/windows/indicatorIcon/ico` | sizes of 16, 20, 24, 28, 32, 40, 48, 56, 64, 80 the `.ico` lacks; `detail.sizes` lists them |
+| `icon.small` | `warning` | none (`yakbd icon` only) | the `.png` is smaller than 80 px, so the larger frames are upscaled |
+
 Entries whose `detail` a program can use:
 
 | kind | `where` | `detail` |

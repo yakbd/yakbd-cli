@@ -43,6 +43,8 @@ work on a target, picked with `-target`:
   `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
   From 0.7.1 `installer` and `validate -target windows` also report a `dllName` the installer cannot use as the error
   `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
+  From 0.8.0 the same three commands check `indicatorIcon` (format 0.5) whatever its placement: `icon.invalid` (error),
+  `icon.notSquare` and `icon.sizesMissing` (warnings; docs/report-file.md), `target/windows/build/resources.go`.
 - The report file does not change: its entries carry the target's loss kinds (`windows.*`, later `macos.*`,
   `xkb.*`) and defaulted kinds (`windowsDefault.*`, later `macosDefault.*`, ...).
 
