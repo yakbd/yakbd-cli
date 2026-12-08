@@ -160,9 +160,25 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
 
 ### 2.2 Upgrade in place and repair (inst §10 `UPGRADE_IN_PLACE`, §4.6, §7 M5b, M7)
 
-Same KLID, same Layout Id. Files: replaced as in step 3; a file that is in use (sharing violation) is written as
-`<name>.dll.yakbd-new` and moved over the old one at the next restart (`MoveFileExW` with
-`MOVEFILE_DELAY_UNTIL_REBOOT | MOVEFILE_REPLACE_EXISTING`), exit code 3010. Values: rewritten, `Layout Id` kept.
+Same KLID, same Layout Id. Files: replaced as in step 3 (a `<name>.dll.yakbd-new` an earlier run left for the restart is
+deleted first, or it would bring that version back). **A file that is in use** (from 0.8.1; the active layout's file is held
+by the text input process `ctfmon.exe`, a file a 32-bit program has loaded by that program) cannot be overwritten but
+can be renamed: it is renamed aside to `<name>.dll.yakbd-old<N>` (the first free N of 1 to 9; one that exists and
+can be deleted is reused) and the new file takes its place, in System32 and SysWOW64 alike. When any file was
+replaced, the installer then ends `ctfmon.exe` in its own session (other sessions are not touched) and waits up to
+10 s until Windows starts it again, as it does by itself; the switcher then shows the new name at once. The aside
+files are deleted, or, when a process still holds one, deleted at the next restart (`MOVEFILE_DELAY_UNTIL_REBOOT`)
+without asking for one: the exit code stays 0. The shell's cached name, the values `@%SystemRoot%\system32\<name>.dll,-1000`
+(any `,-N`, any case) under `HKU\<SID>_Classes\Local Settings\MuiCache` of every loaded user, are deleted. **Typing**:
+the session keeps the tables it loaded until sign-out (inst §5); unloading and loading the HKL, removing and adding
+the layout, or a new Layout Id does not change that (measured), so an upgrade with other tables types them after
+sign-out, and says so ("Sign out and sign in again to type with the new version of the layout"); an upgrade that
+changes the name only is complete at once. Measured in a Windows 11 x64 guest on 2026-12-08; on ARM64 the same code
+handles the ARM64X file in System32 and the WOW64 file, not measured there. When the rename fails (a process opened
+the file without delete sharing), the file is written as `<name>.dll.yakbd-new` and moved over the old one at the
+next restart (`MoveFileExW` with `MOVEFILE_DELAY_UNTIL_REBOOT | MOVEFILE_REPLACE_EXISTING`), exit code 3010, and the
+note says "Choose Restart, not Shut down: with Fast Startup on, Shut down is not a full shutdown and does not finish
+it." (Fast Startup: Microsoft Learn "System power states"). Uninstall deletes aside files that are left. Values: rewritten, `Layout Id` kept.
 When the KLID key is gone but the uninstall entry names it (a feature update dropped it, M7), the key is created
 again with the recorded KLID and Layout Id; when Windows has taken that Layout Id meanwhile (another KLID of the same
 LANGID has it), a new one is allocated. `setup.exe /f` (the copy in Program Files; the uninstall entry's `ModifyPath`) runs this path on purpose. An installer older than the installed version is refused with 1638 (docs/installer-cli.md §6).
@@ -207,7 +223,7 @@ applied; absent after a plain install, read as `0`). Nothing else is stored anyw
    (`Substitutes` value, `Preload` entry, Preload renumbered 1..n; inst §10 fallback).
 4. Delete the KLID keys and record each one as removed since Windows started (§2.1 step 5).
 5. Delete `System32\<name>.dll` and `SysWOW64\<name>.dll`; a file in use is deleted at the next restart
-   (`MOVEFILE_DELAY_UNTIL_REBOOT`, inst §5, §10), exit code 3010 and the message "restart to finish".
+   (`MOVEFILE_DELAY_UNTIL_REBOOT`, inst §5, §10), exit code 3010 and the message "restart to finish", with "Choose Restart, not Shut down" (§2.2).
 6. Delete the uninstall entry and `%ProgramFiles%\YAKBD\<product code>`. The running `setup.exe` cannot delete
    itself: it moves itself into `%TEMP%` (same volume) and marks that copy for deletion at restart; if the move
    fails, the file itself is marked.

@@ -44,6 +44,10 @@ const (
 	RecLangID   = "YakbdLangId"
 )
 
+// RestartNotShutDown ends every note that asks for a restart to finish a file operation: with Fast Startup, Shut down
+// ends the session and hibernates the system, so it does not do what a restart does (docs/installer-cli.md §5).
+const RestartNotShutDown = "Choose Restart, not Shut down: with Fast Startup on, Shut down is not a full shutdown and does not finish it."
+
 // Error is a failure with the installer's exit code.
 type Error struct {
 	Code int
@@ -109,6 +113,8 @@ type Setup struct {
 	// iconFailed is set when writing an indicator icon key or file failed in this run (logged; not an error, kbl
 	// targets/windows-install.md §7.2).
 	iconFailed bool
+	// asides are the layout files this run renamed aside (renameAside).
+	asides []string
 }
 
 // checkFile runs CheckFile, or the Machine check when it is nil.

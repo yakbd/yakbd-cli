@@ -154,6 +154,16 @@ digits or `_`). A `dllName` equal to the DLL or `.klc` file the layout was impor
 (`metadata.provenance.source`) is a warning: where that layout is installed, its file has the name. A diagnostic,
 not a loss kind: `onLoss` and `-accept` do not change it ([report-file.md](report-file.md) §8).
 
+**A Layout Text Windows does not show** (from 0.8.1). Windows shows the DLL's name, string 1000
+(`targets.windows.strings.layoutName` for the layout's LANGID, by rule `metadata.name`), in the input switcher and in
+Settings; it reads the `Layout Text` registry value (`targets.windows.registration.layoutText`, by rule
+`metadata.name`) only when that string is missing. When the two differ, `installer` and `validate -target windows`
+report the warning `installer.layoutTextNotShown` at `/targets/windows/registration/layoutText`; its message names
+the name Windows shows and where it comes from, `detail.shown` holds it. Set `strings.layoutName` (or `metadata.name`)
+to the name you want shown and `layoutText` to the same. A file that sets neither, or both the same, gets no warning;
+`pin` does not change the outcome. Plain `validate` (no target) does not report it. A diagnostic, not a loss kind
+([report-file.md](report-file.md) §8).
+
 What the Windows installer does and its command line: [installer.md](installer.md),
 [installer-cli.md](installer-cli.md).
 

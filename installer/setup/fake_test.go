@@ -39,6 +39,11 @@ type fakeSys struct {
 	loadedFrom           string
 	// volatile: keys created with CreateVolatileKey (dropped by restart).
 	volatile map[string]bool
+	// pinned: in-use files that cannot even be renamed (forces the restart path); textInput counts RestartTextInput
+	// calls, textInputErr is its result. RestartTextInput releases every file renamed aside.
+	pinned       map[string]bool
+	textInput    int
+	textInputErr error
 }
 
 type fkey struct {
@@ -48,7 +53,7 @@ type fkey struct {
 
 func newFake() *fakeSys {
 	f := &fakeSys{native: payload.MachineAMD64, elevated: true, sid: "S-1-5-21-1-1001",
-		keys: map[string]*fkey{}, files: map[string][]byte{}, inUse: map[string]bool{},
+		keys: map[string]*fkey{}, files: map[string][]byte{}, inUse: map[string]bool{}, pinned: map[string]bool{},
 		self: `C:\Users\u\Downloads\kbdtst-setup.exe`}
 	f.files[strings.ToLower(f.self)] = []byte("MZ installer itself")
 	f.mk(KeyboardLayouts + `\00000409`)
@@ -120,12 +125,20 @@ func (f *fakeSys) Rename(from, to string) error {
 	if f.inUse[strings.ToLower(to)] {
 		return ErrInUse
 	}
+	if f.pinned[strings.ToLower(from)] {
+		return ErrInUse
+	}
 	b, ok := f.files[strings.ToLower(from)]
 	if !ok {
 		return ErrNotFound
 	}
 	delete(f.files, strings.ToLower(from))
 	f.files[strings.ToLower(to)] = b
+	// A loaded file stays loaded under its new name (rename aside).
+	if f.inUse[strings.ToLower(from)] {
+		delete(f.inUse, strings.ToLower(from))
+		f.inUse[strings.ToLower(to)] = true
+	}
 	return nil
 }
 func (f *fakeSys) Remove(p string) error {
@@ -511,3 +524,16 @@ func (f *fakeSys) UnloadHive(name string) error {
 
 // defaultHive is the Default profile's key path while it is not loaded.
 func defaultHive() string { return fileRoot(fakeDefaultFile) }
+
+func (f *fakeSys) RestartTextInput() error {
+	f.textInput++
+	if f.textInputErr != nil {
+		return f.textInputErr
+	}
+	for p := range f.inUse {
+		if strings.Contains(p, strings.ToLower(AsideExt)) {
+			delete(f.inUse, p)
+		}
+	}
+	return nil
+}

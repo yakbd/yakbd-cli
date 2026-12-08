@@ -901,3 +901,20 @@ edition or language of Windows, or by another program.
   in the layout DLL at index 0 works: this project's own guest measurements of 2026-12-08 (kbl
   `targets/windows-vm-tests.md` VM-N1 to VM-N6), black-box only (registry, Procmon, screen grabs); nothing
   disassembled. Microsoft documents none of it (kbl `targets/windows-install.md` §7.2).
+
+## Replacing a loaded layout file, the shown name, Fast Startup (2026-12-08)
+
+- That a layout file the session has loaded (the active layout's file is held by the text input process `ctfmon.exe`;
+  a file a 32-bit process maps is held too) cannot be overwritten but can be renamed; that `ctfmon.exe`, ended, is
+  started again by Windows within seconds and then shows the new name of the layout (DLL string 1000) in the input
+  switcher without a sign-out; that the session keeps typing with the tables it loaded from that file name until
+  sign-out, even after `UnloadKeyboardLayout`/`LoadKeyboardLayout`, removing and adding the layout, or a new Layout Id
+  (only a new file name with a new Layout Id loaded new tables); that the renamed file is free once `ctfmon.exe` is
+  restarted unless another process maps it; and that the shell caches the name under
+  `HKU\<SID>_Classes\Local Settings\MuiCache\<n>\<hash>` (value `@%SystemRoot%\system32\<dll>,-1000`): this project's
+  own guest measurements of 2026-12-08 on Windows 11 x64, black-box only (files, registry, screen grabs, typing
+  through the VM keyboard); nothing disassembled. The name shown is the DLL's string 1000, Layout Text only a fallback:
+  guest measurements of 2026-12-07/08. Not measured on ARM64.
+- Microsoft Learn "System power states" (https://learn.microsoft.com/en-us/windows/win32/power/system-power-states,
+  read 2026-12-08): with fast startup a requested shutdown logs off the sessions and hibernates the kernel session; a
+  restart is a full shutdown (S5). Used for the "Restart, not Shut down" wording of the installers' notes.

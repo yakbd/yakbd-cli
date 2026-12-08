@@ -107,4 +107,7 @@ type System interface {
 	UnloadHive(name string) error
 	// LayoutList is GetKeyboardLayoutList of this process (HKLs as 32-bit values).
 	LayoutList() ([]uint32, error)
+	// RestartTextInput ends the text input process (ctfmon.exe) of this process's session and waits until Windows has
+	// started it again; an error when it does not come back.
+	RestartTextInput() error
 }

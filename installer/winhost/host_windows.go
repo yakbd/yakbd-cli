@@ -8,8 +8,10 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
+	"time"
 	"unicode/utf16"
 	"unsafe"
 
@@ -32,6 +34,7 @@ var (
 	pGetSystemWindowsDirectory = kernel32.NewProc("GetSystemWindowsDirectoryW")
 	pGetSystemWow64DirectoryW  = kernel32.NewProc("GetSystemWow64DirectoryW")
 	pMoveFileExW               = kernel32.NewProc("MoveFileExW")
+	pProcessIdToSessionId      = kernel32.NewProc("ProcessIdToSessionId")
 	pWow64DisableRedirection   = kernel32.NewProc("Wow64DisableWow64FsRedirection")
 	pWow64RevertRedirection    = kernel32.NewProc("Wow64RevertWow64FsRedirection")
 	pRegCreateKeyExW           = advapi32.NewProc("RegCreateKeyExW")
@@ -74,6 +77,7 @@ const (
 	mbIconQuestion      = 0x20
 	mbIconInformation   = 0x40
 	idYes               = 6
+	processTerminate    = 0x0001
 )
 
 // Host is Windows as the installer programs need it: installer/setup's and installer/toolsetup's System, plus
@@ -487,6 +491,65 @@ func (h *Host) LayoutList() ([]uint32, error) {
 	out := make([]uint32, n)
 	for i := range out {
 		out[i] = uint32(buf[i])
+	}
+	return out, nil
+}
+
+// RestartTextInput ends ctfmon.exe in this process's session (TerminateProcess) and waits up to 10 seconds for Windows
+// to start it again, as it does by itself (measured in a Windows 11 guest, 2026-12-08). Other sessions are not touched.
+func (h *Host) RestartTextInput() error {
+	var self uint32
+	if r, _, err := pProcessIdToSessionId.Call(uintptr(os.Getpid()), uintptr(unsafe.Pointer(&self))); r == 0 {
+		return fmt.Errorf("ProcessIdToSessionId: %v", err)
+	}
+	before, err := textInputProcs(self)
+	if err != nil {
+		return err
+	}
+	for _, pid := range before {
+		p, err := syscall.OpenProcess(processTerminate, false, pid)
+		if err != nil {
+			return fmt.Errorf("ctfmon.exe (process %d): %v", pid, err)
+		}
+		err = syscall.TerminateProcess(p, 0)
+		syscall.CloseHandle(p)
+		if err != nil {
+			return fmt.Errorf("ctfmon.exe (process %d): %v", pid, err)
+		}
+	}
+	for i := 0; i < 40; i++ {
+		time.Sleep(250 * time.Millisecond)
+		now, _ := textInputProcs(self)
+		for _, pid := range now {
+			if !slices.Contains(before, pid) {
+				return nil
+			}
+		}
+	}
+	if len(before) == 0 {
+		return errors.New("no ctfmon.exe runs in this session")
+	}
+	return errors.New("ctfmon.exe did not start again within 10 seconds")
+}
+
+// textInputProcs lists the process ids of ctfmon.exe in a session.
+func textInputProcs(session uint32) ([]uint32, error) {
+	snap, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return nil, fmt.Errorf("CreateToolhelp32Snapshot: %v", err)
+	}
+	defer syscall.CloseHandle(snap)
+	var out []uint32
+	var e syscall.ProcessEntry32
+	e.Size = uint32(unsafe.Sizeof(e))
+	for err = syscall.Process32First(snap, &e); err == nil; err = syscall.Process32Next(snap, &e) {
+		if !strings.EqualFold(syscall.UTF16ToString(e.ExeFile[:]), "ctfmon.exe") {
+			continue
+		}
+		var s uint32
+		if r, _, _ := pProcessIdToSessionId.Call(uintptr(e.ProcessID), uintptr(unsafe.Pointer(&s))); r != 0 && s == session {
+			out = append(out, e.ProcessID)
+		}
 	}
 	return out, nil
 }

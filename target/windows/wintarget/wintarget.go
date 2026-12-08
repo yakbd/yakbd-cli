@@ -202,6 +202,7 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	applyLangID(l, *c.langID, r)
 	r.Merge(build.SuppliedWarnings(l))
 	r.Merge(build.DLLNameCheck(l, true))
+	r.Merge(build.LayoutTextCheck(l))
 	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	r.Merge(br)
 	if res == nil {
@@ -270,6 +271,7 @@ func (validateCmd) Check() error { return nil }
 func (validateCmd) Run(j *target.Job) *target.Result {
 	j.Report.Merge(build.SuppliedWarnings(j.Layout))
 	j.Report.Merge(build.DLLNameCheck(j.Layout, true))
+	j.Report.Merge(build.LayoutTextCheck(j.Layout))
 	_, br := build.Lower(j.Layout, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
 	j.Report.Merge(br)
 	return nil

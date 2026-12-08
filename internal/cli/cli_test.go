@@ -353,3 +353,41 @@ func TestOutputDirectory(t *testing.T) {
 		t.Errorf("convert to a directory: %d %q %q", code, out, e)
 	}
 }
+
+// TestLayoutTextNotShown: a registration.layoutText other than the name Windows shows is the warning
+// installer.layoutTextNotShown in validate -target windows and installer (not in plain validate, which builds no
+// target); the run still succeeds.
+func TestLayoutTextNotShown(t *testing.T) {
+	dir := t.TempDir()
+	b, err := os.ReadFile("../../testdata/kbl-spec/examples/minimal-qwerty.kbl.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := filepath.Join(dir, "lt.kbl.json")
+	os.WriteFile(src, []byte(strings.Replace(string(b), `"langId": "0409"`, `"langId": "0409", "layoutText": "Other name"`, 1)), 0o644)
+	rep := filepath.Join(dir, "r.json")
+	count := func() int {
+		n := 0
+		for _, e := range readReport(t, rep).Entries {
+			if e.Kind == "installer.layoutTextNotShown" {
+				if e.Class != "diagnostic" || e.Severity != "warning" || e.Where.Pointer == nil || *e.Where.Pointer != "/targets/windows/registration/layoutText" || !strings.Contains(e.Message, `"Minimal QWERTY (example)"`) {
+					t.Errorf("entry %+v", e)
+				}
+				n++
+			}
+		}
+		return n
+	}
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitOK || count() != 1 {
+		t.Errorf("validate -target windows: %d %s", code, e)
+	}
+	if code, _, e := run("installer", "-q", "-o", filepath.Join(dir, "a.exe"), "-report", rep, src); code != ExitOK || count() != 1 {
+		t.Errorf("installer: %d %s", code, e)
+	}
+	if code, _, e := run("validate", "-report", rep, src); code != ExitOK || count() != 0 {
+		t.Errorf("validate: %d %s", code, e)
+	}
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, "../../testdata/kbl-spec/examples/minimal-qwerty.kbl.json"); code != ExitOK || count() != 0 {
+		t.Errorf("validate of the example: %d %s", code, e)
+	}
+}

@@ -152,11 +152,21 @@ func (s *Setup) placeFile(p Placement, owned bool, res *Result) (string, error) 
 	case err != nil && !errors.Is(err, ErrNotFound):
 		return "", fmt.Errorf("cannot read %s: %v", target, err)
 	}
+	if owned {
+		// A replacement an earlier run left for the next restart would bring that version back over this one.
+		if err := s.Sys.Remove(target + ".yakbd-new"); err == nil {
+			s.logf("%s.yakbd-new (left for the next restart by an earlier run) deleted", target)
+		}
+	}
 	tmp := target + ".yakbd-tmp"
 	if err := s.Sys.WriteFile(tmp, data); err != nil {
 		return "", fmt.Errorf("cannot write %s: %v", tmp, err)
 	}
-	if err := s.Sys.Rename(tmp, target); err != nil {
+	err = s.Sys.Rename(tmp, target)
+	if err != nil && owned && errors.Is(err, ErrInUse) && s.renameAside(target, tmp, res) {
+		err = nil
+	}
+	if err != nil {
 		if owned && errors.Is(err, ErrInUse) {
 			next := target + ".yakbd-new"
 			_ = s.Sys.Remove(tmp)
@@ -430,8 +440,11 @@ func (s *Setup) upgrade(pl []Placement, ks []klidInfo, owned []klidInfo, rec rec
 	s.placeIconFile(&u)
 	s.iconForUser(klid)
 	s.iconNote(res)
+	if res.replaced {
+		s.afterReplace(!res.Reboot)
+	}
 	if res.Reboot {
-		res.note("A layout file is in use; restart Windows to finish.")
+		res.note("A layout file is in use; restart Windows to finish. " + RestartNotShutDown)
 	} else if lang := hex16(klid[4:]); res.replaced && !strings.EqualFold(klid[4:], "0C00") && s.loaded(HKL(lang, id)) {
 		// The session keeps the tables it loaded until sign-out (inst §5): the new version types after that.
 		res.note("Sign out and sign in again to type with the new version of the layout.")
@@ -564,4 +577,110 @@ func (s *Setup) removedSinceStart() map[string]uint16 {
 		}
 	}
 	return out
+}
+
+// AsideExt is the extension of a layout file an upgrade renamed aside because a session has it loaded: <file>.dll +
+// AsideExt + a digit. Windows lets the loaded file be renamed but not overwritten (measured in a Windows 11 guest,
+// 2026-12-08); the aside file is deleted once nothing holds it, at the latest at the next restart.
+const AsideExt = ".yakbd-old"
+
+// maxAsides bounds the aside names of one file (upgrades in one Windows session).
+const maxAsides = 9
+
+// renameAside replaces a target that is in use (inst §5) without a restart: it moves the loaded file to a free aside
+// name and tmp, the new file, to target. False, with nothing changed, when a step fails; the caller then replaces the
+// file at the next restart.
+func (s *Setup) renameAside(target, tmp string, res *Result) bool {
+	aside := ""
+	for i := 1; i <= maxAsides && aside == ""; i++ {
+		a := fmt.Sprintf("%s%s%d", target, AsideExt, i)
+		if _, err := s.Sys.ReadFile(a); errors.Is(err, ErrNotFound) || s.Sys.Remove(a) == nil {
+			aside = a
+		}
+	}
+	if aside == "" {
+		s.logf("%s is in use and no aside name is free", target)
+		return false
+	}
+	if err := s.Sys.Rename(target, aside); err != nil {
+		s.logf("%s is in use and cannot be renamed aside: %v", target, err)
+		return false
+	}
+	if err := s.Sys.Rename(tmp, target); err != nil {
+		s.logf("%s renamed aside, but the new file cannot take its place: %v; renaming it back", target, err)
+		if err := s.Sys.Rename(aside, target); err != nil {
+			s.logf("cannot rename %s back: %v", aside, err)
+		}
+		return false
+	}
+	s.logf("%s was in use: renamed aside to %s, new file in place", target, aside)
+	s.asides = append(s.asides, aside)
+	return true
+}
+
+// afterReplace runs when an upgrade or repair replaced a layout file. With restart (no file waits for the next
+// restart) it restarts the text input process (ctfmon) of this session, which caches the layout's name: the switcher
+// then shows the new name at once (measured in a Windows 11 guest, 2026-12-08). The session keeps typing with the
+// tables it loaded until sign-out (inst §5). The restart also releases the files renamed aside, which are then
+// deleted, or at the next restart when that fails. The shell's MuiCache values of the DLL's strings are
+// deleted, so no stale name stays cached. Nothing here fails the run.
+func (s *Setup) afterReplace(restart bool) {
+	if !restart {
+		s.logf("text input process not restarted: a file is replaced at the next restart")
+	} else if err := s.Sys.RestartTextInput(); err != nil {
+		s.logf("restarting the text input process: %v", err)
+	} else {
+		s.logf("text input process (ctfmon) restarted")
+	}
+	for _, a := range s.asides {
+		if err := s.Sys.Remove(a); err == nil {
+			s.logf("%s deleted", a)
+			continue
+		}
+		if err := s.Sys.DeleteAtReboot(a); err != nil {
+			s.logf("cannot schedule the deletion of %s: %v", a, err)
+		} else {
+			s.logf("%s is still in use: deleted at the next restart", a)
+		}
+	}
+	s.clearMuiCache()
+}
+
+// MuiCache is the shell's cache of indirect strings (SHLoadIndirectString) below a user's classes hive: values
+// named after the string reference, such as `@%SystemRoot%\system32\<dll>,-1000`, holding the string as read.
+const MuiCache = `Local Settings\MuiCache`
+
+// clearMuiCache deletes the MuiCache values of the layout DLL's strings in every loaded user classes hive
+// (HKU\<SID>_Classes), so that a program that reads the name through the cache gets the new one.
+func (s *Setup) clearMuiCache() {
+	ref := `\system32\` + strings.ToLower(s.m().Layout.File) + `,-`
+	names, _ := s.Sys.SubKeys(Users)
+	for _, h := range names {
+		if !strings.HasSuffix(strings.ToLower(h), "_classes") {
+			continue
+		}
+		s.clearMuiKey(Users+`\`+h+`\`+MuiCache, ref, 0)
+	}
+}
+
+func (s *Setup) clearMuiKey(key, ref string, depth int) {
+	vs, err := s.Sys.Values(key)
+	if err != nil {
+		return
+	}
+	for _, v := range vs {
+		if strings.Contains(strings.ToLower(v.Name), ref) {
+			if err := s.Sys.DeleteValue(key, v.Name); err != nil {
+				s.logf("cannot delete %s\\%s: %v", key, v.Name, err)
+			} else {
+				s.logf("MuiCache value %s\\%s deleted", key, v.Name)
+			}
+		}
+	}
+	if depth < 3 {
+		subs, _ := s.Sys.SubKeys(key)
+		for _, k := range subs {
+			s.clearMuiKey(key+`\`+k, ref, depth+1)
+		}
+	}
 }

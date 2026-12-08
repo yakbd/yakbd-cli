@@ -29,7 +29,8 @@ Layout installers (`yakbd installer`) and the YAKBD installers `yakbd-cli-setup.
   (the editor's "Download and install" downloads through `yakbd version -check -download`, docs/updates.md).
 - Files in use: the YAKBD installers ask Restart Manager before they change anything (`toolsetup.FilesInUse`, the
   syscalls in `installer/toolstub/rm_windows.go`, kept out of `winhost`, which the layout stub compiles) and never
-  replace a file at the next restart (docs/installer-cli.md §12.2). The layout installers keep their restart path.
+  replace a file at the next restart (docs/installer-cli.md §12.2). The layout installers rename a loaded file aside and
+  restart ctfmon (docs/installer.md §2.2), with the restart path as the fallback.
 - Installers are unsigned on purpose and there is no `.msi` (owner decisions). Keep the payload findable from the
   section table, so that a signature can be appended later (`docs/installer.md` §5).
 - The command line follows `msiexec` switches and exit codes. A change there is a change to `docs/installer-cli.md`

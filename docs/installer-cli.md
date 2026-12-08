@@ -170,8 +170,12 @@ RPC_S_INVALID_NET_ADDR in [SYS] and is never returned.
 | none (`/q`, `/qn`, `/quiet`) | no | no | no: not elevated gives 740 |
 | none with `+` (`/qn+`) | no | yes | no |
 
-**Restarts.** A layout installer's run needs a restart when a file was in use: an upgrade writes the new file for the next restart,
-an uninstall deletes it then (docs/installer.md §2.2, §2.4). The YAKBD installers replace no file at the next restart:
+**Restarts.** A layout installer's run needs a restart when a file was in use and could not be renamed aside: an upgrade
+renames a loaded file aside and puts the new one in its place without a restart (from 0.8.1, docs/installer.md §2.2),
+and only when that fails writes the new file for the next restart; an uninstall deletes a file in use then
+(docs/installer.md §2.2, §2.4). Every note that asks for that restart adds "Choose Restart, not Shut down: with Fast
+Startup on, Shut down is not a full shutdown and does not finish it." (Microsoft Learn "System power states": with
+fast startup a shutdown hibernates the kernel session; a restart is a full shutdown). The YAKBD installers replace no file at the next restart:
 they ask to close the programs that use their files first (§12.2); they need a restart only for their own copy that
 runs an uninstall, and for a file a program took after their check, which is then deleted at the next restart. At
 the end of a successful run the program decides as
@@ -231,6 +235,8 @@ refused as a foreign file, 1603).
 - The log has one level: one line per step, with time stamps, always as much as `/l*v` would ask for. The letters
   `iwearucmopvx*` are therefore accepted without changing the content; `!` (flush every line) is what the program
   does anyway: each line is written straight to the file.
+- A layout installer ends its log with `done: exit code N` and, from 0.8.1, `message: ...`, the end message on one line
+  (also with no UI, where it is not shown).
 - **Default (the MsiLogging analogue).** Without `/l`, the program logs anyway, appending to
   `%TEMP%\yakbd-<dll name>-setup.log` (layout) or `%TEMP%\yakbd-setup.log` (the YAKBD installers). Windows Installer logs by default
   only when a package sets `MsiLogging` (then to a random `MSI*.LOG` in `%TEMP%`) or the `Logging` machine policy is

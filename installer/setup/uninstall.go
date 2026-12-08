@@ -112,7 +112,13 @@ func (s *Setup) Uninstall(force bool) (*Result, error) {
 				return nil, fmt.Errorf("cannot find %s: %v", d, err)
 			}
 			// A replacement an upgrade left for the next restart goes first, or it would bring the file back.
-			for _, ext := range []string{".yakbd-new", ".yakbd-tmp"} {
+			// Files an upgrade renamed aside go too, when nothing holds them any more (else at the restart they are
+			// already marked for).
+			exts := []string{".yakbd-new", ".yakbd-tmp"}
+			for i := 1; i <= maxAsides; i++ {
+				exts = append(exts, fmt.Sprintf("%s%d", AsideExt, i))
+			}
+			for _, ext := range exts {
 				if err := s.Sys.Remove(joinPath(dir, f) + ext); err == nil {
 					s.logf("%s deleted", joinPath(dir, f)+ext)
 				}
@@ -148,7 +154,7 @@ func (s *Setup) Uninstall(force bool) (*Result, error) {
 		s.removeInstallDir(dir)
 	}
 	if res.Reboot {
-		res.note("A layout file is still in use; restart Windows to finish removing it.")
+		res.note("A layout file is still in use; restart Windows to finish removing it. " + RestartNotShutDown)
 	}
 	return res, nil
 }

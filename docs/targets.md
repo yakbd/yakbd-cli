@@ -45,6 +45,8 @@ work on a target, picked with `-target`:
   `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
   From 0.8.0 the same three commands check `indicatorIcon` (format 0.5) whatever its placement: `icon.invalid` (error),
   `icon.notSquare` and `icon.sizesMissing` (warnings; docs/report-file.md), `target/windows/build/resources.go`.
+  From 0.8.1 `installer` and `validate -target windows` warn `installer.layoutTextNotShown` when `registration.layoutText`
+  differs from the name Windows shows (`strings.layoutName`, by rule `metadata.name`), `target/windows/build/layouttext.go`.
 - The report file does not change: its entries carry the target's loss kinds (`windows.*`, later `macos.*`,
   `xkb.*`) and defaulted kinds (`windowsDefault.*`, later `macosDefault.*`, ...).
 

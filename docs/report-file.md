@@ -169,6 +169,12 @@ file's name in `path`):
 | `icon.sizesMissing` | `warning` | `/targets/windows/indicatorIcon/ico` | sizes of 16, 20, 24, 28, 32, 40, 48, 56, 64, 80 the `.ico` lacks; `detail.sizes` lists them |
 | `icon.small` | `warning` | none (`yakbd icon` only) | the `.png` is smaller than 80 px, so the larger frames are upscaled |
 
+From 0.8.1 `installer` and `validate -target windows` compare the Layout Text with the name Windows shows ([commands.md](commands.md#installer)):
+
+| kind | severity | `where.pointer` | what |
+|---|---|---|---|
+| `installer.layoutTextNotShown` | `warning` | `/targets/windows/registration/layoutText` (`where.missing` `true` when the file leaves it to rule `registration`) | the Layout Text differs from the DLL's name (string 1000: `strings.layoutName` for `registration.langId`, else its `0000` or first entry; by rule `metadata.name`), which Windows shows in the switcher and Settings; Windows reads Layout Text only when that string is missing. `detail.shown` is the shown name. A diagnostic: `onLoss` and `-accept` do not change it |
+
 Entries whose `detail` a program can use:
 
 | kind | `where` | `detail` |

@@ -130,6 +130,9 @@ func run(args []string, h host) int {
 	}
 	end := func(code int, text string) int {
 		logf("done: exit code %d", code)
+		if text != "" {
+			logf("message: %s", strings.ReplaceAll(text, "\n", " "))
+		}
 		if show && text != "" {
 			kind := msgInfo
 			if !cmdline.Succeeded(code) {

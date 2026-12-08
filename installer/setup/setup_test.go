@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -366,9 +367,10 @@ func TestUpgradeAndRepair(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A new version with other bytes, one file in use.
+	// A new version with other bytes, one file in use that cannot be renamed aside: replaced at the restart.
 	s2 := newSetup(t, f, []string{payload.BuildX86, payload.BuildWOW64, payload.BuildX64}, func(m *payload.Manifest) { m.Product.Version = "2.0.0.0" })
 	f.inUse[`c:\windows\sysnative\kbdtst.dll`] = true
+	f.pinned[`c:\windows\sysnative\kbdtst.dll`] = true
 	res, err := s2.Install()
 	if err != nil {
 		t.Fatal(err)
@@ -381,6 +383,9 @@ func TestUpgradeAndRepair(t *testing.T) {
 	}
 	if len(f.atReboot) != 1 || !strings.HasPrefix(f.atReboot[0], `move c:\windows\sysnative\kbdtst.dll.yakbd-new c:\windows\sysnative\kbdtst.dll`) {
 		t.Errorf("at reboot: %v", f.atReboot)
+	}
+	if len(res.Notes) != 1 || !strings.Contains(res.Notes[0], "Restart, not Shut down") || f.textInput != 0 {
+		t.Errorf("notes %q, text input restarts %d", res.Notes, f.textInput)
 	}
 	if val(t, f, s.arpKey(), "DisplayVersion").Str != "2.0.0.0" {
 		t.Error("version not updated")
@@ -545,6 +550,7 @@ func TestUninstallAfterPendingUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.inUse[`c:\windows\syswow64\kbdtst.dll`] = true
+	f.pinned[`c:\windows\syswow64\kbdtst.dll`] = true
 	s2 := newSetup(t, f, allBuilds, func(m *payload.Manifest) { m.Product.Version = "2" })
 	s2.P.Data["wow64"] = append(append([]byte(nil), s2.P.Data["wow64"]...), 9)
 	if res, err := s2.Install(); err != nil || !res.Reboot {
@@ -670,5 +676,71 @@ func TestEnableReadsTheListBack(t *testing.T) {
 	wantCode(t, err, ExitEnable)
 	if len(f2.ilot) != 3 {
 		t.Errorf("tries: %v", f2.ilot)
+	}
+}
+
+// TestUpgradeRenameAside: a loaded layout file is renamed aside and replaced without a restart (exit 0): the text
+// input process is restarted, the aside file deleted (or at the restart while still held), a replacement left for
+// the restart by an earlier run deleted, the MuiCache values of the DLL deleted; a second upgrade in the same boot
+// takes the next aside name; uninstall deletes what is left.
+func TestUpgradeRenameAside(t *testing.T) {
+	f := newFake()
+	s := newSetup(t, f, allBuilds, nil)
+	first, err := s.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := `c:\windows\sysnative\kbdtst.dll`
+	mui := Users + `\` + f.sid + `_Classes\Local Settings\MuiCache\12\52C64B7E`
+	f.mk(mui)
+	f.set(mui, Value{Name: `@%SystemRoot%\system32\kbdtst.dll,-1000`, Type: RegSZ, Str: "Test layout"})
+	f.set(mui, Value{Name: `@%systemroot%\system32\KBDTST.DLL,-1100`, Type: RegSZ, Str: "Test"})
+	f.set(mui, Value{Name: `@%systemroot%\system32\cscsvc.dll,-202`, Type: RegSZ, Str: "Offline Files Driver"})
+	f.files[native+".yakbd-new"] = []byte("an older pending replacement")
+	f.layouts = []uint32{0x04090409, HKL(0x0409, 0xff)}
+
+	// v2: the text input process does not come back, so the aside file stays held: deleted at the restart.
+	f.inUse[native] = true
+	f.textInputErr = errors.New("ctfmon did not come back")
+	s2 := newSetup(t, f, allBuilds, func(m *payload.Manifest) { m.Product.Version = "2" })
+	s2.P.Data["x64"] = append(append([]byte(nil), s2.P.Data["x64"]...), 2)
+	res, err := s2.Install()
+	if err != nil || res.Reboot || ExitCode(err) != ExitOK || res.KLID != first.KLID || res.LayoutID != first.LayoutID {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if string(f.files[native]) != string(s2.P.Data["x64"]) || f.files[native+".yakbd-old1"] == nil || f.files[native+".yakbd-new"] != nil {
+		t.Errorf("files: new in place %v, aside %v, pending replacement %v", string(f.files[native]) == string(s2.P.Data["x64"]), f.files[native+".yakbd-old1"] != nil, f.files[native+".yakbd-new"] != nil)
+	}
+	if f.textInput != 1 || len(f.atReboot) != 1 || f.atReboot[0] != "delete "+native+".yakbd-old1" {
+		t.Errorf("text input restarts %d, at reboot %v", f.textInput, f.atReboot)
+	}
+	if len(res.Notes) != 1 || !strings.Contains(res.Notes[0], "Sign out and sign in again") {
+		t.Errorf("notes %q", res.Notes)
+	}
+	if vs, _ := f.Values(mui); len(vs) != 1 || vs[0].Name != `@%systemroot%\system32\cscsvc.dll,-202` {
+		t.Errorf("MuiCache %+v", vs)
+	}
+
+	// v3 in the same boot: aside 1 is still held, so aside 2; the text input process comes back and releases it.
+	f.inUse[native] = true
+	f.textInputErr = nil
+	f.atReboot = nil
+	s3 := newSetup(t, f, allBuilds, func(m *payload.Manifest) { m.Product.Version = "3" })
+	s3.P.Data["x64"] = append(append([]byte(nil), s3.P.Data["x64"]...), 3)
+	if res, err = s3.Install(); err != nil || res.Reboot {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if string(f.files[native]) != string(s3.P.Data["x64"]) || f.files[native+".yakbd-old2"] != nil || f.textInput != 2 || len(f.atReboot) != 0 {
+		t.Errorf("v3: aside 2 left %v, restarts %d, at reboot %v", f.files[native+".yakbd-old2"] != nil, f.textInput, f.atReboot)
+	}
+
+	// Uninstall deletes aside 1, released by the restart of the text input process.
+	if _, err := s3.Uninstall(false); err != nil {
+		t.Fatal(err)
+	}
+	for p := range f.files {
+		if strings.Contains(p, "kbdtst.dll") {
+			t.Errorf("left: %s", p)
+		}
 	}
 }
