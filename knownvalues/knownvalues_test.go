@@ -15,7 +15,7 @@ func TestFileMatchesSpec(t *testing.T) {
 	if dir == "" {
 		dir = filepath.Join("..", "..", "kbl-spec")
 	}
-	const name = "schema/0.4/kbl.known-values.json"
+	const name = "schema/0.5/kbl.known-values.json"
 	b, err := exec.Command("git", "-C", dir, "show", SpecCommit+":"+name).Output()
 	if err != nil {
 		if b, err = os.ReadFile(filepath.Join(dir, filepath.FromSlash(name))); err != nil {
