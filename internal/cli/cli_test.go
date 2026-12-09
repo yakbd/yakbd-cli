@@ -298,9 +298,10 @@ func TestValidateRunsTests(t *testing.T) {
 	}
 }
 
-// TestInstallerSupplies: without langId, validate -target windows and installer pass with the warning
-// installer.supplies in the report (a diagnostic, kbl D290); -langid removes it; compile fails; -strict-defaults
-// still fails the installer by windowsDefault.registration.
+// TestInstallerSupplies: without langId, installer passes with the warning installer.supplies in the report (a
+// diagnostic, kbl D290); -langid removes it; compile fails with windows.langIdMissing, and validate -target windows
+// with it (kbl D318: the check agrees with compile), both pass when the kind is accepted; -strict-defaults still
+// fails the installer by windowsDefault.registration.
 func TestInstallerSupplies(t *testing.T) {
 	dir := t.TempDir()
 	rep := filepath.Join(dir, "r.json")
@@ -316,9 +317,46 @@ func TestInstallerSupplies(t *testing.T) {
 		}
 		return n
 	}
+	langIDMissing := func() string {
+		for _, e := range readReport(t, rep).Entries {
+			if e.Kind == "windows.langIdMissing" {
+				if !strings.Contains(e.Message, "installer") {
+					t.Errorf("message names no installer: %s", e.Message)
+				}
+				return e.Severity
+			}
+		}
+		return ""
+	}
 	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
-	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitOK || supplies() != 1 {
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitError || langIDMissing() != "error" || supplies() != 0 {
 		t.Errorf("validate: %d %s", code, e)
+	}
+	// The way through in the file: targets.windows.onLoss accepts the kind.
+	var m map[string]any
+	if b, err := os.ReadFile(src); err != nil || json.Unmarshal(b, &m) != nil {
+		t.Fatal(err)
+	}
+	tg, _ := m["targets"].(map[string]any)
+	if tg == nil {
+		tg = map[string]any{}
+		m["targets"] = tg
+	}
+	w, _ := tg["windows"].(map[string]any)
+	if w == nil {
+		w = map[string]any{}
+		tg["windows"] = w
+	}
+	w["onLoss"] = map[string]any{"kinds": map[string]any{"windows.langIdMissing": "accept"}}
+	accepted := filepath.Join(dir, "accepted.kbl.json")
+	if b, err := json.Marshal(m); err != nil || os.WriteFile(accepted, b, 0o644) != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, accepted); code != ExitOK || langIDMissing() != "accept" {
+		t.Errorf("validate, accepted in the file: %d %s", code, e)
+	}
+	if code, _, e := run("compile", "-q", "-o", filepath.Join(dir, "dll2"), accepted); code != ExitOK {
+		t.Errorf("compile, accepted in the file: %d %s", code, e)
 	}
 	if code, _, e := run("installer", "-q", "-o", filepath.Join(dir, "a.exe"), "-report", rep, src); code != ExitOK || supplies() != 1 {
 		t.Errorf("installer: %d %s", code, e)

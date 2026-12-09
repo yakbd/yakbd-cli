@@ -55,7 +55,7 @@ func TestValidateAgreesWithInstaller(t *testing.T) {
 		name, code string
 		w          map[string]any
 	}{
-		{"builds x64 only", "installer.empty", map[string]any{"builds": []string{"x64"}}},
+		{"builds x64 only", "installer.empty", map[string]any{"builds": []string{"x64"}, "registration": map[string]any{"langId": "0409"}}},
 		{"layoutId 0000", "windows.registrationInvalid", map[string]any{"registration": map[string]any{"langId": "0409", "layoutId": "0000"}}},
 		{"LANGID 1000", "windows.registrationInvalid", map[string]any{"registration": map[string]any{"langId": "1000"}}},
 	} {

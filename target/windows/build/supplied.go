@@ -40,11 +40,11 @@ var InstallerSupplied = []Supplied{{
 	Need:   "a LANGID",
 	Supply: "the user's keyboard language at install time (or LANGID=XXXX on its command line)",
 	How: func(l *model.Layout) string {
-		return "set targets.windows.registration.langId" + langIDHint(l.Metadata.ID) + ", or pass -langid"
+		return "set targets.windows.registration.langId" + langIDHint(l.Metadata.ID)
 	},
 }}
 
-// SuppliedWarnings reports, for an installer build (validate -target windows judges a file as one), each member of
+// SuppliedWarnings reports, for an installer build, each member of
 // InstallerSupplied that l lacks: a warning that the installer supplies it and that a bare DLL (compile) needs it.
 func SuppliedWarnings(l *model.Layout) *loss.Report {
 	r := &loss.Report{}
@@ -52,7 +52,7 @@ func SuppliedWarnings(l *model.Layout) *loss.Report {
 		if s.Missing(l) {
 			r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Warning, Code: KindSupplied, Where: loss.Where{Path: s.Pointer},
 				Message: fmt.Sprintf("no %s: fine if the layout should install for whatever keyboard language is active; the installer then uses %s; to fix it to one language, or for a bare DLL (yakbd compile), which needs %s: %s",
-					s.Field, s.Supply, s.Need, s.How(l))})
+					s.Field, s.Supply, s.Need, s.How(l)+", or pass -langid")})
 		}
 	}
 	return r
@@ -60,10 +60,14 @@ func SuppliedWarnings(l *model.Layout) *loss.Report {
 
 // missingForDLL reports each member of InstallerSupplied the file lacks, for a DLL build: its loss kind.
 func (b *lowerer) missingForDLL() {
+	flag := ", or pass -langid" // compile has the flag; validate has not
+	if b.opt.LangIDForDLL {
+		flag = ""
+	}
 	for _, s := range InstallerSupplied {
 		if s.Missing(b.l) {
-			b.lost(s.Kind, s.Pointer, "no %s: the DLL needs %s; %s, or build an installer (yakbd installer), which uses %s",
-				s.Field, s.Need, s.How(b.l), s.Supply)
+			b.lost(s.Kind, s.Pointer, "no %s: the DLL needs %s; %s%s, or build an installer (yakbd installer), which uses %s",
+				s.Field, s.Need, s.How(b.l), flag, s.Supply)
 		}
 	}
 }

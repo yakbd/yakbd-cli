@@ -7,10 +7,11 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: 2 from pcm-test.xml
-validate -windows: exit 0, 10 loss or error line(s)
+validate -windows: exit 1, 11 loss or error line(s)
   accept general.normalizationNotApplied /settings/normalization
   accept general.testsDropped /tests
   accept windows.ctrlLetterFallback /hardware/layers
+  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter

@@ -7,12 +7,13 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: 1 from fr-t-k0-test-test.xml
-validate -windows: exit 0, 13 loss or error line(s)
+validate -windows: exit 1, 14 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.testsDropped /tests
   accept general.touchDropped /touch
   accept windows.ctrlLetterFallback /hardware/layers
+  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter

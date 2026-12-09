@@ -86,7 +86,7 @@ func (b *lowerer) resources() *windows.DLL {
 	langID := reg.LangID
 	// atInstall: the installer chooses the LANGID on the machine (kbl D284, targets/windows-install.md §6.1).
 	atInstall := langID == "" && b.opt.LangIDAtInstall
-	if !b.opt.LangIDAtInstall {
+	if !b.opt.LangIDAtInstall || b.opt.LangIDForDLL {
 		b.missingForDLL()
 	}
 	// A klid that does not fit langId (or has none) is left to the installer when accepted (SPEC §17.3, D316).

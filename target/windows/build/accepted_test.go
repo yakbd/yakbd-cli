@@ -202,6 +202,40 @@ func TestTooManyColumnsAccepted(t *testing.T) {
 	if again == nil || !equalBytes(again.DLL.Tables.Modifiers.ModNumber, res.DLL.Tables.Modifiers.ModNumber) {
 		t.Errorf("the pinned file builds another ModNumber:\n%s", ar.Summary())
 	}
+	// The rebuild reports the accepted kind and no default: the pin's nulls stay nulls (D299, D315).
+	var kind bool
+	for _, e := range ar.Entries {
+		if e.Code == "windowsDefault.modNumber" {
+			t.Errorf("rebuild of the pinned file: %s", e)
+		}
+		kind = kind || e.Code == "windows.tooManyColumns"
+	}
+	if !kind {
+		t.Errorf("rebuild of the pinned file has no windows.tooManyColumns:\n%s", ar.Summary())
+	}
+	// The same with the pin cut after its last column: the states past its end find no column left either.
+	mn := p.Targets.Windows.Modifiers.ModNumber
+	for len(mn) > 0 && mn[len(mn)-1] == nil {
+		mn = mn[:len(mn)-1]
+	}
+	if len(mn) == len(p.Targets.Windows.Modifiers.ModNumber) {
+		t.Fatal("the pin ends with a column; the case needs states past its end")
+	}
+	p.Targets.Windows.Modifiers.ModNumber = mn
+	again, ar = Lower(p, Options{Policy: acceptAll})
+	if again == nil || !equalBytes(again.DLL.Tables.Modifiers.ModNumber[:len(mn)], res.DLL.Tables.Modifiers.ModNumber[:len(mn)]) {
+		t.Fatalf("the cut pin builds another ModNumber:\n%s", ar.Summary())
+	}
+	kind = false
+	for _, e := range ar.Entries {
+		if e.Code == "windowsDefault.modNumber" {
+			t.Errorf("rebuild of the cut pin: %s", e)
+		}
+		kind = kind || e.Code == "windows.tooManyColumns"
+	}
+	if !kind {
+		t.Errorf("rebuild of the cut pin has no windows.tooManyColumns:\n%s", ar.Summary())
+	}
 }
 
 func equalBytes(a, b []byte) bool { return string(a) == string(b) }

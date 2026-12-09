@@ -206,7 +206,7 @@ var targetOfBuild = map[string]windows.Target{
 func (c *installerCmd) Run(j *target.Job) *target.Result {
 	applyLangID(j.Layout, *c.langID, j.Report)
 	pkg, res := packageOf(j, c.kinds, installer.Options{Machines: c.kinds, Enable: c.enableOverride, SignIn: c.signInOverride,
-		Tool: j.ToolName})
+		Tool: j.ToolName}, false)
 	if pkg == nil {
 		return nil
 	}
@@ -221,13 +221,16 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 }
 
 // packageOf makes the installer package of j's layout for the machine kinds (every kind the tool can build for
-// when empty), with every check of an installer build; nil when the report then has errors.
-func packageOf(j *target.Job, kinds []string, opt installer.Options) (*installer.Package, *build.Result) {
+// when empty), with every check of an installer build; nil when the report then has errors. validate also reports a
+// missing langId as windows.langIdMissing, as compile does, instead of the warning installer.supplies (kbl D318).
+func packageOf(j *target.Job, kinds []string, opt installer.Options, validate bool) (*installer.Package, *build.Result) {
 	l, r := j.Layout, j.Report
-	r.Merge(build.SuppliedWarnings(l))
+	if !validate {
+		r.Merge(build.SuppliedWarnings(l))
+	}
 	r.Merge(build.DLLNameCheck(l, true))
 	r.Merge(build.LayoutTextCheck(l))
-	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
+	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true, LangIDForDLL: validate})
 	r.Merge(br)
 	if res == nil {
 		return nil, nil
@@ -284,10 +287,10 @@ type validateCmd struct{}
 func (validateCmd) Check() error { return nil }
 
 // Run makes the layout's installer without writing anything: the report of an installer build, with every check it
-// makes (the DLL builds, the machine kinds, the installation rules). A file without registration.langId is valid
-// (kbl D284), with the warning installer.supplies (D290); compile still needs one.
+// makes (the DLL builds, the machine kinds, the installation rules). A file without registration.langId reports
+// windows.langIdMissing as compile does (kbl D318): it fails unless the file accepts the kind.
 func (validateCmd) Run(j *target.Job) *target.Result {
-	packageOf(j, nil, installer.Options{Tool: j.ToolName})
+	packageOf(j, nil, installer.Options{Tool: j.ToolName}, true)
 	return nil
 }
 

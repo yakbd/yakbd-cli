@@ -93,7 +93,7 @@ func (b *lowerer) modifiers() {
 				cols = max(cols, int(c)+1)
 			}
 		}
-		b.lost("windows.tooManyColumns", "/hardware/layers", "%d columns; Windows has 15: use fewer distinct modifier states in the hardware layers, or pin targets.windows.modifiers.modNumber with at most 15 columns", cols)
+		b.lost("windows.tooManyColumns", "/hardware/layers", tooManyColumnsMessage, cols)
 		for _, s := range cut {
 			b.modNum[s] = windows.SHFT_INVALID
 		}
@@ -214,7 +214,9 @@ func (b *lowerer) layerStates() (map[int]bool, bool) {
 
 // extendModNumber gives each state of the layers that the pinned ModNumber does not list (beyond its end, or null) a
 // new column after the pinned ones, in ascending state order (§4, kbl D299). Alt-only states are left out (Windows
-// never reaches them: windows.altOnlyLayer). A pinned entry is never changed.
+// never reaches them: windows.altOnlyLayer). A pinned entry is never changed. A state that would get a column past the
+// 15th stays SHFT_INVALID and is windows.tooManyColumns (D315), so a file pinned after an accepted tooManyColumns
+// rebuilds without a windowsDefault.modNumber entry.
 func (b *lowerer) extendModNumber() {
 	set, _ := b.layerStates()
 	var states []int
@@ -229,8 +231,13 @@ func (b *lowerer) extendModNumber() {
 		}
 	}
 	var added []string
+	over := 0
 	for _, s := range states {
 		if s&4 != 0 && s&2 == 0 || s < len(b.modNum) && b.modNum[s] != windows.SHFT_INVALID {
+			continue
+		}
+		if cols >= windows.MaxColumns {
+			over++
 			continue
 		}
 		for len(b.modNum) <= s {
@@ -239,6 +246,9 @@ func (b *lowerer) extendModNumber() {
 		b.modNum[s] = byte(cols)
 		added = append(added, fmt.Sprintf("state %d in column %d", s, cols))
 		cols++
+	}
+	if over > 0 {
+		b.lost("windows.tooManyColumns", "/hardware/layers", tooManyColumnsMessage, cols+over)
 	}
 	if len(added) > 0 {
 		b.defaulted("modNumber", []string{"/targets/windows/modifiers/modNumber"}, modNumberPin(b.modNum),
@@ -334,3 +344,5 @@ func (b *lowerer) checkLayers() {
 		}
 	}
 }
+
+const tooManyColumnsMessage = "%d columns; Windows has 15: use fewer distinct modifier states in the hardware layers, or pin targets.windows.modifiers.modNumber with at most 15 columns"

@@ -28,6 +28,10 @@ type Options struct {
 	// and the installer chooses the LANGID on the machine (targets/windows-install.md §6.1). Unset (a DLL build),
 	// a missing langId is windows.langIdMissing.
 	LangIDAtInstall bool
+	// LangIDForDLL, with LangIDAtInstall, also reports a missing langId as windows.langIdMissing, as a DLL build does:
+	// validate -target windows fails exactly when compile would (SPEC §17.2, D312, kbl D318) while it judges the rest
+	// as an installer.
+	LangIDForDLL bool
 }
 
 // Result is a lowered layout.
