@@ -1,7 +1,7 @@
 package policy
 
 // kindDefaults is the table of SPEC §17.3 (kbl-spec b25f9fc; general.outputNormalized from 858a7d9,
-// D73; the 0.3 kinds from spec-0.3 be71647 and fd636f6, kmn.* from b80a239; format 0.7 kinds and defaults from 47d2d36, D311-D316): every loss kind with its default policy. "fatal" kinds are always errors. TestKindsMatchSchema checks it against the schema.
+// D73; the 0.3 kinds from spec-0.3 be71647 and fd636f6, kmn.* from b80a239; format 0.7 kinds and defaults from 47d2d36, D311-D316; cldr.controlKeyLeftOut from 6fc49e6, D317): every loss kind with its default policy. "fatal" kinds are always errors. TestKindsMatchSchema checks it against the schema.
 var kindDefaults = map[string]string{
 	"windows.wow64Missing":                 "warning",
 	"general.noLayers":                     "warning",
@@ -97,6 +97,7 @@ var kindDefaults = map[string]string{
 	"cldr.capsFallbackExpanded":            "accept",
 	"cldr.windowsOnlyDropped":              "warning",
 	"cldr.positionNotInForm":               "error",
+	"cldr.controlKeyLeftOut":               "accept",
 	"cldr.customForm":                      "warning",
 	"cldr.keyIdGenerated":                  "accept",
 	"cldr.touchDataDropped":                "warning",

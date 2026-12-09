@@ -2,6 +2,7 @@ package build
 
 import (
 	"fmt"
+	"github.com/yakbd/yakbd-cli/policy"
 	"sort"
 	"strings"
 	"unicode/utf16"
@@ -181,7 +182,10 @@ func (b *builder) write(res *Result) {
 				name = r.KeyName
 			}
 			if name == "" {
-				b.lost("xkb.keyNameMissing", "/positions/"+model.Escape(pos), "the level-shift position %s has no XKB key name", pos)
+				if b.once("keyNameMissing:" + pos) {
+					policy.Way(b.lost("xkb.keyNameMissing", "/positions/"+model.Escape(pos), "the level-shift position %s has no XKB key name", pos),
+						"xkb", "pin targets.xkb.keys."+pos+".keyName", "no key shifts to that level")
+				}
 				continue
 			}
 			key := &xkb.Key{Name: name, Groups: []xkb.Group{{Type: "ONE_LEVEL", Levels: []xkb.Level{{{K: k}}}, HasSyms: true}}}

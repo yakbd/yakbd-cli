@@ -59,9 +59,8 @@ type Options struct {
 // under the file's policies for the target keyman; the result is nil when the report has errors.
 func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	r := &loss.Report{}
-	if l.Hardware == nil || len(l.Hardware.Layers) == 0 {
-		r.Lost(loss.Error, "keyman.noHardwareLayers", loss.Where{Path: "/hardware"},
-			"the file has no hardware layers: the Keyman package types a physical keyboard")
+	if NoHardware(l, "ldml", r) {
+		// the callers take route kmn when the kind is accepted (D312)
 		policy.Resolve(r, l, "keyman", opt.Policy)
 		return nil, r
 	}

@@ -131,7 +131,7 @@ func Read(data []byte, name string) (*Keyboard, *loss.Report) {
 	p := &reader{name: name, r: &loss.Report{}}
 	text, err := decodeText(data)
 	if err != nil {
-		p.errf(0, "keylayout.encoding", "%v", err)
+		p.errf(0, "macos.malformed", "%v", err)
 		return nil, p.r
 	}
 	root, err := parseXML(text)
@@ -140,11 +140,11 @@ func Read(data []byte, name string) (*Keyboard, *loss.Report) {
 		if se, ok := err.(*syntaxError); ok {
 			line, err = se.line, fmt.Errorf("%s", se.msg)
 		}
-		p.errf(line, "keylayout.xml", "%v", err)
+		p.errf(line, "macos.malformed", "%v", err)
 		return nil, p.r
 	}
 	if root.name != "keyboard" {
-		p.errf(root.line, "keylayout.element", "the root element is <%s>, not <keyboard>", root.name)
+		p.errf(root.line, "macos.malformed", "the root element is <%s>, not <keyboard>", root.name)
 		return nil, p.r
 	}
 	k := p.keyboard(root)
@@ -165,7 +165,7 @@ func (p *reader) attrs(n *node, allowed ...string) {
 		a, req := strings.CutSuffix(a, "!")
 		ok[a] = true
 		if _, has := n.get(a); req && !has {
-			p.errf(n.line, "keylayout.attribute", "<%s> without the required attribute %s", n.name, a)
+			p.errf(n.line, "macos.malformed", "<%s> without the required attribute %s", n.name, a)
 		}
 	}
 	for _, a := range n.attrs {
@@ -182,7 +182,7 @@ func (p *reader) int(n *node, name string, lo, hi int) int {
 	}
 	v, err := strconv.Atoi(strings.TrimSpace(s))
 	if err != nil || v < lo || v > hi {
-		p.errf(n.line, "keylayout.attribute", "<%s %s=%q>: an integer from %d to %d expected", n.name, name, s, lo, hi)
+		p.errf(n.line, "macos.malformed", "<%s %s=%q>: an integer from %d to %d expected", n.name, name, s, lo, hi)
 		return 0
 	}
 	return v
@@ -254,19 +254,19 @@ func (p *reader) keyboard(n *node) *Keyboard {
 		}
 	}
 	if nLayouts != 1 {
-		p.errf(n.line, "keylayout.element", "%d <layouts> elements (exactly one expected)", nLayouts)
+		p.errf(n.line, "macos.malformed", "%d <layouts> elements (exactly one expected)", nLayouts)
 	}
 	if nActions > 1 || nTerm > 1 {
-		p.errf(n.line, "keylayout.element", "more than one <actions> or <terminators>")
+		p.errf(n.line, "macos.malformed", "more than one <actions> or <terminators>")
 	}
 	if len(k.Layouts) == 0 && nLayouts == 1 {
-		p.errf(n.line, "keylayout.element", "<layouts> without a <layout>")
+		p.errf(n.line, "macos.malformed", "<layouts> without a <layout>")
 	}
 	if len(k.ModifierMaps) == 0 {
-		p.errf(n.line, "keylayout.element", "no <modifierMap>")
+		p.errf(n.line, "macos.malformed", "no <modifierMap>")
 	}
 	if len(k.KeyMapSets) == 0 {
-		p.errf(n.line, "keylayout.element", "no <keyMapSet>")
+		p.errf(n.line, "macos.malformed", "no <keyMapSet>")
 	}
 	return k
 }
@@ -292,7 +292,7 @@ func (p *reader) modifierMap(n *node) ModifierMap {
 			mod := Modifier{Line: c.line, Keys: strings.Fields(v)}
 			for _, w := range mod.Keys {
 				if _, ok := modifierWords[strings.TrimSuffix(w, "?")]; !ok {
-					p.errf(c.line, "keylayout.modifier", "unknown modifier %q", w)
+					p.errf(c.line, "macos.malformed", "unknown modifier %q", w)
 				}
 			}
 			sel.Modifiers = append(sel.Modifiers, mod)
@@ -316,7 +316,7 @@ func (p *reader) keyMapSet(n *node) KeyMapSet {
 		km.BaseMapSet, _ = c.get("baseMapSet")
 		_, hasIndex := c.get("baseIndex")
 		if (km.BaseMapSet != "") != hasIndex {
-			p.errf(c.line, "keylayout.attribute", "<keyMap>: baseMapSet and baseIndex go together")
+			p.errf(c.line, "macos.malformed", "<keyMap>: baseMapSet and baseIndex go together")
 		}
 		km.BaseIndex = p.int(c, "baseIndex", 0, maxIndex)
 		p.children(c, "key")
@@ -334,7 +334,7 @@ func (p *reader) keyMapSet(n *node) KeyMapSet {
 			for _, a := range kn.children {
 				if a.name == "action" {
 					if key.Inline != nil {
-						p.errf(a.line, "keylayout.element", "<key> with more than one inline <action>")
+						p.errf(a.line, "macos.malformed", "<key> with more than one inline <action>")
 					}
 					act := p.action(a, false)
 					key.Inline = &act
@@ -351,7 +351,7 @@ func (p *reader) keyMapSet(n *node) KeyMapSet {
 				forms++
 			}
 			if forms != 1 {
-				p.errf(kn.line, "keylayout.key", "<key code=\"%d\">: exactly one of output, action and an inline <action> expected", key.Code)
+				p.errf(kn.line, "macos.malformed", "<key code=\"%d\">: exactly one of output, action and an inline <action> expected", key.Code)
 			}
 			km.Keys = append(km.Keys, key)
 		}
@@ -376,7 +376,7 @@ func (p *reader) action(n *node, named bool) Action {
 		}
 	}
 	if len(a.Whens) == 0 {
-		p.errf(n.line, "keylayout.action", "<action %s> without a <when>", a.ID)
+		p.errf(n.line, "macos.malformed", "<action %s> without a <when>", a.ID)
 	}
 	return a
 }
@@ -391,7 +391,7 @@ func (p *reader) when(n *node) When {
 		w.Output = &o
 	}
 	if w.State == "" {
-		p.errf(n.line, "keylayout.when", "<when> with an empty state")
+		p.errf(n.line, "macos.malformed", "<when> with an empty state")
 	}
 	return w
 }
@@ -401,7 +401,7 @@ func (p *reader) check(k *Keyboard) {
 	mods := map[string]bool{}
 	for _, m := range k.ModifierMaps {
 		if mods[m.ID] {
-			p.errf(m.Line, "keylayout.duplicate", "two <modifierMap id=%q>", m.ID)
+			p.errf(m.Line, "macos.malformed", "two <modifierMap id=%q>", m.ID)
 		}
 		mods[m.ID] = true
 	}
@@ -409,45 +409,45 @@ func (p *reader) check(k *Keyboard) {
 	for i := range k.KeyMapSets {
 		s := &k.KeyMapSets[i]
 		if sets[s.ID] != nil {
-			p.errf(s.Line, "keylayout.duplicate", "two <keyMapSet id=%q>", s.ID)
+			p.errf(s.Line, "macos.malformed", "two <keyMapSet id=%q>", s.ID)
 		}
 		sets[s.ID] = s
 	}
 	actions := map[string]bool{}
 	for _, a := range k.Actions {
 		if actions[a.ID] {
-			p.errf(a.Line, "keylayout.duplicate", "two <action id=%q>", a.ID)
+			p.errf(a.Line, "macos.malformed", "two <action id=%q>", a.ID)
 		}
 		actions[a.ID] = true
 	}
 	for _, l := range k.Layouts {
 		if !mods[l.Modifiers] {
-			p.errf(l.Line, "keylayout.ref", "<layout modifiers=%q>: no such modifierMap", l.Modifiers)
+			p.errf(l.Line, "macos.malformed", "<layout modifiers=%q>: no such modifierMap", l.Modifiers)
 		}
 		if sets[l.MapSet] == nil {
-			p.errf(l.Line, "keylayout.ref", "<layout mapSet=%q>: no such keyMapSet", l.MapSet)
+			p.errf(l.Line, "macos.malformed", "<layout mapSet=%q>: no such keyMapSet", l.MapSet)
 		}
 	}
 	for _, s := range k.KeyMapSets {
 		idx := map[int]bool{}
 		for _, km := range s.KeyMaps {
 			if idx[km.Index] {
-				p.errf(km.Line, "keylayout.duplicate", "two <keyMap index=\"%d\"> in %q", km.Index, s.ID)
+				p.errf(km.Line, "macos.malformed", "two <keyMap index=\"%d\"> in %q", km.Index, s.ID)
 			}
 			idx[km.Index] = true
 			if km.BaseMapSet != "" {
 				if b := sets[km.BaseMapSet]; b == nil || b.keyMap(km.BaseIndex) == nil {
-					p.errf(km.Line, "keylayout.ref", "<keyMap baseMapSet=%q baseIndex=\"%d\">: no such key map", km.BaseMapSet, km.BaseIndex)
+					p.errf(km.Line, "macos.malformed", "<keyMap baseMapSet=%q baseIndex=\"%d\">: no such key map", km.BaseMapSet, km.BaseIndex)
 				}
 			}
 			codes := map[int]bool{}
 			for _, key := range km.Keys {
 				if codes[key.Code] {
-					p.errf(key.Line, "keylayout.duplicate", "two <key code=\"%d\"> in key map %d of %q", key.Code, km.Index, s.ID)
+					p.errf(key.Line, "macos.malformed", "two <key code=\"%d\"> in key map %d of %q", key.Code, km.Index, s.ID)
 				}
 				codes[key.Code] = true
 				if key.Action != "" && !actions[key.Action] {
-					p.errf(key.Line, "keylayout.ref", "<key action=%q>: no such action", key.Action)
+					p.errf(key.Line, "macos.malformed", "<key action=%q>: no such action", key.Action)
 				}
 			}
 		}
@@ -464,7 +464,7 @@ func (p *reader) check(k *Keyboard) {
 			for cur.BaseMapSet != "" {
 				key := fmt.Sprintf("%s/%d", set, cur.Index)
 				if seen[key] {
-					p.errf(km.Line, "keylayout.ref", "key map %d of %q: the baseMapSet chain is a cycle", km.Index, s.ID)
+					p.errf(km.Line, "macos.malformed", "key map %d of %q: the baseMapSet chain is a cycle", km.Index, s.ID)
 					break
 				}
 				seen[key] = true

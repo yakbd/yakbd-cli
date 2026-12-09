@@ -2486,6 +2486,7 @@
             "enum": [
               "cldr.*",
               "cldr.capsFallbackExpanded",
+              "cldr.controlKeyLeftOut",
               "cldr.customForm",
               "cldr.customModifierDropped",
               "cldr.keyIdGenerated",

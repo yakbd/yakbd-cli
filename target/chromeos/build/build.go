@@ -153,7 +153,7 @@ type builder struct {
 
 const tp = "/targets/chromeos/"
 
-func (b *builder) lost(kind, path, format string, args ...any) {
+func (b *builder) lost(kind, path, format string, args ...any) *loss.Entry {
 	sev := loss.Warning
 	switch policy.Default(kind) {
 	case "error", "fatal":
@@ -163,6 +163,7 @@ func (b *builder) lost(kind, path, format string, args ...any) {
 	}
 	b.r.Append(loss.Entry{Class: loss.Loss, Severity: sev, Code: kind, Where: loss.Where{Path: path},
 		Message: fmt.Sprintf(format, args...)})
+	return &b.r.Entries[len(b.r.Entries)-1]
 }
 
 func (b *builder) once(key string) bool {
@@ -184,8 +185,11 @@ func (b *builder) defaulted(rule, path string, value any, format string, args ..
 func (b *builder) run() *Result {
 	b.drops()
 	if b.l.Hardware == nil || len(b.l.Hardware.Layers) == 0 {
-		b.lost("chromeos.noHardwareLayers", "/hardware", "the file has no hardware layers: a ChromeOS input method types a physical keyboard")
-		return nil
+		policy.Way(b.lost("chromeos.noHardwareLayers", "/hardware", "the file has no hardware layers: a ChromeOS input method types a physical keyboard"),
+			"chromeos", "hardware layers", "the input method has no key handlers, so its systemLayout types every key")
+		l := *b.l
+		l.Hardware = &model.Hardware{}
+		b.l = &l
 	}
 	b.names()
 	b.layers()

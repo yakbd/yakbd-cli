@@ -93,8 +93,15 @@ type source struct {
 func sources(j *target.Job, flagRoute string) *source {
 	rr := &loss.Report{}
 	route := Route(j.Layout, flagRoute, rr)
+	noHW := NoHardware(j.Layout, route, rr)
 	policy.Resolve(rr, j.Layout, "keyman", j.Policy)
 	j.Report.Merge(rr)
+	if rr.HasErrors() {
+		return nil
+	}
+	if noHW {
+		route = "kmn"
+	}
 	if route == "kmn" {
 		res, br := BuildKMN(j.Layout, Options{Policy: j.Policy})
 		j.Report.Merge(br)

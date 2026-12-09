@@ -504,3 +504,21 @@ func TestTransformMarkers(t *testing.T) {
 		t.Errorf("transforms %q", g)
 	}
 }
+
+// TestDerivedNoRow: hardware layers with no binding on the positions of rule touchFromHardware give a layer with the
+// Backspace key above the system row (kbl D312), not androidime.noTouchLayout.
+func TestDerivedNoRow(t *testing.T) {
+	l := parse(t, `{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},"positions":{"F1":{},"KeyA":{}},
+		"hardware":{"layers":[{"modifiers":[[]],"bindings":{"F1":"x"}},{"modifiers":[["ctrl"]],"bindings":{"KeyA":"q"}}]}}`)
+	res, r := Compile(l, opts(false))
+	if res == nil || strings.Contains(codes(r), "noTouchLayout") {
+		t.Fatalf("%v %s", res, codes(r))
+	}
+	d := res.Derived
+	if len(d.Layers) != 1 || d.Layers[0].ID != "base" || len(d.Layers[0].Rows) != 1 || strings.Join(d.Layers[0].Rows[0], " ") != "hw.backspace" {
+		t.Errorf("derived set %+v", d.Layers[0])
+	}
+	if len(res.DerivedKeys) != 1 || res.DerivedKeys["hw.backspace"] == nil {
+		t.Errorf("derived keys %v", res.DerivedKeys)
+	}
+}

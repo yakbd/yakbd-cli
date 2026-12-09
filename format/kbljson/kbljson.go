@@ -37,7 +37,7 @@ var Versions = []*Version{
 	{Kbl: "0.6", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json",
 		SchemaCommit: "a248fe3d8e03e470bb96469fc2a32e61c9f9e53e"}, // tag v0.6.0
 	{Kbl: "0.7", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json",
-		SchemaCommit: "47d2d36e57c1a044a888fab34f32b8cc25714fda"}, // main; tag v0.7.0 at release
+		SchemaCommit: "6fc49e6166204484d5bdc62a503da9f47e6f46bf"}, // main; tag v0.7.0 at release
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its

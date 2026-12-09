@@ -127,7 +127,7 @@ type builder struct {
 
 const tp = "/targets/xkb/"
 
-func (b *builder) lost(kind, path, format string, args ...any) {
+func (b *builder) lost(kind, path, format string, args ...any) *loss.Entry {
 	sev := loss.Warning
 	switch policy.Default(kind) {
 	case "error", "fatal":
@@ -137,6 +137,7 @@ func (b *builder) lost(kind, path, format string, args ...any) {
 	}
 	b.r.Append(loss.Entry{Class: loss.Loss, Severity: sev, Code: kind, Where: loss.Where{Path: path},
 		Message: fmt.Sprintf(format, args...)})
+	return &b.r.Entries[len(b.r.Entries)-1]
 }
 
 func (b *builder) once(key string) bool {
@@ -183,8 +184,11 @@ func commonParent(ps []string) string {
 func (b *builder) run() *Result {
 	b.drops()
 	if b.l.Hardware == nil || len(b.l.Hardware.Layers) == 0 {
-		b.lost("xkb.noHardwareLayers", "/hardware", "the file has no hardware layers: an XKB layout needs them")
-		return nil
+		policy.Way(b.lost("xkb.noHardwareLayers", "/hardware", "the file has no hardware layers (a touch-only keyboard)"),
+			"xkb", "hardware layers", "the symbols section holds only its name, with its registry entry and no Compose file")
+		l := *b.l
+		l.Hardware = &model.Hardware{}
+		b.l = &l
 	}
 	b.registryNames()
 	b.modifiers()
@@ -518,11 +522,14 @@ func (b *builder) positions() {
 			b.lost("xkb.positionWithoutKey", "/positions/"+model.Escape(p), "XKB has no key of its own for the position %s: its bindings are left out (pin targets.xkb.keys.%s.keyName to build them)", p, p)
 			continue
 		} else {
-			b.lost("xkb.keyNameMissing", "/positions/"+model.Escape(p), "the position %s has no XKB key name: pin targets.xkb.keys.%s.keyName", p, p)
+			b.once("keyNameMissing:" + p)
+			policy.Way(b.lost("xkb.keyNameMissing", "/positions/"+model.Escape(p), "the position %s has no XKB key name", p),
+				"xkb", "pin targets.xkb.keys."+p+".keyName", "the position is left out")
 			continue
 		}
 		if other, dup := byName[name]; dup {
-			b.lost("xkb.keyNameDuplicate", tp+"keys/"+model.Escape(p), "the positions %s and %s have the same key name <%s>", other, p, name)
+			policy.Way(b.lost("xkb.keyNameDuplicate", tp+"keys/"+model.Escape(p), "the positions %s and %s have the same key name <%s>", other, p, name),
+				"xkb", "pin another targets.xkb.keys."+p+".keyName", p+" is left out")
 			continue
 		}
 		byName[name] = p
@@ -561,7 +568,8 @@ func (b *builder) deadKeysyms() {
 		if d := b.file.DeadKeys[id]; d != nil && d.Keysym != "" {
 			k, ok := xkb.KeysymFromName(d.Keysym)
 			if !ok || !deadKeysyms[k.Name()] {
-				b.lost("xkb.deadKeysymMissing", tp+"deadKeys/"+model.Escape(id)+"/keysym", "%s is not a dead keysym", d.Keysym)
+				policy.Way(b.lost("xkb.deadKeysymMissing", tp+"deadKeys/"+model.Escape(id)+"/keysym", "%s is not a dead keysym", d.Keysym),
+					"xkb", "pin another targets.xkb.deadKeys."+id+".keysym or remove the pin", "the dead key types VoidSymbol")
 				continue
 			}
 			if other, dup := taken[k]; dup {

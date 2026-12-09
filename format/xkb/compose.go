@@ -33,7 +33,7 @@ const maxSeq = 20
 func ReadCompose(data []byte, name string) (*Compose, *loss.Report) {
 	r := &loss.Report{}
 	if !utf8.Valid(data) {
-		r.Errorf("xkbcompose.syntax", loss.Where{File: name, Line: 1}, "the file is not UTF-8")
+		r.Errorf("xkb.malformed", loss.Where{File: name, Line: 1}, "the file is not UTF-8")
 		return nil, r
 	}
 	c := &Compose{}
@@ -48,7 +48,7 @@ func ReadCompose(data []byte, name string) (*Compose, *loss.Report) {
 			rest := strings.TrimSpace(s[7:])
 			v, n, err := unquoteCompose(rest, line)
 			if err != nil {
-				r.Errorf("xkbcompose.syntax", at, "%v", err.(*lexError).msg)
+				r.Errorf("xkb.malformed", at, "%v", err.(*lexError).msg)
 				return nil, r
 			}
 			if tail := strings.TrimSpace(rest[n:]); tail != "" && tail[0] != '#' {
@@ -98,7 +98,7 @@ func ReadCompose(data []byte, name string) (*Compose, *loss.Report) {
 		if strings.HasPrefix(rhs, "\"") {
 			v, n, err := unquoteCompose(rhs, line)
 			if err != nil {
-				r.Errorf("xkbcompose.syntax", at, "%v", err.(*lexError).msg)
+				r.Errorf("xkb.malformed", at, "%v", err.(*lexError).msg)
 				return nil, r
 			}
 			if !utf8.ValidString(v) {

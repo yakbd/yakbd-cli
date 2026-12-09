@@ -155,14 +155,15 @@ const tp = "/targets/android/"
 func (b *builder) run() *Result {
 	b.drops()
 	if b.l.Hardware == nil || len(b.l.Hardware.Layers) == 0 {
-		b.lost("android.noHardwareLayers", "/hardware", "the file has no hardware layers: there is no key character map to build")
-		return nil
+		policy.Way(b.lost("android.noHardwareLayers", "/hardware", "the file has no hardware layers (a touch-only keyboard)"),
+			"android", "hardware layers", "the key character map is an overlay with no keys, so the system's map types every key")
+		l := *b.l
+		l.Hardware = &model.Hardware{}
+		b.l = &l
 	}
 	b.names()
 	b.layers()
-	if !b.positions() {
-		return nil
-	}
+	b.positions()
 	b.deadKeys()
 	f := &kcm.File{Type: "OVERLAY"}
 	res := &Result{Pins: b.pin, Codes: b.codes, Cells: map[string]*[States]uint16{}, Accents: b.accents}
@@ -239,11 +240,14 @@ func (b *builder) names() {
 	if b.opt.Package != "" {
 		p.PackageName = b.opt.Package
 	}
+	defPackage := "org.yakbd.keyboard." + PackageSegment(m.ID) + ".kcm"
 	if p.PackageName == "" {
-		p.PackageName = "org.yakbd.keyboard." + PackageSegment(m.ID) + ".kcm"
+		p.PackageName = defPackage
 		b.defaulted("packageName", tp+"packageName", p.PackageName, "Java package %s of the layout's receiver class (-package sets another)", p.PackageName)
 	} else if err := SourcePackage(p.PackageName); err != nil {
-		b.lost("android.nameInvalid", tp+"packageName", "%v", err)
+		policy.Way(b.lost("android.nameInvalid", tp+"packageName", "%v", err),
+			"android", "change targets.android.packageName", "the package "+defPackage+" of rule packageName")
+		p.PackageName = defPackage
 	}
 	p.Label = f.Label
 	if p.Label == "" {
@@ -258,7 +262,9 @@ func (b *builder) names() {
 		p.LayoutName = PackageSlug(m.ID)
 		b.defaulted("layoutName", tp+"layoutName", p.LayoutName, "layout name %s from metadata.id", p.LayoutName)
 	} else if !layoutNameRE.MatchString(p.LayoutName) {
-		b.lost("android.nameInvalid", tp+"layoutName", "%q is not a resource name (a-z, 0-9, _; a letter first)", p.LayoutName)
+		policy.Way(b.lost("android.nameInvalid", tp+"layoutName", "%q is not a resource name (a-z, 0-9, _; a letter first)", p.LayoutName),
+			"android", "change targets.android.layoutName", PackageSlug(m.ID)+" of rule layoutName")
+		p.LayoutName = PackageSlug(m.ID)
 	}
 	p.KeyboardLocale = f.KeyboardLocale
 	if p.KeyboardLocale == nil {
@@ -360,7 +366,7 @@ func (b *builder) bound(p string) bool {
 }
 
 // positions decides each position's key code and scan code (rules keyCode, scanCode; targets/android.md §2).
-func (b *builder) positions() bool {
+func (b *builder) positions() {
 	b.codes, b.scans, b.system = map[string]string{}, map[string]int{}, map[string]bool{}
 	pins := b.file.Keys
 	set := map[string]bool{}
@@ -378,7 +384,6 @@ func (b *builder) positions() bool {
 	}
 	sort.Strings(all)
 	defCodes, defScans := map[string]string{}, map[string]int{}
-	ok := true
 	for _, p := range all {
 		row, inTable := keycode.ForPosition(p)
 		pin := pins[p]
@@ -386,9 +391,10 @@ func (b *builder) positions() bool {
 		if pin != nil && pin.KeyCode != "" {
 			kc = pin.KeyCode
 			if !kcm.KnownKeyCode(strings.TrimPrefix(kc, "KEYCODE_")) || !strings.HasPrefix(kc, "KEYCODE_") {
-				b.lost("android.keyCodeUnknown", tp+"keys/"+model.Escape(p)+"/keyCode",
-					"%s is not a key code Android 15 knows: the system would refuse the whole key character map", kc)
-				ok = false
+				policy.Way(b.lost("android.keyCodeUnknown", tp+"keys/"+model.Escape(p)+"/keyCode",
+					"%s is not a key code Android 15 knows: the system would refuse the whole key character map", kc),
+					"android", "change or remove the pin targets.android.keys."+p+".keyCode", p+" is left out")
+				b.keepPin(p, pin)
 				continue
 			}
 		} else if inTable {
@@ -436,24 +442,46 @@ func (b *builder) positions() bool {
 	if len(defScans) > 0 {
 		b.defaulted("scanCode", tp+"keys", defScans, "scan codes of %d positions from the position table", len(defScans))
 	}
+	// D316: of two positions with one key code or scan code, the second is left out.
 	byCode, byScan := map[string]string{}, map[int]string{}
+	var kept []string
 	for _, p := range b.pos {
 		if q, dup := byCode[b.codes[p]]; dup {
-			b.lost("android.keyCodeDuplicate", tp+"keys/"+model.Escape(p),
-				"positions %s and %s both get the key code %s", q, p, b.codes[p])
-			ok = false
+			policy.Way(b.lost("android.keyCodeDuplicate", tp+"keys/"+model.Escape(p),
+				"positions %s and %s both get the key code %s", q, p, b.codes[p]),
+				"android", "pin another targets.android.keys."+p+".keyCode", p+" is left out")
+			b.drop(p)
+			continue
 		}
-		byCode[b.codes[p]] = p
 		if sc, has := b.scans[p]; has {
 			if q, dup := byScan[sc]; dup {
-				b.lost("android.scanCodeDuplicate", tp+"keys/"+model.Escape(p),
-					"positions %s and %s both get the scan code %d", q, p, sc)
-				ok = false
+				policy.Way(b.lost("android.scanCodeDuplicate", tp+"keys/"+model.Escape(p),
+					"positions %s and %s both get the scan code %d", q, p, sc),
+					"android", "pin another targets.android.keys."+p+".scanCode", p+" is left out")
+				b.drop(p)
+				continue
 			}
 			byScan[sc] = p
 		}
+		byCode[b.codes[p]] = p
+		kept = append(kept, p)
 	}
-	return ok
+	b.pos = kept
+}
+
+// drop leaves the position p out of the build.
+func (b *builder) drop(p string) {
+	delete(b.codes, p)
+	delete(b.scans, p)
+	delete(b.system, p)
+}
+
+// keepPin keeps the file's pin of a position the build leaves out, so that pin writes the file's value back.
+func (b *builder) keepPin(p string, k *model.AndroidKey) {
+	if b.pin.Keys == nil {
+		b.pin.Keys = map[string]*model.AndroidKey{}
+	}
+	b.pin.Keys[p] = k
 }
 
 // typesOwnText reports whether a system position binds anything other than the control character the system key

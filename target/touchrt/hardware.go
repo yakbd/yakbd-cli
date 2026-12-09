@@ -274,7 +274,9 @@ func (c *compiler) derive() (*model.TouchLayerSet, map[string]*model.Key) {
 		layers = append(layers, tl)
 	}
 	if len(layers) == 0 || layers[0].ID != "base" {
-		return nil, nil
+		// no row left: the layer holds the system row only, with the Backspace key in a row above it (D312)
+		layers = []*model.TouchLayer{{ID: "base", Rows: [][]string{{"hw.backspace"}}}}
+		keys = map[string]*model.Key{}
 	}
 	keys["hw.backspace"] = &model.Key{Function: "backspace", Width: &one}
 	if len(layers) == 2 {

@@ -359,7 +359,7 @@ func TestPositionNotInFormOnce(t *testing.T) {
 		Positions: map[string]*model.Position{"Escape": {ScanCode: "01"}},
 		Hardware: &model.Hardware{FormID: "us", Layers: []*model.HardwareLayer{
 			{Modifiers: []model.ModifierSet{{}}, Bindings: map[string]*model.Binding{
-				"KeyQ": model.TextBinding("q"), "Escape": model.TextBinding("\x1b")}},
+				"KeyQ": model.TextBinding("q"), "Escape": model.TextBinding("e")}},
 		}},
 	}
 	_, r := Write(l)
@@ -385,7 +385,7 @@ func TestWriteKinds(t *testing.T) {
 		CustomModifiers: map[string]*model.CustomModifier{"kana": {Kind: "held", Positions: []string{"Escape"}}},
 		Hardware: &model.Hardware{FormID: "us", Layers: []*model.HardwareLayer{
 			{Modifiers: []model.ModifierSet{{}}, Bindings: map[string]*model.Binding{
-				"KeyQ": model.TextBinding("é"), "Escape": model.TextBinding("\x1b"), "KeyW": {Kind: model.BindUnits, Units: model.Units{0xD800}}}},
+				"KeyQ": model.TextBinding("é"), "Escape": model.TextBinding("e"), "KeyW": {Kind: model.BindUnits, Units: model.Units{0xD800}}}},
 			{Modifiers: []model.ModifierSet{{"kana"}}, Bindings: map[string]*model.Binding{"KeyQ": model.TextBinding("x")}},
 		}},
 		Targets: &model.Targets{Windows: &model.WindowsTarget{DLLName: "kbdx"}, CLDR: &model.CLDRTarget{CarryInSpecial: &tr}},
@@ -608,5 +608,33 @@ func TestFormFor(t *testing.T) {
 	}
 	if strings.Contains(strings.Join(r.Codes(), " "), "cldr.positionNotInForm") {
 		t.Errorf("IntlBackslash not placed: %v", r.Codes())
+	}
+}
+
+// TestControlKeyLeftOut: Backspace, Tab, Enter and Escape typing their control character are outside every form;
+// they are one accepted cldr.controlKeyLeftOut entry, not cldr.positionNotInForm errors.
+func TestControlKeyLeftOut(t *testing.T) {
+	l := &model.Layout{Kbl: "0.4", Metadata: model.Metadata{ID: "en", Name: "x"},
+		Hardware: &model.Hardware{FormID: "us", Layers: []*model.HardwareLayer{
+			{Modifiers: []model.ModifierSet{{}}, Bindings: map[string]*model.Binding{
+				"KeyQ": model.TextBinding("q"), "Backspace": model.TextBinding("\b"), "Tab": model.TextBinding("\t"),
+				"Enter": model.TextBinding("\r"), "Escape": model.TextBinding("\x1b")}},
+		}},
+	}
+	_, r := Write(l)
+	var got []loss.Entry
+	for _, e := range r.Entries {
+		if e.Code == "cldr.positionNotInForm" {
+			t.Errorf("unexpected %s at %s", e.Code, e.Where.Path)
+		}
+		if e.Code == "cldr.controlKeyLeftOut" {
+			got = append(got, e)
+		}
+	}
+	if len(got) != 1 || got[0].Severity != loss.Accepted {
+		t.Fatalf("cldr.controlKeyLeftOut entries %+v, want one accepted", got)
+	}
+	if ps, _ := got[0].Detail["positions"].([]string); strings.Join(ps, " ") != "Backspace Enter Escape Tab" {
+		t.Errorf("positions %v", got[0].Detail["positions"])
 	}
 }

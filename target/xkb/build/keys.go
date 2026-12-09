@@ -2,6 +2,7 @@ package build
 
 import (
 	"fmt"
+	"github.com/yakbd/yakbd-cli/policy"
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/format/xkb"
@@ -196,9 +197,11 @@ func (b *builder) key(p string) {
 		if b.file.CustomTypes != nil && *b.file.CustomTypes {
 			k.Type, k.Levels = b.yakbdType(p, vals)
 			if k.Type == "" {
-				return
+				// D316: an accepted xkb.tooManyLevels gives the key the best stock type, as with customTypes false
+				k.Type, k.Levels = best, bestLevels
+			} else {
+				b.lost("xkb.customKeyType", path, "no stock key type types %s as the layout says: it gets the yakbd key type %s, installed with the layout", p, k.Type)
 			}
-			b.lost("xkb.customKeyType", path, "no stock key type types %s as the layout says: it gets the yakbd key type %s, installed with the layout", p, k.Type)
 		} else {
 			k.Type, k.Levels = best, bestLevels
 			b.lost("xkb.capsLockNotExpressible", path, "no stock key type types %s as the layout says (best: %s, %d of %d states); targets.xkb.customTypes gives it a yakbd type", p, best, bestN, len(vals))
@@ -236,7 +239,8 @@ func (b *builder) yakbdType(p string, vals []Value) (string, []Value) {
 			lv = len(levels) - 1
 		}
 		if lv >= 8 {
-			b.lost("xkb.tooManyLevels", "/positions/"+model.Escape(p), "%s types more than 8 different things: an XKB key has at most 8 levels", p)
+			policy.Way(b.lost("xkb.tooManyLevels", "/positions/"+model.Escape(p), "%s types more than 8 different things: an XKB key has at most 8 levels", p),
+				"xkb", "targets.xkb.customTypes false, or pin targets.xkb.keys."+p+".type", "the key gets the best stock type")
 			return "", nil
 		}
 		fmt.Fprintf(&digits, "%d", lv+1)

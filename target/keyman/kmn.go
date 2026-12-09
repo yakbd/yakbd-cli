@@ -29,6 +29,18 @@ func Route(l *model.Layout, flag string, r *loss.Report) string {
 	return v
 }
 
+// NoHardware is the check of route ldml on a file without hardware layers: it reports keyman.noHardwareLayers
+// (error) in r and returns true; resolved and accepted, the build takes route kmn (D312).
+func NoHardware(l *model.Layout, route string, r *loss.Report) bool {
+	if route != "ldml" || l.Hardware != nil && len(l.Hardware.Layers) > 0 {
+		return false
+	}
+	r.Lost(loss.Error, "keyman.noHardwareLayers", loss.Where{Path: "/hardware"},
+		"the file has no hardware layers, and route ldml (a CLDR keyboard source) types a physical keyboard")
+	policy.Way(&r.Entries[len(r.Entries)-1], "keyman", "targets.keyman.route kmn, or hardware layers", "the build takes route kmn")
+	return true
+}
+
 // KMNResult is a route B build: the keyboard source, its touch layout (nil without touch sets) and the package
 // source, by their paths inside the package folder <KeyboardID>/.
 type KMNResult struct {

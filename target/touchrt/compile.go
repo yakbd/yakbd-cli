@@ -122,14 +122,10 @@ func (c *compiler) run() *Result {
 	sets := l.Touch
 	if len(sets) == 0 {
 		if l.Hardware == nil || len(l.Hardware.Layers) == 0 {
-			c.lost(c.kind("noTouchLayout"), "/touch", "the file has neither touch layer sets nor hardware layers to derive one from")
+			c.lost(c.kind("noTouchLayout"), "/touch", "the file has neither touch layer sets nor hardware layers: there is no keyboard to build; in the file: touch layer sets (touch) or hardware layers")
 			return nil
 		}
 		set, keys := c.derive()
-		if set == nil {
-			c.lost(c.kind("noTouchLayout"), "/hardware", "no hardware layer has a binding on the positions of rule touchFromHardware")
-			return nil
-		}
 		c.derived = keys
 		sets = []*model.TouchLayerSet{set}
 		res.Derived, res.DerivedKeys = set, keys

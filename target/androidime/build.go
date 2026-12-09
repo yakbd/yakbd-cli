@@ -51,21 +51,25 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 			Where: loss.Where{Path: tp + field}, Message: fmt.Sprintf(format, args...), Detail: map[string]any{"value": value}})
 	}
 	m := l.Metadata
+	seg := PackageSlug(m.ID)
+	if build.Keyword(seg) {
+		seg += "_"
+	}
+	defPackage := "org.yakbd.keyboard." + seg + ".ime"
 	switch {
 	case opt.Package != "":
 		p.PackageName = opt.Package
 	case f.PackageName != "":
 		p.PackageName = f.PackageName
 	default:
-		seg := PackageSlug(m.ID)
-		if build.Keyword(seg) {
-			seg += "_"
-		}
-		p.PackageName = "org.yakbd.keyboard." + seg + ".ime"
+		p.PackageName = defPackage
 		def("packageName", "packageName", p.PackageName, "Kotlin package %s of the keyboard's sources (-package sets another)", p.PackageName)
 	}
 	if err := CheckPackage(p.PackageName); err != nil {
-		r.Errorf("androidime.settingNotCompiled", loss.Where{Path: tp + "packageName"}, "packageName: %v", err)
+		// D315: a loss kind, accepted it takes the package of rule packageName
+		r.Lost(loss.Error, "androidime.nameInvalid", loss.Where{Path: tp + "packageName"}, "%v", err)
+		policy.Way(&r.Entries[len(r.Entries)-1], "androidime", "change targets.androidime.packageName", "the package "+defPackage+" of rule packageName")
+		p.PackageName = defPackage
 	}
 	if p.Language = f.Language; p.Language == "" {
 		p.Language = LanguageOf(m.ID)
@@ -94,7 +98,7 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	p.SystemRow, p.ReturnKeyLabels, p.PopupColumns = tr.SystemRow, tr.ReturnKeyLabels, tr.PopupColumns
 	data, err := touchrt.Marshal(tr.File)
 	if err != nil {
-		r.Errorf("androidime.outputUnencodable", loss.Where{}, "the touch runtime file: %v", err)
+		r.Errorf("androidime.internal", loss.Where{}, "the touch runtime file: %v", err)
 		return nil, r
 	}
 	return &Result{Touch: tr, JSON: data, Pins: p}, r

@@ -76,7 +76,7 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	p.SystemRow, p.ReturnKeyLabels, p.PopupColumns = tr.SystemRow, tr.ReturnKeyLabels, tr.PopupColumns
 	data, err := touchrt.Marshal(tr.File)
 	if err != nil {
-		r.Errorf("ios.outputUnencodable", loss.Where{}, "the touch runtime file: %v", err)
+		r.Errorf("ios.internal", loss.Where{}, "the touch runtime file: %v", err)
 		return nil, r
 	}
 	return &Result{Touch: tr, JSON: data, Pins: p}, r

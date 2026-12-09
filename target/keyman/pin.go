@@ -15,6 +15,13 @@ import (
 func Pin(l *model.Layout, opt Options) (*model.Layout, *loss.Report) {
 	r, rr := &loss.Report{}, &loss.Report{}
 	route := Route(l, "", rr)
+	if NoHardware(l, route, rr) {
+		policy.Resolve(rr, l, "keyman", opt.Policy)
+		if rr.HasErrors() {
+			return nil, rr
+		}
+		route = "kmn"
+	}
 	var p Pins
 	switch route {
 	case "kmn":

@@ -19,9 +19,9 @@ const NewestFormatVersion = "0.7"
 // KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
 var KindsAddedIn06 = []string{"klc.importPinsDropped"}
 
-// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315): an onLoss that names one
+// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315, D317): an onLoss that names one
 // needs 0.7.
-var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid",
+var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid", "cldr.controlKeyLeftOut",
 	"keymanDefault.touchFromHardware"}
 
 // MinFormatVersion is the oldest format version that can hold the layout: 0.7 or 0.6 when an onLoss names a kind

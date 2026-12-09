@@ -159,13 +159,13 @@ func Read(data []byte, name string) (*File, *loss.Report) {
 	toks, err := lex(data)
 	if err != nil {
 		le := err.(*lexError)
-		r.Errorf("xkbsymbols.syntax", loss.Where{File: name, Line: le.line}, "%s", le.msg)
+		r.Errorf("xkb.malformed", loss.Where{File: name, Line: le.line}, "%s", le.msg)
 		return nil, r
 	}
 	p := &parser{toks: toks, name: name, r: r}
 	f, perr := p.file()
 	if perr != nil {
-		r.Errorf("xkbsymbols.syntax", loss.Where{File: name, Line: perr.line}, "%s", perr.msg)
+		r.Errorf("xkb.malformed", loss.Where{File: name, Line: perr.line}, "%s", perr.msg)
 		return nil, r
 	}
 	return f, r

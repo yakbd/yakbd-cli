@@ -175,8 +175,11 @@ const tp = "/targets/macos/"
 func (b *builder) run() *Result {
 	b.drops()
 	if b.l.Hardware == nil || len(b.l.Hardware.Layers) == 0 {
-		b.lost("macos.noHardwareLayers", "/hardware", "the file has no hardware layers: the layout would hold only the standard keys")
-		return nil
+		policy.Way(b.lost("macos.noHardwareLayers", "/hardware", "the file has no hardware layers (a touch-only keyboard)"),
+			"macos", "hardware layers", "the layout holds only the standard keys")
+		l := *b.l
+		l.Hardware = &model.Hardware{}
+		b.l = &l
 	}
 	b.names()
 	b.layers()
@@ -491,7 +494,8 @@ func (b *builder) positions() {
 			if bound[p] && postable.Known(p) {
 				b.lost("macos.positionWithoutKey", "/positions/"+model.Escape(p), "the position %s has no key in the macOS position table: its bindings are left out (pin targets.macos.keys.%s.keyCode to build them)", p, p)
 			} else if bound[p] {
-				b.lost("macos.keyCodeMissing", "/positions/"+model.Escape(p), "the position %s has bindings but no key code (no pin, no row of the position table)", p)
+				policy.Way(b.lost("macos.keyCodeMissing", "/positions/"+model.Escape(p), "the position %s has bindings but no key code (no row of the position table)", p),
+					"macos", "pin targets.macos.keys."+p+".keyCode", "the position is left out")
 			}
 			continue
 		}
@@ -541,7 +545,10 @@ func (b *builder) positions() {
 	for _, p := range sortedKeys(b.codes) {
 		c := b.codes[p]
 		if q, dup := byCode[c]; dup {
-			b.lost("macos.keyCodeDuplicate", tp+"keys/"+model.Escape(p), "the positions %s and %s both get key code %d", q, p, c)
+			policy.Way(b.lost("macos.keyCodeDuplicate", tp+"keys/"+model.Escape(p), "the positions %s and %s both get key code %d", q, p, c),
+				"macos", "pin another targets.macos.keys."+p+".keyCode", p+" is left out")
+			delete(b.codes, p) // D316: the second position is left out; its pin stays
+			b.pin.Keys[p] = &model.MacOSKey{KeyCode: c}
 			continue
 		}
 		byCode[c] = p
@@ -601,9 +608,19 @@ func (b *builder) stateNames() {
 		}
 		if other, dup := used[st]; dup || st == "none" {
 			if st == "none" {
-				b.lost("macos.stateNameDuplicate", "/deadKeys/"+model.Escape(id), "the dead key %s has the state name none, the base state", id)
+				policy.Way(b.lost("macos.stateNameDuplicate", "/deadKeys/"+model.Escape(id), "the dead key %s has the state name none, the base state", id),
+					"macos", "pin another targets.macos.deadKeys."+id+".state", "rule stateName names "+id)
 			} else {
-				b.lost("macos.stateNameDuplicate", "/deadKeys/"+model.Escape(id), "the dead keys %s and %s have the same state name %q", other, id, st)
+				policy.Way(b.lost("macos.stateNameDuplicate", "/deadKeys/"+model.Escape(id), "the dead keys %s and %s have the same state name %q", other, id, st),
+					"macos", "pin another targets.macos.deadKeys."+id+".state", "rule stateName names "+id)
+			}
+			// D316: the later dead key gets a name by rule stateName, unique among the names given so far.
+			st = id
+			if !stateRE.MatchString(id) || id == "none" {
+				st = fmt.Sprintf("dk%d", n+1)
+			}
+			for k := n + 1; used[st] != "" || st == "none"; k++ {
+				st = fmt.Sprintf("dk%d", k)
 			}
 		}
 		used[st] = id

@@ -45,7 +45,14 @@ type compileCmd struct {
 	out, pkg *string
 }
 
-func (c *compileCmd) Check() error { return nil }
+func (c *compileCmd) Check() error {
+	if *c.pkg != "" {
+		if err := build.SourcePackage(*c.pkg); err != nil {
+			return fmt.Errorf("-package: %v", err)
+		}
+	}
+	return nil
+}
 
 func (c *compileCmd) Run(j *target.Job) *target.Result {
 	res, br := build.Build(j.Layout, build.Options{Policy: j.Policy, Package: *c.pkg})

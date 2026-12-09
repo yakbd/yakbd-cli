@@ -3,6 +3,7 @@ package cldr
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/yakbd/yakbd-cli/policy"
 	"sort"
 	"strconv"
 	"strings"
@@ -483,7 +484,7 @@ func (wr *writer) layerRows() []writtenLayer {
 	if l.Hardware == nil {
 		return nil
 	}
-	_, rows := wr.formOf()
+	formID, rows := wr.formOf()
 	inForm := map[string]bool{}
 	for _, r := range rows {
 		for _, p := range r {
@@ -573,6 +574,7 @@ func (wr *writer) layerRows() []writtenLayer {
 	var out []writtenLayer
 	// A Caps Lock layer made from the fallback shares its bindings with the layer it copies: report each binding once.
 	notInForm := map[string]bool{}
+	control := map[string]bool{} // positions outside the form that type one control character
 	for _, ly := range layers {
 		wl := writtenLayer{}
 		if ly.src != nil {
@@ -589,10 +591,18 @@ func (wr *writer) layerRows() []writtenLayer {
 		}
 		wl.modifiers = strings.Join(sets, ", ")
 		for _, p := range sortedKeys(ly.bind) {
-			if ptr := wr.l.BindingPointer(p, ly.bind[p]); !inForm[p] && !notInForm[ptr] {
+			if inForm[p] {
+				continue
+			}
+			if controlOnly(wr.l, ly.bind[p]) {
+				control[p] = true
+				continue
+			}
+			if ptr := wr.l.BindingPointer(p, ly.bind[p]); !notInForm[ptr] {
 				notInForm[ptr] = true
-				wr.lost("cldr.positionNotInForm", ptr, map[string]any{"position": p},
-					"position %s has no place in the form", p)
+				wr.lost("cldr.positionNotInForm", ptr, map[string]any{"position": p}, "position %s has no place in the form %s", p, formID)
+				policy.Way(&wr.r.Entries[len(wr.r.Entries)-1], "cldr", "hardware.formId naming a form with the position, or a form of forms that has it",
+					"the binding is carried in a special element or left out")
 			}
 		}
 		for _, r := range rows {
@@ -615,6 +625,11 @@ func (wr *writer) layerRows() []writtenLayer {
 			wl.rows = append(wl.rows, keys)
 		}
 		out = append(out, wl)
+	}
+	if len(control) > 0 {
+		ps := sortedKeys(control)
+		wr.lost("cldr.controlKeyLeftOut", "/hardware", map[string]any{"positions": ps},
+			"bindings that type one control character on positions outside the form %s, left to the system (carried in a special element or left out): %s", formID, strings.Join(ps, " "))
 	}
 	if len(wr.genOrder) > 0 {
 		wr.lost("cldr.keyIdGenerated", "/hardware", map[string]any{"keys": wr.genOrder}, "key ids generated for %d bindings", len(wr.genOrder))
@@ -775,6 +790,7 @@ func (wr *writer) forms() {
 			sc, ok := wr.scanRow(r)
 			if !ok {
 				wr.lost("cldr.positionNotInForm", fmt.Sprintf("/forms/%s/rows/%d", model.Escape(id), i), nil, "a position of form %s has no scan code", id)
+				policy.Way(&wr.r.Entries[len(wr.r.Entries)-1], "cldr", "positions with a scan code in the rows of form "+id, "the row is left out")
 				continue
 			}
 			w.tag("scanCodes", []kv{{"codes", strings.Join(sc, " ")}}, true)
@@ -961,4 +977,15 @@ func (w *xw) tagKeepEmpty(name string, attrs []kv, keepLast bool) {
 	}
 	s.WriteString(" />")
 	w.line(s.String())
+}
+
+// controlOnly reports whether a binding types exactly one control character (U+0000-U+001F, U+007F): Backspace,
+// Tab, Enter, Escape and the like, which a CLDR keyboard leaves to the system.
+func controlOnly(l *model.Layout, bd *model.Binding) bool {
+	o := l.Effective(bd)
+	if o.DeadKey != "" || len(o.Units) != 1 {
+		return false
+	}
+	u := o.Units[0]
+	return u < 0x20 || u == 0x7f
 }
