@@ -585,7 +585,7 @@ guests by the runner:
     qaa-Latn, enabled as `2000:A0000C00`; the tag stays in the list after uninstall;
   - English (United Kingdom) whose only keyboard is Danish (`0809:00000406`): the foreground HKL is 04060809, so the
     LANGID is 0809, KLID `a0000809`, tip `0809:A0000809` next to the Danish one;
-  - as LocalSystem (scheduled task) without `LANGID`: 1603, the language is not known (step above), nothing changed;
+  - as LocalSystem (scheduled task) without `LANGID`: 1603, the language is not known (§2.0), nothing changed;
     with `LANGID=0438`: installed, `YakbdLangIdSource` property;
   - upgrade and `/f` keep the recorded KLID; `/f LANGID=0407` over it: 1603, nothing changed.
   - Not completed: the Explorer double-click with Faroese active (the bundle's Enter did not start the installer in

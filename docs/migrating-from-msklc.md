@@ -73,8 +73,9 @@ few things come out differently. Each one is in the report.
   means two things, a `MODIFIERS` bit that does not exist, which crashes MSKLC, more than 15 shift states) and on
   grammar errors MSKLC's compiler refuses too. The error says which line and why.
 - **Caps Lock behaviour (`SGCAP`) on a dead-key column**, for which MSKLC's build silently loses Caps Lock
-  characters, is the error `windows.sgcapsDeadKey`. With `"windows.sgcapsDeadKey": "accept"` in the file's `onLoss`
-  the DLL is built, and that key's Caps Lock state may type differently from the file (the report names the key).
+  characters, is the error `windows.sgcapsDeadKey` (the `.klc` line gets the warning `klc.sgcap.dead`). In the
+  `.kbl.json` file, `"windows.sgcapsDeadKey": "accept"` in `onLoss` builds the DLL, and that key's Caps Lock state may
+  type differently from the file (the report names the key); `-accept windows.sgcapsDeadKey` does the same for one run.
 - **The installer.** One `.exe` for every Windows architecture, including native ARM64 (MSKLC's packages have
   no ARM64 build). It upgrades an installed version in place, is listed under "Installed apps", takes the same
   command-line switches and exit codes as `msiexec` ([`installer-cli.md`](installer-cli.md)), and writes a log to

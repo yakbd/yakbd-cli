@@ -61,7 +61,7 @@ Each of these is a loss in the report (kinds of SPEC §17.3; a file's `onLoss` c
 | `macos.positionWithoutKey` | a bound position the macOS table has no key for but another target's table has (`Break`, which every layout converted from a `.klc` file binds, `SysRq`, `PrintScreen`, media keys): its bindings are left out; pin `keys.<p>.keyCode` to build them |
 | `macos.keyCodeMissing`, `macos.outputUnencodable`, `macos.outputBeyondMaxout` | errors: no key code for a bound position, U+0000 or a lone surrogate, an output longer than a pinned `maxout` |
 | `macos.keyCodeDuplicate` | error: two positions on one code; pin another `targets.macos.keys.<p>.keyCode` for one of them. Accepted, the second position is left out |
-| `macos.stateNameDuplicate` | error: two dead keys with one state name, or a dead key named `none`; pin another `targets.macos.deadKeys.<id>.state`. Accepted, rule `stateName` names the dead key `none` and every one of a shared name but the first by id in code-point order |
+| `macos.stateNameDuplicate` | error: two dead keys with one state name, or a dead key named `none`; pin another `targets.macos.deadKeys.<id>.state`. Accepted, a dead key named `none`, and every dead key sharing a name except the first by id in code-point order, gets a new name from rule `stateName` |
 | `macos.noHardwareLayers` | error: the file has no hardware layers (a touch-only keyboard). Accepted, the layout holds only the standard keys |
 
 Caps Lock is no loss: every Caps Lock combination gets its own key map, filled key by key. Outputs are
