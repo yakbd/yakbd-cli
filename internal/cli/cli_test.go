@@ -39,7 +39,7 @@ func TestCommands(t *testing.T) {
 	}{
 		{"no args", nil, ExitUsage, "", "usage"},
 		{"unknown", []string{"frob"}, ExitUsage, "", "unknown command"},
-		{"version", []string{"version"}, ExitOK, "yakbd 0.10.0", ""},
+		{"version", []string{"version"}, ExitOK, "yakbd 0.10.1", ""},
 		{"validate klc", []string{"validate", kbdtst}, ExitOK, "valid", "default(s) used"},
 		{"validate kbl", []string{"validate", example}, ExitOK, "valid", ""},
 		{"validate strict", []string{"validate", "-windows", "-strict-defaults", example}, ExitError, "", "error (defaulted)"},
@@ -299,9 +299,9 @@ func TestValidateRunsTests(t *testing.T) {
 }
 
 // TestInstallerSupplies: without langId, installer passes with the warning installer.supplies in the report (a
-// diagnostic, kbl D290); -langid removes it; compile fails with windows.langIdMissing, and validate -target windows
-// with it (kbl D318: the check agrees with compile), both pass when the kind is accepted; -strict-defaults still
-// fails the installer by windowsDefault.registration.
+// diagnostic, kbl D290); -langid removes it; compile fails with windows.langIdMissing, while validate -target windows
+// reports it as a warning and passes, as the installer builds the file (kbl D321); "error" in the file makes validate
+// fail; both pass when the kind is accepted; -strict-defaults still fails the installer by windowsDefault.registration.
 func TestInstallerSupplies(t *testing.T) {
 	dir := t.TempDir()
 	rep := filepath.Join(dir, "r.json")
@@ -329,10 +329,9 @@ func TestInstallerSupplies(t *testing.T) {
 		return ""
 	}
 	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
-	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitError || langIDMissing() != "error" || supplies() != 0 {
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitOK || langIDMissing() != "warning" || supplies() != 0 {
 		t.Errorf("validate: %d %s", code, e)
 	}
-	// The way through in the file: targets.windows.onLoss accepts the kind.
 	var m map[string]any
 	if b, err := os.ReadFile(src); err != nil || json.Unmarshal(b, &m) != nil {
 		t.Fatal(err)
@@ -347,11 +346,20 @@ func TestInstallerSupplies(t *testing.T) {
 		w = map[string]any{}
 		tg["windows"] = w
 	}
-	w["onLoss"] = map[string]any{"kinds": map[string]any{"windows.langIdMissing": "accept"}}
-	accepted := filepath.Join(dir, "accepted.kbl.json")
-	if b, err := json.Marshal(m); err != nil || os.WriteFile(accepted, b, 0o644) != nil {
-		t.Fatal(err)
+	withPolicy := func(name, p string) string {
+		w["onLoss"] = map[string]any{"kinds": map[string]any{"windows.langIdMissing": p}}
+		path := filepath.Join(dir, name)
+		if b, err := json.Marshal(m); err != nil || os.WriteFile(path, b, 0o644) != nil {
+			t.Fatal(err)
+		}
+		return path
 	}
+	// "error" in the file: validate fails as compile does (kbl D318, D321).
+	if code, _, e := run("validate", "-target", "windows", "-report", rep, withPolicy("strict.kbl.json", "error")); code != ExitError || langIDMissing() != "error" {
+		t.Errorf("validate, error in the file: %d %s", code, e)
+	}
+	// The way through for compile in the file: targets.windows.onLoss accepts the kind.
+	accepted := withPolicy("accepted.kbl.json", "accept")
 	if code, _, e := run("validate", "-target", "windows", "-report", rep, accepted); code != ExitOK || langIDMissing() != "accept" {
 		t.Errorf("validate, accepted in the file: %d %s", code, e)
 	}

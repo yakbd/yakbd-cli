@@ -113,6 +113,10 @@ func TestLangIDAtInstallChecks(t *testing.T) {
 	if len(res.DLL.Strings) != 3 || res.DLL.Strings[2].ID != windows.StringLocaleName || res.DLL.Strings[2].Lang != 0 {
 		t.Errorf("strings %+v", res.DLL.Strings)
 	}
+	// Any policy that applies wins over the DLL build's error (kbl D321): windows.* warning builds the DLL too.
+	if res, r := Lower(l, Options{Policy: &model.OnLoss{Kinds: map[string]string{"windows.*": "warning"}}}); res == nil || entry(r, "windows.langIdMissing").Severity != loss.Warning {
+		t.Fatalf("windows.* warning: %s", r.Summary())
+	}
 }
 
 // TestSuppliedWarnings: a file without langId gets one installer.supplies warning (a tool diagnostic, kbl D290) at
@@ -143,8 +147,8 @@ func TestSuppliedWarnings(t *testing.T) {
 		t.Errorf("with langId: %s", r.Summary())
 	}
 	for _, s := range InstallerSupplied {
-		if s.Kind == "" || !policy.Known(s.Kind) || policy.Default(s.Kind) != "error" {
-			t.Errorf("%s: DLL kind %q is not an error loss kind", s.Pointer, s.Kind)
+		if s.Kind == "" || !policy.Known(s.Kind) || policy.Default(s.Kind) != "warning" || DLLFallback[s.Kind] != "error" {
+			t.Errorf("%s: DLL kind %q is not a warning loss kind that a DLL build takes as an error", s.Pointer, s.Kind)
 		}
 	}
 }

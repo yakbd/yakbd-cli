@@ -150,7 +150,6 @@ validate -windows: exit 1, 159 loss or error line(s)
   error windows.deadKeyResultUnencodable /deadKeys/grave
   error windows.deadKeyResultUnencodable /deadKeys/tilde
   error windows.deadKeyResultUnencodable /deadKeys/umlaut
-  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.deadKeyFirstUnitComposes /deadKeys/acute (×5)
   warning windows.deadKeyFirstUnitComposes /deadKeys/caret (×3)
@@ -162,6 +161,7 @@ validate -windows: exit 1, 159 loss or error line(s)
   warning windows.frameKeyWithoutText /positions/Escape
   warning windows.frameKeyWithoutText /positions/NumpadEnter
   warning windows.frameKeyWithoutText /positions/Tab
+  warning windows.langIdMissing /targets/windows/registration/langId
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyF
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyG
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyH

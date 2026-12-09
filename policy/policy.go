@@ -48,6 +48,12 @@ func severity(p string) (loss.Severity, bool) {
 // better way (the member to set) puts its own text in Detail["inFile"] and in its message; Resolve then adds
 // nothing. Resolve can run again on the same report: it takes back its own text first.
 func Resolve(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss) {
+	ResolveFallback(r, l, target, extra, nil)
+}
+
+// ResolveFallback is Resolve with fallback[kind], where set, in place of the kind's default when no onLoss policy
+// applies (step 5 of SPEC §17.2): a DLL build takes windows.langIdMissing as an error (kbl D321).
+func ResolveFallback(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss, fallback map[string]string) {
 	var file, tgt *model.OnLoss
 	if l != nil {
 		file = l.OnLoss
@@ -106,6 +112,9 @@ func Resolve(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss
 			if q := lookup(e.Code, extra, nil); q != "" && extraWins(extra, e.Code) {
 				p = q
 			}
+		}
+		if p == "" {
+			p = fallback[e.Code]
 		}
 		if p == "" {
 			p = Default(e.Code)

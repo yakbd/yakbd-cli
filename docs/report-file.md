@@ -148,12 +148,13 @@ version the build wrote.
 | `kbl.tests` | `info` | `/tests` | the counts: passed, failed, not run. Not written for a file without tests |
 
 `installer` (since 2026-12-01) adds one `diagnostic` entry per member that a layout DLL needs and the Windows
-installer supplies on the machine, when the file lacks it (kbl D290). `validate -target windows` reported it too until
-2026-12-09; it now reports the loss `windows.langIdMissing`, as `compile` does (kbl D318, [commands.md](commands.md#validate)):
+installer supplies on the machine, when the file lacks it (kbl D290). `validate -target windows` reports the loss
+`windows.langIdMissing` in its place (a warning unless the file's `onLoss` makes it an error; kbl D318, D321,
+[commands.md](commands.md#validate)):
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` and `validate -target windows` report the same member as the loss `windows.langIdMissing` (error, unless the file's `onLoss` accepts it) |
+| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error, unless an `onLoss` policy of the file applies to it), `validate -target windows` as a warning |
 
 `compile`, `installer` and `validate -target windows` (from 0.6.1) report two named positions whose names would fill the same
 key-name entry of the DLL (kbl D291), and two keys of one `targets.windows.strings` member that name one LANGID. Since

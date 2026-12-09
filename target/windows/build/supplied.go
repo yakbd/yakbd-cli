@@ -58,16 +58,25 @@ func SuppliedWarnings(l *model.Layout) *loss.Report {
 	return r
 }
 
-// missingForDLL reports each member of InstallerSupplied the file lacks, for a DLL build: its loss kind.
+// DLLFallback is the policy of a DLL build for the kinds of InstallerSupplied when no onLoss policy applies to them
+// (kbl D321): a bare DLL has no installer to supply the member.
+var DLLFallback = map[string]string{"windows.langIdMissing": "error"}
+
+// missingForDLL reports each member of InstallerSupplied the file lacks: its loss kind. A DLL build takes it as an
+// error unless an onLoss policy applies to it (DLLFallback, kbl D321); validate (LangIDForDLL) reports it at the kind's
+// default, a warning, as the installer builds the file.
 func (b *lowerer) missingForDLL() {
-	flag := ", or pass -langid" // compile has the flag; validate has not
-	if b.opt.LangIDForDLL {
-		flag = ""
-	}
 	for _, s := range InstallerSupplied {
-		if s.Missing(b.l) {
-			b.lost(s.Kind, s.Pointer, "no %s: the DLL needs %s; %s%s, or build an installer (yakbd installer), which uses %s",
-				s.Field, s.Need, s.How(b.l), flag, s.Supply)
+		if !s.Missing(b.l) {
+			continue
 		}
+		if b.opt.LangIDForDLL {
+			b.lost(s.Kind, s.Pointer, "no %s: an installer (yakbd installer) uses %s; a bare DLL build (yakbd compile) needs %s: %s",
+				s.Field, s.Supply, s.Need, s.How(b.l))
+			continue
+		}
+		b.r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: s.Kind, Where: loss.Where{Path: s.Pointer},
+			Message: fmt.Sprintf("no %s: the DLL needs %s; %s, or pass -langid, or build an installer (yakbd installer), which uses %s",
+				s.Field, s.Need, s.How(b.l), s.Supply)})
 	}
 }

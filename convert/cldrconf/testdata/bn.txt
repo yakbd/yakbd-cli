@@ -7,18 +7,18 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: 2 from bn-test.xml
-validate -windows: exit 1, 16 loss or error line(s)
+validate -windows: exit 0, 16 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.testsDropped /tests
   accept windows.ctrlLetterFallback /hardware/layers
-  error windows.langIdMissing /targets/windows/registration/langId
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter
   warning windows.frameKeyWithoutText /positions/Escape
   warning windows.frameKeyWithoutText /positions/NumpadEnter
   warning windows.frameKeyWithoutText /positions/Tab
+  warning windows.langIdMissing /targets/windows/registration/langId
   warning windows.markerNotCompiled /hardware/layers/0/bindings/KeyQ
   warning windows.markerNotCompiled /hardware/layers/1/bindings/KeyA
   warning windows.markerNotCompiled /hardware/layers/1/bindings/KeyX

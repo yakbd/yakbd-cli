@@ -58,7 +58,11 @@ func Lower(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	b.pin = &model.WindowsTarget{}
 	b.norm = l.Normalizes()
 	res := b.run()
-	policy.Resolve(b.r, l, "windows", opt.Policy)
+	var fallback map[string]string
+	if !opt.LangIDAtInstall {
+		fallback = DLLFallback
+	}
+	policy.ResolveFallback(b.r, l, "windows", opt.Policy, fallback)
 	if b.r.HasErrors() {
 		return nil, b.r
 	}

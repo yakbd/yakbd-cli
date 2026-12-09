@@ -65,7 +65,7 @@ var kindDefaults = map[string]string{
 	"windows.dispatcherNotCompiled":        "warning",
 	"windows.architectureUnsupported":      "error",
 	"windows.pinOverridesModel":            "warning",
-	"windows.langIdMissing":                "error",
+	"windows.langIdMissing":                "warning",
 	"windows.stringKeyDuplicate":           "error",
 	"windows.stringLanguageUnmapped":       "warning",
 	"windows.versionUnrepresentable":       "warning",

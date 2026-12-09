@@ -32,8 +32,9 @@ work on a target, picked with `-target`:
   or validate's `-windows`): the flag package panics on a flag defined twice.
 - Windows without `registration.langId` (kbl D284): `compile` (a bare DLL) fails with `windows.langIdMissing`,
   whose message names the known LANGIDs of `metadata.id`'s language (the spec's `kbl.known-values.json`, embedded in
-  `knownvalues/`, for messages only), and so does `validate -target windows` (kbl D318), unless the file's `onLoss`
-  accepts the kind. `installer` and `pin` judge the file as an installer: it is valid, the DLL strings are filed under `0000` (LANG_NEUTRAL), and the installer takes the LANGID
+  `knownvalues/`, for messages only), unless an `onLoss` policy of the file (or `-accept`) applies to the kind;
+  `validate -target windows` reports it as a warning, its default (kbl D321), and fails with it only when the file
+  makes it `error`. `installer` and `pin` judge the file as an installer: it is valid, the DLL strings are filed under `0000` (LANG_NEUTRAL), and the installer takes the LANGID
   of the user's keyboard when it runs. The report says so in the `windowsDefault.registration` entry
   (`detail.langId: "atInstall"`); `pin` writes every other value but no `langId`, so a pinned file keeps that one
   entry. `installer` also reports the warning `installer.supplies` at

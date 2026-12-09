@@ -11,7 +11,6 @@ validate -windows: exit 1, 11 loss or error line(s)
   accept general.normalizationNotApplied /settings/normalization
   accept general.testsDropped /tests
   accept windows.ctrlLetterFallback /hardware/layers
-  error windows.langIdMissing /targets/windows/registration/langId
   error windows.vkMissing /positions/IntlRo
   warning windows.capsUnmatched /hardware/layers
   warning windows.frameKeyWithoutText /positions/Backspace
@@ -19,6 +18,7 @@ validate -windows: exit 1, 11 loss or error line(s)
   warning windows.frameKeyWithoutText /positions/Escape
   warning windows.frameKeyWithoutText /positions/NumpadEnter
   warning windows.frameKeyWithoutText /positions/Tab
+  warning windows.langIdMissing /targets/windows/registration/langId
 compile -langid 0409: exit 1, 10 loss or error line(s)
   accept general.normalizationNotApplied /settings/normalization
   accept general.testsDropped /tests

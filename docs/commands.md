@@ -91,10 +91,11 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
 
 With `-target`, `validate` builds for that target without writing anything and reports what the build reports, with
 the same severities and exit code. For Windows it builds the installer package (not written), with the checks and
-exit code of `installer`, with one difference: a file without `targets.windows.registration.langId` gets the error
-`windows.langIdMissing`, as `compile` does (the message says that an installer takes the language when it is
-installed). `"windows.langIdMissing": "accept"` in the file's `targets.windows.onLoss.kinds` (or `onLoss.kinds`)
-makes such a file valid; setting `langId` removes the entry.
+exit code of `installer`, with one difference: a file without `targets.windows.registration.langId` gets the warning
+`windows.langIdMissing` in place of `installer.supplies` (the message says that a bare DLL build needs `langId` and
+that an installer takes the language when it is installed). `"windows.langIdMissing": "error"` in the file's
+`targets.windows.onLoss.kinds` (or `onLoss.kinds`) makes such a file fail, as `compile` does; setting `langId` removes
+the entry.
 
 **Tests.** `validate` also runs the file's own `tests` (SPEC §15), with or without `-target`. They run on the
 format's model (SPEC §14: resolution, the dead-key machine, `transforms.simple`), not on a target build, so a test
@@ -129,7 +130,7 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 |---|---|
 | `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
-| `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; a DLL build without either fails with `windows.langIdMissing` (set the member in the file; the message names the known LANGIDs of `metadata.id`'s language) |
+| `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; a DLL build without either fails with `windows.langIdMissing` (set the member in the file; the message names the known LANGIDs of `metadata.id`'s language; `"accept"` in the file's `onLoss` writes the strings under `0000`) |
 | `-emit-expectations` | also write a file listing what every key types (Windows: `<name>.expect.txt`; macOS, XKB, ChromeOS: `expect.tsv`) |
 | `-package P` | `android`: the Java package of the layout's receiver class; `androidime`: the Kotlin package of the keyboard's sources (default the file's `packageName`, else `org.yakbd.keyboard.<id>.kcm` / `.ime`) |
 | `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
@@ -155,8 +156,8 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 whose message names `yakbd compile -target <name>`, which writes what the platform takes.
 
 **Members the installer supplies.** A Windows file without `targets.windows.registration.langId` builds an
-installer with one warning, `installer.supplies` at that member (`validate -target windows` and `compile` report the
-error `windows.langIdMissing` instead, see [validate](#validate)). It says that leaving `langId` out is a supported choice (the
+installer with one warning, `installer.supplies` at that member (`validate -target windows` reports the warning
+`windows.langIdMissing` instead, see [validate](#validate); `compile` fails with it). It says that leaving `langId` out is a supported choice (the
 installer then uses the user's keyboard language at install time, or `LANGID=XXXX` on its command line), and offers a
 value only as the way to fix the layout to one language or to build a bare DLL (`compile`), which needs one (the known LANGIDs of `metadata.id`'s language, or
 `-langid`). It is a diagnostic of the tool, not a loss kind (kbl D290): it never fails a run, and `onLoss`,
