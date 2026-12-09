@@ -38,9 +38,12 @@ writes bundles with `convert`. What each member becomes, and what is lost, is th
 kbdgen has no schema; bundles are YAML read by serde_yaml. yakbd has its own reader and writer (`format/kbdgen`,
 standard library only) for the subset the bundles use: block mappings and sequences, flow sequences of scalars,
 plain (also continued on deeper indented lines), single- and double-quoted scalars on one line, literal (`|`) and
-folded (`>`, `>-`) block scalars with chomping and indentation indicators, comments, a leading `---`. Refused, as
-`kbdgen.malformed`: anchors and aliases, tags, flow mappings, quoted scalars over several lines, several documents,
-tab indentation, duplicate keys (serde_yaml 0.9 refuses them too; two of the 78 GiellaLT bundles have them). Every
+folded (`>`, `>-`) block scalars with chomping and indentation indicators, comments, a leading `---`. A mapping
+entry or sequence item that holds anything else (anchors and aliases, tags, flow mappings, a mapping on one line or
+in a sequence item, quoted scalars or flow sequences over several lines) is left out with the lines indented under
+it, as a warning `kbdgen.entrySkipped` with its file and line; the rest is read and the layout is written. Refused, as
+`kbdgen.malformed`: several documents, tab indentation, an indentation that fits no node, duplicate keys (serde_yaml
+0.9 refuses them too; two of the 78 GiellaLT bundles have them). Every
 scalar is read as text. The writer quotes every scalar, so that no text is read back as a number or a boolean, and
 writes layers as literal blocks.
 

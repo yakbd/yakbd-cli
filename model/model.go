@@ -12,17 +12,17 @@ import "encoding/json"
 const FormatVersion = "0.4"
 
 // NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
-// targets.windows.indicatorIcon to 0.4, 0.6 the loss kind klc.importPinsDropped to 0.5, and 0.7 three loss kinds and
-// one default rule to 0.6; MinFormatVersion tells which one a layout needs.
+// targets.windows.indicatorIcon to 0.4, 0.6 the loss kind klc.importPinsDropped to 0.5, and 0.7 loss kinds, one
+// default rule and six integer maxima to 0.6; MinFormatVersion tells which one a layout needs.
 const NewestFormatVersion = "0.7"
 
 // KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
 var KindsAddedIn06 = []string{"klc.importPinsDropped"}
 
-// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315, D317): an onLoss that names one
-// needs 0.7.
+// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315, D317, D320): an onLoss that
+// names one needs 0.7.
 var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid", "cldr.controlKeyLeftOut",
-	"keymanDefault.touchFromHardware"}
+	"cldr.layerSetDropped", "cldr.idShortened", "cldr.valueDropped", "kbdgen.entrySkipped", "keymanDefault.touchFromHardware"}
 
 // MinFormatVersion is the oldest format version that can hold the layout: 0.7 or 0.6 when an onLoss names a kind
 // that version added, 0.5 when it has a member that 0.5 added, else 0.4.

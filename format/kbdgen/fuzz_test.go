@@ -14,14 +14,49 @@ import (
 
 const corpus = "../../testdata/third_party/giellalt-keyboards"
 
-// FuzzRead: the YAML reader keeps the bounds of docs/fuzzing.md on any bytes; a document it reads is written,
-// read again and written again to the same bytes; as a layout file of a bundle it imports (convert/kbdgenkbl)
+// FuzzRead: the YAML reader keeps the bounds of docs/fuzzing.md on any bytes; ParseSkipping fails only with a
+// SyntaxError outside the subset; a document Parse reads is written, read again and written again to the same bytes; as a layout file of a bundle it imports (convert/kbdgenkbl)
 // without a panic, a layout without errors writes as .kbl.json, and its export reads again as a bundle.
 func FuzzRead(f *testing.F) {
 	fuzzcheck.Seeds(f, corpus+"/*/*.kbdgen/layouts/*.yaml", corpus+"/*/*.kbdgen/project.yaml")
 	f.Fuzz(func(t *testing.T, b []byte) {
 		var n *kbdgen.Node
+		// the bytes as they are, as a bundle's layout file: entries outside the subset are left out, and what is
+		// left imports without a panic; a layout without errors writes as .kbl.json
 		fuzzcheck.Check(t, fuzzcheck.Default, len(b), func() error {
+			bundle, err := kbdgen.Read(fstest.MapFS{
+				"project.yaml":    {Data: []byte("locales:\n  en:\n    name: x\n    description: x\nauthor: a\n")},
+				"layouts/en.yaml": {Data: b},
+			})
+			if err != nil {
+				return nil
+			}
+			l, r := kbdgenkbl.FromBundle(bundle, "en", "fuzz.kbdgen")
+			if l == nil || r.HasErrors() {
+				return nil
+			}
+			if r.Merge(l.Check()); r.HasErrors() {
+				return nil
+			}
+			if data, wr := kbljson.Write(l); data == nil || wr.HasErrors() {
+				return fmt.Errorf("an imported layout does not write as .kbl.json: %s", wr.Summary())
+			}
+			return nil
+		})
+		fuzzcheck.Check(t, fuzzcheck.Default, len(b), func() error {
+			// ParseSkipping fails only with a SyntaxError, and each entry it leaves out is one
+			if _, skipped, err := kbdgen.ParseSkipping(b); err != nil {
+				var se *kbdgen.SyntaxError
+				if !errors.As(err, &se) || se.Subset {
+					return fmt.Errorf("ParseSkipping: %v", err)
+				}
+			} else {
+				for _, s := range skipped {
+					if !s.Subset {
+						return fmt.Errorf("skipped a non-subset error: %v", s)
+					}
+				}
+			}
 			var err error
 			n, err = kbdgen.Parse(b)
 			if err != nil {

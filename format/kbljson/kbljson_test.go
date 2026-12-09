@@ -98,3 +98,44 @@ func TestIntegerWithFraction(t *testing.T) {
 		}
 	}
 }
+
+// TestIntegerMaxima: the six integers 0.7 gives a maximum (kbl D319) refuse a larger value as a schema error that
+// names the member, never as kbl.decode, and read at the maximum.
+func TestIntegerMaxima(t *testing.T) {
+	file := func(prov, lp, tc, typ, sub string) string {
+		return `{"kbl": "0.7", "metadata": {"id": "en-t-k0-max", "name": "Maxima",
+  "provenance": {"format": "cldr", "cldrConformsTo": ` + prov + `}},
+ "keys": {"a": {"output": "a"}},
+ "tests": [{"info": {"name": "t"}, "suites": [{"name": "s", "tests": [{"name": "x", "steps": [
+   {"keystroke": {"key": "a", "longPress": ` + lp + `}}, {"keystroke": {"key": "a", "tapCount": ` + tc + `}}]}]}]}],
+ "targets": {"cldr": {"conformsTo": 45},
+  "windows": {"dispatcher": {"tables": [{"dllName": "x.dll", "type": ` + typ + `, "subType": ` + sub + `}]}}}}`
+	}
+	ok := []string{"999", "999", "999", "4294967295", "4294967295"}
+	if l, r := Read([]byte(file(ok[0], ok[1], ok[2], ok[3], ok[4])), "t"); l == nil {
+		t.Fatalf("at the maxima: %s", r.Summary())
+	}
+	huge := "99999999999999999999"
+	for i, path := range []string{"/metadata/provenance/cldrConformsTo", "/tests/0/suites/0/tests/0/steps/0/keystroke",
+		"/tests/0/suites/0/tests/0/steps/1/keystroke", "/targets/windows/dispatcher/tables/0/type", "/targets/windows/dispatcher/tables/0/subType"} {
+		v := append([]string(nil), ok...)
+		v[i] = huge
+		l, r := Read([]byte(file(v[0], v[1], v[2], v[3], v[4])), "t")
+		codes := strings.Join(r.Codes(), " ")
+		if l != nil || strings.Contains(codes, "kbl.decode") || !strings.Contains(codes, "kbl.schema") {
+			t.Errorf("%s: %s", path, r.Summary())
+			continue
+		}
+		found := false
+		for _, e := range r.Entries {
+			found = found || strings.HasPrefix(e.Where.Path, path)
+		}
+		if !found {
+			t.Errorf("%s: no entry at the member: %s", path, r.Summary())
+		}
+	}
+	doc := strings.Replace(file(ok[0], ok[1], ok[2], ok[3], ok[4]), `"conformsTo": 45`, `"conformsTo": `+huge, 1)
+	if l, r := Read([]byte(doc), "t"); l != nil || strings.Contains(strings.Join(r.Codes(), " "), "kbl.decode") {
+		t.Errorf("targets.cldr.conformsTo: %s", r.Summary())
+	}
+}

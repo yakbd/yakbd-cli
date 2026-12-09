@@ -308,7 +308,8 @@
         "cldrConformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45."
+          "maximum": 999,
+          "description": "The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999."
         },
         "cldrImports": {
           "type": "array",
@@ -1633,12 +1634,14 @@
         "longPress": {
           "type": "integer",
           "minimum": 0,
-          "description": "Long-press the key and choose this item; 0 = the default choice."
+          "maximum": 999,
+          "description": "Long-press the key and choose this item, 0 to 999; 0 = the default choice."
         },
         "tapCount": {
           "type": "integer",
           "minimum": 2,
-          "description": "Tap the key this many times quickly, at least 2."
+          "maximum": 999,
+          "description": "Tap the key this many times quickly, 2 to 999."
         }
       },
       "required": [
@@ -2437,12 +2440,14 @@
               "type": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type)."
+                "maximum": 4294967295,
+                "description": "dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type)."
               },
               "subType": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType)."
+                "maximum": 4294967295,
+                "description": "dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType)."
               }
             },
             "required": [
@@ -2489,7 +2494,9 @@
               "cldr.controlKeyLeftOut",
               "cldr.customForm",
               "cldr.customModifierDropped",
+              "cldr.idShortened",
               "cldr.keyIdGenerated",
+              "cldr.layerSetDropped",
               "cldr.positionNotInForm",
               "cldr.windowsOnlyDropped",
               "dll.*",
@@ -2700,6 +2707,7 @@
               "xkbDefault.symbolsName",
               "xkbDefault.variant",
               "cldr.touchDataDropped",
+              "cldr.valueDropped",
               "general.deviceClassDerived",
               "general.rowHeightsMismatch",
               "android.*",
@@ -2813,6 +2821,7 @@
               "kbdgen.*",
               "kbdgen.bundleDataDropped",
               "kbdgen.deadKeyNotExpressible",
+              "kbdgen.entrySkipped",
               "kbdgen.geometryDropped",
               "kbdgen.gestureDropped",
               "kbdgen.hardwareSectionsDiffer",
@@ -2893,7 +2902,8 @@
         "conformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data."
+          "maximum": 999,
+          "description": "The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data."
         },
         "locale": {
           "type": "string",

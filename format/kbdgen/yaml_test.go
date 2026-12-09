@@ -182,3 +182,41 @@ func TestCorpus(t *testing.T) {
 	}
 	t.Logf("%d bundles", len(bundles))
 }
+
+// TestParseSkipping: an entry outside the subset is left out with the lines under it and listed; the rest is read
+// (kbl D320). YAML that is not valid is still an error.
+func TestParseSkipping(t *testing.T) {
+	src := "a: 1\nanchor: &x 2\nalias: *x\nflow: {b: 1}\nquoted: 'x\n  y'\nnested:\n  tag: !t z\n  keep: k\nseq:\n  - one\n  - k: v\n    more: w\n  - two\nlist:\n- &y item\nlast: 3\n"
+	n, skipped, err := ParseSkipping([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var keys []string
+	for _, p := range n.Pairs {
+		keys = append(keys, p.Key)
+	}
+	if strings.Join(keys, " ") != "a nested seq list last" || len(n.Get("list").Items) != 0 {
+		t.Errorf("keys %q", keys)
+	}
+	if s, _ := n.Get("nested").Get("keep").Str(); s != "k" || n.Get("nested").Get("tag") != nil {
+		t.Errorf("nested %+v", n.Get("nested"))
+	}
+	if s := n.Get("seq"); len(s.Items) != 2 || s.Items[1].Text != "two" {
+		t.Errorf("seq %+v", s)
+	}
+	var lines []int
+	for _, s := range skipped {
+		lines = append(lines, s.Line)
+	}
+	if !reflect.DeepEqual(lines, []int{2, 3, 4, 5, 8, 12, 16}) {
+		t.Errorf("skipped lines %v", lines)
+	}
+	if _, err := Parse([]byte(src)); err == nil {
+		t.Error("Parse took YAML outside the subset")
+	}
+	for _, s := range []string{"a: b\na: c\n", "a:\n\tb: 1\n", "---\na: 1\n---\nb: 1\n", " a: 1\n"} {
+		if _, _, err := ParseSkipping([]byte(s)); err == nil {
+			t.Errorf("%q: no error", s)
+		}
+	}
+}

@@ -78,3 +78,35 @@ func TestKMNWithoutLanguage(t *testing.T) {
 		t.Errorf("metadata.id: %.300s", b)
 	}
 }
+
+// TestKbdgenEntrySkipped: YAML outside the subset leaves out its entry with a warning, and the layout is written
+// (kbl D320); YAML that is not valid stays kbdgen.malformed.
+func TestKbdgenEntrySkipped(t *testing.T) {
+	dir := t.TempDir()
+	bundle := filepath.Join(dir, "fao.kbdgen")
+	if err := os.CopyFS(bundle, os.DirFS(faoBundle)); err != nil {
+		t.Fatal(err)
+	}
+	layout := filepath.Join(bundle, "layouts", "fo.yaml")
+	b, err := os.ReadFile(layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(layout, append(b, "extra: {a: 1}\n"...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "fo.kbl.json")
+	code, _, e := run("convert", bundle, out)
+	if code != ExitOK || !strings.Contains(e, "kbdgen.entrySkipped") || !strings.Contains(e, "layouts/fo.yaml:") {
+		t.Fatalf("exit %d: %s", code, e)
+	}
+	if _, err := os.Stat(out); err != nil {
+		t.Error(err)
+	}
+	if err := os.WriteFile(layout, append(b, "extra: 1\nextra: 2\n"...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run("convert", bundle, filepath.Join(dir, "dup.kbl.json")); code != ExitError || !strings.Contains(e, "kbdgen.malformed") {
+		t.Errorf("duplicate key: exit %d: %s", code, e)
+	}
+}

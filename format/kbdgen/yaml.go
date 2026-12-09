@@ -61,6 +61,8 @@ func (n *Node) Str() (string, bool) {
 type SyntaxError struct {
 	Line int
 	Msg  string
+	// Subset marks YAML that is valid but outside the subset; ParseSkipping leaves out the entry that holds it.
+	Subset bool
 }
 
 func (e *SyntaxError) Error() string { return fmt.Sprintf("line %d: %s", e.Line, e.Msg) }
@@ -68,11 +70,23 @@ func (e *SyntaxError) Error() string { return fmt.Sprintf("line %d: %s", e.Line,
 // Parse reads a YAML document of the subset that kbdgen bundles use: block mappings and sequences, flow sequences of
 // scalars, plain, single- and double-quoted scalars on one line, literal (|) and folded (>) block scalars with a
 // chomping indicator, comments, and an optional leading "---". Anchors, aliases, tags, flow mappings, multi-line
-// quoted scalars, duplicate keys, several documents and tab indentation are refused. A plain scalar may continue on
-// deeper indented lines (folded with spaces). Every scalar is read as text.
+// quoted scalars and flow sequences, and a mapping on one line or in a sequence item are outside the subset (Parse
+// refuses them, ParseSkipping leaves them out); duplicate keys, several documents and tab indentation are refused. A
+// plain scalar may continue on deeper indented lines (folded with spaces). Every scalar is read as text.
 func Parse(data []byte) (*Node, error) {
+	n, skipped, err := ParseSkipping(data)
+	if err == nil && len(skipped) > 0 {
+		return nil, skipped[0]
+	}
+	return n, err
+}
+
+// ParseSkipping is Parse that leaves out each mapping entry or sequence item holding YAML outside the subset, with
+// every line indented under it, and returns those as Subset errors. YAML that is not valid (tab indentation, a
+// duplicate key, an indentation that fits no node) is still an error.
+func ParseSkipping(data []byte) (*Node, []*SyntaxError, error) {
 	if !utf8.Valid(data) {
-		return nil, &SyntaxError{1, "not UTF-8"}
+		return nil, nil, &SyntaxError{Line: 1, Msg: "not UTF-8"}
 	}
 	s := strings.TrimPrefix(string(data), "\ufeff")
 	s = strings.ReplaceAll(s, "\r\n", "\n")
@@ -87,30 +101,56 @@ func Parse(data []byte) (*Node, error) {
 		p.skip()
 	}
 	if p.i >= len(p.lines) {
-		return &Node{Kind: Map, Line: 1}, nil
+		return &Node{Kind: Map, Line: 1}, nil, nil
 	}
 	ind := indentOf(p.lines[p.i])
 	if ind != 0 {
-		return nil, p.errf("the document does not start in column 1")
+		return nil, nil, p.errf("the document does not start in column 1")
 	}
 	n, err := p.block(0)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	p.skip()
 	if p.i < len(p.lines) {
-		return nil, p.errf("unexpected content")
+		return nil, nil, p.errf("unexpected content")
 	}
-	return n, nil
+	return n, p.skipped, nil
 }
 
 type parser struct {
-	lines []string
-	i     int // current line index
+	lines   []string
+	i       int // current line index
+	skipped []*SyntaxError
 }
 
 func (p *parser) errf(format string, args ...any) error {
-	return &SyntaxError{p.i + 1, fmt.Sprintf(format, args...)}
+	return &SyntaxError{Line: p.i + 1, Msg: fmt.Sprintf(format, args...)}
+}
+
+// subsetf is errf for YAML that is valid but outside the subset.
+func (p *parser) subsetf(format string, args ...any) error {
+	return &SyntaxError{Line: p.i + 1, Msg: fmt.Sprintf(format, args...), Subset: true}
+}
+
+// skipEntry leaves out the mapping entry or sequence item that starts on line start, indented ind, when err is YAML
+// outside the subset: it records err and moves past the lines indented deeper (for a mapping entry also a sequence
+// at ind, which is its value). It reports whether it did.
+func (p *parser) skipEntry(err error, start, ind int, inMap bool) bool {
+	se, ok := err.(*SyntaxError)
+	if !ok || !se.Subset {
+		return false
+	}
+	p.skipped = append(p.skipped, se)
+	for p.i = start + 1; p.i < len(p.lines); p.i++ {
+		l := p.lines[p.i]
+		li := indentOf(l)
+		rest := l[min(li, len(l)):]
+		if !blank(l) && li <= ind && !(inMap && li == ind && (rest == "-" || strings.HasPrefix(rest, "- "))) {
+			break
+		}
+	}
+	return true
 }
 
 // blank reports whether a line is empty or a comment.
@@ -164,8 +204,12 @@ func (p *parser) mapping(ind int) (*Node, error) {
 		if strings.HasPrefix(rest, "- ") || rest == "-" {
 			return nil, p.errf("a sequence item inside a mapping")
 		}
+		start := p.i
 		key, after, err := p.key(rest)
 		if err != nil {
+			if p.skipEntry(err, start, ind, true) {
+				continue
+			}
 			return nil, err
 		}
 		if seen[key] {
@@ -175,6 +219,9 @@ func (p *parser) mapping(ind int) (*Node, error) {
 		line := p.i + 1
 		v, err := p.value(ind, after, true)
 		if err != nil {
+			if p.skipEntry(err, start, ind, true) {
+				continue
+			}
 			return nil, err
 		}
 		n.Pairs = append(n.Pairs, Pair{Key: key, Line: line, Value: v})
@@ -203,15 +250,23 @@ func (p *parser) seq(ind int) (*Node, error) {
 			}
 			return nil, p.errf("unexpected indentation")
 		}
+		start := p.i
 		after := strings.TrimPrefix(rest, "-")
 		if strings.TrimSpace(after) != "" && !blank(after) {
 			t := strings.TrimLeft(after, " ")
 			if _, _, err := p.key(t); err == nil && !strings.HasPrefix(t, "'") && !strings.HasPrefix(t, "\"") && !strings.HasPrefix(t, "[") {
-				return nil, p.errf("a mapping inside a sequence item is outside the subset")
+				p.skipEntry(p.subsetf("a mapping inside a sequence item is outside the subset"), start, ind, false)
+				continue
 			}
 		}
 		v, err := p.value(ind, after, false)
+		if err == nil && v.Kind == Map {
+			err = &SyntaxError{Line: start + 1, Msg: "a mapping inside a sequence item is outside the subset", Subset: true}
+		}
 		if err != nil {
+			if p.skipEntry(err, start, ind, false) {
+				continue
+			}
 			return nil, err
 		}
 		n.Items = append(n.Items, v)
@@ -236,7 +291,7 @@ func (p *parser) key(s string) (string, string, error) {
 		}
 		return k, r[1:], nil
 	case '?', '&', '*', '!', '{', '[', '|', '>', '%', '@', '`':
-		return "", "", p.errf("%q at the start of a key is outside the subset", s[0])
+		return "", "", p.subsetf("%q at the start of a key is outside the subset", s[0])
 	}
 	i := strings.Index(s, ": ")
 	if strings.HasSuffix(s, ":") && (i < 0 || i == len(s)-1) {
@@ -280,7 +335,7 @@ func (p *parser) value(ind int, after string, inMap bool) (*Node, error) {
 		p.i++
 		return n, err
 	case '{', '&', '*', '!', '%', '@', '`':
-		return nil, p.errf("%q at the start of a value is outside the subset", t[0])
+		return nil, p.subsetf("%q at the start of a value is outside the subset", t[0])
 	case '\'', '"':
 		s, n, err := p.quoted(t)
 		if err != nil {
@@ -298,7 +353,7 @@ func (p *parser) value(ind int, after string, inMap bool) (*Node, error) {
 	}
 	s = strings.TrimRight(s, " \t")
 	if strings.Contains(s, ": ") || strings.HasSuffix(s, ":") {
-		return nil, p.errf("a mapping on one line is outside the subset")
+		return nil, p.subsetf("a mapping on one line is outside the subset")
 	}
 	p.i++
 	// a plain scalar continues on the following lines indented deeper than its key: they are folded into it
@@ -437,7 +492,7 @@ func (p *parser) flowSeq(s string) (*Node, error) {
 			i++
 		}
 		if i >= len(s) {
-			return nil, p.errf("unterminated flow sequence")
+			return nil, p.subsetf("a flow sequence on several lines is outside the subset")
 		}
 		if s[i] == ']' {
 			if len(n.Items) > 0 {
@@ -456,7 +511,7 @@ func (p *parser) flowSeq(s string) (*Node, error) {
 			}
 			item, i = v, i+m
 		case '[', '{', '&', '*', '!':
-			return nil, p.errf("%q inside a flow sequence is outside the subset", s[i])
+			return nil, p.subsetf("%q inside a flow sequence is outside the subset", s[i])
 		default:
 			j := i
 			for j < len(s) && s[j] != ',' && s[j] != ']' {
@@ -472,7 +527,7 @@ func (p *parser) flowSeq(s string) (*Node, error) {
 			i++
 		}
 		if i >= len(s) {
-			return nil, p.errf("unterminated flow sequence")
+			return nil, p.subsetf("a flow sequence on several lines is outside the subset")
 		}
 		if s[i] == ']' {
 			i++
@@ -520,7 +575,7 @@ func (p *parser) quoted(s string) (string, int, error) {
 			return b.String(), i + 1, nil
 		case '\\':
 			if i+1 >= len(s) {
-				return "", 0, p.errf("a double-quoted scalar on several lines is outside the subset")
+				return "", 0, p.subsetf("a double-quoted scalar on several lines is outside the subset")
 			}
 			i++
 			e := s[i]
@@ -542,7 +597,7 @@ func (p *parser) quoted(s string) (string, int, error) {
 			b.WriteByte(c)
 		}
 	}
-	return "", 0, p.errf("a quoted scalar on several lines is outside the subset")
+	return "", 0, p.subsetf("a quoted scalar on several lines is outside the subset")
 }
 
 var simpleEscapes = map[byte]string{

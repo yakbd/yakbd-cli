@@ -1,8 +1,13 @@
 package kbljson
 
 import (
+	"encoding/json"
+	"os"
+	"sort"
 	"strings"
 	"testing"
+
+	"github.com/yakbd/yakbd-cli/model"
 )
 
 // TestVersions: a 0.4 and a 0.5 file read and are written back with their `kbl` and `$schema`; a 0.5 member in a 0.4
@@ -74,5 +79,56 @@ func TestVersions(t *testing.T) {
 	r = Validate([]byte(`{"kbl":"0.8",`+body+`}`), "t")
 	if len(r.Entries) != 1 || !strings.Contains(r.Entries[0].Message, `format version "0.8" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7); a newer yakbd may read it`) {
 		t.Errorf("kbl 0.8:\n%s", r.Summary())
+	}
+}
+
+// TestKindsAddedIn07: the loss kinds and default rules of the 0.7 schema's onLoss that the 0.6 schema lacks are
+// model.KindsAddedIn07, so MinFormatVersion and the schema messages name 0.7 for each of them.
+func TestKindsAddedIn07(t *testing.T) {
+	kinds := func(v string) map[string]bool {
+		b, err := os.ReadFile("schema/" + v + "/kbl.schema.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc any
+		if err := json.Unmarshal(b, &doc); err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]bool{}
+		var walk func(any)
+		walk = func(n any) {
+			switch x := n.(type) {
+			case map[string]any:
+				if e, ok := x["enum"].([]any); ok {
+					for _, k := range e {
+						if s, ok := k.(string); ok && strings.Contains(s, ".") && !strings.HasSuffix(s, ".*") {
+							out[s] = true
+						}
+					}
+				}
+				for _, c := range x {
+					walk(c)
+				}
+			case []any:
+				for _, c := range x {
+					walk(c)
+				}
+			}
+		}
+		walk(doc)
+		return out
+	}
+	k6, k7 := kinds("0.6"), kinds("0.7")
+	var added []string
+	for k := range k7 {
+		if !k6[k] {
+			added = append(added, k)
+		}
+	}
+	want := append([]string(nil), model.KindsAddedIn07...)
+	sort.Strings(added)
+	sort.Strings(want)
+	if strings.Join(added, " ") != strings.Join(want, " ") {
+		t.Errorf("0.7 adds %v, model.KindsAddedIn07 is %v", added, want)
 	}
 }

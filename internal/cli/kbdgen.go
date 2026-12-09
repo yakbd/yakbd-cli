@@ -29,8 +29,8 @@ func isBundle(path string) bool {
 	return strings.HasSuffix(strings.ToLower(filepath.Clean(path)), ".kbdgen")
 }
 
-// readBundle reads a bundle folder; a bundle outside the YAML subset or without project.yaml or layouts/ is
-// kbdgen.malformed.
+// readBundle reads a bundle folder; a file that is not valid YAML, or a bundle without project.yaml or layouts/, is
+// kbdgen.malformed; an entry outside the YAML subset is left out (kbdgen.entrySkipped).
 func readBundle(path string) (*kbdgen.Bundle, *loss.Report) {
 	r := &loss.Report{}
 	if st, err := os.Stat(path); err != nil || !st.IsDir() {
@@ -48,6 +48,10 @@ func readBundle(path string) (*kbdgen.Bundle, *loss.Report) {
 		}
 		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "kbdgen.malformed", Where: w, Message: err.Error()})
 		return nil, r
+	}
+	for _, s := range b.Skipped {
+		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Warning, Code: "kbdgen.entrySkipped",
+			Where: loss.Where{File: s.File, Line: s.Line()}, Message: s.Err.(*kbdgen.SyntaxError).Msg + ": the entry is left out with the lines under it"})
 	}
 	if len(b.Layouts) == 0 {
 		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "kbdgen.malformed",

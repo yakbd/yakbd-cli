@@ -25,7 +25,7 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzReadTests` | `format/cldr` | CLDR keyboardTest3 XML | each test file: write → read → write is stable |
 | `FuzzRead` | `format/kbljson` | `.kbl.json` bytes | validator and reader; an accepted file writes, the written file validates, and write → read → write is stable |
 | `FuzzRead` | `format/keylayout` | macOS `.keylayout` bytes (UTF-8 or UTF-16, XML 1.0 or 1.1) | write → read → write is stable; the import (`convert/keylayoutkbl`) reports no error on a file the reader accepts, writes as `.kbl.json`, and builds for macOS (`target/macos/build`) |
-| `FuzzRead` | `format/kbdgen` | a YAML document (a kbdgen bundle file) | write → read → write is stable; as a bundle's layout file it imports (`convert/kbdgenkbl`), writes as `.kbl.json`, and exports to a bundle that reads again |
+| `FuzzRead` | `format/kbdgen` | a YAML document (a kbdgen bundle file) | `ParseSkipping` fails only on YAML that is not valid; write → read → write is stable (a mapping in a sequence item on the lines after `-` was read and then not written: now outside the subset, regression input under `testdata/fuzz/`); as a bundle's layout file it imports (`convert/kbdgenkbl`), writes as `.kbl.json`, and exports to a bundle that reads again |
 | `FuzzRead` | `format/xkb` | XKB symbols file bytes | write → read → write is stable; each section compiles with its includes (from the xkeyboard-config corpus, under the bound of a build), imports (`convert/xkbkbl`) as a layout that writes as `.kbl.json`, and builds for XKB with its release archive (`target/xkb`) |
 | `FuzzReadCompose` | `format/xkb` | Compose file bytes | write → read → write is stable and keeps every line |
 | `FuzzParse` | `pe` | PE image bytes | `Parse` and every table accessor (exports, relocations, resources, load config, CHPE, dynamic relocations, ARM64X view) |
@@ -88,7 +88,7 @@ for the full 10 minutes. Executions are those of the last, clean run.
 | target | executions (10 min) | findings (all fixed; regression input under the package's `testdata/fuzz/`) |
 |---|---|---|
 | klc `FuzzParse` | 22 879 925 | a literal surrogate unit in a cell was read but written as refused `hhhh` (now refused); an empty key name `""` was written bare and did not read again; a key on VK D1 converted to a VK name longer than the schema's 24 characters (spec D96 widened the pattern to 32; names are written as they are); a name from an unterminated quote was written so that `//` became a comment (the writer now checks the form it writes) |
-| cldr `FuzzRead` | 2 806 132 | `<layers>` without `<layer>`, a touch layer without id or row, `<locale/>` without id gave layouts the `.kbl.json` writer refused; `Read` now ends with the schema check (`cldr.xml.invalid`) |
+| cldr `FuzzRead` | 2 806 132 | `<layers>` without `<layer>`, a touch layer without id or row, `<locale/>` without id gave layouts the `.kbl.json` writer refused; `Read` now ends with the schema check (it now leaves out what the schema refuses, `cldr.valueDropped`, or fails with `cldr.xml.invalid`) |
 | cldr `FuzzReadTests` | 40 819 590 | none |
 | kbljson `FuzzRead` | 7 005 930 | none |
 | pe `FuzzParse` | 16 977 376 | `Bytes(rva, 0)` in a section without raw data sliced at an arbitrary PointerToRawData (panic) |

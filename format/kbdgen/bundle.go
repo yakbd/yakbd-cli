@@ -21,6 +21,8 @@ type Bundle struct {
 	Layouts []*LayoutFile
 	// Resources are the files under resources/, as paths inside the bundle (never read).
 	Resources []string
+	// Skipped are the entries left out because they hold YAML outside the subset (ParseSkipping), each with its file.
+	Skipped []*FileError
 }
 
 // LayoutFile is one layout file.
@@ -47,11 +49,12 @@ func (e *FileError) Line() int {
 }
 
 // Read reads a bundle from a folder (os.DirFS of the .kbdgen folder). It refuses a bundle without project.yaml or
-// layouts/, and any file outside the YAML subset; the error is a *FileError.
+// layouts/, and a file that is not valid YAML; the error is a *FileError. Entries outside the YAML subset are left
+// out and listed in Skipped.
 func Read(fsys fs.FS) (*Bundle, error) {
 	b := &Bundle{Targets: map[string]*Node{}}
 	var err error
-	if b.Project, err = readYAML(fsys, "project.yaml"); err != nil {
+	if b.Project, err = b.readYAML(fsys, "project.yaml"); err != nil {
 		return nil, err
 	}
 	names, err := yamlFiles(fsys, "layouts")
@@ -59,7 +62,7 @@ func Read(fsys fs.FS) (*Bundle, error) {
 		return nil, &FileError{"layouts", err}
 	}
 	for _, n := range names {
-		node, err := readYAML(fsys, "layouts/"+n)
+		node, err := b.readYAML(fsys, "layouts/"+n)
 		if err != nil {
 			return nil, err
 		}
@@ -67,7 +70,7 @@ func Read(fsys fs.FS) (*Bundle, error) {
 	}
 	if names, err := yamlFiles(fsys, "targets"); err == nil {
 		for _, n := range names {
-			node, err := readYAML(fsys, "targets/"+n)
+			node, err := b.readYAML(fsys, "targets/"+n)
 			if err != nil {
 				return nil, err
 			}
@@ -85,14 +88,17 @@ func Read(fsys fs.FS) (*Bundle, error) {
 	return b, nil
 }
 
-func readYAML(fsys fs.FS, name string) (*Node, error) {
+func (b *Bundle) readYAML(fsys fs.FS, name string) (*Node, error) {
 	data, err := fs.ReadFile(fsys, name)
 	if err != nil {
 		return nil, &FileError{name, err}
 	}
-	n, err := Parse(data)
+	n, skipped, err := ParseSkipping(data)
 	if err != nil {
 		return nil, &FileError{name, err}
+	}
+	for _, s := range skipped {
+		b.Skipped = append(b.Skipped, &FileError{name, s})
 	}
 	if n.Kind != Map {
 		return nil, &FileError{name, errors.New("the file is not a mapping")}

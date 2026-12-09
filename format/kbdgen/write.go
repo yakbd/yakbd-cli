@@ -64,7 +64,8 @@ func writeScalar(b *strings.Builder, n *Node, ind int) {
 		b.WriteString(" " + n.Text + "\n")
 		return
 	}
-	if !strings.Contains(n.Text, "\n") {
+	// a carriage return cannot be a literal block's text: the reader takes CR LF as a line break
+	if !strings.Contains(n.Text, "\n") || strings.Contains(n.Text, "\r") {
 		b.WriteString(" " + quote(n.Text) + "\n")
 		return
 	}

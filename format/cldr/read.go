@@ -28,6 +28,8 @@ type reader struct {
 	l    *model.Layout
 	// keyOrder lists the key ids in document order (imports inlined in place).
 	keyOrder []string
+	// shortened maps each id longer than the format holds to its short form (fit.go).
+	shortened map[string]string
 }
 
 func (rd *reader) at(n *node) loss.Where {
@@ -71,19 +73,18 @@ func ReadIn(data []byte, name, dir string) (*model.Layout, *loss.Report) {
 		rd.diag(root, "root", "the root element is <%s>, not <keyboard3>", root.name)
 		return nil, rd.r
 	}
+	rd.shortenIDs(root)
 	rd.read(root)
+	rd.reportShortened()
 	if rd.r.HasErrors() {
 		return nil, rd.r
 	}
-	// The reader checks what it reads; whatever the file leaves out that the format requires (an empty id, a missing
-	// attribute) is caught here by the schema, so that Read never returns a layout the .kbl.json writer refuses.
+	// The reader checks what it reads; what the file gives that the format refuses (a value out of its range, a
+	// missing attribute) is left out here (fit.go), so that Read never returns a layout the .kbl.json writer refuses.
 	if _, wr := kbljson.Write(rd.l); wr.HasErrors() {
-		for _, e := range wr.Entries {
-			if e.Severity == loss.Error {
-				rd.r.Errorf("cldr.xml.invalid", loss.Where{File: name, Path: e.Where.Path}, "the file gives a layout the format refuses: %s", e.Message)
-			}
+		if rd.l = rd.fit(); rd.l == nil {
+			return nil, rd.r
 		}
-		return nil, rd.r
 	}
 	return rd.l, rd.r
 }
@@ -214,6 +215,7 @@ func (rd *reader) expand(n *node) *node {
 			rd.diag(c, "import", "CLDR import %q: %v", p, err)
 			continue
 		}
+		rd.shortenIDs(root)
 		rd.l.Metadata.Provenance.CLDRImports = append(rd.l.Metadata.Provenance.CLDRImports, key)
 		lost(rd.r, "general.importInlined", rd.at(c), map[string]any{"path": key}, "import %s inlined", key)
 		if root.name != n.name {
@@ -450,7 +452,12 @@ func (rd *reader) layers(n *node) {
 		return
 	}
 	if rd.l.Hardware != nil {
-		rd.diag(n, "layers", "a second hardware layer set")
+		form := formID
+		if form == "" {
+			form = "us"
+		}
+		lost(rd.r, "cldr.layerSetDropped", rd.at(n), map[string]any{"formId": form},
+			"a second hardware <layers> (form %s) left out: the file holds the first (form %s)", form, rd.l.Hardware.FormID)
 		return
 	}
 	if formID == "" {

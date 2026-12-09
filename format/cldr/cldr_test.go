@@ -638,3 +638,44 @@ func TestControlKeyLeftOut(t *testing.T) {
 		t.Errorf("positions %v", got[0].Detail["positions"])
 	}
 }
+
+// TestImportLeavesOut: what the format cannot hold is left out or shortened with a warning, and the file is written
+// (kbl D320); only a remainder that refers to a part left out fails.
+func TestImportLeavesOut(t *testing.T) {
+	long := strings.Repeat("x", 70)
+	src := func(keys, layers string) string {
+		return `<keyboard3 locale="und-t-k0-test" conformsTo="45"><info name="T"/><keys>` + keys + `</keys>` + layers + `</keyboard3>`
+	}
+	layers := func(form, row string) string {
+		return `<layers formId="` + form + `"><layer modifiers="none"><row keys="` + row + `"/></layer></layers>`
+	}
+	tests := []struct {
+		name, src, code string
+		check           func(*model.Layout) bool
+	}{
+		{"second hardware layers", src(`<key id="k" output="k"/>`, layers("us", "gap k")+layers("iso", "k")),
+			"cldr.layerSetDropped", func(l *model.Layout) bool { return l.Hardware.FormID == "us" }},
+		{"long id", src(`<key id="`+long+`" output="k" longPressKeyIds="`+long+` q"/>`, layers("us", "gap "+long)),
+			"cldr.idShortened", func(l *model.Layout) bool {
+				s := shortID(long)
+				return len([]rune(s)) == 64 && l.Keys[s] != nil && l.Keys[s].LongPressKeyIDs[0] == s && l.Hardware.Layers[0].Bindings["Digit1"].Key == s
+			}},
+		{"value out of range", src(`<key id="k" output="k" width="250"/>`, layers("us", "gap k")),
+			"cldr.valueDropped", func(l *model.Layout) bool { return l.Keys["k"] != nil && l.Keys["k"].Width == nil }},
+	}
+	for _, tt := range tests {
+		l, r := Read([]byte(tt.src), "t")
+		if l == nil || !strings.Contains(strings.Join(r.Codes(), " "), tt.code) || r.HasErrors() || !tt.check(l) {
+			t.Errorf("%s: %s", tt.name, r.Summary())
+			continue
+		}
+		if _, wr := kbljson.Write(l); wr.HasErrors() {
+			t.Errorf("%s: written file invalid: %s", tt.name, wr.Summary())
+		}
+	}
+	// a flick the format refuses as a whole is left out, and a key still uses it: nothing usable remains
+	l, r := Read([]byte(src(`<key id="k" output="k" flickId="f"/>`, layers("us", "gap k")+`<flicks><flick id="f"><flickSegment directions="up" keyId="k"/></flick></flicks>`)), "t")
+	if codes := strings.Join(r.Codes(), " "); l != nil || !strings.Contains(codes, "cldr.valueDropped") || !strings.Contains(codes, "cldr.xml.invalid") {
+		t.Errorf("dangling: %s", r.Summary())
+	}
+}

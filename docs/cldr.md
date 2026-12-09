@@ -19,6 +19,11 @@ self-contained `.kbl.json`:
   allows to become a `deadKeys` entry: literal transforms, and (D88) the set forms `\m{m}($[v])` → `$1` + literal or → `$[1:w]`, one entry per member of `v` in set order. A later group's catch-all `\m{.}(.)` → `$1` (or `\m{.}` → nothing) stays in the file and does not block (D95). The CLDR writer gives the entries back as literal transforms.
 - Touch layers, flicks, long-press, multi-tap, displays, variables, transforms, reorders and `<special>` content are
   kept as they are; a CLDR test file becomes the file's `tests`.
+- The file is written, with a warning, where the format holds less than the CLDR file: a second hardware `<layers>`
+  is left out (the first is kept, `cldr.layerSetDropped`); an id longer than 64 characters becomes its first 55
+  characters, `-` and 8 hex digits of its SHA-256, in every id attribute of the keyboard file (`cldr.idShortened`); any other value the
+  `.kbl.json` schema refuses is left out (`cldr.valueDropped`, at its place in the `.kbl.json`). When what is left
+  still uses a part that was left out, the import fails with `cldr.xml.invalid`.
 
 `yakbd convert k.kbl.json k.xml` writes CLDR back. What CLDR elements cannot hold goes, by default, into one kbl
 `<special>` element that the reader restores, so `.kbl.json` → CLDR → `.kbl.json` gives the same file. The
