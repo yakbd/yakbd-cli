@@ -126,3 +126,19 @@ func TestWayThrough(t *testing.T) {
 		t.Errorf("accepted: %q %v", e.Message, e.Detail)
 	}
 }
+
+// TestWay: a producer's member and accepted output show in the message only while the entry is an error.
+func TestWay(t *testing.T) {
+	r := &loss.Report{}
+	r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "xkb.tooManyLevels", Message: "m"})
+	Way(&r.Entries[0], "xkb", "change X", "Y")
+	want := `m; in the file: change X, or set targets.xkb.onLoss.kinds["xkb.tooManyLevels"] or onLoss.kinds["xkb.tooManyLevels"] to "warning" or "accept" (accepted: Y)`
+	Resolve(r, &model.Layout{}, "xkb", nil)
+	if e := r.Entries[0]; e.Message != want {
+		t.Errorf("error:\n%s\nwant\n%s", e.Message, want)
+	}
+	Resolve(r, &model.Layout{OnLoss: &model.OnLoss{Default: "accept"}}, "xkb", nil)
+	if e := r.Entries[0]; e.Message != "m" || e.Detail["inFile"] != nil || e.Detail["accepted"] != "Y" {
+		t.Errorf("accepted: %q %v", e.Message, e.Detail)
+	}
+}

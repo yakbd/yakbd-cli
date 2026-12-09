@@ -174,14 +174,17 @@ var StrictDefaults = &model.OnLoss{Kinds: map[string]string{"windowsDefault.*": 
 // inFileMark joins an entry's message and the way through Resolve added.
 const inFileMark = "; in the file: "
 
-// wayThrough takes back the way through an earlier Resolve added to e, then adds it again when e is an error of a
-// kind that is not fatal and has none of its producer's.
+// wayThrough takes back the way through an earlier Resolve (or Way) added to e, then adds it again when e is an
+// error of a kind that is not fatal and has no text of its producer's in Detail["inFile"]: the producer's member
+// (Way) and the onLoss member.
 func wayThrough(e *loss.Entry, target string) {
-	if h, ok := e.Detail["inFile"].(string); ok && strings.HasSuffix(e.Message, inFileMark+h) {
-		e.Message = strings.TrimSuffix(e.Message, inFileMark+h)
-		delete(e.Detail, "inFile")
-		if len(e.Detail) == 0 {
-			e.Detail = nil
+	if h, ok := e.Detail["inFile"].(string); ok {
+		if s := suffix(e, h); strings.HasSuffix(e.Message, s) {
+			e.Message = strings.TrimSuffix(e.Message, s)
+			delete(e.Detail, "inFile")
+			if len(e.Detail) == 0 {
+				e.Detail = nil
+			}
 		}
 	}
 	if e.Severity != loss.Error || Fatal(e.Code) {
@@ -191,11 +194,22 @@ func wayThrough(e *loss.Entry, target string) {
 		return
 	}
 	h := InFile(e.Code, target, e.Class == loss.Defaulted)
+	if m, ok := e.Detail["inFileMember"].(string); ok && m != "" {
+		h = m + ", or " + h
+	}
 	if e.Detail == nil {
 		e.Detail = map[string]any{}
 	}
 	e.Detail["inFile"] = h
-	e.Message += inFileMark + h
+	e.Message += suffix(e, h)
+}
+
+// suffix is the text wayThrough adds to the message of e for the way through h.
+func suffix(e *loss.Entry, h string) string {
+	if a, ok := e.Detail["accepted"].(string); ok && a != "" {
+		return inFileMark + h + " (accepted: " + a + ")"
+	}
+	return inFileMark + h
 }
 
 // InFile is the generic way through for an error of kind under the policy of target ("" for none): the onLoss

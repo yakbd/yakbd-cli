@@ -22,7 +22,11 @@ func TestNameInvalid(t *testing.T) {
 		for _, e := range r.Entries {
 			if e.Code == "androidime.nameInvalid" {
 				found = true
-				if in, _ := e.Detail["inFile"].(string); !strings.Contains(in, "targets.androidime.packageName") {
+				key := "inFile" // only an error names the way through (policy.Way); accepted, the member stays in inFileMember
+				if acc != "" {
+					key = "inFileMember"
+				}
+				if in, _ := e.Detail[key].(string); !strings.Contains(in, "targets.androidime.packageName") {
 					t.Errorf("message %q", e.Message)
 				}
 			}
