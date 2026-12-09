@@ -42,6 +42,9 @@ func (b *lowerer) deadKeys() {
 			var base []uint16
 			if e.Base.Kind == model.ValueDeadKey {
 				c, ok := b.dead[e.Base.DeadKey]
+				if !ok && b.l.DeadKeys[e.Base.DeadKey] != nil {
+					continue // a dead key without a dead character (reported): the entry is left out (D316)
+				}
 				if !ok {
 					b.lost("general.unresolvedReference", ep, "dead key %q is not defined", e.Base.DeadKey)
 					continue
@@ -54,6 +57,9 @@ func (b *lowerer) deadKeys() {
 			flags := uint16(0)
 			if e.Result.Kind == model.ValueDeadKey {
 				c, ok := b.dead[e.Result.DeadKey]
+				if !ok && b.l.DeadKeys[e.Result.DeadKey] != nil {
+					continue // as for the base
+				}
 				if !ok {
 					b.lost("general.unresolvedReference", ep, "dead key %q is not defined", e.Result.DeadKey)
 					continue
@@ -72,7 +78,7 @@ func (b *lowerer) deadKeys() {
 			case len(base) >= 2 && len(res) == len(base) && reflect.DeepEqual(res[1:], base[1:]):
 				entry = windows.DeadKey{Dead: d, Base: base[0], Composed: res[0]} // the multi-unit recipe (spec-v9)
 			case len(base) >= 2 || len(base) == 0:
-				b.lost("windows.deadKeyBaseUnencodable", ep, "the base cannot be encoded")
+				b.lost("windows.deadKeyBaseUnencodable", ep, "the base cannot be encoded: change the entry's base to one unit, or to an output whose first unit carries it")
 				continue
 			default:
 				dropped = append(dropped, map[string]any{"entry": i, "base": string(utf16.Decode(base)), "result": string(utf16.Decode(res))})
@@ -84,7 +90,7 @@ func (b *lowerer) deadKeys() {
 				case len(base) == 1:
 					b.lost("general.duplicateDeadKeyEntry", ep, "an earlier entry has the same dead key and base; the first wins")
 				case prev != entry.Composed:
-					b.lost("windows.deadKeyBaseUnencodable", ep, "the entry needs (%04X, %04X) -> %04X, but an earlier one gives %04X; the first wins", entry.Dead, entry.Base, entry.Composed, prev)
+					b.lost("windows.deadKeyBaseUnencodable", ep, "the entry needs (%04X, %04X) -> %04X, but an earlier one gives %04X; the first wins: change the entry's base", entry.Dead, entry.Base, entry.Composed, prev)
 				}
 				continue
 			}
@@ -113,7 +119,7 @@ func (b *lowerer) deadKeys() {
 			}
 			b.lost("windows.deadKeyNoMatchExpanded", path, "noMatch emitText compiled into %d entries", n)
 		case "emitSpacing", "emitNothing":
-			b.lost("windows.deadKeyNoMatchNotExpressible", path, "noMatch %s cannot be expressed", dk.NoMatch)
+			b.lost("windows.deadKeyNoMatchNotExpressible", path, "noMatch %s cannot be expressed: set noMatch emitBoth (Windows types the spacing and the key)", dk.NoMatch)
 		}
 		if dk.Name != "" {
 			b.t.KeyNamesDead = append(b.t.KeyNamesDead, windows.DeadName{Dead: d, Name: dk.Name})

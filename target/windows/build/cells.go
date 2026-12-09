@@ -33,11 +33,11 @@ func (b *lowerer) deadCharacters() {
 		c := ch
 		b.pin.DeadKeys[id] = &model.WindowsDeadKey{Character: &c}
 		if len(units) != 1 {
-			b.lost("windows.deadCharacterInvalid", "/deadKeys/"+model.Escape(id), "dead key %s: the dead character must be one unit, it has %d", id, len(units))
+			b.lost("windows.deadCharacterInvalid", "/deadKeys/"+model.Escape(id), "dead key %s: the dead character must be one unit, it has %d: pin targets.windows.deadKeys.%s.character", id, len(units), model.Escape(id))
 			continue
 		}
 		if o, ok := owner[units[0]]; ok {
-			b.lost("windows.deadCharacterCollision", "/deadKeys/"+model.Escape(id), "dead keys %s and %s have the same dead character %04X", o, id, units[0])
+			b.lost("windows.deadCharacterCollision", "/deadKeys/"+model.Escape(id), "dead keys %s and %s have the same dead character %04X: pin another targets.windows.deadKeys.%s.character", o, id, units[0], model.Escape(id))
 			continue
 		}
 		owner[units[0]] = id
@@ -70,9 +70,21 @@ func (b *lowerer) cellOf(o model.Output, path string) cell {
 			b.lost("general.unresolvedReference", path, "dead key %q is not defined", o.DeadKey)
 			return cell{}
 		}
-		return cell{dead: o.DeadKey}
+		return b.deadCell(o.DeadKey)
 	}
 	return cell{units: b.nfc(o, path).Units}
+}
+
+// deadCell is the cell of a key that gives dead key id. A defined dead key without a dead character (an accepted
+// windows.deadCharacterInvalid or windows.deadCharacterCollision, D316) is not written as a dead key: the key types its
+// spacing text.
+func (b *lowerer) deadCell(id string) cell {
+	if _, ok := b.dead[id]; !ok {
+		if dk := b.l.DeadKeys[id]; dk != nil {
+			return cell{units: b.spacingUnits(dk)}
+		}
+	}
+	return cell{dead: id}
 }
 
 // row is a character row being built for one VK.
@@ -155,7 +167,7 @@ func (b *lowerer) rows() {
 	for i, er := range b.file.ExtraRows {
 		v, ok := vk.Parse(er.VK)
 		if !ok {
-			b.lost("windows.vkMissing", fmt.Sprintf("/targets/windows/extraRows/%d", i), "unknown virtual key %q", er.VK)
+			b.lost("windows.vkMissing", fmt.Sprintf("/targets/windows/extraRows/%d", i), "unknown virtual key %q: give the extra row a virtual key Windows knows", er.VK)
 			continue
 		}
 		r := &row{vk: v, scan: 0xFFFF, extra: true, cells: make([]cell, len(er.Cells)), attrs: attrBits(er.Attributes)}
@@ -166,7 +178,7 @@ func (b *lowerer) rows() {
 			case model.CellUnits:
 				r.cells[c] = cell{units: wc.Units}
 			case model.CellDeadKey:
-				r.cells[c] = cell{dead: wc.DeadKey}
+				r.cells[c] = b.deadCell(wc.DeadKey)
 			}
 		}
 		rows = append(rows, r)
@@ -210,7 +222,7 @@ func (b *lowerer) checkSameState(id string) {
 				if s == 6 {
 					kind = "windows.altGrConflict"
 				}
-				b.lost(kind, "/positions/"+id, "%s: modifier set %v gives a different output than the column's representative state", id, []string(m))
+				b.lost(kind, "/positions/"+id, "%s: modifier set %v gives a different output than the column's representative state: give the key the same output in both", id, []string(m))
 			}
 		}
 	}
@@ -290,7 +302,7 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 		r.caps = []cell{c0, c1}
 		for _, c := range r.caps {
 			if len(c.units) > 1 {
-				b.lost("windows.sgcapsLigature", "/positions/"+pi.id, "%s: a Caps Lock output needs more than one unit", pi.id)
+				b.lost("windows.sgcapsLigature", "/positions/"+pi.id, "%s: a Caps Lock output needs more than one unit: give the key one-unit Caps Lock outputs", pi.id)
 			}
 		}
 		// Writer rule W-2 (D63, VM-4): a key whose dead keys are only in the Caps Lock row is written as the Caps Lock
@@ -304,7 +316,7 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 				continue
 			}
 			if (out(i).dead != "" || r.caps[i].dead != "") && out(i).dead != r.caps[i].dead {
-				b.lost("windows.sgcapsDeadKey", "/positions/"+pi.id, "%s is SGCAPS and dead in a shape Windows cannot express", pi.id)
+				b.lost("windows.sgcapsDeadKey", "/positions/"+pi.id, "%s is SGCAPS and dead in a shape Windows cannot express: change the key's Caps Lock outputs or dead keys", pi.id)
 			}
 		}
 	}
@@ -317,9 +329,9 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 		default:
 			if _, ok := b.colOf[7]; !ok {
 				// CAPLOKALTGR swaps the AltGr and Shift+AltGr columns: without the latter it cannot be expressed.
-				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: Windows swaps AltGr and Shift+AltGr (CAPLOKALTGR), and the file has no Shift+AltGr layer", pi.id)
+				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: Windows swaps AltGr and Shift+AltGr (CAPLOKALTGR), and the file has no Shift+AltGr layer: pin targets.windows.keys.%s.attributes or change the key's Caps Lock outputs", pi.id, pi.id)
 			} else {
-				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed", pi.id)
+				b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: Caps Lock outputs with AltGr cannot be expressed: pin targets.windows.keys.%s.attributes or change the key's Caps Lock outputs", pi.id, pi.id)
 			}
 		}
 	}
@@ -328,7 +340,7 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 			continue
 		}
 		if !eq(capsOut(s), out(s)) {
-			b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: the Caps Lock output of state %d differs", pi.id, s)
+			b.lost("windows.capsNotExpressible", "/positions/"+pi.id, "%s: the Caps Lock output of state %d differs: pin targets.windows.keys.%s.attributes or change the key's Caps Lock outputs", pi.id, s, pi.id)
 		}
 	}
 	if unmatched {
@@ -346,7 +358,7 @@ func (b *lowerer) attributes(pi *posInfo, r *row) {
 		case eq(lockOut, kana):
 			attrs |= windows.KANALOK
 		default:
-			b.lost("windows.kanaLockNotExpressible", "/positions/"+pi.id, "%s: Kana-lock outputs are neither the Kana column's nor the base's", pi.id)
+			b.lost("windows.kanaLockNotExpressible", "/positions/"+pi.id, "%s: Kana-lock outputs are neither the Kana column's nor the base's: change the key's Kana-lock outputs to one of them", pi.id)
 		}
 	}
 	if pi.attrs == nil {
@@ -464,12 +476,12 @@ func (b *lowerer) tables(rows []*row) {
 				deadRow[i] = b.dead[c.dead]
 				anyDead = true
 			case len(c.units) == 1 && c.units[0] == windows.WCH_NONE:
-				b.lost("windows.outputUnencodable", "/positions/"+r.pos, "U+F000 alone cannot be emitted")
+				b.lost("windows.outputUnencodable", "/positions/"+r.pos, "U+F000 alone cannot be emitted: change the output")
 			case len(c.units) == 1 && c.units[0] != windows.WCH_DEAD && c.units[0] != windows.WCH_LGTR:
 				main.Chars[i] = c.units[0]
 			case len(c.units) >= 1:
 				if len(c.units) > windows.MaxLigatureWidth {
-					b.lost("windows.ligatureTooLong", "/positions/"+r.pos, "an output of %d units", len(c.units))
+					b.lost("windows.ligatureTooLong", "/positions/"+r.pos, "an output of %d units (Windows takes at most 125): give the key a shorter output", len(c.units))
 					continue
 				}
 				if len(c.units) > 16 {
@@ -477,7 +489,7 @@ func (b *lowerer) tables(rows []*row) {
 				}
 				for _, u := range c.units {
 					if u == windows.WCH_NONE {
-						b.lost("windows.outputUnencodable", "/positions/"+r.pos, "U+F000 inside a ligature")
+						b.lost("windows.outputUnencodable", "/positions/"+r.pos, "U+F000 inside a ligature: change the output")
 					}
 				}
 				main.Chars[i] = windows.WCH_LGTR

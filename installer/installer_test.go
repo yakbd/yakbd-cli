@@ -188,7 +188,8 @@ func TestDecideAndPin(t *testing.T) {
 	if d.Enable || d.ProductName != "N" || d.ProductVersion != "v" || d.Publisher != "P" || len(r.Entries) != 1 || r.Entries[0].Code != "windowsDefault.productCode" {
 		t.Errorf("%+v %s", d, r.Summary())
 	}
-	for _, c := range []struct{ klid, id, lang string }{{"a0000407", "", "0409"}, {"", "0000", "0409"}, {"", "1000", "0409"}, {"", "", "2400"}, {"", "", "1000"}} {
+	// A klid that does not fit langId is the build's check (target/windows/build TestRegistrationKLIDAccepted).
+	for _, c := range []struct{ klid, id, lang string }{{"", "0000", "0409"}, {"", "1000", "0409"}, {"", "", "2400"}, {"", "", "1000"}} {
 		reg := *res.Pins.Registration
 		reg.KLID, reg.LayoutID, reg.LangID = c.klid, c.id, c.lang
 		pins := *res.Pins

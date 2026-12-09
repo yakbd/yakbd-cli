@@ -114,19 +114,17 @@ func Decide(l *model.Layout, pins *model.WindowsTarget) (Decisions, *loss.Report
 		r.Lost(loss.Error, "windows.registrationInvalid", loss.Where{Path: path}, format, a...)
 	}
 	lang, _ := strconv.ParseUint(reg.LangID, 16, 16)
-	if reg.KLID != "" && reg.LangID != "" && !strings.EqualFold(reg.KLID[4:], reg.LangID) { // without langId: the build reports it
-		bad("/targets/windows/registration/klid", "KLID %s is not of LANGID %s", reg.KLID, reg.LangID)
-	}
+	// A klid that does not fit langId: the build reports it and leaves the klid to the installer.
 	if reg.LayoutID != "" {
 		if id, _ := strconv.ParseUint(reg.LayoutID, 16, 16); id == 0 || id > 0xFFF {
-			bad("/targets/windows/registration/layoutId", "Layout Id %s is outside 0001-0FFF (inst section 3.3)", reg.LayoutID)
+			bad("/targets/windows/registration/layoutId", "Layout Id %s is outside 0001-0FFF (inst section 3.3): correct or remove targets.windows.registration.layoutId", reg.LayoutID)
 		}
 	}
 	if d.SignIn && lang == 0x0C00 {
-		bad("/targets/windows/install/enableForSignInAndNewUsers", "a LANGID 0C00 layout cannot be put on the sign-in screen or into new accounts: its transient LANGID is per user (targets/windows-install.md section 7.1)")
+		bad("/targets/windows/install/enableForSignInAndNewUsers", "a LANGID 0C00 layout cannot be put on the sign-in screen or into new accounts: its transient LANGID is per user (targets/windows-install.md section 7.1): set targets.windows.install.enableForSignInAndNewUsers false, or a langId other than 0C00")
 	}
 	if lang == 0x1000 || lang == 0x1400 || lang >= 0x2000 && lang <= 0x4C00 && lang%0x400 == 0 {
-		bad("/targets/windows/registration/langId", "LANGID %s is an unspecified or per-user LANGID (inst section 6)", reg.LangID)
+		bad("/targets/windows/registration/langId", "LANGID %s is an unspecified or per-user LANGID (inst section 6): set another targets.windows.registration.langId, or remove it to let the installer choose", reg.LangID)
 	}
 	return d, r
 }

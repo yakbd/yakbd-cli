@@ -147,7 +147,7 @@ func NewPackage(l *model.Layout, res *build.Result, set *windows.BuildSet, opt O
 		}
 	}
 	if len(p.Builds) == 0 {
-		r.Errorf("installer.empty", loss.Where{}, "no machine kind can be served: nothing to install")
+		r.Errorf("installer.empty", loss.Where{Path: "/targets/windows/builds"}, "no machine kind can be served: nothing to install; targets.windows.builds needs x64 and wow64 (x64 Windows), arm64x and wow64 (ARM64 Windows), or x86 (x86 Windows)")
 	}
 
 	dec, dr := Decide(l, res.Pins)
@@ -174,7 +174,7 @@ func NewPackage(l *model.Layout, res *build.Result, set *windows.BuildSet, opt O
 		SignIn: signIn,
 	}
 	if opt.SignIn != nil && *opt.SignIn && strings.EqualFold(reg.LangID, "0C00") {
-		r.Errorf("windows.registrationInvalid", loss.Where{Path: "/targets/windows/install/enableForSignInAndNewUsers"},
+		r.Lost(loss.Error, "windows.registrationInvalid", loss.Where{Path: "/targets/windows/install/enableForSignInAndNewUsers"},
 			"-signin true: a LANGID 0C00 layout cannot be put on the sign-in screen or into new accounts (targets/windows-install.md section 7.1)")
 	}
 	if p.Manifest.Layout.LayoutText == "" {
@@ -186,17 +186,6 @@ func NewPackage(l *model.Layout, res *build.Result, set *windows.BuildSet, opt O
 			// The lowering checked the bytes (icon.invalid).
 			data, _ := base64.StdEncoding.DecodeString(ic.ICO)
 			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconAsFile, ICO: data}
-		}
-	}
-	if ic := res.Pins.IndicatorIcon; ic != nil {
-		if ic.Placement == model.IconAsFile {
-			data, err := base64.StdEncoding.DecodeString(ic.ICO)
-			if err != nil {
-				r.Errorf("icon.invalid", loss.Where{Path: "/targets/windows/indicatorIcon/ico"}, "not base64: %v", err)
-			}
-			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconAsFile, ICO: data}
-		} else {
-			p.Manifest.Layout.Icon = &payload.Icon{Placement: model.IconInDLL}
 		}
 	}
 	if err := p.Manifest.Check(); err != nil {

@@ -204,41 +204,10 @@ var targetOfBuild = map[string]windows.Target{
 }
 
 func (c *installerCmd) Run(j *target.Job) *target.Result {
-	l, r := j.Layout, j.Report
-	applyLangID(l, *c.langID, r)
-	r.Merge(build.SuppliedWarnings(l))
-	r.Merge(build.DLLNameCheck(l, true))
-	r.Merge(build.LayoutTextCheck(l))
-	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
-	r.Merge(br)
-	if res == nil {
-		return nil
-	}
-	list := res.Targets
-	if len(c.kinds) > 0 {
-		list = nil
-		seen := map[string]bool{}
-		for _, k := range c.kinds {
-			for _, b := range installer.BuildsFor[k] {
-				if !seen[b] {
-					seen[b] = true
-					list = append(list, targetOfBuild[b])
-				}
-			}
-		}
-	}
-	// An explicit -build arm64 builds the ARM64X file even while the full set still skips it (it passed the ARM64
-	// guest, VM-6; TA makes it a default build).
-	set := compileSet(l, res.DLL, list, j.Policy, len(c.kinds) > 0)
-	r.Merge(set.Report)
-	if r.HasErrors() {
-		return nil
-	}
-	pkg, pr := installer.NewPackage(l, res, set, installer.Options{Machines: c.kinds, Enable: c.enableOverride, SignIn: c.signInOverride,
+	applyLangID(j.Layout, *c.langID, j.Report)
+	pkg, res := packageOf(j, c.kinds, installer.Options{Machines: c.kinds, Enable: c.enableOverride, SignIn: c.signInOverride,
 		Tool: j.ToolName})
-	policy.Resolve(pr, l, "windows", j.Policy)
-	r.Merge(pr)
-	if r.HasErrors() {
+	if pkg == nil {
 		return nil
 	}
 	data, err := installer.ExeContainer{}.Write(pkg)
@@ -249,6 +218,47 @@ func (c *installerCmd) Run(j *target.Job) *target.Result {
 	return &target.Result{Files: []target.File{{Path: path, Data: data,
 		Line: fmt.Sprintf("%s\t%d bytes\tfor %s Windows\tfiles %s\tproduct %s\tunsigned", path, len(data),
 			strings.Join(pkg.Machines, ", "), strings.Join(pkg.Builds, ", "), pkg.Manifest.Product.Code)}}}
+}
+
+// packageOf makes the installer package of j's layout for the machine kinds (every kind the tool can build for
+// when empty), with every check of an installer build; nil when the report then has errors.
+func packageOf(j *target.Job, kinds []string, opt installer.Options) (*installer.Package, *build.Result) {
+	l, r := j.Layout, j.Report
+	r.Merge(build.SuppliedWarnings(l))
+	r.Merge(build.DLLNameCheck(l, true))
+	r.Merge(build.LayoutTextCheck(l))
+	res, br := build.Lower(l, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
+	r.Merge(br)
+	if res == nil {
+		return nil, nil
+	}
+	list := res.Targets
+	if len(kinds) > 0 {
+		list = nil
+		seen := map[string]bool{}
+		for _, k := range kinds {
+			for _, b := range installer.BuildsFor[k] {
+				if !seen[b] {
+					seen[b] = true
+					list = append(list, targetOfBuild[b])
+				}
+			}
+		}
+	}
+	// An explicit -build arm64 builds the ARM64X file even while the full set still skips it (it passed the ARM64
+	// guest, VM-6; TA makes it a default build).
+	set := compileSet(l, res.DLL, list, j.Policy, len(kinds) > 0)
+	r.Merge(set.Report)
+	if r.HasErrors() {
+		return nil, nil
+	}
+	pkg, pr := installer.NewPackage(l, res, set, opt)
+	policy.Resolve(pr, l, "windows", j.Policy)
+	r.Merge(pr)
+	if r.HasErrors() {
+		return nil, nil
+	}
+	return pkg, res
 }
 
 type pinCmd struct{}
@@ -263,7 +273,9 @@ func (pinCmd) Run(j *target.Job) *target.Result {
 	if pinned == nil {
 		return nil
 	}
-	j.Report.Merge(installer.Pin(pinned))
+	ir := installer.Pin(pinned)
+	policy.Resolve(ir, j.Layout, "windows", nil) // the file's onLoss, as for the build's entries
+	j.Report.Merge(ir)
 	return &target.Result{Layout: pinned}
 }
 
@@ -271,15 +283,11 @@ type validateCmd struct{}
 
 func (validateCmd) Check() error { return nil }
 
-// Run builds the layout for Windows without writing anything: the build's report. It judges the file as an
-// installer build does: a file without registration.langId is valid (kbl D284), with the warning installer.supplies
-// (D290); compile still needs one.
+// Run makes the layout's installer without writing anything: the report of an installer build, with every check it
+// makes (the DLL builds, the machine kinds, the installation rules). A file without registration.langId is valid
+// (kbl D284), with the warning installer.supplies (D290); compile still needs one.
 func (validateCmd) Run(j *target.Job) *target.Result {
-	j.Report.Merge(build.SuppliedWarnings(j.Layout))
-	j.Report.Merge(build.DLLNameCheck(j.Layout, true))
-	j.Report.Merge(build.LayoutTextCheck(j.Layout))
-	_, br := build.Lower(j.Layout, build.Options{ToolVersion: j.ToolVersion, Policy: j.Policy, LangIDAtInstall: true})
-	j.Report.Merge(br)
+	packageOf(j, nil, installer.Options{Tool: j.ToolName})
 	return nil
 }
 

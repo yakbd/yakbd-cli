@@ -1,11 +1,9 @@
 package build
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 
-	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/target/windows"
 	"github.com/yakbd/yakbd-cli/target/windows/vk"
@@ -57,13 +55,13 @@ func (b *lowerer) positions() {
 		binds := b.bound(id)
 		if ps.ScanCode == "" {
 			if binds {
-				b.lost("windows.scanCodeMissing", "/positions/"+id, "position %s has bindings and no scanCode", id)
+				b.lost("windows.scanCodeMissing", "/positions/"+id, "position %s has bindings and no scanCode: give it a scanCode", id)
 			}
 			continue
 		}
 		sc, _ := scanOf(ps.ScanCode)
 		if sc>>8 == vk.PrefixE1 && sc != 0xE11D {
-			b.lost("windows.scanCodeUnsupported", "/positions/"+id, "scan code %s cannot be in a Windows table", ps.ScanCode)
+			b.lost("windows.scanCodeUnsupported", "/positions/"+id, "scan code %s cannot be in a Windows table: change the position's scanCode", ps.ScanCode)
 			continue
 		}
 		pi := &posInfo{id: id, scan: sc, name: ps.Name}
@@ -71,7 +69,7 @@ func (b *lowerer) positions() {
 		if wk != nil && wk.VK != "" {
 			v, ok := vk.Parse(wk.VK)
 			if !ok {
-				b.lost("windows.vkMissing", "/targets/windows/keys/"+id+"/vk", "unknown virtual key %q", wk.VK)
+				b.lost("windows.vkMissing", "/targets/windows/keys/"+id+"/vk", "unknown virtual key %q: pin a virtual key Windows knows", wk.VK)
 				continue
 			}
 			pi.vk = v
@@ -151,7 +149,7 @@ func (b *lowerer) positions() {
 	}
 	for v, list := range byVK {
 		if tableA && len(list) > 1 && v != 0x0D && v != vk.None && !b.tableAShares(list) {
-			b.lost("windows.vkDuplicate", "/positions/"+list[1].id, "positions %s and %s both get %s", list[0].id, list[1].id, vk.Name(v))
+			b.lost("windows.vkDuplicate", "/positions/"+list[1].id, "positions %s and %s both get %s: pin another targets.windows.keys.%s.vk", list[0].id, list[1].id, vk.Name(v), list[1].id)
 		}
 	}
 	// Scan-code tables.
@@ -198,10 +196,10 @@ func (b *lowerer) positions() {
 	sort.SliceStable(b.t.KeyNamesExt, func(i, j int) bool { return b.t.KeyNamesExt[i].Scan < b.t.KeyNamesExt[j].Scan })
 }
 
-// KindKeyNameShared is the tool diagnostic (error) of two named positions whose names go to the same key-name entry:
-// the Num Lock key (45) and a position E045 both name pKeyNamesExt 45 (kbl D291). A diagnostic, not a loss kind: the
-// 0.4 schema's onLoss kind list is closed.
-const KindKeyNameShared = "kbl.keyNameShared"
+// KindKeyNameShared is the loss kind (default error) of two named positions whose names go to the same key-name
+// entry: the Num Lock key (45) and a position E045 both name pKeyNamesExt 45 (kbl D291). Accepted, the name of the
+// position with scan code 45 is written (D315).
+const KindKeyNameShared = "windows.keyNameShared"
 
 // keyName adds a position's name to pKeyNames or pKeyNamesExt, at the entry Windows reads for the key
 // (vk.NameEntry: the Num Lock key's name is pKeyNamesExt 45, the Pause key's pKeyNames 45).
@@ -226,14 +224,24 @@ func (b *lowerer) keyName(pi *posInfo) {
 		if num.scan != 0x45 {
 			num, e0 = pi, prev
 		}
-		e := loss.Entry{Class: loss.Diagnostic, Severity: loss.Error, Code: KindKeyNameShared,
-			Where:   loss.Where{Path: "/positions/" + e0.id + "/name"},
-			Message: fmt.Sprintf("positions %s and %s both name the Num Lock key (pKeyNamesExt 45): the Num Lock key's name belongs to %s (scan code 45) and the Pause key's to the position with scan code E11D. A file imported by yakbd 0.6.0 or earlier has Pause's name on %s and Num Lock's on %s: move the names and remove %s", num.id, e0.id, num.id, num.id, e0.id, e0.id)}
+		b.lost(KindKeyNameShared, "/positions/"+e0.id+"/name", "positions %s and %s both name the Num Lock key (pKeyNamesExt 45): the Num Lock key's name belongs to %s (scan code 45) and the Pause key's to the position with scan code E11D. A file imported by yakbd 0.6.0 or earlier has Pause's name on %s and Num Lock's on %s: move the names and remove %s", num.id, e0.id, num.id, num.id, e0.id, e0.id)
+		e := &b.r.Entries[len(b.r.Entries)-1]
 		e.Detail = map[string]any{"positions": []string{num.id, e0.id}}
 		if fix := b.keyNameFix(num, e0); fix != nil {
 			e.Detail["fix"] = fix
 		}
-		b.r.Append(e)
+		if pi == num { // the Num Lock key's name is written (D315)
+			b.named[entry] = pi
+			names := &b.t.KeyNames
+			if ext {
+				names = &b.t.KeyNamesExt
+			}
+			for i := range *names {
+				if (*names)[i].Scan == code {
+					(*names)[i].Name = pi.name
+				}
+			}
+		}
 		return
 	}
 	b.named[entry] = pi

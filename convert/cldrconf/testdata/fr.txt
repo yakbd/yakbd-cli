@@ -7,7 +7,7 @@ round trip: equal
 round trip without the kbl special, paths that differ:
   /metadata/provenance/cldrImports
 tests: no CLDR test file
-validate -windows: exit 1, 153 loss or error line(s)
+validate -windows: exit 1, 158 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.outputNormalized /deadKeys/acute/entries/0/result
@@ -151,6 +151,11 @@ validate -windows: exit 1, 153 loss or error line(s)
   error windows.deadKeyResultUnencodable /deadKeys/tilde
   error windows.deadKeyResultUnencodable /deadKeys/umlaut
   warning windows.capsUnmatched /hardware/layers
+  warning windows.deadKeyFirstUnitComposes /deadKeys/acute (×5)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/caret (×3)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/grave
+  warning windows.deadKeyFirstUnitComposes /deadKeys/tilde
+  warning windows.deadKeyFirstUnitComposes /deadKeys/umlaut
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter
   warning windows.frameKeyWithoutText /positions/Escape
@@ -161,7 +166,7 @@ validate -windows: exit 1, 153 loss or error line(s)
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyH
   warning windows.transformNotCompiled /transforms/simple/0
   warning windows.transformNotCompiled /transforms/simple/1
-compile -langid 0409: exit 1, 153 loss or error line(s)
+compile -langid 0409: exit 1, 158 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.outputNormalized /deadKeys/acute/entries/0/result
@@ -305,6 +310,11 @@ compile -langid 0409: exit 1, 153 loss or error line(s)
   error windows.deadKeyResultUnencodable /deadKeys/tilde
   error windows.deadKeyResultUnencodable /deadKeys/umlaut
   warning windows.capsUnmatched /hardware/layers
+  warning windows.deadKeyFirstUnitComposes /deadKeys/acute (×5)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/caret (×3)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/grave
+  warning windows.deadKeyFirstUnitComposes /deadKeys/tilde
+  warning windows.deadKeyFirstUnitComposes /deadKeys/umlaut
   warning windows.frameKeyWithoutText /positions/Backspace
   warning windows.frameKeyWithoutText /positions/Enter
   warning windows.frameKeyWithoutText /positions/Escape
@@ -315,7 +325,7 @@ compile -langid 0409: exit 1, 153 loss or error line(s)
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyH
   warning windows.transformNotCompiled /transforms/simple/0
   warning windows.transformNotCompiled /transforms/simple/1
-compile -langid 0409 -accept windows.vkMissing,windows.frameKeyWithoutText,windows.deadKeyResultUnencodable,windows.deadCharacterInvalid: exit 0, 153 loss or error line(s)
+compile -langid 0409 -accept windows.vkMissing,windows.frameKeyWithoutText,windows.deadKeyResultUnencodable,windows.deadCharacterInvalid: exit 0, 158 loss or error line(s)
   accept general.displayDropped /displays
   accept general.normalizationNotApplied /settings/normalization
   accept general.outputNormalized /deadKeys/acute/entries/0/result
@@ -464,6 +474,11 @@ compile -langid 0409 -accept windows.vkMissing,windows.frameKeyWithoutText,windo
   accept windows.frameKeyWithoutText /positions/NumpadEnter
   accept windows.frameKeyWithoutText /positions/Tab
   warning windows.capsUnmatched /hardware/layers
+  warning windows.deadKeyFirstUnitComposes /deadKeys/acute (×5)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/caret (×3)
+  warning windows.deadKeyFirstUnitComposes /deadKeys/grave
+  warning windows.deadKeyFirstUnitComposes /deadKeys/tilde
+  warning windows.deadKeyFirstUnitComposes /deadKeys/umlaut
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyF
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyG
   warning windows.markerNotCompiled /hardware/layers/2/bindings/KeyH

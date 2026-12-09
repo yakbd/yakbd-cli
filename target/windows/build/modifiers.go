@@ -20,7 +20,7 @@ func (b *lowerer) modifiers() {
 		for i, mb := range f.Modifiers.Bits {
 			v, ok := vk.Parse(mb.VK)
 			if !ok {
-				b.lost("windows.modifierUnmapped", fmt.Sprintf("/targets/windows/modifiers/bits/%d", i), "unknown virtual key %q", mb.VK)
+				b.lost("windows.modifierUnmapped", fmt.Sprintf("/targets/windows/modifiers/bits/%d", i), "unknown virtual key %q: pin a virtual key Windows knows", mb.VK)
 				continue
 			}
 			b.bits = append(b.bits, modBit{v, byte(mb.Bit), mb.Component})
@@ -36,7 +36,7 @@ func (b *lowerer) modifiers() {
 		for i, name := range held {
 			cm := l.CustomModifiers[name]
 			if i >= len(customBits) {
-				b.lost("windows.modifierUnmapped", "/customModifiers/"+name, "a fifth custom modifier has no Windows bit")
+				b.lost("windows.modifierUnmapped", "/customModifiers/"+name, "a fifth custom modifier has no Windows bit: pin targets.windows.modifiers.bits")
 				continue
 			}
 			var v byte
@@ -60,7 +60,7 @@ func (b *lowerer) modifiers() {
 	}
 	for name, cm := range l.CustomModifiers {
 		if cm.Kind == "lock" && (f.Modifiers == nil || f.Modifiers.KanaLockComponent != name) {
-			b.lost("windows.lockUnmapped", "/customModifiers/"+name, "custom lock %s: only the pinned Kana lock is supported", name)
+			b.lost("windows.lockUnmapped", "/customModifiers/"+name, "custom lock %s: only the pinned Kana lock is supported: pin targets.windows.modifiers.kanaLockComponent", name)
 		}
 	}
 
@@ -78,6 +78,26 @@ func (b *lowerer) modifiers() {
 		b.modNum = b.defaultModNumber()
 		b.defaulted("modNumber", []string{"/targets/windows/modifiers/modNumber"}, modNumberPin(b.modNum), "ModNumber from the layers' states")
 	}
+	// Accepted windows.tooManyColumns (D315): the states past the 15th column get SHFT_INVALID, their layers are left
+	// out, and pin writes that ModNumber.
+	var cut []int
+	for s, c := range b.modNum {
+		if c != windows.SHFT_INVALID && int(c) >= windows.MaxColumns {
+			cut = append(cut, s)
+		}
+	}
+	if len(cut) > 0 {
+		cols := 0
+		for _, c := range b.modNum {
+			if c != windows.SHFT_INVALID {
+				cols = max(cols, int(c)+1)
+			}
+		}
+		b.lost("windows.tooManyColumns", "/hardware/layers", "%d columns; Windows has 15: use fewer distinct modifier states in the hardware layers, or pin targets.windows.modifiers.modNumber with at most 15 columns", cols)
+		for _, s := range cut {
+			b.modNum[s] = windows.SHFT_INVALID
+		}
+	}
 	p.Modifiers.ModNumber = modNumberPin(b.modNum)
 	b.t.Modifiers.ModNumber = b.modNum
 	b.colOf = map[int]int{}
@@ -90,9 +110,6 @@ func (b *lowerer) modifiers() {
 			b.colOf[s] = int(c)
 		}
 		cols = max(cols, int(c)+1)
-	}
-	if cols > windows.MaxColumns {
-		b.lost("windows.tooManyColumns", "/hardware/layers", "%d columns; Windows has 15", cols)
 	}
 	b.states = make([]int, cols)
 	for i := range b.states {

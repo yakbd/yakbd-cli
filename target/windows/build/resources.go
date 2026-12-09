@@ -21,7 +21,7 @@ func (b *lowerer) drops() {
 		b.lost("general.noLayers", "", "the file has neither hardware nor touch layers")
 	}
 	if l.Hardware == nil {
-		b.lost("windows.noHardwareLayers", "/hardware", "the file has no hardware layers: the DLL would hold only Table A's default rows (D89)")
+		b.lost("windows.noHardwareLayers", "/hardware", "the file has no hardware layers: the DLL would hold only Table A's default rows (D89); add hardware layers")
 	}
 	if len(l.Touch) > 0 || len(l.Flicks) > 0 {
 		b.lost("general.touchDropped", "/touch", "touch layouts and gestures are not part of a Windows layout")
@@ -89,8 +89,13 @@ func (b *lowerer) resources() *windows.DLL {
 	if !b.opt.LangIDAtInstall {
 		b.missingForDLL()
 	}
+	// A klid that does not fit langId (or has none) is left to the installer when accepted (SPEC §17.3, D316).
 	if atInstall && reg.KLID != "" {
-		b.lost("windows.registrationInvalid", "/targets/windows/registration/klid", "a fixed KLID needs langId: its low word (targets/windows-install.md §2)")
+		b.lost("windows.registrationInvalid", "/targets/windows/registration/klid", "KLID %s needs langId, its low word (targets/windows-install.md §2): set targets.windows.registration.langId or remove the klid", reg.KLID)
+		reg.KLID = ""
+	} else if b.opt.LangIDAtInstall && reg.KLID != "" && len(reg.KLID) == 8 && !strings.EqualFold(reg.KLID[4:], langID) {
+		b.lost("windows.registrationInvalid", "/targets/windows/registration/klid", "KLID %s is not of LANGID %s: correct or remove the klid", reg.KLID, langID)
+		reg.KLID = ""
 	}
 	// strKey files the strings without a LANGID under LANG_NEUTRAL (targets/windows.md §2).
 	strKey := langID
@@ -121,6 +126,8 @@ func (b *lowerer) resources() *windows.DLL {
 	if len(l.Metadata.LocalizedNames) > 0 && (f.Strings == nil || f.Strings.LayoutName == nil) {
 		b.lost("windows.stringLanguageUnmapped", "/metadata/localizedNames", "localised names have no LANGID; pin targets.windows.strings.layoutName")
 	}
+	st.LayoutName = b.oneKeyPerLangID("layoutName", st.LayoutName)
+	st.LanguageName = b.oneKeyPerLangID("languageName", st.LanguageName)
 	p.Strings = st
 	d := &windows.DLL{FileName: strings.ToLower(p.DLLName) + ".dll", Tables: b.t}
 	for _, x := range []struct {
@@ -321,4 +328,29 @@ func (b *lowerer) indicatorIcon(d *windows.DLL) {
 		return
 	}
 	d.Icon, _ = ico.Parse(data)
+}
+
+// oneKeyPerLangID returns m without the keys that name a LANGID an earlier key names in other case ("0c09" after
+// "0C09"), reporting windows.stringKeyDuplicate for each such LANGID. Of the keys of one LANGID the first in code-point
+// order is written (upper-case letters sort first). The file's map is not changed.
+func (b *lowerer) oneKeyPerLangID(member string, m map[string]string) map[string]string {
+	keep := map[string]string{}
+	var dups []string
+	for _, k := range sortedKeys(m) {
+		u := strings.ToUpper(k)
+		if first, ok := keep[u]; ok {
+			b.lost("windows.stringKeyDuplicate", "/targets/windows/strings/"+member, "strings.%s has the keys %s and %s for one LANGID: remove one of them (%s is written)", member, first, k, first)
+			dups = append(dups, k)
+			continue
+		}
+		keep[u] = k
+	}
+	if len(dups) == 0 {
+		return m
+	}
+	out := map[string]string{}
+	for _, k := range keep {
+		out[k] = m[k]
+	}
+	return out
 }
