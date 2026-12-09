@@ -79,6 +79,10 @@ func readBundleLayout(path string) (*model.Layout, *loss.Report) {
 		}
 		tag = b.Layouts[0].Tag
 	}
+	if !strings.Contains(", "+tags(b)+", ", ", "+tag+", ") {
+		r.Errorf("io.layout", loss.Where{File: path}, "-layout %s: the bundle has no such layout (it has: %s)", tag, tags(b))
+		return nil, r
+	}
 	l, ir := importLayout(b, tag, path)
 	r.Merge(ir)
 	if l == nil {
@@ -136,6 +140,7 @@ func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOption
 		lr := &loss.Report{Entries: append([]loss.Entry(nil), r.Entries...)}
 		l, ir := importLayout(b, lf.Tag, in)
 		lr.Merge(ir)
+		policy.Resolve(lr, l, f.policyTarget(), o.extra) // the import's kinds, under the layout's policies (SPEC §17.2)
 		var data []byte
 		target := filepath.Join(out, lf.Tag+f.ext)
 		if l != nil && !lr.HasErrors() {
@@ -145,7 +150,6 @@ func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOption
 			var wr *loss.Report
 			data, wr = f.write(l, o)
 			lr.Merge(wr)
-			policy.Resolve(lr, l, "", o.extra) // the import's losses too, under the layout's policies
 			if data != nil && !lr.HasErrors() {
 				if err := os.WriteFile(target, data, 0o644); err != nil {
 					lr.Errorf("io.write", loss.Where{File: target}, "%v", err)
@@ -156,6 +160,9 @@ func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOption
 					}
 				}
 			}
+		}
+		if data == nil {
+			mustSayWhy(lr, "nothing was written to "+target)
 		}
 		one := *rf
 		one.jsonPath = ""

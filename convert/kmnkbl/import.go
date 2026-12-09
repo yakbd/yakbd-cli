@@ -85,6 +85,7 @@ type importer struct {
 	labels      map[*model.Key]string  // key cap labels, written as displays once the key has its id
 	touchEvents []event                // every touch key event, for the dead-key tables
 	curReturn   string                 // the Keyman layer the current touch layer returns to (returnLayer)
+	start       string                 // the Keyman start layer of the current touch platform (default, or the first layer)
 	byCode      map[string][]*kmn.Rule // rulesFor
 	noOutput    map[string][]string    // platform+layer -> touch keys without output
 	overrides   map[string][]string    // platform+layer -> keys with a layer member

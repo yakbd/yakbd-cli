@@ -434,6 +434,13 @@ func (im *importer) touch(t *keymantouch.Layout) {
 		if p.DefaultHint == "dot" {
 			presentation["defaultHint dot"] = true
 		}
+		im.start = "default"
+		if len(p.Layers) > 0 && !hasLayer(p.Layers, "default") {
+			// Keyman starts in layer default; a platform without one starts in its first layer, which becomes base
+			im.start = p.Layers[0].ID
+			im.r.Warnf("keymantouch.startLayer", loss.Where{File: im.name},
+				"platform %s has no layer default: its first layer, %s, is the start layer base", name, im.start)
+		}
 		hasCaps := false
 		for _, ly := range p.Layers {
 			if ly.ID == "caps" {
@@ -441,10 +448,7 @@ func (im *importer) touch(t *keymantouch.Layout) {
 			}
 		}
 		for _, ly := range p.Layers {
-			id := ly.ID
-			if id == "default" {
-				id = "base"
-			}
+			id := im.layerID(ly.ID)
 			tl := &model.TouchLayer{ID: id}
 			mods := layerModifiers(ly.ID)
 			if len(mods) > 0 {
@@ -461,10 +465,7 @@ func (im *importer) touch(t *keymantouch.Layout) {
 			comps = sortComps(comps)
 			im.curReturn = returnLayer(ly)
 			if im.curReturn != "" {
-				tl.ReturnLayerID = im.curReturn
-				if tl.ReturnLayerID == "default" {
-					tl.ReturnLayerID = "base"
-				}
+				tl.ReturnLayerID = im.layerID(im.curReturn)
 			}
 			for _, row := range ly.Rows {
 				var keys []string
@@ -639,10 +640,7 @@ func (im *importer) keyOf(k *keymantouch.Key, layer string, comps []string, caps
 	}
 	key := &model.Key{}
 	if k.NextLayer != "" && k.NextLayer != im.curReturn {
-		key.LayerID = k.NextLayer
-		if key.LayerID == "default" {
-			key.LayerID = "base"
-		}
+		key.LayerID = im.layerID(k.NextLayer)
 	}
 	up := strings.ToUpper(k.ID)
 	row := byK[up]
@@ -682,10 +680,7 @@ func (im *importer) keyOf(k *keymantouch.Key, layer string, comps []string, caps
 	res, _ := im.evalKey(ev, "")
 	im.touchEvents = append(im.touchEvents, ev)
 	if res.layer != "" && key.LayerID == "" {
-		key.LayerID = res.layer
-		if key.LayerID == "default" {
-			key.LayerID = "base"
-		}
+		key.LayerID = im.layerID(res.layer)
 	}
 	if res.none && key.LayerID == "" {
 		im.noOutput[platform+" "+layer] = append(im.noOutput[platform+" "+layer], k.ID)
@@ -800,4 +795,22 @@ func returnLayer(ly *keymantouch.Layer) string {
 		return ""
 	}
 	return x
+}
+
+// layerID is the model id of a Keyman touch layer: the start layer (default, or the first layer of a platform
+// without default) is base, and so is a reference to default.
+func (im *importer) layerID(id string) string {
+	if id == im.start || id == "default" {
+		return "base"
+	}
+	return id
+}
+
+func hasLayer(ls []*keymantouch.Layer, id string) bool {
+	for _, l := range ls {
+		if l.ID == id {
+			return true
+		}
+	}
+	return false
 }

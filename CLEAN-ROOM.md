@@ -918,3 +918,12 @@ edition or language of Windows, or by another program.
 - Microsoft Learn "System power states" (https://learn.microsoft.com/en-us/windows/win32/power/system-power-states,
   read 2026-12-08): with fast startup a requested shutdown logs off the sessions and hibernates the kernel session; a
   restart is a full shutdown (S5). Used for the "Restart, not Shut down" wording of the installers' notes.
+
+## Lenient `.klc` reading (2026-12-09)
+
+- The `.klc` reader leaves out, with a warning, the lines MSKLC's compiler only warns about (an unknown virtual key, a
+  bad cell of a `LIGATURE` or SGCAP continuation line, a `LIGATURE` column that is no number, a key name or `DEADKEY`
+  pair without its second part, a `MODIFIERS` entry without a bit) and reads a number in place of a `MODIFIERS` bit
+  name as the constant of that value: the reference specification's MSKLC observations `tests/klc-format/README.md`
+  and `expected.txt` (warnings and exit 0) and `tests/dll-format/README.md` (the `mod-number` and `deadkey-order`
+  rows), already listed above. Nothing else was read.

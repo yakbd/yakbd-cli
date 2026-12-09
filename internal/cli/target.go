@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/yakbd/yakbd-cli/loss"
+	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target"
 	"github.com/yakbd/yakbd-cli/target/registry"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
@@ -167,8 +169,14 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	rf.input = pos[0]
+	runPolicy := rf.extra()
+	if accept != nil {
+		runPolicy = rf.extraWith(*accept)
+	}
 	l, r := readLayout(pos[0], "")
+	policy.Resolve(r, l, tname, runPolicy) // the kinds found while reading, under the file's policy (SPEC §17.2)
 	if l == nil || r.HasErrors() {
+		mustSayWhy(r, "the layout was not read")
 		rf.finish(r, stderr)
 		return ExitError
 	}
@@ -177,12 +185,14 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	}
 	var res *target.Result
 	if c != nil {
-		policy := rf.extra()
-		if accept != nil {
-			policy = rf.extraWith(*accept)
-		}
-		res = c.Run(&target.Job{Layout: l, Report: r, Policy: policy, StrictPolicy: rf.extra(), ToolVersion: Version,
+		res = c.Run(&target.Job{Layout: l, Report: r, Policy: runPolicy, StrictPolicy: rf.extra(), ToolVersion: Version,
 			ToolName: "yakbd " + VersionString()})
+	}
+	if res != nil && res.Fail != "" {
+		r.Errorf("build.failed", loss.Where{}, "%s", res.Fail)
+	}
+	if c != nil && cmd != "validate" && (res == nil || (cmd == "pin" && res.Layout == nil)) {
+		mustSayWhy(r, "the "+tname+" "+cmd+" made nothing")
 	}
 	if res != nil {
 		for _, f := range res.Files {
@@ -192,53 +202,55 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 			}
 		}
 	}
-	var pinned []byte
-	if cmd == "pin" {
-		if res == nil || res.Layout == nil {
-			rf.finish(r, stderr)
-			return ExitError
+	// The files are written before the report, so that a write error is in it too.
+	var lines []string
+	if !r.HasErrors() {
+		switch cmd {
+		case "validate":
+			lines = append(lines, pos[0]+": valid")
+		case "pin":
+			if pinned := writePinned(res.Layout, r); pinned != nil {
+				if err := os.WriteFile(outPath, pinned, 0o644); err != nil {
+					r.Errorf("io.write", loss.Where{File: outPath}, "%v", err)
+				}
+				lines = append(lines, outPath+": pinned")
+			}
+		default:
+			for _, f := range res.Files {
+				if err := writeFile(f.Path, f.Data, f.MkDir); err != nil {
+					r.Errorf("io.write", loss.Where{File: f.Path}, "%v", err)
+					break
+				}
+				if f.Line != "" {
+					lines = append(lines, f.Line)
+				}
+			}
+			lines = append(lines, res.Lines...)
 		}
-		pinned = writePinned(res.Layout, r)
 	}
 	if !rf.finish(r, stderr) {
 		return ExitError
 	}
-	switch cmd {
-	case "validate":
-		fmt.Fprintf(stdout, "%s: valid\n", pos[0])
-		return ExitOK
-	case "pin":
-		if err := os.WriteFile(outPath, pinned, 0o644); err != nil {
-			fmt.Fprintf(stderr, "yakbd pin: %v\n", err)
-			return ExitError
-		}
-		fmt.Fprintf(stdout, "%s: pinned\n", outPath)
-		return ExitOK
-	}
-	if res == nil {
-		return ExitError
-	}
-	if res.Fail != "" {
-		fmt.Fprintf(stderr, "yakbd %s: %s\n", cmd, res.Fail)
-		return ExitError
-	}
-	for _, f := range res.Files {
-		if f.MkDir {
-			if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil {
-				fmt.Fprintf(stderr, "yakbd %s: %v\n", cmd, err)
-				return ExitError
-			}
-		}
-		if err := os.WriteFile(f.Path, f.Data, 0o644); err != nil {
-			fmt.Fprintf(stderr, "yakbd %s: %v\n", cmd, err)
-			return ExitError
-		}
-		if f.Line != "" {
-			fmt.Fprintln(stdout, f.Line)
-		}
-	}
-	for _, s := range res.Lines {
+	for _, s := range lines {
 		fmt.Fprintln(stdout, s)
 	}
 	return ExitOK
+}
+
+// writeFile writes one output file, its folder first when mkdir.
+func writeFile(path string, data []byte, mkdir bool) error {
+	if mkdir {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+	}
+	return os.WriteFile(path, data, 0o644)
+}
+
+// mustSayWhy gives a failed operation an error entry when its report has none (SPEC §17.1, kbl D312: a failure
+// says why): what failed, as the diagnostic cli.failed.
+func mustSayWhy(r *loss.Report, what string) {
+	if !r.HasErrors() {
+		r.Errorf("cli.failed", loss.Where{}, "%s, and no entry above says why: this is a fault of yakbd; please report it with the input", what)
+	}
 }

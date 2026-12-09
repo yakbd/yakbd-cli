@@ -34,6 +34,7 @@ type parser struct {
 	seen    map[string]int // keyword -> line of its first occurrence
 	section string
 	lastKey *Key // the previous LAYOUT row, for the SGCAP continuation line
+	soft    bool // a bad cell leaves its line out (LIGATURE and SGCAP continuation lines) instead of an error
 	dead    *DeadKey
 }
 
@@ -45,6 +46,12 @@ func (p *parser) errf(no int, code, format string, args ...any) {
 
 func (p *parser) warnf(no int, code, format string, args ...any) {
 	p.r.Warnf("klc."+code, p.at(no), format, args...)
+}
+
+// skipf reports a line the reader leaves out, as MSKLC's compiler does with a warning (the reference
+// specification's MSKLC observations, CLEAN-ROOM.md): the import goes on without it.
+func (p *parser) skipf(no int, code, format string, args ...any) {
+	p.r.Warnf("klc."+code, p.at(no), format+"; the line is left out", args...)
 }
 
 var quotedKeywords = map[string]bool{"KBD": true, "COPYRIGHT": true, "COMPANY": true, "LOCALENAME": true, "LOCALEID": true}
@@ -206,15 +213,22 @@ func (p *parser) dataLine(l line) {
 
 func (p *parser) modifier(l line) {
 	if len(l.toks) < 2 {
-		p.errf(l.no, "modifiers.entry", "a MODIFIERS entry needs a virtual key and a bit name")
+		p.skipf(l.no, "modifiers.entry", "a MODIFIERS entry needs a virtual key and a bit name")
 		return
 	}
 	v, ok := vk.ParseKLC(l.tok(0))
 	if !ok {
-		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
+		p.skipf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
 		return
 	}
 	bit := strings.ToUpper(l.tok(1))
+	if n, err := strconv.ParseUint(bit, 0, 8); err == nil {
+		for name, v := range modifierBits {
+			if uint64(v) == n {
+				bit = name // a number reads as the constant of that value (dll-format observations: 0x08 as KBDKANA)
+			}
+		}
+	}
 	if _, ok := modifierBits[bit]; !ok {
 		p.errf(l.no, "modifiers.bit", "unknown bit name %q (KBDKANA, KBDROYA, KBDLOYA or KBDGRPSELTAP)", l.tok(1))
 		return
@@ -286,7 +300,7 @@ func (p *parser) layoutRow(l line) {
 	}
 	v, ok := vk.ParseKLC(l.tok(1))
 	if !ok {
-		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(1))
+		p.skipf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(1))
 		return
 	}
 	k := Key{Line: l.no, Scan: uint16(sc), VK: v}
@@ -326,9 +340,13 @@ func (p *parser) sgcapLine(l line) {
 		return
 	}
 	k.SGCapLine = l.no
+	p.soft = true
+	defer func() { p.soft = false }()
 	for i := 3; i < len(l.toks); i++ {
 		c, ok := p.cell(l, i, false)
 		if !ok {
+			k.SGCap, k.SGCapLine = nil, 0 // the key keeps its row without separate Caps Lock characters
+			k.Cap &^= CapSGCAPS
 			return
 		}
 		if c.Kind == CellDead {
@@ -360,7 +378,11 @@ func isSurrogate(u uint16) bool { return u >= 0xD800 && u <= 0xDFFF }
 func (p *parser) cell(l line, i int, lig bool) (Cell, bool) {
 	s, u := l.tok(i), l.tokUnits(i)
 	fail := func(why string) (Cell, bool) {
-		p.errf(l.no, "cell.invalid", "cell %q: %s", s, why)
+		if p.soft {
+			p.skipf(l.no, "cell.invalid", "cell %q: %s", s, why)
+		} else {
+			p.errf(l.no, "cell.invalid", "cell %q: %s", s, why)
+		}
 		return Cell{}, false
 	}
 	if s == "-1" && !lig {
@@ -412,25 +434,27 @@ func (p *parser) cell(l line, i int, lig bool) (Cell, bool) {
 
 func (p *parser) ligature(l line) {
 	if len(l.toks) < 4 {
-		p.errf(l.no, "ligature.form", "a LIGATURE line is vk column c0 c1 [c2 [c3 [c4]]]")
+		p.skipf(l.no, "ligature.form", "a LIGATURE line is vk column c0 c1 [c2 [c3 [c4]]]")
 		return
 	}
 	v, ok := vk.ParseKLC(l.tok(0))
 	if !ok {
-		p.errf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
+		p.skipf(l.no, "vk.unknown", "unknown virtual key %q", l.tok(0))
 		return
 	}
 	col, err := strconv.Atoi(l.tok(1))
 	if err != nil || col < 0 {
-		p.errf(l.no, "ligature.column", "column %q is not a column index", l.tok(1))
+		p.skipf(l.no, "ligature.column", "column %q is not a column index", l.tok(1))
 		return
 	}
 	n := len(l.toks) - 2
 	if n > 5 {
-		p.errf(l.no, "ligature.length", "a ligature has 2 to 5 characters, this one %d", n)
+		p.skipf(l.no, "ligature.length", "a ligature has 2 to 5 characters, this one %d", n)
 		return
 	}
 	lg := Ligature{VK: v, Column: col, Line: l.no}
+	p.soft = true
+	defer func() { p.soft = false }()
 	for i := 2; i < len(l.toks); i++ {
 		c, ok := p.cell(l, i, true)
 		if !ok {
@@ -452,7 +476,7 @@ func (p *parser) deadEntry(l line) {
 		return // the header was in error
 	}
 	if len(l.toks) < 2 {
-		p.errf(l.no, "deadkey.entry", "a DEADKEY entry needs a base and a result")
+		p.skipf(l.no, "deadkey.entry", "a DEADKEY entry needs a base and a result")
 		return
 	}
 	base, ok := p.char(l.tok(0), l.tokUnits(0))
@@ -476,7 +500,7 @@ func (p *parser) deadEntry(l line) {
 	}
 	for _, e := range p.dead.Entries {
 		if e.Base == base {
-			p.errf(l.no, "deadkey.duplicate", "dead key %04x has base %04x twice (first at line %d)", p.dead.Dead, base, e.Line)
+			p.skipf(l.no, "deadkey.duplicate", "dead key %04x has base %04x twice (first at line %d): the first one types", p.dead.Dead, base, e.Line)
 			return
 		}
 	}
@@ -497,7 +521,7 @@ func (p *parser) keyName(l line) {
 		return
 	}
 	if len(l.toks) < 2 {
-		p.errf(l.no, "keyname.name", "key-name line without a name")
+		p.skipf(l.no, "keyname.name", "key-name line without a name")
 		return
 	}
 	kn := KeyName{Code: uint16(code), Name: unquote(l.rest(1))}
@@ -515,7 +539,7 @@ func (p *parser) deadName(l line) {
 		return
 	}
 	if len(l.toks) < 2 {
-		p.errf(l.no, "keyname.name", "key-name line without a name")
+		p.skipf(l.no, "keyname.name", "key-name line without a name")
 		return
 	}
 	p.f.KeyNamesDead = append(p.f.KeyNamesDead, DeadName{Dead: d, Name: unquote(l.rest(1))})
@@ -553,17 +577,19 @@ func (p *parser) check() {
 	} else {
 		no := p.seen["KBD"]
 		if !reName.MatchString(f.Name) || strings.ContainsAny(f.Name, `".`) {
-			p.errf(no, "kbd.name", "KBD name %q: 1 to 8 ASCII characters without blanks, quotes or dots", f.Name)
+			p.warnf(no, "kbd.name", "KBD name %q: MSKLC takes 1 to 8 ASCII characters without blanks, quotes or dots", f.Name)
 		}
-		if n := len(utf16.Encode([]rune(f.Description))); n < 1 || n > 255 {
-			p.errf(no, "kbd.description", "the description has %d characters; 1 to 255 are allowed", n)
+		if n := len(utf16.Encode([]rune(f.Description))); n < 1 {
+			p.errf(no, "kbd.description", "the description is empty")
+		} else if n > 255 {
+			p.warnf(no, "kbd.description", "the description has %d characters; MSKLC takes 1 to 255 (the layout keeps it as its name)", n)
 		}
 	}
 	if f.Copyright != nil && len(utf16.Encode([]rune(*f.Copyright))) > 255 {
-		p.errf(p.seen["COPYRIGHT"], "copyright.length", "the copyright text is longer than 255 characters")
+		p.warnf(p.seen["COPYRIGHT"], "copyright.length", "the copyright text is longer than 255 characters, which MSKLC takes (the layout keeps it)")
 	}
 	if f.Company != nil && len(utf16.Encode([]rune(*f.Company))) > 255 {
-		p.errf(p.seen["COMPANY"], "company.length", "the company text is longer than 255 characters")
+		p.warnf(p.seen["COMPANY"], "company.length", "the company text is longer than 255 characters, which MSKLC takes (the layout keeps it)")
 	}
 	if f.LocaleName != nil && !reLocale.MatchString(*f.LocaleName) {
 		p.errf(p.seen["LOCALENAME"], "localename", "LOCALENAME %q is not a BCP 47 tag", *f.LocaleName)
@@ -628,7 +654,8 @@ func (p *parser) check() {
 		}
 		for col, c := range k.Cells {
 			if c.Kind == CellLigature && !p.hasLigature(k.VK, col) {
-				p.errf(k.Line, "ligature.missing", "ligature cell in column %d of %s has no LIGATURE line", col, vk.Name(k.VK))
+				p.warnf(k.Line, "ligature.missing", "ligature cell in column %d of %s has no LIGATURE line: the cell is left empty", col, vk.Name(k.VK))
+				k.Cells[col] = Cell{Kind: CellNone} // the slice is f.Keys's
 			}
 			if c.Kind == CellDead && !p.hasDead(uint16(c.Rune)) {
 				p.warnf(k.Line, "deadkey.table.missing", "dead key %04x has no DEADKEY block; it composes nothing", c.Rune)

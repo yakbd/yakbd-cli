@@ -16,6 +16,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/kbljson"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target/registry"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
 )
@@ -246,7 +247,7 @@ func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
 		return readOneOfMany(f, path)
 	}
 	if f == nil || f.read == nil {
-		r.Errorf("io.format", loss.Where{File: path}, "unknown format (want %s)", extList(false))
+		r.Errorf("io.format", loss.Where{File: path}, "unknown format (want %s; an XKB symbols file has no suffix: convert -from xkb)", extList(false))
 		return nil, r
 	}
 	inputDir = filepath.Dir(path)
@@ -353,8 +354,14 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		xkbIO.includes = filepath.SplitList(*include)
 	}
 	defer func() { forcedFormat.path, forcedFormat.name, xkbIO = "", "", xkbOptions{} }()
+	f := formatByPath(outPath)
+	if *to != "" {
+		f = formatByName(*to)
+	}
 	l, r := readLayout(in, *tests)
+	policy.Resolve(r, l, f.policyTarget(), rf.extra()) // the reader's kinds, under the file's policy and -accept (SPEC §17.2)
 	if l == nil || r.HasErrors() {
+		mustSayWhy(r, "the input was not read")
 		rf.finish(r, stderr)
 		return ExitError
 	}
@@ -362,12 +369,8 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		wintarget.SetLangID(l, *langID)
 		r.Infof("cli.langid", loss.Where{}, "LANGID %s from -langid", *langID)
 	}
-	f := formatByPath(outPath)
-	if *to != "" {
-		f = formatByName(*to)
-	}
 	if f == nil || f.write == nil {
-		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s)\n", outPath, extList(true))
+		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s; an XKB symbols file has no suffix: -to xkb; an input of one layout is written as one file)\n", outPath, extList(true))
 		return ExitUsage
 	}
 	if f.name != "kbdgen" && isDir(outPath) {
@@ -385,19 +388,30 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	var side []sideFile
 	data, wr := f.write(l, writeOptions{extra: rf.extra(), msklc: *forMSKLC, out: outPath, side: &side})
 	r.Merge(wr)
-	if !rf.finish(r, stderr) || data == nil {
-		return ExitError
+	if data == nil {
+		mustSayWhy(r, "nothing was written to "+outPath)
 	}
-	if err := os.WriteFile(outPath, data, 0o644); err != nil {
-		fmt.Fprintf(stderr, "yakbd convert: %v\n", err)
-		return ExitError
-	}
-	for _, s := range side {
-		if err := os.WriteFile(s.path, s.data, 0o644); err != nil {
-			fmt.Fprintf(stderr, "yakbd convert: %v\n", err)
-			return ExitError
+	// The files are written before the report, so that a write error is in it too.
+	var written []string
+	if !r.HasErrors() {
+		if err := os.WriteFile(outPath, data, 0o644); err != nil {
+			r.Errorf("io.write", loss.Where{File: outPath}, "%v", err)
 		}
-		fmt.Fprintln(stdout, s.path)
+		for _, s := range side {
+			if r.HasErrors() {
+				break
+			}
+			if err := os.WriteFile(s.path, s.data, 0o644); err != nil {
+				r.Errorf("io.write", loss.Where{File: s.path}, "%v", err)
+			}
+			written = append(written, s.path)
+		}
+	}
+	if !rf.finish(r, stderr) {
+		return ExitError
+	}
+	for _, p := range written {
+		fmt.Fprintln(stdout, p)
 	}
 	return ExitOK
 }

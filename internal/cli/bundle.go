@@ -11,6 +11,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/kmn"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/policy"
 )
 
 // manyOptions are the options of an input holding several layouts (convert's -include; none outside convert).
@@ -52,7 +53,7 @@ func readKPS(path string, o manyOptions) []bundleItem {
 		}
 		if src == "" {
 			r.Errorf("kmn.sourceMissing", loss.Where{File: filepath.Base(path)},
-				"keyboard %s: %s.kmn is in none of %s", k.ID, k.ID, strings.Join(dirs, ", "))
+				"keyboard %s: %s.kmn is in none of %s; name its folder with -include (folders separated by '%c')", k.ID, k.ID, strings.Join(dirs, ", "), filepath.ListSeparator)
 			out = append(out, bundleItem{id: k.ID, r: r})
 			continue
 		}
@@ -125,7 +126,7 @@ func convertMany(f *fileFormat, in, outPath, to, pick string, o manyOptions, rf 
 		}
 	}
 	if of == nil || of.write == nil {
-		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s)\n", outPath, extList(true))
+		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s; an XKB symbols file has no suffix: -to xkb; an input of one layout is written as one file)\n", outPath, extList(true))
 		return ExitUsage
 	}
 	code := ExitOK
@@ -143,10 +144,14 @@ func convertMany(f *fileFormat, in, outPath, to, pick string, o manyOptions, rf 
 		r := it.r
 		var data []byte
 		var side []sideFile
+		policy.Resolve(r, it.l, of.policyTarget(), rf.extra()) // the reader's kinds (SPEC §17.2)
 		if it.l != nil && !r.HasErrors() {
 			var wr *loss.Report
 			data, wr = of.write(it.l, writeOptions{extra: rf.extra(), out: out, side: &side})
 			r.Merge(wr)
+		}
+		if data == nil {
+			mustSayWhy(r, "nothing was written to "+out)
 		}
 		if !irf.finish(r, stderr) || data == nil {
 			code = ExitError
