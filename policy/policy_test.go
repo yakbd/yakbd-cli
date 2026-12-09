@@ -101,3 +101,28 @@ func TestFunctionDrop(t *testing.T) {
 		}
 	}
 }
+
+// TestWayThrough: an error of a kind that is not fatal names the onLoss member in its message and in
+// detail.inFile (SPEC §17.1, kbl D316); a second Resolve that lowers it takes the text back; a fatal kind, a
+// producer's own text and a diagnostic get nothing.
+func TestWayThrough(t *testing.T) {
+	r := &loss.Report{}
+	r.Append(loss.Entry{Class: loss.Loss, Code: "windows.vkMissing", Message: "m"})
+	r.Append(loss.Entry{Class: loss.Loss, Code: "general.layerOverlap", Message: "m"})
+	r.Append(loss.Entry{Class: loss.Loss, Code: "windows.vkDuplicate", Message: "m; own", Detail: map[string]any{"inFile": "own"}})
+	r.Append(loss.Entry{Class: loss.Diagnostic, Code: "klc.vk.unknown", Severity: loss.Error, Message: "m"})
+	Resolve(r, &model.Layout{}, "windows", nil)
+	want := `set targets.windows.onLoss.kinds["windows.vkMissing"] or onLoss.kinds["windows.vkMissing"] to "warning" or "accept"`
+	if e := r.Entries[0]; e.Detail["inFile"] != want || e.Message != "m; in the file: "+want {
+		t.Errorf("vkMissing: %q %v", e.Message, e.Detail)
+	}
+	for _, e := range r.Entries[1:] {
+		if e.Message != "m" && e.Message != "m; own" {
+			t.Errorf("%s: %q", e.Code, e.Message)
+		}
+	}
+	Resolve(r, &model.Layout{OnLoss: &model.OnLoss{Default: "accept"}}, "windows", nil)
+	if e := r.Entries[0]; e.Message != "m" || e.Detail != nil {
+		t.Errorf("accepted: %q %v", e.Message, e.Detail)
+	}
+}

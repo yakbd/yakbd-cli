@@ -42,6 +42,11 @@ func severity(p string) (loss.Severity, bool) {
 // for none), by the rules of SPEC §17.2: target kind, file kind, target prefix.*, file prefix.*, target
 // default, file default, the kind's default. Fatal kinds stay errors. extra, if not nil, is applied after the
 // file (the command line's -strict-defaults, for example).
+//
+// Every Loss or Defaulted entry it leaves at error whose kind is not fatal gets the way through in the file (SPEC
+// §17.1, kbl D316): Detail["inFile"] and the same text after "; in the file: " in its message. A producer that knows a
+// better way (the member to set) puts its own text in Detail["inFile"] and in its message; Resolve then adds
+// nothing. Resolve can run again on the same report: it takes back its own text first.
 func Resolve(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss) {
 	var file, tgt *model.OnLoss
 	if l != nil {
@@ -111,6 +116,7 @@ func Resolve(r *loss.Report, l *model.Layout, target string, extra *model.OnLoss
 		if s, ok := severity(p); ok {
 			e.Severity = s
 		}
+		wayThrough(e, target)
 	}
 }
 
@@ -164,3 +170,43 @@ func lookup(kind string, tgt, file *model.OnLoss) string {
 
 // StrictDefaults is the policy of the command line's -strict-defaults flag.
 var StrictDefaults = &model.OnLoss{Kinds: map[string]string{"windowsDefault.*": "error"}}
+
+// inFileMark joins an entry's message and the way through Resolve added.
+const inFileMark = "; in the file: "
+
+// wayThrough takes back the way through an earlier Resolve added to e, then adds it again when e is an error of a
+// kind that is not fatal and has none of its producer's.
+func wayThrough(e *loss.Entry, target string) {
+	if h, ok := e.Detail["inFile"].(string); ok && strings.HasSuffix(e.Message, inFileMark+h) {
+		e.Message = strings.TrimSuffix(e.Message, inFileMark+h)
+		delete(e.Detail, "inFile")
+		if len(e.Detail) == 0 {
+			e.Detail = nil
+		}
+	}
+	if e.Severity != loss.Error || Fatal(e.Code) {
+		return
+	}
+	if _, ok := e.Detail["inFile"]; ok {
+		return
+	}
+	h := InFile(e.Code, target, e.Class == loss.Defaulted)
+	if e.Detail == nil {
+		e.Detail = map[string]any{}
+	}
+	e.Detail["inFile"] = h
+	e.Message += inFileMark + h
+}
+
+// InFile is the generic way through for an error of kind under the policy of target ("" for none): the onLoss
+// member that lowers it; for a defaulted choice, first the member the rule fills.
+func InFile(kind, target string, defaulted bool) string {
+	set := `set onLoss.kinds["` + kind + `"]`
+	if target != "" {
+		set = `set targets.` + target + `.onLoss.kinds["` + kind + `"] or onLoss.kinds["` + kind + `"]`
+	}
+	if defaulted {
+		return "write the value the default rule chose (detail.value) into the file, or " + set + ` to "accept"`
+	}
+	return set + ` to "warning" or "accept"`
+}
