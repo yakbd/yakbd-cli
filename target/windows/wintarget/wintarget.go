@@ -34,7 +34,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 		c := &compileCmd{}
 		c.out = fs.String("o", ".", "output directory; each build goes into <dir>/<build>/")
 		c.builds = fs.String("build", "", "comma-separated builds (x64, wow64, x86, arm64x, arm64: the last two unverified); default: targets.windows.builds of the file")
-		c.expect = fs.Bool("emit-expectations", false, "also write <dir>/<name>.expect.txt: the expected result of every key for a test run on Windows")
+		c.expect = fs.Bool("emit-expectations", false, "also write <dir>/<name>.expect.txt: what every key types")
 		c.langID = fs.String("langid", "", "LANGID (4 hex digits) for a file that has no targets.windows.registration.langId")
 		return c
 	case "installer":

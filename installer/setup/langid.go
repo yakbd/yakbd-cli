@@ -123,13 +123,13 @@ func (s *Setup) ChooseLangID(in LangInput) (*LangChoice, error) {
 		c.LangID, c.Source = strings.ToUpper(m.Layout.LangID), SourceFile
 	default:
 		if in.Keyboard == nil {
-			return nil, fail(ExitFailed, "A deployment must name the language: LANGID=XXXX. Nothing was changed.")
+			return nil, fail(ExitFailed, "The language is not known: build the installer from a file with targets.windows.registration.langId, or run it with LANGID=XXXX. Nothing was changed.")
 		}
 		id, how, err := in.Keyboard()
 		c.How = how
 		switch {
 		case errors.Is(err, ErrNoSessionUser):
-			return nil, fail(ExitFailed, "A deployment must name the language: LANGID=XXXX. Nothing was changed.")
+			return nil, fail(ExitFailed, "The language is not known: build the installer from a file with targets.windows.registration.langId, or run it with LANGID=XXXX. Nothing was changed.")
 		case err != nil:
 			s.logf("keyboard language: %v", err)
 			return nil, fail(ExitFailed, "%s", noKeyboardMsg)

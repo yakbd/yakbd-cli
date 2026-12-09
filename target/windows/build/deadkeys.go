@@ -198,7 +198,7 @@ func (b *lowerer) unencodable(id, path string, d uint16, dk *model.DeadKey, drop
 		instead = "Windows types the key alone (noMatch emitText)"
 	}
 	b.lost("windows.deadKeyResultUnencodable", path,
-		"dead key %s: %d result(s) a Windows dead key cannot give (one key, a result of another length): %s instead: %s. Accept with onLoss \"windows.deadKeyResultUnencodable\": \"accept\", or give these entries one-unit results",
+		"dead key %s: %d result(s) a Windows dead key cannot give (one key, a result of another length): %s instead: %s. Give these entries one-unit results",
 		id, len(dropped), instead, strings.Join(parts, "; "))
 	e := &b.r.Entries[len(b.r.Entries)-1]
 	e.Detail = map[string]any{"deadCharacter": string(rune(d)), "entries": dropped}
