@@ -31,12 +31,13 @@ itself does not record.
 
 Copy the DLL to a machine with `yakbd` (any operating system) and run:
 
-    yakbd convert -langid 0409 kbdmine.dll kbdmine.kbl.json
+    yakbd convert kbdmine.dll kbdmine.kbl.json
 
-`-langid` gives the language id from step 1. Without it the file has none: run on the Windows machine where the
+Set `targets.windows.registration.langId` in the file to the language id from step 1 (`"langId": "0409"`;
+`-langid 0409` on `convert` writes the same value). Without it the file has none: run on the Windows machine where the
 layout is installed, `yakbd` takes it from the registry; otherwise an installer built from the file takes the
 language of the user's keyboard when it runs, and only a bare DLL build (`compile`) asks for one. The
-report says what the import took and what the DLL could not tell:
+report says what the import took and what the DLL could not tell; with `-langid 0409`:
 
     0 error(s), 0 warning(s), 0 accepted, 1 info; 0 loss(es), 0 default(s) used
     kbdmine.dll: info: langId 0409 from -langid [dll.registration]

@@ -27,7 +27,7 @@ func (Target) Command(name string, fs *flag.FlagSet) target.Command {
 	case "compile":
 		c := &compileCmd{}
 		c.out = fs.String("o", ".", "output directory: the bundle is written as <dir>/<bundleName>.bundle")
-		c.expect = fs.Bool("emit-expectations", false, "also write <dir>/expect.tsv: what the layout types, for tools/macos-check")
+		c.expect = fs.Bool("emit-expectations", false, "also write <dir>/expect.tsv: what every key of the layout types")
 		c.max = fs.Int("max-expectations", 80, "with -emit-expectations: at most this many lines (0: all)")
 		return c
 	case "installer":

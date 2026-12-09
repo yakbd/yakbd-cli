@@ -1,10 +1,8 @@
-# Building your layouts on GitHub Actions
+# Reusable build workflow
 
-If your layouts live in a GitHub repository, the reusable workflow
-[`build-layouts.yml`](../.github/workflows/build-layouts.yml) of this repository builds them on every push: every
-layout file for every target you name, in one job, with the released `yakbd`. It uploads one artifact with the
-files and a report of each build, and writes a table of the results on the run's page. It is part of yakbd from
-0.4.0 on.
+[`build-layouts.yml`](../.github/workflows/build-layouts.yml) is a reusable GitHub Actions workflow: it builds every
+layout file for every target named, in one job, with the released `yakbd`, uploads one artifact with the files and
+their reports, and writes a table of the results. It is part of yakbd from 0.4.0 on.
 
 ## 1. Use it
 
@@ -43,8 +41,8 @@ All are optional.
 | `layouts` | `**/*.kbl.json` | the layout files: one path or glob per line, relative to the repository root (`**` matches any folders but does not enter those that start with `.`). A line that matches no file is an error. A path may hold spaces. Any layout format `yakbd` reads works (a `.klc` gets the folder `<name>.klc/`) |
 | `targets` | `windows macos xkb` | the targets, separated by spaces, commas or new lines: `windows`, `macos`, `xkb`, `chromeos`, `keyman`, `android`, `androidime`, `ios` ([commands.md](commands.md#targets)). An unknown name is an error before anything is built |
 | `command` | `installer` | `installer`: one ready-to-install file per layout and target; `android`, `androidime` and `ios` have no installer and get their `compile` folder. `compile`: the platform files of every target (Windows DLLs, a macOS bundle, XKB files, ...) |
-| `accept` | empty | loss kinds to accept for this run, as `yakbd -accept` takes them (`windows.capsNotExpressible,general.*`); without it only what each file's `onLoss` accepts |
-| `strict-defaults` | `false` | `true`: every choice taken from a default rule is an error (`yakbd -strict-defaults`), for layouts that should have every choice written out (`yakbd pin`) |
+| `accept` | empty | loss kinds to accept for this run on top of each file's `onLoss`, as `yakbd -accept` takes them (`windows.capsNotExpressible,general.*`). To accept a kind for a layout, put it in that file's `onLoss` |
+| `strict-defaults` | `false` | `true`: every choice taken from a default rule is an error (`yakbd -strict-defaults`); `yakbd pin` writes those choices into the file |
 | `version` | the release of the tag | the yakbd release to build with, such as `0.9.0`, or `latest` |
 | `artifact-name` | `keyboard-layouts` | the name of the uploaded artifact |
 | `retention-days` | `0` | days to keep the artifact; `0`: the repository's setting (90 days unless changed) |
@@ -57,7 +55,8 @@ file; the step log has yakbd's full report of every build.
 Warnings never fail a build: they are counted in the summary's `warnings` column. For example, a Windows file
 without `registration.langId` builds its installer with the warning `installer.supplies` (the installer uses the
 user's keyboard language; [report-file.md](report-file.md) §8). Such a file fails with `command: compile`
-(`windows.langIdMissing`) and with `strict-defaults: true` (`windowsDefault.registration` becomes an error).
+(`windows.langIdMissing`, until the file has `targets.windows.registration.langId`) and with `strict-defaults: true`
+(`windowsDefault.registration` becomes an error).
 
 The `keyman` target builds its `.kmp` with Keyman's compiler `kmc` ([keyman.md](keyman.md)): when `keyman` is one of the
 targets, the workflow installs `kmc` 18.0.255 with npm first.
@@ -73,57 +72,15 @@ report file of each build ([report-file.md](report-file.md)) beside the folder:
     layouts/fo/layout/macos.report.json
     ...
 
-A failed build has its report but no folder. The workflow's outputs, for later jobs of your workflow:
+A failed build has its report but no folder. The workflow's outputs:
 
 | output | meaning |
 |---|---|
-| `artifact-name` | the artifact's name, for `actions/download-artifact` |
+| `artifact-name` | the artifact's name |
 | `artifact-id` | the artifact's ID |
 | `failed` | the number of builds that failed (`0` when the job passed) |
 
-## 4. Example: attach the files to a release
-
-Your own workflow decides what happens with the files. This one builds on every push and, for a tag `v*`, also
-creates a release of your repository with the installers:
-
-```yaml
-name: layouts
-on:
-  push:
-  workflow_dispatch:
-permissions:
-  contents: read
-jobs:
-  layouts:
-    uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v0.9.0
-    with:
-      targets: windows macos xkb chromeos
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: layouts
-    runs-on: ubuntu-slim
-    permissions:
-      contents: write # create the release
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.layouts.outputs.artifact-name }}
-          path: out
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          shopt -s globstar nullglob
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes \
-            out/**/*-setup.exe out/**/*.zip out/**/*.tar.gz
-```
-
-The release job runs only when every build passed (`needs`). Files of two layouts with the same name would collide in
-a release: give each layout its own name (`targets.windows.dllName`, `metadata.name`).
-
-## 5. Settings and costs
+## 4. Settings and costs
 
 - **Nothing to set up** in a public repository on GitHub.com: a workflow of a public repository may call this one,
   and its runner minutes are free. In a private repository, minutes count against your plan's included minutes;

@@ -133,11 +133,11 @@ browser (above).
 |---|---|
 | yakbd, setup wizard | the environment variable `YAKBD_NO_UPDATE_CHECK=1` |
 | yakbd | also `NO_UPDATE_NOTIFIER` (any value), and `CI` (any value) |
-| editor | Preferences › "Check for updates automatically" (below: a packager's or administrator's default) |
+| editor | Preferences › "Check for updates automatically" (below: the system-wide default) |
 
 The editor's setting is `checkForUpdates` (true or false) in its settings, which the person changes in Preferences.
-A packager or administrator sets the default for everyone in the system-wide settings, which the editor reads when
-the person has not changed it:
+Its default for every user of the computer is a system-wide setting, which the editor reads when the person has not
+changed it:
 
 | platform | system-wide settings |
 |---|---|

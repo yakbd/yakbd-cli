@@ -109,8 +109,8 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   `kbdmaori` `0481`, the lowest KLID each), and `detail.registry.auto` is `true`; when every text has the form, or
   there is no registry, nothing is taken and the warning says why. `dll.registration` (info) then
   says where the values came from, or `dll.registrationMissing` lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
-  `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off, for
-  reproducible imports. Without a LANGID the file still builds an installer, which takes the user's keyboard
+  `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off: the
+  result depends on the DLL alone. Without a LANGID the file still builds an installer, which takes the user's keyboard
   language when it runs ([targets.md](targets.md)).
 - **Kana lock**: rows with `KANALOK` give a custom `lock` component `kanaLock` on the Kana key, pinned as
   `modifiers.kanaLockComponent`, whose layer holds the Kana column's cells of those rows (coverage §11 item 5).

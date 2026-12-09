@@ -1,9 +1,8 @@
-# The report file (`-report`): a public interface
+# The report file (`-report`)
 
 Every command that reads a layout (`compile`, `installer`, `convert`, `validate`, `pin`) prints its report as text
-on stderr and, with `-report FILE`, also writes it as JSON. The text is for people and may change. The JSON file is
-for programs: an editor that runs `yakbd` and shows the problems next to the fields they concern, a build script, a
-CI check. Its shape is described here and kept stable (§6). It is written by `internal/cli/report.go`; the tests in
+on stderr. With `-report FILE` the same report is also written as JSON. The text may change; the JSON file's shape
+is described here and stays stable within one `format` (§6). It is written by `internal/cli/report.go`; the tests in
 `internal/cli/report_test.go` check this contract for every command over the spec's examples, the reference
 corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 
@@ -12,7 +11,7 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 - Exit code 0: success. Exit code 1: the input has errors, or the operation failed; no output file is written, but
   the report file is.
 - Exit code 2: a usage error (unknown flag, wrong number of arguments, an unknown `-target` or a command the target does not have, docs/targets.md). One error line (for example the unexpected argument) and the usage text go to stderr and **no**
-  report file is written. A program that builds the command line itself can treat exit 2 as its own bug.
+  report file is written.
 - `yakbd version` prints `yakbd V` and writes no report; `tool.version` of every report (§2) is the same `V`.
 
 ## 2. Shape
@@ -68,13 +67,12 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 | `path` | any other location. It **never** points into the input document. For a `.kbl.json` input it names a part of the output: a table of the DLL (`DLL`, `MODIFIERS`, `pusVSCtoVK`), a build (`x64`), a machine kind of the installer (`arm64`). For any other input (`.klc`, CLDR XML, a DLL), a `path` that starts with `/` names a place in the layout read from it, in `.kbl.json` terms (what `convert` would write), not a place in the input file |
 | `file`, `line` | the file the entry comes from, and the 1-based line when known: `.klc` diagnostics give both; the CLDR reader gives the file |
 
-A program that shows entries next to the fields of a `.kbl.json` document uses `pointer` (and `missing` to tell
-whether the field is there yet), and shows every other entry as a message about the whole run: an entry without
-`pointer` is never about a particular place of the input document. A binding is located at the layer that holds it
+`pointer` names a place in the input document; `missing` says whether the member is there yet. An entry without
+`pointer` concerns the whole run, not a place in the file. A binding is located at the layer that holds it
 (`/hardware/layers/2/bindings/KeyQ`); an output no layer binds is located at its position (`/positions/KeyQ`).
 
 There are no line or column numbers for `.kbl.json` input; a file that is not valid JSON gives one entry
-(`kbl.json`) without a pointer. A program that parses the file itself knows the offset.
+(`kbl.json`) without a pointer.
 
 ## 4. Defaults
 
@@ -186,9 +184,8 @@ Entries with these members in `detail`:
 | `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name: `kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), else, for a file imported from a DLL or `.klc` file, that file's name with a digit (`kbdus1`; from 0.9.0, kbl D310), else rule `dllName` on `metadata.id`, else on `metadata.name`, each with a digit when it is taken; `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
 | `dll.registrationMissing`, `dll.registration` (DLL input on Windows, `convert`) | `file` the DLL | `registry`, when the registry of the machine names the DLL: `candidates`, one object per KLID whose `Layout File` is the DLL's name, lowest KLID first, each with `klid`, `langId` (its low word) and `layoutText`; when values were taken, also `klid`, `langId` and `layoutText` of the KLID they came from, and `auto` `true` when `-langid auto` chose it (from 0.9.0, kbl D309). With candidates of several LANGIDs and no `-langid`, the entry is the warning `dll.registrationMissing` and nothing is taken |
 
-A `detail.fix` (since 0.6.2) is a repair of the input document a program can apply as it is: a list of
+A `detail.fix` (since 0.6.2) is a repair of the input document as a list of
 [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations, applied in order, each `add`, `remove`, `replace`
 or `move` with `path` (and `from`, `value`) as JSON Pointers into the input document. The operations are computed
-from the file the report is for; a program checks that each still applies (a `from` or a removed `path` is there)
-before it applies them, and runs the command again afterwards. The editor offers it as the entry's Fix.
+from the file the report is for. In the editor it is the entry's **Fix** button.
 Only the kinds listed above with `fix` carry one.

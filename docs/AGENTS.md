@@ -1,17 +1,17 @@
 # docs: agent rules
 
-What the tool does, for people and for programs. Most files here are pages of https://yakbd.github.io/, fetched by
+What the tool does. Most files here are pages of https://yakbd.github.io/, fetched by
 `yakbd/yakbd.github.io` at the commit pinned in its `sources.json`; a change shows on the site only after that re-pin.
 
 | file | site page | kind |
 |---|---|---|
-| `commands.md` | `/cli/` | every command and its main flags, and the JSON of `targets -json` (a contract for programs such as the editor: additive changes only); update with any command or flag change |
+| `commands.md` | `/cli/` | every command and its main flags, and the JSON of `targets -json` (later versions only add members); update with any command or flag change |
 | `targets.md` | `/cli/targets` | `-target` and the target interface |
-| `report-file.md` | `/cli/report-file` | public contract for programs: additive changes only |
+| `report-file.md` | `/cli/report-file` | the JSON report that `-report` writes: its members, locations and stability rules; later versions only add members |
 | `updates.md` | `/guide/updates` | update checks and the editor's download of an update: what is asked and sent, when, how to turn them off; the JSON Schema of `release.json` (its `json` block is read by `go test ./tools/release`) |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
 | `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen` | reference |
-| `github-actions.md` | `/cli/github-actions` | the reusable workflow `build-layouts.yml` for users |
+| `github-actions.md` | `/cli/github-actions` | "Reusable build workflow": the inputs, outputs and artifact of `build-layouts.yml` |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md` | `/guide/<name>` | platform guides |
 | `arm64x.md`, `fuzzing.md`, `touch-runtime.md` | none (GitHub only) | developer notes; `touch-runtime.md` is the internal contract between `target/touchrt` and `runtime/` |

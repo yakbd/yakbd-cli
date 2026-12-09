@@ -74,7 +74,8 @@ the manifest, so every later step reads it as before:
    - The elevated copy (§3) never reads its own keyboard: the first process passes its choice as `LANGID=`,
      `LOCALE=` and `LANGSOURCE=` (internal). A program **started elevated** uses step 4 only when it is the session
      user's own account (`WTSQuerySessionInformationW`, as for enabling); as LocalSystem or another account it
-     refuses with 1603: "A deployment must name the language: LANGID=XXXX."
+     refuses with 1603: "The language is not known: build the installer from a file with
+     targets.windows.registration.langId, or run it with LANGID=XXXX. Nothing was changed."
 
 The custom-language values the payload carries (`localeName`, `customLanguageName`) are written only when the
 choice is `0C00`. The question and the end message name the language with Windows' own name in the user's display
@@ -360,7 +361,7 @@ docs/installer-cli.md). The program is the package, so the operand of `/i`, `/x`
     setup.exe /x [{product code}] [/quiet] [/norestart] [FORCE=1] [/log <file>]
     setup.exe /f [{product code}] [/quiet] [/norestart] [SIGNIN=0|1] [/log <file>]
 
-Scripts and test bundles: `/quiet /norestart` for silent runs (without `/norestart`, `/quiet` restarts Windows by
+`/quiet /norestart` installs silently (without `/norestart`, `/quiet` restarts Windows by
 itself when a file waits for the restart, as msiexec does, exit 1641); `/f` repairs (was `/repair`); `ENABLE=1` /
 `ENABLE=0` (were `/enable` / `/noenable`); `FORCE=1` (was `/force`). Log: `%TEMP%\yakbd-<name>-setup.log` by
 default, appended to; `/l` replaces its file unless `+`.
@@ -446,7 +447,7 @@ every image); on Windows by every real-user bundle (§8.2), whose installers all
 
 **Container interface.** `installer.Container` (`Name() string`, `Write(*Package) ([]byte, error)`) turns a
 `Package` (manifest + files) into the output file; `ExeContainer` is the only one. MSI is not offered (owner,
-2026-11-26): deployment tools get msiexec-style switches, exit codes and logging from the `.exe` itself
+2026-11-26): the `.exe` itself takes msiexec-style switches, exit codes and logging
 (docs/installer-cli.md).
 
 ### 5.2 DLL planting
@@ -582,7 +583,7 @@ guests by the runner:
     qaa-Latn, enabled as `2000:A0000C00`; the tag stays in the list after uninstall;
   - English (United Kingdom) whose only keyboard is Danish (`0809:00000406`): the foreground HKL is 04060809, so the
     LANGID is 0809, KLID `a0000809`, tip `0809:A0000809` next to the Danish one;
-  - as LocalSystem (scheduled task) without `LANGID`: 1603 "A deployment must name the language", nothing changed;
+  - as LocalSystem (scheduled task) without `LANGID`: 1603, the language is not known (step above), nothing changed;
     with `LANGID=0438`: installed, `YakbdLangIdSource` property;
   - upgrade and `/f` keep the recorded KLID; `/f LANGID=0407` over it: 1603, nothing changed.
   - Not completed: the Explorer double-click with Faroese active (the bundle's Enter did not start the installer in

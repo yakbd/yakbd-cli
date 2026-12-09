@@ -1,6 +1,6 @@
 # Check of the reusable workflow build-layouts.yml as a caller uses it: three spec examples (one
 # named by a glob) x four targets (android has no installer command, so it gets its compile folder), then
-# the artifact's tree. Manual only (docs/github-actions.md §5).
+# the artifact's tree. Manual only (docs/github-actions.md §4).
 name: build-layouts check
 on:
   workflow_dispatch:

@@ -9,7 +9,7 @@
 #       with:
 #         targets: windows macos xkb
 #
-# Inputs, outputs and a release example: docs/github-actions.md (https://yakbd.github.io/cli/github-actions).
+# Inputs and outputs: docs/github-actions.md (https://yakbd.github.io/cli/github-actions).
 name: build layouts
 on:
   workflow_call:

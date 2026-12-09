@@ -7,7 +7,7 @@ A **target** is a platform a layout is built for: `windows` (layout DLLs and an 
 sources of a keyboard extension,
 [ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)) and `keyman` (a `.kmp` package
 built with Keyman's compiler, [keyman.md](keyman.md)). `yakbd targets` lists them with their commands and outputs
-(`-json` for programs, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
+(`-json` prints it as JSON, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
 work on a target, picked with `-target`:
 
     yakbd compile -target windows layout.kbl.json        # the same as without -target

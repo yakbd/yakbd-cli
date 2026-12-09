@@ -13,7 +13,7 @@ come before or after the file names.
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
 | [`pin`](#pin) | writes every default choice of a target into the `.kbl.json` file |
 | [`icon`](#icon) | makes the taskbar icon of a Windows layout from a `.png` (or checks an `.ico`) and puts it into a `.kbl.json` file |
-| [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` for programs |
+| [`targets`](#targets) | lists the targets, their commands and outputs, and the formats `convert` reads and writes; `-json` prints the same as one JSON object |
 | [`version`](#version) | prints `yakbd` and its version; `-check` asks whether a newer release exists, `-download` fetches it |
 
 ## Targets
@@ -114,8 +114,8 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 |---|---|
 | `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
-| `-langid XXXX` | Windows: LANGID for a file without one (a DLL build needs one: `windows.langIdMissing`, whose message names the known LANGIDs of `metadata.id`'s language) |
-| `-emit-expectations` | also write what every key types, for the test runners |
+| `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; a DLL build without either fails with `windows.langIdMissing` (set the member in the file; the message names the known LANGIDs of `metadata.id`'s language) |
+| `-emit-expectations` | also write a file listing what every key types (Windows: `<name>.expect.txt`; macOS, XKB, ChromeOS: `expect.tsv`) |
 | `-package P` | `android`: the Java package of the layout's receiver class; `androidime`: the Kotlin package of the keyboard's sources (default the file's `packageName`, else `org.yakbd.keyboard.<id>.kcm` / `.ime`) |
 | `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
 | `-kmc PATH` | `keyman`: Keyman's compiler (default: `kmc` on `PATH`; `off`: write the sources and the `kmc` commands) |
@@ -148,8 +148,8 @@ only such member: `klid` and `layoutId` are allocated by the installer but not n
 **A DLL name the installer cannot use** (from 0.7.1, kbl D300). The installer never overwrites a file it does not
 own, so it refuses a `targets.windows.dllName` (or the name rule `dllName` makes from `metadata.id`) that is the name
 of a layout DLL Windows ships, such as `kbdda` or `kbdus`, which an import of one of Windows' own DLLs keeps.
-`installer` and `validate -target windows` report it as the error `installer.dllNameTaken`, `compile` as a warning (a
-bare DLL of that name can still be built, for example to compare it with Windows' file). The message suggests a
+`installer` and `validate -target windows` report it as the error `installer.dllNameTaken`, `compile` as a warning
+(`compile` still builds a bare DLL of that name). The message suggests a
 free name from `metadata.id` or `metadata.name`; pick any new name of 1 to 8 characters (a letter, then letters,
 digits or `_`). A `dllName` equal to the DLL or `.klc` file the layout was imported from
 (`metadata.provenance.source`) is a warning: where that layout is installed, its file has the name. A diagnostic,
@@ -210,10 +210,10 @@ dll|file` (with `-into`; without it the file's placement stays) chooses where th
 ## targets
 
     yakbd targets          # one line per target: what it builds from, its commands and what each writes
-    yakbd targets -json    # the same for programs, with every flag of each command and the formats
+    yakbd targets -json    # the same as JSON, with every flag of each command and the formats
 
 What it lists comes from the tool itself (the target registry and the format table), so it always matches the
-commands. `-json` prints one object, for programs such as the editor that would otherwise run `-h` of each command:
+commands. `-json` prints one object:
 
 | member | meaning |
 |---|---|
@@ -231,7 +231,7 @@ commands. `-json` prints one object, for programs such as the editor that would 
 
     yakbd version                                   # yakbd 0.4.0
     yakbd version -check                            # asks whether a newer release exists
-    yakbd version -check -json                      # the same for programs
+    yakbd version -check -json                      # the same as one JSON object
     yakbd version -check -json -product editor -current 0.4.0   # for the editor: its own release
     yakbd version -check -download ~/Downloads      # downloads the newer release's installer for this computer
 
@@ -249,8 +249,8 @@ either way: a failed check is not an error of the tool.
 | `-current V` | the version to compare with (a semantic version such as `0.4.0`); the default is the tool's own version with `-product yakbd`, and it is required with `-product editor` |
 | `-download DIR` | when a newer release exists, download its file for this computer into the folder `DIR` (below) |
 
-`-json`, `-product`, `-current` and `-download` need `-check`. `-json` prints one object on stdout, a contract for
-programs such as the editor (additive changes only):
+`-json`, `-product`, `-current` and `-download` need `-check`. `-json` prints one object on stdout; later versions only
+add members:
 
 | member | meaning |
 |---|---|
@@ -300,8 +300,8 @@ there with its size and SHA-256. The address is built from the constant reposito
    its suffix (`yakbd-gui-setup (1).exe`, `yakbd-linux-amd64 (1).tar.gz`).
 5. It prints the full path, `YAKBD Editor 0.4.1 downloaded: <path>`, on stdout.
 
-Interrupted (Ctrl+C) or failed, it deletes its `.part` file and exits with 1 (also when the check itself failed); a
-program that ends it otherwise deletes the `.part` file named in the first JSON line. With `-json` it prints JSON
+Interrupted (Ctrl+C) or failed, it deletes its `.part` file and exits with 1 (also when the check itself failed).
+The first JSON line names the `.part` file. With `-json` it prints JSON
 Lines: first `{"event":"download","part":"<path of the .part file>","size":<bytes>}`, then
 `{"event":"progress","received":<bytes>,"size":<bytes>}` at most every 200 ms, and last the object above with
 `file` and `kind` (or `error`). Lines with `event` are additive: a reader ignores events it does not know.

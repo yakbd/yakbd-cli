@@ -34,8 +34,7 @@ yakbd installer my-layout.kbl.json               # a Windows installer; -target 
 - [Windows](https://yakbd.github.io/guide/windows), [macOS](https://yakbd.github.io/guide/macos), [Linux](https://yakbd.github.io/guide/linux),
   [ChromeOS](https://yakbd.github.io/guide/chromeos), [Android](https://yakbd.github.io/guide/android), [iOS](https://yakbd.github.io/guide/ios) and [Keyman](https://yakbd.github.io/guide/keyman)
 - [Command reference](https://yakbd.github.io/cli/)
-- [Build your layouts on GitHub Actions](https://yakbd.github.io/cli/github-actions): a reusable workflow, every layout for
-  every target in one job
+- [Reusable build workflow](https://yakbd.github.io/cli/github-actions)
 - [What's new](https://yakbd.github.io/releases)
 
 For contributors: [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`AGENTS.md`](AGENTS.md).
