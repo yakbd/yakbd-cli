@@ -28,7 +28,7 @@ var bitNames = map[int]string{0x08: "KBDKANA", 0x10: "KBDROYA", 0x20: "KBDLOYA",
 // rules); what a `.klc` file cannot hold is reported as klc.notRepresentable, and the rows MSKLC adds by itself are
 // left out when they are unchanged (D36).
 func ToKLC(l *model.Layout, opt build.Options) (*klc.File, *loss.Report) {
-	opt.Policy = ExportPolicy(opt.Policy)
+	opt.Policy = ExportPolicy(l, opt.Policy)
 	res, r := build.Lower(l, opt)
 	if res == nil {
 		return nil, r
@@ -408,12 +408,18 @@ func fileStrings(l *model.Layout) *model.WindowsStrings {
 	return &model.WindowsStrings{}
 }
 
-// ExportPolicy returns the policy ToKLC applies, merged with extra (for example -strict-defaults), so that a
-// caller resolving the report again keeps it.
-func ExportPolicy(extra *model.OnLoss) *model.OnLoss {
+// ExportPolicy is the command-line policy of the Windows build ToKLC runs: the Windows kinds that do not concern a
+// .klc file accepted, then the kinds of the file's targets.klc.onLoss (a .klc export is target klc, SPEC §17.2
+// step 1, before targets.windows and the file's onLoss), then extra (-accept, -strict-defaults).
+func ExportPolicy(l *model.Layout, extra *model.OnLoss) *model.OnLoss {
 	p := &model.OnLoss{Kinds: map[string]string{}}
 	for k, v := range exportPolicy.Kinds {
 		p.Kinds[k] = v
+	}
+	if t := l.Targets; t != nil && t.KLC != nil && t.KLC.OnLoss != nil {
+		for k, v := range t.KLC.OnLoss.Kinds {
+			p.Kinds[k] = v
+		}
 	}
 	if extra != nil {
 		for k, v := range extra.Kinds {

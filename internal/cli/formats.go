@@ -111,7 +111,7 @@ func readKLC(b []byte, name string) (*model.Layout, *loss.Report) {
 }
 
 func readCLDR(b []byte, name string) (*model.Layout, *loss.Report) {
-	l, r := cldr.Read(b, name)
+	l, r := cldr.ReadIn(b, name, inputDir)
 	checked(l, r)
 	return l, r
 }
@@ -139,7 +139,8 @@ func writeKBL(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
 }
 
 func writeKLC(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
-	f, wr := klckbl.ToKLC(l, build.Options{ToolVersion: Version})
+	// the Windows build inside resolves its own kinds (targets.klc kinds and -accept first, then targets.windows)
+	f, wr := klckbl.ToKLC(l, build.Options{ToolVersion: Version, Policy: o.extra})
 	var data []byte
 	if f != nil {
 		msklc := o.msklc
@@ -155,7 +156,19 @@ func writeKLC(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
 		}
 		wr.Merge(kr)
 	}
-	policy.Resolve(wr, l, "klc", klckbl.ExportPolicy(o.extra))
+	// the export's own klc.* kinds under targets.klc; the Windows build's entries keep what it resolved
+	var at []int
+	mine := &loss.Report{}
+	for i, e := range wr.Entries {
+		if strings.HasPrefix(e.Code, "klc.") {
+			at = append(at, i)
+			mine.Entries = append(mine.Entries, e)
+		}
+	}
+	policy.Resolve(mine, l, "klc", o.extra)
+	for j, i := range at {
+		wr.Entries[i] = mine.Entries[j]
+	}
 	return data, wr
 }
 

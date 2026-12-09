@@ -3,6 +3,8 @@ package cldr
 import (
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -22,6 +24,7 @@ func Namespace(conformsTo int) string {
 type reader struct {
 	r    *loss.Report
 	name string
+	dir  string // the folder of the file, for its local imports ("": none)
 	l    *model.Layout
 	// keyOrder lists the key ids in document order (imports inlined in place).
 	keyOrder []string
@@ -53,8 +56,12 @@ func lost(r *loss.Report, kind string, where loss.Where, detail map[string]any, 
 }
 
 // Read parses a CLDR keyboard3 file into a layout. The layout is nil when the report has errors.
-func Read(data []byte, name string) (*model.Layout, *loss.Report) {
-	rd := &reader{r: &loss.Report{}, name: name}
+func Read(data []byte, name string) (*model.Layout, *loss.Report) { return ReadIn(data, name, "") }
+
+// ReadIn is Read of a file in the folder dir: a local import (an <import> without base="cldr") is read from there
+// (coverage/cldr-keyboard3.md).
+func ReadIn(data []byte, name, dir string) (*model.Layout, *loss.Report) {
+	rd := &reader{r: &loss.Report{}, name: name, dir: dir}
 	root, err := parseTree(data)
 	if err != nil {
 		rd.r.Errorf("cldr.xml.syntax", loss.Where{File: name}, "%v", err)
@@ -184,16 +191,23 @@ func (rd *reader) expand(n *node) *node {
 		}
 		p := c.get("path")
 		key := p
+		var data []byte
+		var err error
 		if c.get("base") == "cldr" {
 			key = "cldr:" + p
+			if data, err = importFile(p); err != nil {
+				rd.diag(c, "import", "CLDR import %q is not known to this tool", p)
+				continue
+			}
 		} else {
-			rd.diag(c, "import", "local import %q is not available; only CLDR imports are inlined", p)
-			continue
-		}
-		data, err := importFile(p)
-		if err != nil {
-			rd.diag(c, "import", "CLDR import %q is not known to this tool", p)
-			continue
+			if rd.dir == "" || !filepath.IsLocal(filepath.FromSlash(p)) {
+				rd.diag(c, "import", "local import %q: only a path inside the keyboard's folder is read", p)
+				continue
+			}
+			if data, err = os.ReadFile(filepath.Join(rd.dir, filepath.FromSlash(p))); err != nil {
+				rd.diag(c, "import", "local import: %v", err)
+				continue
+			}
 		}
 		root, err := parseTree(data)
 		if err != nil {
@@ -201,7 +215,7 @@ func (rd *reader) expand(n *node) *node {
 			continue
 		}
 		rd.l.Metadata.Provenance.CLDRImports = append(rd.l.Metadata.Provenance.CLDRImports, key)
-		lost(rd.r, "general.importInlined", rd.at(c), map[string]any{"path": key}, "CLDR import %s inlined", key)
+		lost(rd.r, "general.importInlined", rd.at(c), map[string]any{"path": key}, "import %s inlined", key)
 		if root.name != n.name {
 			rd.diag(c, "import", "import %q has root <%s> inside <%s>", p, root.name, n.name)
 			continue

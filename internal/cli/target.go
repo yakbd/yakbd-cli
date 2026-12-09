@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -118,7 +119,7 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 		fs.String("target", registry.Default, help)
 	}
 	if cmd == "compile" || cmd == "installer" {
-		accept = fs.String("accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run")
+		accept = fs.String("accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run, on top of the file's onLoss")
 	}
 	if t != nil && target.LayersOf(t) != target.Hardware {
 		usage := fs.Usage
@@ -134,7 +135,11 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	var c target.Command
 	if t != nil {
 		if c = t.Command(cmd, fs); c == nil {
-			fmt.Fprintf(stderr, "yakbd %s: the target %s has no %s command\n", cmd, tname, cmd)
+			msg := ""
+			if cmd == "installer" && t.Command("compile", flag.NewFlagSet("compile", flag.ContinueOnError)) != nil {
+				msg = "; yakbd compile -target " + tname + " writes what the platform takes"
+			}
+			fmt.Fprintf(stderr, "yakbd %s: the target %s has no %s command%s\n", cmd, tname, cmd, msg)
 			return ExitUsage
 		}
 	}

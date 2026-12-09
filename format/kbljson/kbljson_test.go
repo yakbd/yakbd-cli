@@ -83,3 +83,18 @@ func exampleFiles() []string {
 	ref, _ := filepath.Glob("../../testdata/kbl-spec/examples/reference/*.kbl.json")
 	return append(files, ref...)
 }
+
+// TestIntegerWithFraction: the schema's integers include 1.0 and 1e0; the model reads them as integers.
+func TestIntegerWithFraction(t *testing.T) {
+	b, err := os.ReadFile("../../testdata/kbl-spec/examples/windows-features.kbl.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"1.0", "1e0", "10E-1"} {
+		doc := strings.Replace(string(b), `"kbdVersion": 1,`, `"kbdVersion": `+n+`,`, 1)
+		l, r := Read([]byte(doc), "t")
+		if l == nil || l.Targets.Windows.KbdVersion == nil || *l.Targets.Windows.KbdVersion != 1 {
+			t.Errorf("kbdVersion %s: %s", n, r.Summary())
+		}
+	}
+}

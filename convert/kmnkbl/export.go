@@ -11,6 +11,7 @@ import (
 	"github.com/yakbd/yakbd-cli/format/kmn"
 	"github.com/yakbd/yakbd-cli/loss"
 	"github.com/yakbd/yakbd-cli/model"
+	"github.com/yakbd/yakbd-cli/target/touchrt"
 )
 
 // Options are the choices of ToKMN.
@@ -101,14 +102,39 @@ func ToKMN(l *model.Layout, o Options) (*kmn.File, *keymantouch.Layout, *loss.Re
 	return w.f, touch, w.r
 }
 
-// ToTouch writes only the touch layout (convert -to keymantouch): key outputs as U_ ids, no rules.
+// ToTouch writes only the touch layout (convert -to keymantouch): key outputs as U_ ids, no rules. A file without
+// touch sets gets the touch layout rule touchFromHardware derives from its hardware layers (targets/keyman.md, kbl
+// D312), reported as keymanDefault.touchFromHardware.
 func ToTouch(l *model.Layout) (*keymantouch.Layout, *loss.Report) {
+	r := &loss.Report{}
+	if len(l.Touch) == 0 {
+		set, keys, left := touchrt.Derive(l)
+		if set == nil {
+			r.Errorf("keymantouch.noLayers", loss.Where{}, "the layout has neither touch nor hardware layers: a touch layout is made from one of them")
+			return nil, r
+		}
+		d := *l
+		d.Touch = []*model.TouchLayerSet{set}
+		d.Keys = map[string]*model.Key{}
+		for id, k := range l.Keys {
+			d.Keys[id] = k
+		}
+		for id, k := range keys {
+			d.Keys[id] = k
+		}
+		detail := map[string]any{"value": set}
+		msg := "no touch sets: the touch layout is derived from the hardware layers without modifiers and with Shift"
+		if len(left) > 0 {
+			detail["layersNotTaken"] = left
+			msg += fmt.Sprintf("; %d other hardware layer(s) are not on it", len(left))
+		}
+		r.Append(loss.Entry{Class: loss.Defaulted, Severity: loss.Accepted, Code: "keymanDefault.touchFromHardware",
+			Where: loss.Where{Path: "/touch"}, Message: msg, Detail: detail})
+		l = &d
+	}
 	w := &writer{l: l, r: &loss.Report{}, f: &kmn.File{}, dkNames: map[string]string{}, dkUsed: map[string]bool{},
 		stores: map[string]string{}, tnames: map[string]bool{}, kids: map[string]string{}}
-	if len(l.Touch) == 0 {
-		w.r.Warnf("general.noLayers", loss.Where{}, "the layout has no touch sets: nothing to write")
-		return nil, w.r
-	}
+	w.r.Merge(r)
 	return w.touch(false), w.r
 }
 

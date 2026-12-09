@@ -74,7 +74,7 @@ commands:
   validate  check a layout file and, with -target, that it can be built for that target
   pin       write every default of a target into a .kbl.json file
   icon      make or check the taskbar icon of a Windows layout (.png or .ico) and put it into a .kbl.json file
-  targets   list the targets, their commands and outputs, and the formats (-json for programs)
+  targets   list the targets, their commands and outputs, and the formats (-json: as JSON)
   version   print the version; -check asks whether a newer release exists
 
 -target names the platform of compile, installer, pin and validate: ` + strings.Join(targets, ", ") + `.
@@ -273,13 +273,13 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	fs := newFlags("convert", "input output", stderr)
 	var rf reportFlags
 	rf.register(fs, "windowsDefault") // a .klc output runs the Windows build
-	fs.StringVar(&rf.accept, "accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run, as the file's onLoss would (for example klc.importPinsDropped)")
+	fs.StringVar(&rf.accept, "accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run, on top of the file's onLoss (for example klc.importPinsDropped)")
 	forMSKLC := fs.Bool("msklc", false, "write a .klc file for MSKLC's editor: report what it would change")
 	tests := fs.String("tests", "", "a CLDR keyboard test file to add to a CLDR input")
 	outFlag := fs.String("o", "", "the output file (instead of the second argument)")
 	langID := fs.String("langid", "", "LANGID (4 hex digits) to pin as targets.windows.registration.langId when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there under one language); \"auto\": when the registry names the DLL under several languages, take the lowest KLID whose Layout Text is a plain layout name (no \" - \", as in \"Chinese (Traditional) - US Keyboard\")")
 	keepType := fs.Bool("keep-keyboard-type", false, "keep dwType and dwSubType of an imported DLL (not kept by default: coverage/windows.md §11 item 11)")
-	noRegistry := fs.Bool("no-registry", false, "dll on Windows: do not take langId and layoutText from the Keyboard Layouts registry key of this machine (for reproducible imports)")
+	noRegistry := fs.Bool("no-registry", false, "dll on Windows: do not take langId and layoutText from the Keyboard Layouts registry key of this machine: the result depends on the DLL alone")
 	from := fs.String("from", "", "the input's format by name, for a file without a suffix: "+formatNames())
 	to := fs.String("to", "", "the output's format by name, for a file without a suffix")
 	variant := fs.String("variant", "", "xkb: the xkb_symbols section to read (default: the file's default section)")

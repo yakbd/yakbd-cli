@@ -169,3 +169,24 @@ func TestPrivateID(t *testing.T) {
 		}
 	}
 }
+
+// TestTouchFromHardware: a touch layout written for a file without touch sets is derived from its hardware layers
+// (rule touchFromHardware, kbl D312), and a file with neither gets an error.
+func TestTouchFromHardware(t *testing.T) {
+	b, err := os.ReadFile("../../testdata/kbl-spec/examples/minimal-qwerty.kbl.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, r := kbljson.Read(b, "minimal-qwerty.kbl.json")
+	if l == nil {
+		t.Fatal(r.Summary())
+	}
+	tl, r := ToTouch(l)
+	if tl == nil || !has(r, "keymanDefault.touchFromHardware") || r.HasErrors() || len(l.Touch) != 0 {
+		t.Fatalf("derived: %v\n%s", tl != nil, r.Summary())
+	}
+	l.Hardware = nil
+	if tl, r := ToTouch(l); tl != nil || !r.HasErrors() {
+		t.Errorf("no layers: %v\n%s", tl != nil, r.Summary())
+	}
+}

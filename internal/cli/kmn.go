@@ -34,11 +34,20 @@ func readKMNWith(b []byte, name, dir string, o kmnkbl.ImportOptions) (*model.Lay
 				"the touch layout %s cannot be read: the layout has no touch sets", lf)
 		} else {
 			t, tr := keymantouch.Read(tb, filepath.Base(p))
-			r.Merge(tr)
-			if t == nil {
-				return nil, r
+			if t == nil || tr.HasErrors() {
+				// a damaged touch layout is left out like a missing one: the hardware layout is still imported
+				var why []string
+				for _, e := range tr.Entries {
+					if e.Severity == loss.Error {
+						why = append(why, e.Message)
+					}
+				}
+				r.Lost(loss.Warning, "kmn.touchLayoutMissing", loss.Where{File: name},
+					"the touch layout %s cannot be read (%s): the layout has no touch sets", lf, strings.Join(why, "; "))
+			} else {
+				r.Merge(tr)
+				o.Touch = t
 			}
-			o.Touch = t
 		}
 	}
 	l, ir := kmnkbl.FromKMN(f, name, o)

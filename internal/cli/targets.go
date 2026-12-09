@@ -103,7 +103,7 @@ func capabilities() Capabilities {
 
 func targetsCmd(args []string, stdout, stderr io.Writer) int {
 	fs := newFlags("targets", "", stderr)
-	asJSON := fs.Bool("json", false, "print JSON for programs (docs/commands.md)")
+	asJSON := fs.Bool("json", false, "print the list as one JSON object (docs/commands.md)")
 	if err := fs.Parse(args); err != nil {
 		return ExitUsage
 	}
