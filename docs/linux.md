@@ -38,6 +38,9 @@ type and reports `xkb.capsLockNotExpressible`; with `"customTypes": true` it wri
 later; older versions give the key a default type. A level that types nothing is written `VoidSymbol` (a
 `NoSymbol` level would be filled from the system's key of the same name), and F1 to F12 and the number-pad operators
 get xkeyboard-config's `CTRL+ALT` type, which keeps the system's Control+Alt level (virtual terminals, grabs).
+A yakbd key type that would need more than 8 levels (the most X11 and libxkbcommon before 1.11 accept) is
+`xkb.tooManyLevels` (error): `"customTypes": false` or a pinned `targets.xkb.keys.<p>.type` in the file builds it, and
+accepted the key gets the best stock type.
 
 ## Install and select
 
@@ -72,6 +75,8 @@ default section), `-include` lists the folders of the files an `include` names (
 `-compose` gives the Compose file whose sequences become the dead keys' entries; without it the dead keys come
 without entries (`xkb.deadKeyNoCompose`), since the system's sequences are not part of the layout. Group 1 is read,
 in every combination of Shift, Caps Lock, AltGr and level 5, through the key types of xkeyboard-config.
+A symbols or Compose file that cannot be parsed is `xkb.malformed` (fatal; before 2026-12-09 `xkbsymbols.syntax`,
+`xkbcompose.syntax`).
 
 ## What Linux cannot hold, or not everywhere
 
@@ -93,6 +98,8 @@ in every combination of Shift, Caps Lock, AltGr and level 5, through the key typ
 - **Letters Caps Lock leaves lower case** type upper case in GTK 4 on X11, whatever the key type (`xkb.capsLockStacks`).
 - **A variant of a system layout** (`symbolsName` such as `fo` with a `variant`): the user file hides the system
   layout, and libxkbcommon before 1.13.2 gives the variant for the layout alone (`xkb.systemLayoutShadowed`).
+- **A file without hardware layers** (a touch-only keyboard) is `xkb.noHardwareLayers` (error). Accepted, the symbols
+  section holds only its name, with its registry entry and no Compose file.
 - **UTF-8 characters in the symbols file** (`"characters": "utf8"`) need libxkbcommon 1.9 and do not load in X11;
   the default spells keysyms by name, which every version reads.
 

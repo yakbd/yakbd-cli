@@ -10,7 +10,8 @@ mapping of every CLDR element is the spec repo's `coverage/cldr-keyboard3.md`; t
 self-contained `.kbl.json`:
 
 - CLDR imports (`<import base="cldr">`) are inlined from the embedded copies in `format/cldr/import/`
-  (`general.importInlined`, accepted); a local import is an error. Implied forms (`us`, `iso`, `abnt2`, `jis`, `ks`)
+  (`general.importInlined`, accepted); a local import (without `base="cldr"`) is read from the keyboard's folder and
+  inlined the same way. A path outside that folder, or a CLDR import the tool does not know, is an error. Implied forms (`us`, `iso`, `abnt2`, `jis`, `ks`)
   are inlined as `forms` with SPEC Appendix A positions; implied keys (`a`–`z`, `A`–`Z`, `0`–`9`, `space`, `gap`)
   become Text bindings.
 - Hardware rows are placed on the form's positions in order, from the first position of each form row.
@@ -25,6 +26,11 @@ hardware layers go on `hardware.formId`, else the file's only form, else the imp
 when `IntlBackslash` is bound, `jis` for `IntlRo` or `IntlYen`, `abnt2` for both `IntlRo` and `IntlBackslash`, else
 `us`), the form the Keyman LDML build picks.
 
+A binding on a position outside that form's rows is `cldr.positionNotInForm` (error): set `hardware.formId` to a form
+that has the position, or add one to `forms`; accepted, the binding goes into the `<special>` element
+(`carryInSpecial`) or is left out. A binding there that types one control character (Backspace, Tab, Enter, Escape) is
+`cldr.controlKeyLeftOut` instead (accepted by default): a CLDR keyboard leaves those keys to the system.
+
 ## 2. What a Windows build loses, and why
 
 A Windows layout DLL has key cells, dead keys and ligatures only (`targets/windows.md`). The CLDR corpus shows
@@ -36,7 +42,7 @@ these losses (all reported; kinds of SPEC §17.3):
 | `general.normalizationNotApplied` | each output is NFC-normalised at build time, but text made by several key presses is not: Windows does not normalise while typing (D73) |
 | `windows.capsUnmatched` | CLDR has no Caps Lock fallback (D11): a key with no Caps Lock layer types nothing with Caps Lock on, where Windows would type the plain output |
 | `windows.vkMissing` (error) | `pt-t-k0-abnt2` and `ja-Latn` bind IntlRo (abnt2 and jis forms), which Table A gives no VK; pin `targets.windows.keys.IntlRo.vk`, or accept the kind to build without that key |
-| `windows.langIdMissing` (error) | a CLDR keyboard has no LANGID: a DLL build (`compile`) needs one, so pin `targets.windows.registration.langId` or pass `-langid` (D30); an installer and `validate -windows` take the user's keyboard language instead (D284) |
+| `windows.langIdMissing` (error) | a CLDR keyboard has no LANGID: a DLL build (`compile`) and `validate -windows` need one (D30, D318), so pin `targets.windows.registration.langId` or pass `-langid`; an installer takes the user's keyboard language instead (D284) |
 | `windows.frameKeyWithoutText` | Table A adds Escape, Backspace, Tab, Enter and NumpadEnter, which CLDR keyboards do not bind |
 | `windows.deadKeyResultUnencodable`, `windows.deadCharacterInvalid` (errors) | `fr`: dead-key results with no one-unit NFC form (a letter with a mark Unicode has no precomposed character for), and dead-key displays that are not one unit; Windows dead keys compose to one UTF-16 unit. A file pins `deadKeys.<id>.character` or drops the entries; the conformance run accepts them (D95) |
 | `windows.ctrlLetterFallback` (accepted) | Windows types U+0001–U+001A for empty Ctrl+letter cells |

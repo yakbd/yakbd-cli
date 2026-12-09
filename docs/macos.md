@@ -59,7 +59,10 @@ Each of these is a loss in the report (kinds of SPEC §17.3; a file's `onLoss` c
 | `macos.deadKeyNoMatchExpanded` | (accepted) noMatch rules and a dead key pressed while another is pending are written as explicit states |
 | `macos.deadKeyEndedByEmptyKey` | a key that types nothing (in that key map) ends a pending dead key on macOS and the dead key's terminator is typed, where the format keeps the dead key pending; reported once per build with dead keys |
 | `macos.positionWithoutKey` | a bound position the macOS table has no key for but another target's table has (`Break`, which every layout converted from a `.klc` file binds, `SysRq`, `PrintScreen`, media keys): its bindings are left out; pin `keys.<p>.keyCode` to build them |
-| `macos.keyCodeMissing`, `macos.keyCodeDuplicate`, `macos.outputUnencodable`, `macos.outputBeyondMaxout` | errors: no key code for a bound position, two positions on one code, U+0000 or a lone surrogate, an output longer than a pinned `maxout` |
+| `macos.keyCodeMissing`, `macos.outputUnencodable`, `macos.outputBeyondMaxout` | errors: no key code for a bound position, U+0000 or a lone surrogate, an output longer than a pinned `maxout` |
+| `macos.keyCodeDuplicate` | error: two positions on one code; pin another `targets.macos.keys.<p>.keyCode` for one of them. Accepted, the second position is left out |
+| `macos.stateNameDuplicate` | error: two dead keys with one state name, or a dead key named `none`; pin another `targets.macos.deadKeys.<id>.state`. Accepted, rule `stateName` names the dead key `none` and every one of a shared name but the first by id in code-point order |
+| `macos.noHardwareLayers` | error: the file has no hardware layers (a touch-only keyboard). Accepted, the layout holds only the standard keys |
 
 Caps Lock is no loss: every Caps Lock combination gets its own key map, filled key by key. Outputs are
 NFC-normalised at build time unless `settings.normalization` is `disabled` (macOS does not normalise while typing).
@@ -68,4 +71,5 @@ Importing a `.keylayout` reports what `.kbl.json` cannot say: other key map sets
 `macos.keyMapSetDropped`), right-hand modifiers with key maps of their own (`macos.sideModifierDropped`), range
 actions such as hex input (`macos.rangeActionDropped`), and dead-key shapes the model reads differently
 (`macos.stateNotExpressible`, for example a dead key pressed twice, which on macOS types the accent and starts the
-dead key again). Key codes no table row names become positions `MacKey<code>`.
+dead key again). Key codes no table row names become positions `MacKey<code>`. A file that is not a readable `.keylayout`
+(encoding, XML, an element or attribute) is `macos.malformed` (fatal; before 2026-12-09 `keylayout.*` codes).

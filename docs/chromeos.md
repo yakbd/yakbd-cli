@@ -20,6 +20,9 @@ the system layout under it (`us`), and the DOM `code` of each position (the tabl
 `targets/chromeos-default-code.tsv`, the identity on the W3C code names). Put the real choices into
 `targets.chromeos`, or run `pin` and edit the file; `-strict-defaults` makes every default an error.
 
+A file without hardware layers is `chromeos.noHardwareLayers` (error): a ChromeOS input method types a physical
+keyboard. Accepted in the file's `onLoss`, the input method has no key handlers, so its system layout types every key.
+
 ## Install
 
 1. Unpacked (any Chromebook): open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and

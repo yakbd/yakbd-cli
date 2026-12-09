@@ -68,6 +68,8 @@ Nothing is signed: Keyman packages carry no signature.
   KeymanWeb keyboard, which Keyman for Android, iOS and the web need. Every build of this route says so
   (`keyman.desktopOnly`, accepted), and a file's touch layers and flicks are left out (`keyman.touchNotCompiled`).
   The `.kmn` route (format `kmn`, with a touch layout) is the way to those platforms.
+  A file without hardware layers is `keyman.noHardwareLayers` (error) on this route; `"route": "kmn"` in
+  `targets.keyman` builds it, and so does accepting the kind in `onLoss` (the build then takes route `kmn`).
 - **The keys of the form.** `kmc` knows the keys of the alphanumeric block, the space bar and the ISO, JIS and ABNT2
   extra keys. Bindings on any other key (Backspace, Tab, Enter, Escape, the number pad, function keys) are left out,
   and Keyman leaves those keys to the system, a warning `keyman.positionUnreachable` per key (for example a number pad
@@ -124,11 +126,19 @@ their US English character, as in Keyman, and are written as bindings), rules af
 rules with a context and `match > use()` groups become transforms. Options are read at their initial value; every
 other rule is reported (`kmn.ruleNotExpressible`). A `.kps` with several keyboards gives one `.kbl.json` and, with
 `-report DIR`, one report per keyboard; each keyboard's `.kmn` is looked for next to the `.kps` and in the
-`-include` folders, its languages come from the package. `validate`, `compile`, `installer` and `pin` read a `.kps`
+`-include` folders (not found: `kmn.sourceMissing`, fatal, no file for that keyboard), its languages come from the
+package. `validate`, `compile`, `installer` and `pin` read a `.kps`
 of one keyboard directly (its `.kmn` beside it); a package of several is converted first. A `.kmn` read without its
 package and without `&ETHNOLOGUECODE` gets `und-x-` and its keyboard id (the file name, letters and digits, at most
 8 per subtag) as `metadata.id`, reported as `kmn.languageUnknown`: set `metadata.id` to the language.
 A compiled package (`.kmp`) holds no source and is not read.
+
+A touch layout that `&LAYOUTFILE` names but that cannot be read (missing or damaged) is `kmn.touchLayoutMissing`
+(warning, with the reason): the `.kbl.json` is written without touch sets. A touch layout platform without a layer
+`default` starts in its first layer, which becomes `base` (`keymantouch.startLayer`, warning). `convert -to keymantouch`
+of a file without touch sets derives the touch layout from the hardware layers (rule `touchFromHardware`, reported as `keymanDefault.touchFromHardware`;
+`detail.layersNotTaken` lists the hardware layers not on it); a file with neither touch nor hardware layers
+is `keymantouch.noLayers` (error).
 
 Over the 948 sources of keymanapp/keyboards (commit `46980ce`) all import (none fails); the kinds reported
 most often are `kmn.storeDropped` (presentation stores), `kmn.passThroughKeys`, `kmn.languageUnknown` (a source alone

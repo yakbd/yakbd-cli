@@ -512,7 +512,9 @@ Rules of kbl windows-install.md §1, each use reported as `windowsDefault.<rule>
 `yakbd pin`: `productCode` (UUID version 5 of the namespace `52711d5d-5dcb-4d0b-b8bb-9852abd899ea` and the
 lower-case `metadata.id`, a space and the lower-case DLL name (D61), so every rebuild upgrades in place), `enableForUser` (true), `enableForSignInAndNewUsers` (false, §2.5), `uninstallEntry` (name
 `metadata.name`, version `versionInfo.productVersion`, publisher `metadata.organization`). The build reports
-`windows.registrationInvalid` (a KLID not of the LANGID or without one, a Layout Id outside 0001-0FFF, a per-user LANGID, the sign-in option for a LANGID 0C00 layout) and
+`windows.registrationInvalid` (a KLID not of the LANGID or without one, a Layout Id outside 0001-0FFF, a per-user LANGID, the sign-in option for a LANGID 0C00 layout; correct or remove the value in the file; accepted in its
+`onLoss`, the build goes on with the values as written, except a KLID that does not fit the LANGID, which is left to
+the installer) and
 `windows.installerMachinesMissing` (the machine kinds the installer refuses, ARM64 today). Every file is put through
 the shape check of §2.1 step 1 before it is packed; one that fails is an error (`installer.fileShape`) and nothing is
 written.

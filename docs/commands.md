@@ -40,7 +40,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
 | `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`) |
-| `-accept KINDS` | `compile`, `installer`, `convert`: comma-separated loss kinds (or `prefix.*`) to accept for this run, as `"accept"` in the file's `onLoss` would |
+| `-accept KINDS` | `compile`, `installer`, `convert`: comma-separated loss kinds (or `prefix.*`) to accept for this run, on top of the file's `onLoss` (where `"accept"` accepts a kind for every run) |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
 (unknown flag, wrong arguments, unknown target): one line names the problem, such as `yakbd installer: unexpected
@@ -70,7 +70,15 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one; on Windows the import takes it from the registry when the registry names the DLL under one language, [dll-import.md](dll-import.md) §2) |
 | `-langid auto` | DLL input on Windows: when the registry names the DLL under several languages, take the lowest KLID whose Layout Text is a plain layout name (no ` - `, as in `Chinese (Traditional) - US Keyboard`); `kbdus.dll` gives `0409` "US". The report's `dll.registration` names the KLID taken. Without a registry (other systems, `-no-registry`) it takes nothing. The result is the file's `targets.windows.registration.langId`, which can also be set there by hand |
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
-| `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry |
+| `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry: the result depends on the DLL alone |
+| `-accept KINDS` | loss kinds to accept for this run; for a `.kbl.json` input on top of its `onLoss` |
+
+The loss kinds found while reading or writing follow the input file's `onLoss` (with `targets.T.onLoss` of the output
+format's target, such as `targets.klc` and `targets.windows` for a `.klc`) and `-accept`, as for a build. An import (any input
+but `.kbl.json`) always writes the `.kbl.json` file: what it could not take is in the report, at most as a warning.
+It writes nothing only when there is no layout to write: a DLL of an architecture yakbd does not read
+(`dll.architectureUnsupported`), a `.kps` keyboard whose `.kmn` is not found (`kmn.sourceMissing`; `-include` names
+more folders), or a file it cannot read as a layout (the report says why).
 
 More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md).
 
@@ -80,6 +88,13 @@ More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cl
     yakbd validate -target macos layout.kbl.json   # and what a macOS build would drop or default
 
 `-windows` is the same as `-target windows`.
+
+With `-target`, `validate` builds for that target without writing anything and reports what the build reports, with
+the same severities and exit code. For Windows it builds the installer package (not written), with the checks and
+exit code of `installer`, with one difference: a file without `targets.windows.registration.langId` gets the error
+`windows.langIdMissing`, as `compile` does (the message says that an installer takes the language when it is
+installed). `"windows.langIdMissing": "accept"` in the file's `targets.windows.onLoss.kinds` (or `onLoss.kinds`)
+makes such a file valid; setting `langId` removes the entry.
 
 **Tests.** `validate` also runs the file's own `tests` (SPEC §15), with or without `-target`. They run on the
 format's model (SPEC §14: resolution, the dead-key machine, `transforms.simple`), not on a target build, so a test
@@ -133,11 +148,15 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 | `-o FILE` | the output file; an existing directory gets the default file name inside it (`-o out` writes `out/<dllName>-setup.exe`) |
 | `-build LIST` | Windows: the machine kinds to carry (`x64`, `arm64`, `x86`); default: all |
 | `-enable`, `-signin` | Windows: `true`/`false`, enable the layout for the user, or also for the sign-in screen and new users |
-| `-langid XXXX` | Windows: LANGID for a file without one; without either, the installer takes the user's keyboard language when it runs (reported as the warning `installer.supplies`, below) |
+| `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; without either, the installer takes the user's keyboard language when it runs (reported as the warning `installer.supplies`, below) |
 | `-kmc PATH`, `-route R` | `keyman`: as for compile; the `.kmp` needs `kmc` (`-kmc off` is refused) |
 
+`android`, `androidime` and `ios` have no `installer`: `installer -target` with one of them is a usage error (exit 2)
+whose message names `yakbd compile -target <name>`, which writes what the platform takes.
+
 **Members the installer supplies.** A Windows file without `targets.windows.registration.langId` builds an
-installer (and passes `validate -target windows`) with one warning, `installer.supplies` at that member. It says that leaving `langId` out is a supported choice (the
+installer with one warning, `installer.supplies` at that member (`validate -target windows` and `compile` report the
+error `windows.langIdMissing` instead, see [validate](#validate)). It says that leaving `langId` out is a supported choice (the
 installer then uses the user's keyboard language at install time, or `LANGID=XXXX` on its command line), and offers a
 value only as the way to fix the layout to one language or to build a bare DLL (`compile`), which needs one (the known LANGIDs of `metadata.id`'s language, or
 `-langid`). It is a diagnostic of the tool, not a loss kind (kbl D290): it never fails a run, and `onLoss`,
@@ -177,6 +196,11 @@ What the Windows installer does and its command line: [installer.md](installer.m
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target. One
 exception: a Windows file without `registration.langId` stays without one, because the installer takes the user's
 keyboard language when it runs ([targets.md](targets.md) §1).
+
+`pin` applies the file's `onLoss` as a build does, to the installation rules too: a fixed `registration.klid` that
+does not fit `langId` (`windows.registrationInvalid`), when the file accepts that kind, is left out of the pinned file
+and left to the installer. A file pinned after accepting `windows.tooManyColumns` rebuilds with that kind (accepted)
+and no `windowsDefault.modNumber`: the layer states past the 15th column stay without one.
 
 ## icon
 

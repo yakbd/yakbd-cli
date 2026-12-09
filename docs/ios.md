@@ -33,7 +33,8 @@ The report names the keyboard's version (`ios.runtime`). Everything the file doe
 rule, each listed in the report as `iosDefault.<rule>`: the language (the language subtag of `metadata.id`), the
 system row (layer switch, next keyboard, space, Return) of touch sets that ask for one, a next-keyboard key in sets
 without one, the Return key's labels, the long-press popup's columns, and, for a file without touch layers, a touch
-keyboard derived from its hardware layers (rule `touchFromHardware`). Put the real choices into `targets.ios`, or run
+keyboard derived from its hardware layers (rule `touchFromHardware`); when they give no letter or digit row, a Backspace row and
+the system row. A file with neither touch nor hardware layers is `ios.noTouchLayout` (fatal). Put the real choices into `targets.ios`, or run
 `pin` to write every decided value into the file. The keyboard's name is `metadata.name`; `targets.ios` has no
 app fields (the format has no `appName`, bundle ids or version: those are your app's).
 

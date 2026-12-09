@@ -50,6 +50,17 @@ no version fields.
 - No custom modifiers (`android.modifierUnmapped`), no transforms (`android.transformNotCompiled`).
 - The on-screen keyboard target `androidime` with its physical-key mode lifts these limits.
 
+What the file can settle (each an error by default; `onLoss` accepts it):
+
+- `android.noHardwareLayers`: the file has no hardware layers. Accepted, the key character map is an overlay with no
+  keys, so the system's map types every key.
+- `android.keyCodeUnknown` (a pinned key code Android does not know), `android.keyCodeDuplicate` and
+  `android.scanCodeDuplicate` (two positions on one code): pin another `targets.android.keys.<p>.keyCode` or
+  `.scanCode`. Accepted, the position is left out.
+- `android.nameInvalid`: a pinned `packageName` that is not an Android package name, or a `layoutName` that is not a
+  resource name. Accepted, the default rule's value is used. `-package` is checked the same way: a bad value is a
+  usage error (exit 2).
+
 ### Select
 
 With your app installed, connect the keyboard and choose the layout: Settings › System › Keyboard › Physical
@@ -104,7 +115,10 @@ Everything the file does not state comes from a default rule, each listed in the
 sets another), the language (the language subtag of `metadata.id`), the system row (layer switch, next keyboard,
 space, Return) of touch sets that ask for one, the Return key's labels, the long-press popup's columns, and, for a
 file without touch layers, a touch keyboard derived from its hardware layers (rule `touchFromHardware`: the four
-letter and digit rows of the layers without modifiers and with Shift). Put the real choices into
+letter and digit rows of the layers without modifiers and with Shift). When the hardware layers give no letter or digit
+row, the derived keyboard has a Backspace row and the system row; a file with neither touch nor
+hardware layers is `androidime.noTouchLayout` (fatal). A pinned `packageName` with a segment that is a Java or Kotlin
+keyword is `androidime.nameInvalid` (error; accepted, rule `packageName`'s value is used). Put the real choices into
 `targets.androidime`, or run `pin` to write every decided value into the file. The app's name and version are
 yours: `targets.androidime` has no app fields.
 

@@ -10,6 +10,10 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 
 - Exit code 0: success. Exit code 1: the input has errors, or the operation failed; no output file is written, but
   the report file is.
+- Every exit code 1 has at least one `error` entry that says why (since 2026-12-09). Besides the input's own errors
+  these are `build.failed` (a target's build stopped, for example because Keyman's compiler `kmc` is missing; the
+  message is the target's), `io.write` (an output file could not be written, `where.file` names it; output files are
+  written before the report) and `cli.failed` (a failure no other entry explains: a fault of yakbd).
 - Exit code 2: a usage error (unknown flag, wrong number of arguments, an unknown `-target` or a command the target does not have, docs/targets.md). One error line (for example the unexpected argument) and the usage text go to stderr and **no**
   report file is written.
 - `yakbd version` prints `yakbd V` and writes no report; `tool.version` of every report (§2) is the same `V`.
@@ -55,8 +59,16 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 | `severity` | `info`, `accept` (a loss a policy accepts), `warning` or `error`; any `error` means exit code 1 |
 | `kind` | a stable identifier: the spec's loss kinds (SPEC §17.3), `windowsDefault.<rule>`, or a diagnostic code of the tool (`kbl.schema`, `klc.vk.unknown`, `ios.runtime` (§7), ...); policies (`onLoss`, `-accept`) refer to it |
 | `where` | the location, §3; every member optional |
-| `message` | for people; its wording may change |
-| `detail` | free-form data of some kinds; for `defaulted` entries `value` (the chosen value) and, for a rule that fills several members, `fields` (§4) |
+| `message` | the text of the entry; its wording may change |
+| `detail` | free-form data of some kinds; for `defaulted` entries `value` (the chosen value) and, for a rule that fills several members, `fields` (§4); `inFile`, `inFileMember`, `accepted` (below) |
+
+An `error` entry of a loss or defaulted kind that is not fatal carries `detail.inFile` (since 2026-12-09): what to
+change in the input file to get through, the member to set or the `onLoss` member that lowers the kind, such as
+`set targets.windows.onLoss.kinds["windows.langIdMissing"] or onLoss.kinds["windows.langIdMissing"] to "warning" or
+"accept"`. Its message ends with the same text after `; in the file: `. An entry at `warning` or `accept` has no
+`inFile`. Some kinds also carry, at every severity, `detail.inFileMember` (the member of the file that settles the
+entry) and `detail.accepted` (what the build makes when the kind is accepted; an error entry's message then ends
+with ` (accepted: ...)`).
 
 ## 3. Locations
 
@@ -135,19 +147,23 @@ version the build wrote.
 | `kbl.testNotRun` | `info` | the test, or `/tests/<f>/repertoires/<r>` | a test the runner does not model, with the reason; every repertoire |
 | `kbl.tests` | `info` | `/tests` | the counts: passed, failed, not run. Not written for a file without tests |
 
-`installer` and `validate -target windows` (since 2026-12-01) add one `diagnostic` entry per member that a layout DLL needs
-and the Windows installer supplies on the machine, when the file lacks it (kbl D290):
+`installer` (since 2026-12-01) adds one `diagnostic` entry per member that a layout DLL needs and the Windows
+installer supplies on the machine, when the file lacks it (kbl D290). `validate -target windows` reported it too until
+2026-12-09; it now reports the loss `windows.langIdMissing`, as `compile` does (kbl D318, [commands.md](commands.md#validate)):
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error) |
+| `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` and `validate -target windows` report the same member as the loss `windows.langIdMissing` (error, unless the file's `onLoss` accepts it) |
 
 `compile`, `installer` and `validate -target windows` (from 0.6.1) report two named positions whose names would fill the same
-key-name entry of the DLL (kbl D291):
+key-name entry of the DLL (kbl D291), and two keys of one `targets.windows.strings` member that name one LANGID. Since
+2026-12-09 (format 0.7, kbl D315) both are loss kinds (class `loss`), so `onLoss` and `-accept` reach them; before,
+the first was the diagnostic `kbl.keyNameShared`:
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `kbl.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. A diagnostic: `onLoss` and `-accept` do not change it. From 0.6.2 `detail` names the two positions and, for such a file, carries the repair (below) |
+| `windows.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. `detail` names the two positions and, for such a file, carries the repair (below). Accepted (`onLoss`), the name of the position with scan code `45` is written |
+| `windows.stringKeyDuplicate` | `error` | `/targets/windows/strings/<member>` | two keys of the member name one LANGID in different case (`0c09` and `0C09`): remove one of them. Accepted, the key first in code-point order (upper-case letters sort first) is written |
 
 `installer` and `validate -target windows` (error) and `compile` (warning) report, from 0.7.1, a DLL name the installer
 cannot use (kbl D300):
@@ -180,7 +196,7 @@ Entries with these members in `detail`:
 | `windows.deadKeyResultUnencodable` | one entry per dead key, at `/deadKeys/<id>` (before 2026-11-30: one per entry, at `/deadKeys/<id>/entries/<i>`) | `deadCharacter`: the dead key's Windows dead character; `entries`: one object per dropped entry, `entry` (its index in `entries`), `base`, `result` and `windowsTypes`, what Windows types for the dead key and that base instead (the dead character and the base, or under `noMatch` `emitText` the base alone) |
 | `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
 | `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |
-| `kbl.keyNameShared` (from 0.6.2) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
+| `windows.keyNameShared` (`kbl.keyNameShared` before 2026-12-09) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
 | `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name: `kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), else, for a file imported from a DLL or `.klc` file, that file's name with a digit (`kbdus1`; from 0.9.0, kbl D310), else rule `dllName` on `metadata.id`, else on `metadata.name`, each with a digit when it is taken; `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
 | `dll.registrationMissing`, `dll.registration` (DLL input on Windows, `convert`) | `file` the DLL | `registry`, when the registry of the machine names the DLL: `candidates`, one object per KLID whose `Layout File` is the DLL's name, lowest KLID first, each with `klid`, `langId` (its low word) and `layoutText`; when values were taken, also `klid`, `langId` and `layoutText` of the KLID they came from, and `auto` `true` when `-langid auto` chose it (from 0.9.0, kbl D309). With candidates of several LANGIDs and no `-langid`, the entry is the warning `dll.registrationMissing` and nothing is taken |
 

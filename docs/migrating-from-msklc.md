@@ -50,7 +50,7 @@ The report has one line per thing that is not a plain copy of your file. A typic
   [default rules](https://github.com/yakbd/kbl-spec/blob/main/targets/windows.md). `yakbd pin my-layout.kbl.json`
   writes every such choice into the file, so you can see and change it.
 - **severity**: `error` stops the command, `warning` is printed, `accept` is expected. A `.kbl.json` file decides
-  this per loss kind in its `onLoss` member; `compile` and `installer` also take `-accept kind` for one run.
+  this per loss kind in its `onLoss` member; `compile`, `installer` and `convert` also take `-accept kind` for one run.
 
 ## 3. What differs from MSKLC, and why
 
@@ -65,9 +65,16 @@ few things come out differently. Each one is in the report.
   name it in the layout.
 - **The rows MSKLC adds by itself** (Ctrl characters, Tab, Escape, the number pad) are written out explicitly
   (`klc.impliedRows`); they type the same.
-- **Files yakbd refuses.** yakbd stops with an error on a few `.klc` files MSKLC accepts: malformed lines MSKLC
-  tolerates, and a key with Caps Lock behaviour (`SGCAP`) on a dead-key column, for which MSKLC's build silently
-  loses Caps Lock characters. The error says which line or key and why.
+- **Lines MSKLC only warns about** are left out, each with a warning naming the line: an unknown virtual key, a bad
+  cell in a `LIGATURE` or `SGCAP` continuation line, a ligature of the wrong column, form or length, a bad
+  `KEYNAME`, `DEADKEY` or `MODIFIERS` entry (of a dead-key pair given twice the first is kept). A ligature cell
+  without its `LIGATURE` line stays empty; a number as a `MODIFIERS` bit is read; a long description, copyright or
+  company is kept. yakbd stops with an error only on lines whose meaning is unclear (a `SHIFTSTATE` numbering that
+  means two things, a `MODIFIERS` bit that does not exist, which crashes MSKLC, more than 15 shift states) and on
+  grammar errors MSKLC's compiler refuses too. The error says which line and why.
+- **Caps Lock behaviour (`SGCAP`) on a dead-key column**, for which MSKLC's build silently loses Caps Lock
+  characters, is the error `windows.sgcapsDeadKey`. With `"windows.sgcapsDeadKey": "accept"` in the file's `onLoss`
+  the DLL is built, and that key's Caps Lock state may type differently from the file (the report names the key).
 - **The installer.** One `.exe` for every Windows architecture, including native ARM64 (MSKLC's packages have
   no ARM64 build). It upgrades an installed version in place, is listed under "Installed apps", takes the same
   command-line switches and exit codes as `msiexec` ([`installer-cli.md`](installer-cli.md)), and writes a log to

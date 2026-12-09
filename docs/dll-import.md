@@ -145,12 +145,14 @@ bits other than `DKF_DEAD` (dll §4.3: ignored). Everything else must be equal. 
 
 ## 4. Loss kinds of the import
 
-The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `policy`):
+The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `policy`). The import writes the `.kbl.json`
+file with every one of them in the report (kbl D314); only a fatal kind leaves no layout to write. `-accept` on
+`convert` accepts kinds for the run:
 
 | kind | default | what |
 |---|---|---|
 | `dll.malformed` | fatal | not a readable layout DLL (the message says why), or a dead-key cell without its following row |
-| `dll.architectureUnsupported` | error | a Machine other than x64, i386, ARM64 |
+| `dll.architectureUnsupported` | fatal | a Machine other than x64, i386, ARM64: there is no layout to write |
 | `dll.containerIgnored` | accept | sections other than the shipped ones, entry point, imports, debug directory, exports above 2, the x64 view of an ARM64X file |
 | `dll.keyboardTypeNotTrusted` | accept | dwType/dwSubType not kept (§1) |
 | `dll.resourceDropped` | warning | resources and version strings not carried (not the product name and the internal and original file names: every build writes its own, D298) |
@@ -161,7 +163,7 @@ The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `polic
 | `dll.registrationMissing` | warning | what the person should supply (D298): `langId` (unless `-langid` or the registry, §2) and `metadata.id` when it stays `und` |
 | `dll.unreachableData` | warning | stray FF rows, empty tables, cells of dead-character rows outside the dead columns, second DEADKEY entries for one pair, second E0/E1 entries for one scan code, second or empty key names, columns beyond 15, a `VK_TO_BIT` entry with no bit |
 | `dll.unusualShape` | warning | a dead-character row whose VK is not FF, an SGCAPS row at the end of its table |
-| `dll.modifierDropped` | error | a `VK_TO_BIT` entry with several bits (D61): the file is not imported |
+| `dll.modifierDropped` | warning | a `VK_TO_BIT` entry with several bits (D61), which no custom component can express: the entry is dropped and the rest is written, so the rebuilt layout types differently with that key held |
 | `dll.capsCellUnexpressed` | warning | the Caps Lock row of an extra row (the only case left: an empty Caps Lock cell is the explicit nothing `{"output": ""}` of D64; Caps Lock cells above column 1 are `dll.unreachableData`, D65) |
 | `dll.dispatcherNotRead` | warning | exports 3, 5, 6: code, nothing to carry into `dispatcher` |
 | `dll.nlsUnreadable` | warning | export 2 present, its table unreadable |
