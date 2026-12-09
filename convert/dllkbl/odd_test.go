@@ -257,13 +257,14 @@ func TestDeadKeyWithoutRow(t *testing.T) {
 	}
 }
 
-// TestModifierDropped: a VK_TO_BIT entry with several bits cannot be carried: dll.modifierDropped, an error (D61).
+// TestModifierDropped: a VK_TO_BIT entry with several bits cannot be carried: dll.modifierDropped, a warning since format 0.7 (D61, kbl D314): the file is
+// written without that modifier bit.
 func TestModifierDropped(t *testing.T) {
 	tb := randomTables(42)
 	tb.Modifiers.VKToBit = append(tb.Modifiers.VKToBit, windows.VKBit{VK: 0xA5, Bits: 6})
 	l, rep := FromDLL(encodeForeign(tb, shape{arch: windows.AMD64, seed: 4}), "mod.dll", Options{})
-	if l != nil || !codes(rep)["dll.modifierDropped"] {
-		t.Errorf("not refused: %s", rep.Summary())
+	if l == nil || !codes(rep)["dll.modifierDropped"] || rep.HasErrors() {
+		t.Errorf("not imported with the warning: %s", rep.Summary())
 	}
 }
 

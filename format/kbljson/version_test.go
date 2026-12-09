@@ -14,6 +14,8 @@ func TestVersions(t *testing.T) {
 	const s04 = "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"
 	const s05 = "https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json"
 	const s06 = "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"
+	const s07 = "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
+	key := `,"targets":{"windows":{"onLoss":{"kinds":{"windows.keyNameShared":"accept"}}}}`
 	pins := `,"targets":{"klc":{"onLoss":{"kinds":{"klc.importPinsDropped":"accept"}}}}`
 	body := `"metadata":{"id":"en","name":"x"},"positions":{"KeyA":{"scanCode":"1E"}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"a"}}]}`
 	icon := `,"targets":{"windows":{"indicatorIcon":{"ico":"AAABAA=="}}}`
@@ -24,6 +26,8 @@ func TestVersions(t *testing.T) {
 		{`{"kbl":"0.5",` + body + `}`, "0.5"},
 		{`{"$schema":"` + s06 + `","kbl":"0.6",` + body + pins + `}`, "0.6"},
 		{`{"kbl":"0.6",` + body + `}`, "0.6"},
+		{`{"$schema":"` + s07 + `","kbl":"0.7",` + body + key + `}`, "0.7"},
+		{`{"kbl":"0.7",` + body + `}`, "0.7"},
 	} {
 		l, r := Read([]byte(c.doc), "t")
 		if l == nil {
@@ -52,7 +56,7 @@ func TestVersions(t *testing.T) {
 	}
 	for _, kbl := range []string{"0.1", "0.2", "0.3"} {
 		r := Validate([]byte(`{"$schema":"https://yakbd.github.io/kbl-spec/schema/`+kbl+`/kbl.schema.json","kbl":"`+kbl+`",`+body+`}`), "t")
-		want := `format version "` + kbl + `" is not read by this yakbd (it reads 0.4, 0.5, 0.6); 0.1–0.3 files become 0.4 files by changing "kbl" to "0.4" and "$schema" to ` + s04
+		want := `format version "` + kbl + `" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7); 0.1–0.3 files become 0.4 files by changing "kbl" to "0.4" and "$schema" to ` + s04
 		if len(r.Entries) != 1 || r.Entries[0].Message != want || r.Entries[0].Where.Path != "/kbl" {
 			t.Errorf("kbl %s:\n%s\nwant one error at /kbl: %s", kbl, r.Summary(), want)
 		}
@@ -62,8 +66,13 @@ func TestVersions(t *testing.T) {
 	if len(r.Entries) != 1 || r.Entries[0].Message != want || r.Entries[0].Where.Path != "/targets/klc/onLoss/kinds/klc.importPinsDropped" {
 		t.Errorf("0.6 kind in a 0.5 file:\n%s\nwant: %s", r.Summary(), want)
 	}
-	r = Validate([]byte(`{"kbl":"0.7",`+body+`}`), "t")
-	if len(r.Entries) != 1 || !strings.Contains(r.Entries[0].Message, `format version "0.7" is not read by this yakbd (it reads 0.4, 0.5, 0.6); a newer yakbd may read it`) {
-		t.Errorf("kbl 0.7:\n%s", r.Summary())
+	r = Validate([]byte(`{"$schema":"`+s06+`","kbl":"0.6",`+body+key+`}`), "t")
+	want = `windows.keyNameShared is a loss kind of format 0.7; set "kbl" to "0.7" and "$schema" to ` + s07 + `, or name it by its family ("windows.*")`
+	if len(r.Entries) != 1 || r.Entries[0].Message != want {
+		t.Errorf("0.7 kind in a 0.6 file:\n%s\nwant: %s", r.Summary(), want)
+	}
+	r = Validate([]byte(`{"kbl":"0.8",`+body+`}`), "t")
+	if len(r.Entries) != 1 || !strings.Contains(r.Entries[0].Message, `format version "0.8" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7); a newer yakbd may read it`) {
+		t.Errorf("kbl 0.8:\n%s", r.Summary())
 	}
 }

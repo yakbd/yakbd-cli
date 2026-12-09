@@ -12,16 +12,28 @@ import "encoding/json"
 const FormatVersion = "0.4"
 
 // NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
-// targets.windows.indicatorIcon to 0.4, and 0.6 the loss kind klc.importPinsDropped to 0.5; MinFormatVersion tells
-// which one a layout needs.
-const NewestFormatVersion = "0.6"
+// targets.windows.indicatorIcon to 0.4, 0.6 the loss kind klc.importPinsDropped to 0.5, and 0.7 three loss kinds and
+// one default rule to 0.6; MinFormatVersion tells which one a layout needs.
+const NewestFormatVersion = "0.7"
 
 // KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
 var KindsAddedIn06 = []string{"klc.importPinsDropped"}
 
-// MinFormatVersion is the oldest format version that can hold the layout: 0.6 when an onLoss names a kind that 0.6
-// added, 0.5 when it has a member that 0.5 added, else 0.4.
+// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315): an onLoss that names one
+// needs 0.7.
+var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid",
+	"keymanDefault.touchFromHardware"}
+
+// MinFormatVersion is the oldest format version that can hold the layout: 0.7 or 0.6 when an onLoss names a kind
+// that version added, 0.5 when it has a member that 0.5 added, else 0.4.
 func (l *Layout) MinFormatVersion() string {
+	for _, p := range l.onLosses() {
+		for _, k := range KindsAddedIn07 {
+			if _, ok := p.Kinds[k]; ok {
+				return "0.7"
+			}
+		}
+	}
 	for _, p := range l.onLosses() {
 		for _, k := range KindsAddedIn06 {
 			if _, ok := p.Kinds[k]; ok {

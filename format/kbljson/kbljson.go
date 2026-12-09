@@ -1,5 +1,5 @@
 // Package kbljson reads and writes `.kbl.json` files, the YAKBD canonical format (kbl-spec). It reads every format
-// version it implements (0.4, 0.5 and 0.6, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
+// version it implements (0.4 to 0.7, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
 // `kbl` it does not implement is an error (D3, D108). The withdrawn previews 0.1 to 0.3 are not read; their error
 // says how such a file becomes a 0.4 file (kbl COMPATIBILITY.md, D281).
 package kbljson
@@ -36,6 +36,8 @@ var Versions = []*Version{
 		SchemaCommit: "217599bf7df2876ab962d0c4579bde8b70793f08"}, // tag v0.5.0
 	{Kbl: "0.6", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json",
 		SchemaCommit: "a248fe3d8e03e470bb96469fc2a32e61c9f9e53e"}, // tag v0.6.0
+	{Kbl: "0.7", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json",
+		SchemaCommit: "47d2d36e57c1a044a888fab34f32b8cc25714fda"}, // main; tag v0.7.0 at release
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its
@@ -189,6 +191,7 @@ var Added = map[string][]string{
 // error with the fix.
 var AddedKinds = map[string][]string{
 	"0.6": model.KindsAddedIn06,
+	"0.7": model.KindsAddedIn07,
 }
 
 // kindAddedIn returns the later version that added the loss kind a schema error at .../onLoss/kinds/<kind> names, and
