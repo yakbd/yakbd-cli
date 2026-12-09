@@ -43,7 +43,12 @@ report says what the import took and what the DLL could not tell:
 
 Without `-langid` (and not on the machine where the layout is installed) it is a warning instead,
 `dll.registrationMissing`, which asks for the language id and, when the DLL names no language tag either, for
-`metadata.id`. The rest of the registration (the identifier and the name Windows shows) lives in the registry, not in
+`metadata.id`. On the machine where it is installed, a DLL that Windows registers under several languages also gets
+this warning: the message lists the registrations (KLID and Layout Text; `kbdus.dll` has seven), and the report
+file (`-report`) holds them in `detail.registry.candidates` ([report-file.md](report-file.md) §8). Set
+`targets.windows.registration.langId` in the file to the one you mean, or convert again with `-langid XXXX`, or with
+`-langid auto`, which takes the lowest KLID whose Layout Text is a plain layout name ("US", not "Chinese
+(Traditional) - US Keyboard"). The rest of the registration (the identifier and the name Windows shows) lives in the registry, not in
 the DLL, so the installer chooses it again by its default rules, as for every layout. Everything else the DLL holds is in the
 file: every key on every layer, dead keys, ligatures, Caps Lock behaviour, key names, modifier settings and flags,
 and the layout's name and copyright from the DLL's resources (its company name goes to `metadata.attribution`). What the reader accepts and how it maps each
@@ -52,17 +57,21 @@ part is in [`dll-import.md`](dll-import.md).
 ## 3. Check it and go on
 
     yakbd validate -windows kbdmine.kbl.json     # the file is valid and builds for Windows
-    yakbd convert kbdmine.kbl.json kbdmine.klc   # a .klc file again, where the .klc format can hold it
+    yakbd convert kbdmine.kbl.json kbdmine.klc   # a .klc file again
 
 From here the file is an ordinary `.kbl.json` file: edit it, build it with `yakbd compile`, or make an installer
 with `yakbd installer`. To replace the installed layout with the rebuilt one, follow the side-by-side steps in
 [`migrating-from-msklc.md`](migrating-from-msklc.md) §4: the installer will not overwrite a DLL it did not install.
 
 The recovered file states what the DLL states, which is more than a `.klc` file usually does: the virtual key of
-every scan code, the order of the tables, the flags. A `.klc` file cannot hold all of that: when the DLL relies
-on such details (rows for keys no position has, unusual modifier bits or row attributes, scan codes without a
-key), writing a `.klc` file stops with `klc.notRepresentable` errors that list them, and you keep working with the
-`.kbl.json` file. Add `-msklc` to write a `.klc` file meant for MSKLC's editor.
+every scan code, the order of the tables, the flags. Two of these a `.klc` file never holds, and every import pins
+them: `useTableA: false` (MSKLC adds its default keys where the DLL has none) and the order of the tables (MSKLC
+orders them itself). The `.klc` file is written without them, with the warning `klc.importPinsDropped` (from yakbd
+0.9.0; before, the export stopped); the keys of the DLL type as before. `"klc.importPinsDropped": "accept"` in the
+file's `onLoss` or `targets.klc.onLoss` (a `"kbl": "0.6"` file; `"klc.*"` in older ones) or `-accept
+klc.importPinsDropped` silences it, `"error"` makes the export stop. Other details a `.klc` cannot hold (unusual
+modifier bits or row attributes, scan codes without a key) stop the export with `klc.notRepresentable` errors that
+list them; the `.kbl.json` file keeps them. Add `-msklc` to write a `.klc` file meant for MSKLC's editor.
 
 ## 4. Limits
 

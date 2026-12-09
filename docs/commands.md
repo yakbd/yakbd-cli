@@ -40,7 +40,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
 | `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`) |
-| `-accept KINDS` | `compile`, `installer`: comma-separated loss kinds (or `prefix.*`) to accept for this run |
+| `-accept KINDS` | `compile`, `installer`, `convert`: comma-separated loss kinds (or `prefix.*`) to accept for this run, as `"accept"` in the file's `onLoss` would |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
 (unknown flag, wrong arguments, unknown target): one line names the problem, such as `yakbd installer: unexpected
@@ -67,7 +67,8 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | `-layout TAG` | kbdgen input: convert only `layouts/TAG.yaml`; `.kps` input: only the keyboard with this ID; into the output file. Without it a bundle or package of several layouts gives a folder, and `-report` a folder of `<tag>.report.json` |
 | `-tests FILE` | CLDR input: a CLDR keyboard test file to add |
 | `-msklc` | `.klc` output for MSKLC's editor: report what it would change |
-| `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there, [dll-import.md](dll-import.md) §2) |
+| `-langid XXXX` | the Windows LANGID to record when the input has none (a DLL never has one; on Windows the import takes it from the registry when the registry names the DLL under one language, [dll-import.md](dll-import.md) §2) |
+| `-langid auto` | DLL input on Windows: when the registry names the DLL under several languages, take the lowest KLID whose Layout Text is a plain layout name (no ` - `, as in `Chinese (Traditional) - US Keyboard`); `kbdus.dll` gives `0409` "US". The report's `dll.registration` names the KLID taken. Without a registry (other systems, `-no-registry`) it takes nothing. The result is the file's `targets.windows.registration.langId`, which can also be set there by hand |
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
 | `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry |
 

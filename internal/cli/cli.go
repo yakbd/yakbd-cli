@@ -21,8 +21,8 @@ import (
 )
 
 // Version of the tool: the numbers (what DLL and installer version resources carry, which hold four numbers) and the
-// pre-release suffix of a semantic version; VersionString joins them ("0.8.1", or "0.8.2-dev" between releases).
-var Version = [4]uint16{0, 8, 1, 0}
+// pre-release suffix of a semantic version; VersionString joins them ("0.9.0", or "0.9.1-dev" between releases).
+var Version = [4]uint16{0, 9, 0, 0}
 
 // PreRelease is the semantic-version pre-release suffix after "-", or empty for a final release.
 const PreRelease = ""
@@ -137,6 +137,7 @@ type reportFlags struct {
 	input          string // the input file, once known
 	defaultsKind   string // the prefix -strict-defaults makes an error ("windowsDefault")
 	layout         string // the layout of a bundle input the report is for (input.layout)
+	accept         string // convert's -accept: kinds to accept for this run
 }
 
 func (rf *reportFlags) register(fs *flag.FlagSet, defaultsKind string) {
@@ -147,12 +148,21 @@ func (rf *reportFlags) register(fs *flag.FlagSet, defaultsKind string) {
 	fs.BoolVar(&rf.quiet, "q", false, "print only errors and warnings")
 }
 
-// extra is the policy of -strict-defaults, nil without it.
+// extra is the policy of -strict-defaults and convert's -accept, nil without them.
 func (rf *reportFlags) extra() *model.OnLoss {
-	if rf.strictDefaults {
-		return &model.OnLoss{Kinds: map[string]string{rf.defaultsKind + ".*": "error"}}
+	if !rf.strictDefaults && rf.accept == "" {
+		return nil
 	}
-	return nil
+	p := &model.OnLoss{Kinds: map[string]string{}}
+	if rf.strictDefaults {
+		p.Kinds[rf.defaultsKind+".*"] = "error"
+	}
+	if rf.accept != "" {
+		for _, k := range strings.Split(rf.accept, ",") {
+			p.Kinds[strings.TrimSpace(k)] = "accept"
+		}
+	}
+	return p
 }
 
 // extraWith adds the kinds of -accept to the command line's policy.
@@ -262,10 +272,11 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	fs := newFlags("convert", "input output", stderr)
 	var rf reportFlags
 	rf.register(fs, "windowsDefault") // a .klc output runs the Windows build
+	fs.StringVar(&rf.accept, "accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run, as the file's onLoss would (for example klc.importPinsDropped)")
 	forMSKLC := fs.Bool("msklc", false, "write a .klc file for MSKLC's editor: report what it would change")
 	tests := fs.String("tests", "", "a CLDR keyboard test file to add to a CLDR input")
 	outFlag := fs.String("o", "", "the output file (instead of the second argument)")
-	langID := fs.String("langid", "", "LANGID (4 hex digits) to pin as targets.windows.registration.langId when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there)")
+	langID := fs.String("langid", "", "LANGID (4 hex digits) to pin as targets.windows.registration.langId when the input has none (a DLL never has one; on Windows the import takes it from the registry when the DLL is installed there under one language); \"auto\": when the registry names the DLL under several languages, take the lowest KLID whose Layout Text is a plain layout name (no \" - \", as in \"Chinese (Traditional) - US Keyboard\")")
 	keepType := fs.Bool("keep-keyboard-type", false, "keep dwType and dwSubType of an imported DLL (not kept by default: coverage/windows.md §11 item 11)")
 	noRegistry := fs.Bool("no-registry", false, "dll on Windows: do not take langId and layoutText from the Keyboard Layouts registry key of this machine (for reproducible imports)")
 	from := fs.String("from", "", "the input's format by name, for a file without a suffix: "+formatNames())
@@ -278,7 +289,11 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return ExitUsage
 	}
-	importOptions = dllkbl.Options{LangID: *langID, KeepKeyboardType: *keepType}
+	auto := strings.EqualFold(*langID, "auto")
+	if auto {
+		*langID = ""
+	}
+	importOptions = dllkbl.Options{LangID: *langID, KeepKeyboardType: *keepType, AutoLangID: auto}
 	if !*noRegistry {
 		importOptions.Registry = dllkbl.SystemRegistry()
 	}

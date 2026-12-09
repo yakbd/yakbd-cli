@@ -102,7 +102,12 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   file name (case-insensitive; the folder and the bytes are not compared, a renamed copy matches nothing). When every
   such KLID has the same LANGID (its low word), it pins `registration.langId` and `layoutText` (`Layout Text`), and
   for LANGID `0C00` also `localeName` and `customLanguageName` when present, from the lowest KLID (high word `0000`
-  first). It never pins `klid` or `layoutId`. With several LANGIDs nothing is pinned. `dll.registration` (info) then
+  first). It never pins `klid` or `layoutId`. With several LANGIDs nothing is pinned, unless `-langid auto` (kbl
+  D309): it takes the values of the lowest KLID whose `Layout Text` is a plain layout name, without the ` - ` of the
+  `<language> - <layout>` texts by which Windows names a layout under another language (measured on Windows 11:
+  `kbdus.dll` gives `00000409` "US" of seven; `kbdbr` `0416`, `kbdcr` `041A`, `kbdnso` `0432`, `kbdsf` `046E`,
+  `kbdmaori` `0481`, the lowest KLID each), and `detail.registry.auto` is `true`; when every text has the form, or
+  there is no registry, nothing is taken and the warning says why. `dll.registration` (info) then
   says where the values came from, or `dll.registrationMissing` lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
   `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off, for
   reproducible imports. Without a LANGID the file still builds an installer, which takes the user's keyboard
@@ -133,9 +138,10 @@ bits other than `DKF_DEAD` (dll §4.3: ignored). Everything else must be equal. 
   and 100 through the tool's own writer, round-trip on x64, WOW64 and x86 (and ARM64, ARM64X through the tool's own writer) with no unexpected warning;
 - odd tables (`odd_test.go`) report their loss kind, and differ after the round trip only where the kind says
   something is not carried; damaged and hostile files are refused with `dll.malformed` or read, never a panic;
-- an imported DLL written as `.klc` and read back builds the same tables, or the export reports
-  `klc.notRepresentable` (the `.klc` exporter rebuilds without `useTableA: false` and without the pinned table
-  order and reports either pin when it changes the tables: a `.klc` file holds neither, OBS D13, D20).
+- an imported DLL written as `.klc` and read back builds the same tables, or the export reports what differs: the
+  `.klc` exporter rebuilds without `useTableA: false` and without the pinned table order and reports either pin when
+  it changes the tables as the warning `klc.importPinsDropped` (from 0.9.0, kbl D308; before, the error
+  `klc.notRepresentable`): a `.klc` file holds neither, OBS D13, D20; the file is still written.
 
 ## 4. Loss kinds of the import
 

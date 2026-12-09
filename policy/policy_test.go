@@ -12,7 +12,7 @@ import (
 
 // TestKindsMatchSchema checks the kinds table against the enum of onLoss kinds in the newest embedded schema.
 func TestKindsMatchSchema(t *testing.T) {
-	b, err := os.ReadFile("../format/kbljson/schema/0.4/kbl.schema.json")
+	b, err := os.ReadFile("../format/kbljson/schema/0.6/kbl.schema.json")
 	if err != nil {
 		t.Fatal(err)
 	}

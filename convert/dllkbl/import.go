@@ -38,6 +38,9 @@ type Options struct {
 	// Registry, if set, is read for the registration values of a DLL installed on this machine when LangID is empty
 	// (SystemRegistry; kbl D286, coverage/windows.md §11 item 14).
 	Registry Registry
+	// AutoLangID (-langid auto, kbl D309): when the registry names the file under several LANGIDs, take the values of
+	// the lowest KLID whose Layout Text is a plain layout name (no " - "). Without a registry it does nothing.
+	AutoLangID bool
 }
 
 // FromDLL reads the bytes of a layout DLL and converts them. name is the file name (it gives dllName and the
@@ -202,6 +205,9 @@ func (im *importer) meta(opt Options) {
 	var rm *registryMatch
 	if langID == "" && opt.Registry != nil {
 		m := lookUp(opt.Registry, im.name)
+		if opt.AutoLangID {
+			m.pickPlain()
+		}
 		rm = &m
 		if m.chosen != nil {
 			langID = m.chosen.KLID[4:]
@@ -338,9 +344,19 @@ func (im *importer) meta(opt Options) {
 				}
 			}
 			source = fmt.Sprintf("; %s taken from Keyboard Layouts\\%s on this machine", strings.Join(taken, ", "), c.KLID)
+			if rm.auto {
+				source += fmt.Sprintf(" (-langid auto: the first of %d KLIDs naming this file whose Layout Text %q is a plain layout name, without the \" - \" of \"<language> - <layout>\"; the others: %s)",
+					len(rm.candidates), c.LayoutText, rm.otherList())
+			}
 		case len(rm.candidates) > 0:
-			note = " (Keyboard Layouts of this machine names this file under several languages, nothing taken: " + rm.candidateList() + ")"
+			note = " (Keyboard Layouts of this machine names this file under several languages, nothing taken: " + rm.candidateList()
+			if opt.AutoLangID {
+				note += "; -langid auto: every candidate's Layout Text has the form \"<language> - <layout>\""
+			}
+			note += ")"
 		}
+	} else if opt.AutoLangID {
+		note = " (-langid auto reads Keyboard Layouts of the machine: only yakbd.exe on Windows, without -no-registry)"
 	}
 	if *reg != (model.Registration{}) {
 		w.Registration = reg

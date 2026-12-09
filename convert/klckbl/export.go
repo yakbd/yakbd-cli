@@ -62,12 +62,12 @@ func (ex *exporter) pinsWithoutKLC(opt build.Options) {
 	mine := windows.Canonical(ex.t)
 	if u := w.Windows.UseTableA; u != nil && !*u {
 		if o := rebuild(func(t *model.WindowsTarget) { t.UseTableA = nil }); o == nil || !reflect.DeepEqual(o.ScanToVK, mine.ScanToVK) || !reflect.DeepEqual(o.E0, mine.E0) || !reflect.DeepEqual(o.E1, mine.E1) {
-			ex.lost("klc.notRepresentable", "useTableA false: the scan-code tables differ from what a .klc file gives (MSKLC adds its default keys)")
+			ex.lostAt("/targets/windows/useTableA", "klc.importPinsDropped", "useTableA false is not kept: a .klc file has no such setting, so MSKLC adds its default keys (Table A) where this layout has none, and a build from the .klc has more keys than the source; the keys of the source type as before. A warning by default: onLoss \"klc.importPinsDropped\" (kbl 0.6) or \"klc.*\" in the file, or convert -accept klc.importPinsDropped, makes it accept or error")
 		}
 	}
 	if len(w.Windows.Tables) > 0 {
 		if o := rebuild(func(t *model.WindowsTarget) { t.Tables = nil }); o == nil || !reflect.DeepEqual(o.CharTables, mine.CharTables) {
-			ex.lost("klc.notRepresentable", "the pinned order of the character tables (a .klc file has none)")
+			ex.lostAt("/targets/windows/tables", "klc.importPinsDropped", "the pinned order of the character tables (targets.windows.tables) is not kept: a .klc file has none, and MSKLC orders them itself; the keys type as before. A warning by default: onLoss \"klc.importPinsDropped\" (kbl 0.6) or \"klc.*\" in the file, or convert -accept klc.importPinsDropped, makes it accept or error")
 		}
 	}
 }
@@ -467,4 +467,9 @@ func (ex *exporter) impliedAdditions() {
 			Message: "a .klc file cannot leave these outputs empty: MSKLC (and the .klc import, D36) add " + strings.Join(gained, ", "),
 			Detail:  map[string]any{"added": gained}})
 	}
+}
+
+// lostAt is lost with the JSON Pointer of the member the loss concerns.
+func (ex *exporter) lostAt(path, kind, format string, args ...any) {
+	ex.r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: kind, Where: loss.Where{Path: path}, Message: fmt.Sprintf(format, args...)})
 }

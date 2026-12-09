@@ -46,6 +46,20 @@ func TestSuggestDLLName(t *testing.T) {
 	if got := SuggestDLLName(&model.Layout{Metadata: model.Metadata{ID: "da-DK"}}, "kbdda"); got != "dadk" {
 		t.Errorf("da-DK: %q", got)
 	}
+	// An import keeps the id of the layout it came from: the suggestion follows the source file, or a -t-k0- name.
+	us := func(id string) *model.Layout {
+		return &model.Layout{Metadata: model.Metadata{ID: id, Name: "US",
+			Provenance: &model.Provenance{Source: `C:\Windows\System32\KBDUS.DLL`, Format: "windowsDll"}}}
+	}
+	if got := SuggestDLLName(us("en-US"), "kbdus", "kbdus"); got != "kbdus1" {
+		t.Errorf("import of kbdus: %q", got)
+	}
+	if got := SuggestDLLName(us("en-US-t-k0-usfo"), "kbdus", "kbdus"); got != "kbdusfo" {
+		t.Errorf("-t-k0-usfo: %q", got)
+	}
+	if got := k0Name("fo-t-k0-faroese-coder-x-y"); got != "faroesecoder" {
+		t.Errorf("k0Name: %q", got)
+	}
 }
 
 func TestDLLNameCheck(t *testing.T) {
@@ -73,7 +87,7 @@ func TestDLLNameCheck(t *testing.T) {
 		t.Errorf("stock, installer: %+v", e)
 	}
 	fix, _ := e.Detail["fix"].([]map[string]any)
-	if len(fix) != 1 || fix[0]["op"] != "replace" || fix[0]["value"] != "dadk" || e.Detail["suggestion"] != "dadk" {
+	if len(fix) != 1 || fix[0]["op"] != "replace" || fix[0]["value"] != "kbdda1" || e.Detail["suggestion"] != "kbdda1" {
 		t.Errorf("fix: %+v", e.Detail)
 	}
 	if e := one(DLLNameCheck(file("da-DK", "KBDFO", ""), false)); e.Severity != loss.Warning {
@@ -87,7 +101,7 @@ func TestDLLNameCheck(t *testing.T) {
 		t.Errorf("klc source: %+v", e)
 	}
 	e = one(DLLNameCheck(file("x-test", "myneo", `C:\Layouts\MyNeo.dll`), true))
-	if e.Severity != loss.Warning || !strings.Contains(e.Message, "imported from") || e.Detail["suggestion"] != "xtest" {
+	if e.Severity != loss.Warning || !strings.Contains(e.Message, "imported from") || e.Detail["suggestion"] != "myneo1" {
 		t.Errorf("source: %+v", e)
 	}
 	for _, l := range []*model.Layout{file("da-DK", "", ""), file("da-DK", "dadk", "KBDDA.DLL"), file("fr", "", "fr.xml"), file("fr", "fr", "fr.xml")} {

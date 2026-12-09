@@ -12,16 +12,71 @@ import "encoding/json"
 const FormatVersion = "0.4"
 
 // NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
-// targets.windows.indicatorIcon to 0.4; MinFormatVersion tells which one a layout needs.
-const NewestFormatVersion = "0.5"
+// targets.windows.indicatorIcon to 0.4, and 0.6 the loss kind klc.importPinsDropped to 0.5; MinFormatVersion tells
+// which one a layout needs.
+const NewestFormatVersion = "0.6"
 
-// MinFormatVersion is the oldest format version that can hold the layout: 0.5 when it has a member that 0.5 added,
-// else 0.4.
+// KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
+var KindsAddedIn06 = []string{"klc.importPinsDropped"}
+
+// MinFormatVersion is the oldest format version that can hold the layout: 0.6 when an onLoss names a kind that 0.6
+// added, 0.5 when it has a member that 0.5 added, else 0.4.
 func (l *Layout) MinFormatVersion() string {
+	for _, p := range l.onLosses() {
+		for _, k := range KindsAddedIn06 {
+			if _, ok := p.Kinds[k]; ok {
+				return "0.6"
+			}
+		}
+	}
 	if l.Targets != nil && l.Targets.Windows != nil && l.Targets.Windows.IndicatorIcon != nil {
 		return "0.5"
 	}
 	return FormatVersion
+}
+
+// onLosses are the file's onLoss and every target's, those that are set.
+func (l *Layout) onLosses() []*OnLoss {
+	out := []*OnLoss{l.OnLoss}
+	if t := l.Targets; t != nil {
+		if t.Windows != nil {
+			out = append(out, t.Windows.OnLoss)
+		}
+		if t.KLC != nil {
+			out = append(out, t.KLC.OnLoss)
+		}
+		if t.CLDR != nil {
+			out = append(out, t.CLDR.OnLoss)
+		}
+		if t.MacOS != nil {
+			out = append(out, t.MacOS.OnLoss)
+		}
+		if t.XKB != nil {
+			out = append(out, t.XKB.OnLoss)
+		}
+		if t.Android != nil {
+			out = append(out, t.Android.OnLoss)
+		}
+		if t.AndroidIME != nil {
+			out = append(out, t.AndroidIME.OnLoss)
+		}
+		if t.IOS != nil {
+			out = append(out, t.IOS.OnLoss)
+		}
+		if t.ChromeOS != nil {
+			out = append(out, t.ChromeOS.OnLoss)
+		}
+		if t.Keyman != nil {
+			out = append(out, t.Keyman.OnLoss)
+		}
+	}
+	var set []*OnLoss
+	for _, p := range out {
+		if p != nil {
+			set = append(set, p)
+		}
+	}
+	return set
 }
 
 // Layout is one `.kbl.json` file (SPEC §3).

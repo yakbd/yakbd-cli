@@ -51,9 +51,11 @@ func sourceDLLName(l *model.Layout) string {
 	return strings.ToLower(s)
 }
 
-// SuggestDLLName is a DLL name for l that is neither a stock Windows name nor in avoid: rule dllName on
-// metadata.id (unless "und"), else on metadata.name, else "kbdnew"; when that is taken, its first 7 characters and
-// a digit.
+// SuggestDLLName is a DLL name for l that is neither a stock Windows name nor in avoid. In order: "kbd" and the
+// layout name of a metadata.id with a -t-k0- part ("en-US-t-k0-usfo" gives "kbdusfo"); for a file imported from a
+// DLL or .klc file, that file's name (KBDUS.DLL gives "kbdus", taken, so "kbdus1": the id such a file keeps names
+// the layout it came from, not the new one); rule dllName on metadata.id (unless "und"); on metadata.name;
+// "kbdnew". When a name is taken, its first 7 characters and a digit.
 func SuggestDLLName(l *model.Layout, avoid ...string) string {
 	taken := func(s string) bool {
 		if StockDLLName(s) {
@@ -67,6 +69,12 @@ func SuggestDLLName(l *model.Layout, avoid ...string) string {
 		return false
 	}
 	var bases []string
+	if k := k0Name(l.Metadata.ID); k != "" {
+		bases = append(bases, DefaultDLLName("kbd"+k))
+	}
+	if src := sourceDLLName(l); src != "" {
+		bases = append(bases, DefaultDLLName(src))
+	}
 	if id := l.Metadata.ID; id != "" && !strings.EqualFold(id, "und") {
 		bases = append(bases, DefaultDLLName(id))
 	}
@@ -152,4 +160,24 @@ func DLLNameCheck(l *model.Layout, installer bool) *loss.Report {
 	}
 	r.Append(e)
 	return r
+}
+
+// k0Name is the value of the -t-k0- part of a BCP 47 tag (its subtags up to the next singleton, without hyphens):
+// "usfo" for "en-US-t-k0-usfo"; else "".
+func k0Name(id string) string {
+	parts := strings.Split(strings.ToLower(id), "-")
+	for i := 0; i+2 < len(parts); i++ {
+		if parts[i] != "t" || parts[i+1] != "k0" {
+			continue
+		}
+		var s string
+		for _, p := range parts[i+2:] {
+			if len(p) == 1 {
+				break
+			}
+			s += p
+		}
+		return s
+	}
+	return ""
 }

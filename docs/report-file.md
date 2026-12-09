@@ -175,7 +175,7 @@ From 0.8.1 `installer` and `validate -target windows` compare the Layout Text wi
 |---|---|---|---|
 | `installer.layoutTextNotShown` | `warning` | `/targets/windows/registration/layoutText` (`where.missing` `true` when the file leaves it to rule `registration`) | the Layout Text differs from the DLL's name (string 1000: `strings.layoutName` for `registration.langId`, else its `0000` or first entry; by rule `metadata.name`), which Windows shows in the switcher and Settings; Windows reads Layout Text only when that string is missing. `detail.shown` is the shown name. A diagnostic: `onLoss` and `-accept` do not change it |
 
-Entries whose `detail` a program can use:
+Entries with these members in `detail`:
 
 | kind | `where` | `detail` |
 |---|---|---|
@@ -183,7 +183,8 @@ Entries whose `detail` a program can use:
 | `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
 | `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |
 | `kbl.keyNameShared` (from 0.6.2) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
-| `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name (rule `dllName` on `metadata.id`, else on `metadata.name`, with a digit when that is taken); `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
+| `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name: `kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), else, for a file imported from a DLL or `.klc` file, that file's name with a digit (`kbdus1`; from 0.9.0, kbl D310), else rule `dllName` on `metadata.id`, else on `metadata.name`, each with a digit when it is taken; `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
+| `dll.registrationMissing`, `dll.registration` (DLL input on Windows, `convert`) | `file` the DLL | `registry`, when the registry of the machine names the DLL: `candidates`, one object per KLID whose `Layout File` is the DLL's name, lowest KLID first, each with `klid`, `langId` (its low word) and `layoutText`; when values were taken, also `klid`, `langId` and `layoutText` of the KLID they came from, and `auto` `true` when `-langid auto` chose it (from 0.9.0, kbl D309). With candidates of several LANGIDs and no `-langid`, the entry is the warning `dll.registrationMissing` and nothing is taken |
 
 A `detail.fix` (since 0.6.2) is a repair of the input document a program can apply as it is: a list of
 [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations, applied in order, each `add`, `remove`, `replace`

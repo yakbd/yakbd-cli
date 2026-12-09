@@ -24,7 +24,24 @@ type Registry func() ([]KeyboardLayout, error)
 type registryMatch struct {
 	err        error            // the list could not be read: nothing taken
 	candidates []KeyboardLayout // the KLIDs whose Layout File is the DLL's file name, lowest KLID first
-	chosen     *KeyboardLayout  // the KLID the values come from; nil unless every candidate has one LANGID
+	chosen     *KeyboardLayout  // the KLID the values come from; nil unless every candidate has one LANGID (or auto picked one)
+	auto       bool             // chosen by -langid auto among candidates of several LANGIDs
+}
+
+// pickPlain is -langid auto (kbl D309) for candidates of several LANGIDs: the lowest KLID whose Layout Text is a
+// plain layout name, without the " - " of the "<language> - <layout>" texts by which Windows names a layout under
+// another language (kbdus.dll: "US" for 00000409, "Chinese (Traditional) - US Keyboard" for 00000404; measured on
+// Windows 11). Nothing when every candidate's text has one.
+func (m *registryMatch) pickPlain() {
+	if m.chosen != nil || len(m.candidates) == 0 {
+		return
+	}
+	for i, k := range m.candidates {
+		if t := strings.TrimSpace(k.LayoutText); t != "" && !strings.Contains(t, " - ") {
+			m.chosen, m.auto = &m.candidates[i], true
+			return
+		}
+	}
 }
 
 // lookUp finds the KLIDs whose Layout File names the file name (case-insensitive; folder and bytes are not
@@ -75,6 +92,9 @@ func (m registryMatch) detail() map[string]any {
 		d["klid"] = m.chosen.KLID
 		d["langId"] = m.chosen.KLID[4:]
 		d["layoutText"] = m.chosen.LayoutText
+		if m.auto {
+			d["auto"] = true
+		}
 	}
 	var c []map[string]any
 	for _, k := range m.candidates {
@@ -89,6 +109,17 @@ func (m registryMatch) candidateList() string {
 	var s []string
 	for _, k := range m.candidates {
 		s = append(s, fmt.Sprintf("%s (%s)", k.KLID, k.LayoutText))
+	}
+	return strings.Join(s, ", ")
+}
+
+// otherList is candidateList without the chosen KLID.
+func (m registryMatch) otherList() string {
+	var s []string
+	for _, k := range m.candidates {
+		if m.chosen == nil || k.KLID != m.chosen.KLID {
+			s = append(s, fmt.Sprintf("%s (%s)", k.KLID, k.LayoutText))
+		}
 	}
 	return strings.Join(s, ", ")
 }

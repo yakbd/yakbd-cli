@@ -1,5 +1,5 @@
 // Package kbljson reads and writes `.kbl.json` files, the YAKBD canonical format (kbl-spec). It reads every format
-// version it implements (0.4 and 0.5, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
+// version it implements (0.4, 0.5 and 0.6, SPEC §1.1): a file is checked against the schema of the version its `kbl` names, and a
 // `kbl` it does not implement is an error (D3, D108). The withdrawn previews 0.1 to 0.3 are not read; their error
 // says how such a file becomes a 0.4 file (kbl COMPATIBILITY.md, D281).
 package kbljson
@@ -34,6 +34,8 @@ var Versions = []*Version{
 		SchemaCommit: "c3ae9fe7f317f8ce99ba12b098d69b6f55febdb8"}, // tag v0.4.0
 	{Kbl: "0.5", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json",
 		SchemaCommit: "217599bf7df2876ab962d0c4579bde8b70793f08"}, // tag v0.5.0
+	{Kbl: "0.6", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json",
+		SchemaCommit: "a248fe3d8e03e470bb96469fc2a32e61c9f9e53e"}, // tag v0.6.0
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its
@@ -124,6 +126,10 @@ func Validate(data []byte, name string) *loss.Report {
 			r.Errorf("kbl.schema", w(e.Path), "%s: a member of format %s; set \"kbl\" to %q and \"$schema\" to %s", e.Message, since.Kbl, since.Kbl, since.SchemaID)
 			continue
 		}
+		if since, kind := kindAddedIn(v, e); since != nil {
+			r.Errorf("kbl.schema", w(e.Path), "%s is a loss kind of format %s; set \"kbl\" to %q and \"$schema\" to %s, or name it by its family (\"%s.*\")", kind, since.Kbl, since.Kbl, since.SchemaID, strings.SplitN(kind, ".", 2)[0])
+			continue
+		}
 		r.Errorf("kbl.schema", w(e.Path), "%s", e.Message)
 	}
 	return r
@@ -177,6 +183,35 @@ var ErrNotImplemented = fmt.Errorf("kbljson: decoding into the model is not impl
 // older version that has one gets the schema's "unknown property" error with the fix.
 var Added = map[string][]string{
 	"0.5": {"/targets/windows/indicatorIcon"},
+}
+
+// AddedKinds are the loss kinds a format version added: an older file whose onLoss names one gets the schema's
+// error with the fix.
+var AddedKinds = map[string][]string{
+	"0.6": model.KindsAddedIn06,
+}
+
+// kindAddedIn returns the later version that added the loss kind a schema error at .../onLoss/kinds/<kind> names, and
+// the kind; nil when none did.
+func kindAddedIn(v *Version, e jsonschema.Error) (*Version, string) {
+	i := strings.LastIndex(e.Path, "/onLoss/kinds/")
+	if i < 0 {
+		return nil, ""
+	}
+	kind := strings.ReplaceAll(strings.ReplaceAll(e.Path[i+len("/onLoss/kinds/"):], "~1", "/"), "~0", "~")
+	seen := false
+	for _, later := range Versions {
+		if !seen {
+			seen = later == v
+			continue
+		}
+		for _, k := range AddedKinds[later.Kbl] {
+			if k == kind {
+				return later, kind
+			}
+		}
+	}
+	return nil, ""
 }
 
 // addedIn returns the version that added the unknown member of a schema error in a file of version v, nil when

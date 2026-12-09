@@ -99,6 +99,9 @@ type compileCmd struct {
 }
 
 func (c *compileCmd) Check() error {
+	if err := langIDFlag(*c.langID); err != nil {
+		return err
+	}
 	if *c.builds == "" {
 		return nil
 	}
@@ -174,6 +177,9 @@ func boolFlag(name, v string) (*bool, error) {
 }
 
 func (c *installerCmd) Check() error {
+	if err := langIDFlag(*c.langID); err != nil {
+		return err
+	}
 	var err error
 	if c.enableOverride, err = boolFlag("enable", *c.enable); err != nil {
 		return err
@@ -303,4 +309,12 @@ func (Target) Output(command string) target.Output {
 		return target.FileOutput("<dllName>-setup.exe", ".exe")
 	}
 	return target.Output{}
+}
+
+// langIDFlag refuses -langid auto, which is convert's: it reads the registry while a DLL is imported.
+func langIDFlag(s string) error {
+	if strings.EqualFold(s, "auto") {
+		return fmt.Errorf("-langid auto is for convert (it picks among the registrations of an installed DLL while importing it); give 4 hex digits here")
+	}
+	return nil
 }

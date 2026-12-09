@@ -102,3 +102,80 @@ func TestRegistryLookup(t *testing.T) {
 		t.Errorf("0C00: %+v", got)
 	}
 }
+
+// TestRegistryAuto: -langid auto (kbl D309). With KLIDs of several LANGIDs the default takes nothing and lists them;
+// auto takes the lowest KLID whose Layout Text is plain (no " - ") and says so; with no such text, or no registry, it
+// takes nothing and the warning says why. The candidates are those of kbdus.dll on Windows 11 (measured).
+func TestRegistryAuto(t *testing.T) {
+	b, err := os.ReadFile("../../testdata/kbl-spec/examples/minimal-qwerty.kbl.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, _ := kbljson.Read(b, "minimal")
+	res, r := build.Lower(src, build.Options{})
+	if res == nil {
+		t.Fatal(r.Summary())
+	}
+	dll, cr := windows.Compile(res.DLL, windows.AMD64)
+	if dll == nil {
+		t.Fatal(cr.Summary())
+	}
+	name := "US"
+	cands := []KeyboardLayout{
+		{KLID: "00010402", LayoutFile: "kbdmq.dll", LayoutText: "Bulgarian (Latin)"}, // plain, but a higher KLID
+		{KLID: "00000804", LayoutFile: "kbdmq.dll", LayoutText: "Chinese (Simplified) - US Keyboard"},
+		{KLID: "00000404", LayoutFile: "kbdmq.dll", LayoutText: "Chinese (Traditional) - US Keyboard"},
+		{KLID: "00000409", LayoutFile: "KBDMQ.DLL", LayoutText: name},
+		{KLID: "00000C04", LayoutFile: "kbdmq.dll", LayoutText: "Chinese (Traditional, Hong Kong S.A.R.) - US Keyboard"},
+	}
+	imp := func(opt Options) (*model.Registration, loss.Entry) {
+		t.Helper()
+		l, r := FromDLL(dll, "kbdmq.dll", opt)
+		if l == nil {
+			t.Fatal(r.Summary())
+		}
+		var reg *model.Registration
+		if l.Targets != nil && l.Targets.Windows != nil {
+			reg = l.Targets.Windows.Registration
+		}
+		return reg, registryEntry(t, r)
+	}
+
+	// Default: nothing taken, the five candidates in detail.registry.candidates.
+	got, e := imp(Options{Registry: fakeRegistry(cands...)})
+	if got != nil || e.Code != "dll.registrationMissing" {
+		t.Fatalf("default: %+v %s", got, e.Message)
+	}
+	if d, _ := e.Detail["registry"].(map[string]any); d == nil || len(d["candidates"].([]map[string]any)) != 5 || d["auto"] != nil {
+		t.Errorf("default detail %v", e.Detail)
+	}
+
+	// auto: 00000409, its Layout Text too; an info entry names the KLID and the others.
+	got, e = imp(Options{AutoLangID: true, Registry: fakeRegistry(cands...)})
+	if got == nil || got.LangID != "0409" || got.LayoutText != name || got.KLID != "" {
+		t.Fatalf("auto: %+v %s", got, e.Message)
+	}
+	if e.Code != "dll.registration" || e.Severity != loss.Info || !strings.Contains(e.Message, `Keyboard Layouts\00000409`) ||
+		!strings.Contains(e.Message, "-langid auto: the first of 5 KLIDs") || !strings.Contains(e.Message, "00000404 (Chinese (Traditional) - ") {
+		t.Errorf("auto message %q", e.Message)
+	}
+	if d, _ := e.Detail["registry"].(map[string]any); d == nil || d["klid"] != "00000409" || d["langId"] != "0409" || d["auto"] != true || len(d["candidates"].([]map[string]any)) != 5 {
+		t.Errorf("auto detail %v", e.Detail)
+	}
+
+	// auto with no plain text: nothing taken, the warning says so.
+	got, e = imp(Options{AutoLangID: true, Registry: fakeRegistry(cands[1], cands[2], cands[4])})
+	if got != nil || e.Code != "dll.registrationMissing" || !strings.Contains(e.Message, "-langid auto: every candidate's Layout Text has the form") {
+		t.Errorf("auto, no plain: %+v %q", got, e.Message)
+	}
+	// auto without a registry (yakbd on Linux or macOS, -no-registry): nothing taken, the warning says why.
+	got, e = imp(Options{AutoLangID: true})
+	if got != nil || e.Code != "dll.registrationMissing" || !strings.Contains(e.Message, "-langid auto reads Keyboard Layouts") {
+		t.Errorf("auto, no registry: %+v %q", got, e.Message)
+	}
+	// auto with one LANGID only: the usual lookup, not marked auto.
+	got, e = imp(Options{AutoLangID: true, Registry: fakeRegistry(cands[3])})
+	if got == nil || got.LangID != "0409" || strings.Contains(e.Message, "auto") {
+		t.Errorf("auto, one LANGID: %+v %q", got, e.Message)
+	}
+}

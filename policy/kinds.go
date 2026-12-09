@@ -90,6 +90,7 @@ var kindDefaults = map[string]string{
 	"klc.notRepresentable":                 "error",
 	"klc.editorDropped":                    "warning",
 	"klc.impliedRows":                      "accept",
+	"klc.importPinsDropped":                "warning",
 	"cldr.customModifierDropped":           "error",
 	"cldr.capsFallbackExpanded":            "accept",
 	"cldr.windowsOnlyDropped":              "warning",

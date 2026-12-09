@@ -40,7 +40,7 @@ with `--repo <named repo>`.
   `installer/stub-386.exe` and `.version` with the change; otherwise `TestEmbeddedStubIsFresh` fails in CI. Locally
   that test skips unless your Go version equals the recorded one.
 - Spec copies must equal the spec repository: `format/kbljson/schema/<version>/kbl.schema.json`, one per format version
-  the reader implements (0.4 and 0.5; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv` and `target/chromeos/code/chromeos-default-code.tsv` (each `SpecCommit`, a kbl-spec commit), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.5/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
+  the reader implements (0.4, 0.5 and 0.6; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv` and `target/chromeos/code/chromeos-default-code.tsv` (each `SpecCommit`, a kbl-spec commit), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.5/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
   (`TableASpecTag` in `target/windows/vk/scancodes.go`: a spec release tag, read at the tag when the checkout has it). Their drift tests skip silently, in CI too, unless the spec
   repo is checked out next to this one as `../kbl-spec` or `YAKBD_SPEC_DIR` names it. When you copy new
   versions, copy the files unchanged, move the commit constant, and run
