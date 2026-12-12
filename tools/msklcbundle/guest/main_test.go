@@ -19,10 +19,13 @@ func TestMain(m *testing.M) {
 	if os.Getenv("TM_FAKE_KBDUTOOL") == "1" {
 		args := os.Args[1:]
 		target := map[string]string{"-m": "x64", "-o": "wow64", "-x": "x86"}[args[len(args)-2]]
-		tmp, _ := os.MkdirTemp("", "fake")
+		// The folder goes inside the working folder (in TestDryRun's t.TempDir), so no exit path leaves it in the
+		// system temp folder.
+		tmp, _ := os.MkdirTemp(".", "fake")
 		var o, e bytes.Buffer
 		if cli.Run([]string{"compile", "-q", "-target", target, "-langid", "0409", "-accept", "windows.vkMissing", "-o", tmp, args[len(args)-1]}, &o, &e) != 0 {
 			os.Stdout.WriteString("error 2000: fake\n")
+			os.RemoveAll(tmp)
 			os.Exit(1)
 		}
 		dlls, _ := filepath.Glob(filepath.Join(tmp, target, "*.dll"))
