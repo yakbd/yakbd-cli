@@ -96,9 +96,10 @@ func NewWizard(s *Setup, st *State, build string, uninstall, hasUserData bool) (
 }
 
 // relock applies the locks after a change: in the install wizard the CLI box is locked on while the editor box is
-// ticked (the editor needs the CLI), and the editor box can only be ticked when this installer carries the editor
-// for the machine; in the uninstall wizard the editor box is locked on while the CLI box is ticked (removing the CLI
-// removes the editor). The PATH boxes follow.
+// ticked (the editor needs the CLI), and the editor box can be clicked both ways when this installer carries the
+// editor for the machine or the editor is installed (ticked keeps it, unticked removes it); in the uninstall wizard
+// the editor box is locked on while the CLI box is ticked (removing the CLI removes the editor). The PATH boxes
+// follow.
 func (w *Wizard) relock() {
 	if w.Uninstall {
 		w.CLI.Enabled = w.CLI.Visible
@@ -127,7 +128,7 @@ func (w *Wizard) relock() {
 		return
 	}
 	carried := w.s.P.Supports(Editor, w.build)
-	w.Editor.Enabled = w.Editor.Visible && (carried || w.Editor.Checked && w.st.Has(Editor))
+	w.Editor.Enabled = w.Editor.Visible && (carried || w.st.Has(Editor))
 	if w.Editor.Checked {
 		w.CLI.Checked, w.CLI.Enabled = true, false
 		w.CLI.Note = "Needed by YAKBD Editor."

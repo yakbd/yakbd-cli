@@ -493,7 +493,9 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   ready page and the "is installed" lines name the CLI before the editor too.
 - **Install / change** (no `/x`): "YAKBD CLI" (ticked; locked on while the editor is ticked), "YAKBD Editor" (shown
   by the editor installer, or when the editor is installed; ticked by default; greyed and unticked on 32-bit Windows
-  with "The editor needs 64-bit Windows."), "Add YAKBD CLI to PATH" (ticked as §12.3 decides).
+  with "The editor needs 64-bit Windows."; an installed editor's box can be unticked and ticked again, ticked keeps
+  it, unticked removes it, also in an installer that does not carry the editor or has no editor for this computer),
+  "Add YAKBD CLI to PATH" (ticked as §12.3 decides).
 - **Words** (`toolsetup.Wizard.Words`, worked out again each time a page shows): the choose page's title is the wizard's kind
   ("Install YAKBD"; "Change YAKBD" when YAKBD is installed; "Remove YAKBD" in the uninstall wizard) and does not
   follow the boxes. The ready page's title, the main button, the progress page's title and the finish page's title

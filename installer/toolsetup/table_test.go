@@ -2,6 +2,7 @@ package toolsetup
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -451,6 +452,64 @@ func TestWizardBoxes(t *testing.T) {
 	w, _ = NewWizard(s, st, BuildX64, true, false)
 	if w.Settings.Visible {
 		t.Error("the settings box shown for a user without settings")
+	}
+}
+
+// TestWizardRetick: an installed editor's box can be unticked and ticked again in an installer that cannot install
+// the editor here (the CLI installer, which does not carry it; the editor installer on 32-bit Windows): unticked
+// plans its removal, ticked again keeps it, with the CLI box locked on again and the words as they were.
+func TestWizardRetick(t *testing.T) {
+	const old, cur = "0.1.0-preview.2", "0.1.0-preview.3"
+	for _, c := range []struct {
+		name  string
+		setup func(t *testing.T, f *fake) *Setup
+		build string
+	}{
+		{"CLI installer", func(t *testing.T, f *fake) *Setup { return cliSetup(t, f, cur) }, BuildX64},
+		{"editor installer, no editor for this computer", func(t *testing.T, f *fake) *Setup { return guiSetup(t, f, cur, cur) }, BuildX86},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFake()
+			mustRun(t, guiSetup(t, f, old, old), Request{})
+			s := c.setup(t, f)
+			s.Log = func(string, ...any) {}
+			st, _ := s.Detect()
+			w, err := NewWizard(s, st, c.build, false, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !w.Editor.Visible || !w.Editor.Checked || !w.Editor.Enabled || w.CLI.Enabled {
+				t.Fatalf("start: editor %+v, CLI %+v", w.Editor, w.CLI)
+			}
+			before, beforeSum := w.Words(), w.Summary()
+			w.Toggle(BoxEditor)
+			if w.Editor.Checked || !w.Editor.Enabled || !w.CLI.Enabled {
+				t.Errorf("unticked: editor %+v, CLI %+v", w.Editor, w.CLI)
+			}
+			if r := w.Request(); len(r.Remove) != 1 || r.Remove[0] != Editor {
+				t.Errorf("unticked: request %+v", r)
+			}
+			if p, err := w.Plan(); err != nil || p.Comp[Editor] != Remove {
+				t.Errorf("unticked: plan %v %v", p, err)
+			}
+			if got := w.Words().Verb; got != "Change" {
+				t.Errorf("unticked: verb %q, want Change", got)
+			}
+			w.Toggle(BoxEditor)
+			if !w.Editor.Checked || !w.Editor.Enabled || !w.CLI.Checked || w.CLI.Enabled || w.CLI.Note != "Needed by YAKBD Editor." || !w.Path.Visible {
+				t.Errorf("ticked again: editor %+v, CLI %+v, PATH %+v", w.Editor, w.CLI, w.Path)
+			}
+			r := w.Request()
+			if len(r.Remove) != 0 || slices.Contains(r.AddLocal, Editor) {
+				t.Errorf("ticked again: request %+v", r)
+			}
+			if p, err := w.Plan(); err != nil || p.Comp[Editor] != Keep {
+				t.Errorf("ticked again: plan %v %v", p, err)
+			}
+			if got, sum := w.Words(), w.Summary(); got != before || !slices.Equal(sum, beforeSum) {
+				t.Errorf("ticked again: words %+v %q, before %+v %q", got, sum, before, beforeSum)
+			}
+		})
 	}
 }
 
