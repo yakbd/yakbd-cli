@@ -575,7 +575,10 @@ uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look 
 not run. The words (§12.5) on Windows 11 x64 (2026-12-13, the released `yakbd-gui-setup.exe` 0.12.1 over 0.12.0):
 "Ready to upgrade" and Upgrade, with the editor unticked "Ready to change" and Change while the choose page kept
 "Change YAKBD", "YAKBD was upgraded" after the run, and the same setup again "Ready to repair", Repair and "YAKBD was
-repaired"; the CLI installer's "Ready to change" and "YAKBD was changed" for the editor's removal.
+repaired"; the CLI installer's "Ready to change" and "YAKBD was changed" for the editor's removal. The released
+`yakbd-cli-setup.exe` 0.12.2 over the editor installer 0.12.1 (2026-12-13): the installed editor's box unticked
+("Ready to change", the editor "will be removed"), ticked again (enabled, the CLI box locked on again, "Ready to
+upgrade", the editor "stays as it is"), then Upgrade: "YAKBD was upgraded" and the editor still installed.
 
 Windows test of the command line: `go run ./tools/clibundle -o DIR` writes the bundle (a layout installer and
 `yakbd-cli-setup.exe`, three versions each, and `tools/clicheck`) that runs every switch combination of this contract
