@@ -484,7 +484,7 @@ dialogs: a white page above a command band with a separator line (system colours
 Windows 11 type ramp (body 14 px, title 20 px semibold, notes in grey) in Segoe UI Variable when Windows has it and
 otherwise the face of the system's message font (Segoe UI), smoothed as the user set font smoothing (default quality,
 as the system's dialogs), 24 DIP margins and an 8 DIP grid. It stays light in dark app mode (measured on Windows 11). Pages: **choose**
-(what is installed, the boxes, stacked from the top: a hidden box or note takes no space; Next), **ready** (what will happen, line by line; Back, Install/Change/Remove),
+(what is installed, the boxes, stacked from the top: a hidden box or note takes no space; Next), **ready** (what will happen, line by line; Back and the main button),
 **progress** (Windows may ask for permission), **finish** (the result and notes, or "You can close this window."; Close alone at the right). Cancel exits with 1602,
 nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window only draws it.
 
@@ -493,8 +493,21 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   ready page and the "is installed" lines name the CLI before the editor too.
 - **Install / change** (no `/x`): "YAKBD CLI" (ticked; locked on while the editor is ticked), "YAKBD Editor" (shown
   by the editor installer, or when the editor is installed; ticked by default; greyed and unticked on 32-bit Windows
-  with "The editor needs 64-bit Windows."), "Add YAKBD CLI to PATH" (ticked as §12.3 decides). The title is
-  "Change YAKBD" when YAKBD is installed.
+  with "The editor needs 64-bit Windows."), "Add YAKBD CLI to PATH" (ticked as §12.3 decides).
+- **Words** (`toolsetup.Wizard.Words`, worked out again each time a page shows): the choose page's title is the wizard's kind
+  ("Install YAKBD"; "Change YAKBD" when YAKBD is installed; "Remove YAKBD" in the uninstall wizard) and does not
+  follow the boxes. The ready page's title, the main button, the progress page's title and the finish page's title
+  follow the plan of the boxes as they are:
+
+  | plan of the boxes | ready page | button | progress page | finish page |
+  |---|---|---|---|---|
+  | nothing installed before | Ready to install | Install | Installing YAKBD | YAKBD is installed |
+  | a component installed or removed, or the PATH entry added or removed | Ready to change | Change | Changing YAKBD | YAKBD was changed |
+  | nothing left installed (change wizard, every box unticked) | Ready to remove | Remove | Removing YAKBD | YAKBD was removed |
+  | else a component upgraded | Ready to upgrade | Upgrade | Upgrading YAKBD | YAKBD was upgraded |
+  | else a component repaired (the same version) | Ready to repair | Repair | Repairing YAKBD | YAKBD was repaired |
+  | else (only components that stay, the installed ones newer) | Nothing to change, the summary ending "Nothing will change." | Change, disabled | | |
+  | uninstall wizard | Ready to remove | Remove | Removing YAKBD | YAKBD was removed; "YAKBD Editor was removed" when the CLI stays |
 - **Uninstall** (`/x`, the entry's Uninstall): "YAKBD CLI" and "YAKBD Editor" ticked; the editor box is locked on
   while the CLI box is ticked ("Removed with YAKBD CLI, which it needs."); unticking the CLI removes the editor only.
   "Remove my settings" (unticked) shows only when the starting user has editor settings and the editor goes;
@@ -512,7 +525,7 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   browser as administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), and in a development or rehearsal
   installer unless `YAKBD_UPDATE_URL` is set. Each run logs its outcome (`update check: …`). The layout installers
   never check anything (their program has no network code; a test keeps it so).
-- **Files in use** (§12.2): Install, Change or Remove on the ready page first asks Restart Manager; when a program
+- **Files in use** (§12.2): the main button of the ready page first asks Restart Manager; when a program
   uses the files, a message box owned by the wizard (title "YAKBD Setup", warning icon, Retry and Cancel: the
   system's ids 4 and 2) says "Close YAKBD Editor to continue." with the programs, one per line. Retry asks again
   (and goes on when they are closed); Cancel leaves the wizard on the ready page. When the elevated copy still finds
@@ -531,7 +544,7 @@ them.
 The state table of `installer/toolsetup` (`table_test.go`): nothing, the CLI (with and without PATH, older, newer),
 CLI + editor × both installers × `ADDLOCAL`, `REMOVE`, `ADDTOPATH`, `/x`, `/f` × x86, x64, arm64, each refusal
 leaving the machine unchanged and each success followed by `/x` leaving nothing; the wizard's boxes as they start
-give the command line's plan in every state; rollbacks at each step of a first installation; the shortcut read-back;
+give the command line's plan in every state; the words of the table above in each of its rows (`TestWizardWords`); rollbacks at each step of a first installation; the shortcut read-back;
 the settings rules; the payload by `FuzzDecode`. Files in use (`TestFilesInUse`): an upgrade with the editor or
 `yakbd.exe` in use, an uninstall and the editor's removal with the editor open each refuse with 1603 and leave the
 machine unchanged, with the message naming the editor or the CLI; once closed, the same run succeeds; a first

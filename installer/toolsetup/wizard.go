@@ -186,7 +186,8 @@ func (w *Wizard) Request() Request {
 	return req
 }
 
-// CanGo reports whether the wizard's main button (Install, Change, Remove) does anything.
+// CanGo reports whether the choose page's Next leads to the ready page (Words tells whether the ready page's main
+// button goes).
 func (w *Wizard) CanGo() bool {
 	if w.Uninstall {
 		return w.CLI.Checked || w.Editor.Checked
@@ -196,6 +197,96 @@ func (w *Wizard) CanGo() bool {
 
 // Plan is the plan of the boxes as they are.
 func (w *Wizard) Plan() (*Plan, error) { return w.s.Decide(w.st, w.build, w.Request()) }
+
+// Words are the texts that name what the wizard's main button does, from the plan of the boxes as they are
+// (docs/installer-cli.md §12.5): the ready page's title, the main button on the ready and progress pages, the
+// progress page's title and the finish page's title after a success. Go is false when the plan does nothing (only
+// components that stay as they are, no PATH change): the ready page then says so and its main button is disabled.
+type Words struct {
+	Verb     string // Install, Change, Upgrade, Repair, Remove
+	Ready    string // "Ready to upgrade"
+	Progress string // "Upgrading YAKBD"
+	Finish   string // "YAKBD was upgraded"
+	Go       bool
+}
+
+var verbWords = map[string]Words{
+	"Install": {"Install", "Ready to install", "Installing YAKBD", "YAKBD is installed", true},
+	"Change":  {"Change", "Ready to change", "Changing YAKBD", "YAKBD was changed", true},
+	"Upgrade": {"Upgrade", "Ready to upgrade", "Upgrading YAKBD", "YAKBD was upgraded", true},
+	"Repair":  {"Repair", "Ready to repair", "Repairing YAKBD", "YAKBD was repaired", true},
+	"Remove":  {"Remove", "Ready to remove", "Removing YAKBD", "YAKBD was removed", true},
+}
+
+// Mode is the wizard's kind, the choose page's title: "Install YAKBD", "Change YAKBD" (YAKBD is installed) or
+// "Remove YAKBD" (the uninstall wizard). It does not follow the boxes.
+func (w *Wizard) Mode() string {
+	switch {
+	case w.Uninstall:
+		return "Remove YAKBD"
+	case w.Change:
+		return "Change YAKBD"
+	}
+	return "Install YAKBD"
+}
+
+// changes reports whether the plan changes what is installed beyond versions: a component installed or removed,
+// the PATH entry added or removed, settings removed. Summary says each of these in a line of its own.
+func (w *Wizard) changes(p *Plan) bool {
+	for _, id := range ComponentIDs {
+		if a := p.Comp[id]; a == Install || a == Remove {
+			return true
+		}
+	}
+	return w.pathChange(p) != "" || p.RemoveUserData
+}
+
+// pathChange is the summary's PATH line, "" when the PATH entry stays as it is.
+func (w *Wizard) pathChange(p *Plan) string {
+	switch {
+	case p.Path && !w.st.PathPresent:
+		return "YAKBD CLI will be added to PATH."
+	case !p.Path && w.st.PathPresent:
+		return "YAKBD CLI will be removed from PATH."
+	}
+	return ""
+}
+
+// Words names what the main button does with the boxes as they are: in the uninstall wizard Remove (the finish
+// title names the editor alone when the CLI stays); when nothing is installed Install; else a plan that installs or
+// removes a component, or changes the PATH entry, is Change (Remove when nothing is left), one that only upgrades
+// (and repairs or keeps) is Upgrade, one that only repairs is Repair, and one that changes nothing does not go.
+func (w *Wizard) Words() Words {
+	p, err := w.Plan()
+	switch {
+	case w.Uninstall:
+		ws := verbWords["Remove"]
+		if err == nil && !p.Empty() && p.Comp[Editor] == Remove {
+			ws.Finish = ComponentName[Editor] + " was removed"
+		}
+		return ws
+	case !w.Change:
+		return verbWords["Install"]
+	case err != nil:
+		return verbWords["Change"]
+	case p.Empty():
+		return verbWords["Remove"]
+	case w.changes(p):
+		return verbWords["Change"]
+	}
+	for _, a := range []Action{Upgrade, Repair} {
+		for _, id := range ComponentIDs {
+			if p.Comp[id] == a {
+				return verbWords[a.verb()]
+			}
+		}
+	}
+	ws := verbWords["Change"]
+	ws.Ready, ws.Go = "Nothing to change", false
+	return ws
+}
+
+func (a Action) verb() string { return map[Action]string{Upgrade: "Upgrade", Repair: "Repair"}[a] }
 
 // Installed lists what is installed, for the wizard's first lines ("YAKBD CLI 0.4.0 is installed").
 func (w *Wizard) Installed() []string {
@@ -247,11 +338,8 @@ func (w *Wizard) Summary() []string {
 			out = append(out, fmt.Sprintf("%s will be removed.", was))
 		}
 	}
-	switch {
-	case p.Path && !w.st.PathPresent:
-		out = append(out, "YAKBD CLI will be added to PATH.")
-	case !p.Path && w.st.PathPresent:
-		out = append(out, "YAKBD CLI will be removed from PATH.")
+	if l := w.pathChange(p); l != "" {
+		out = append(out, l)
 	}
 	if p.RemoveUserData {
 		out = append(out, "Your YAKBD Editor settings will be removed.")
@@ -260,6 +348,9 @@ func (w *Wizard) Summary() []string {
 		if !strings.Contains(n, "newer than this installer's") { // said above
 			out = append(out, n)
 		}
+	}
+	if !w.Words().Go {
+		out = append(out, "Nothing will change.")
 	}
 	return out
 }

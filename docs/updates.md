@@ -86,7 +86,10 @@ browser; you may still go on with the setup you started. It never checks when ru
 uninstalling, in its elevated part, when started with Run as administrator (it would open the browser as
 administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), or when it is a development or rehearsal
 installer (unless `YAKBD_UPDATE_URL` is set). It does not download or run anything itself: the browser's download
-keeps Windows' download mark and SmartScreen check. Its log says what the check found (`update check: …`).
+keeps Windows' download mark and SmartScreen check. Its log says what the check found (`update check: …`). Over an
+installed YAKBD of an older version, the setup's ready page says "Ready to upgrade" and its button is Upgrade; over
+the same version, "Ready to repair" and Repair; with a component ticked or unticked, "Ready to change" and Change
+([installer-cli.md](installer-cli.md#125-the-wizard)).
 
 ## Downloading an update
 

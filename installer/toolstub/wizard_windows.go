@@ -40,7 +40,7 @@ const WizardClass = "YakbdSetupWizard"
 
 // Control ids: a contract with the guest checkers (tools/instcheck), docs/installer-cli.md §12.5.
 const (
-	idMain     = 1 // IDOK: Next, Install/Change/Remove, Close
+	idMain     = 1 // IDOK: Next, the verb (toolsetup.Words), Close
 	idCancel   = 2 // IDCANCEL
 	idBack     = 3
 	idDownload = 4 // the update note's Download button
@@ -263,7 +263,6 @@ type wizardUI struct {
 	ctrls   []*control
 	code    int
 	result  chan execResult
-	verb    string // Install, Change, Remove
 	running bool
 	latest  chan string // the update check's result
 }
@@ -279,14 +278,6 @@ func (h *win) Wizard(w *toolsetup.Wizard, exec func(toolsetup.Request) (int, []s
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	u := &wizardUI{w: w, exec: exec, inUse: inUse, code: cmdline.UserExit, result: make(chan execResult, 1), latest: make(chan string, 1)}
-	switch {
-	case w.Uninstall:
-		u.verb = "Remove"
-	case w.Change:
-		u.verb = "Change"
-	default:
-		u.verb = "Install"
-	}
 	ui = u
 	icc := initCommonControlsEx{dwSize: uint32(unsafe.Sizeof(initCommonControlsEx{})), dwICC: iccProgressClass}
 	pInitCommonControlsEx.Call(uintptr(unsafe.Pointer(&icc)))
@@ -515,13 +506,10 @@ func (u *wizardUI) box(id string) *toolsetup.Box {
 
 // show draws the current page from the model.
 func (u *wizardUI) show() {
-	titles := map[string][4]string{
-		"Install": {"Install YAKBD", "Ready to install", "Installing YAKBD", ""},
-		"Change":  {"Change YAKBD", "Ready to change", "Changing YAKBD", ""},
-		"Remove":  {"Remove YAKBD", "Ready to remove", "Removing YAKBD", ""},
-	}[u.verb]
+	// The choose page names the wizard's kind; the other pages what the main button does with the boxes as they are.
+	words := u.w.Words()
 	if u.page != pageFinish {
-		setText(u.item(idTitle), titles[u.page])
+		setText(u.item(idTitle), [3]string{u.w.Mode(), words.Ready, words.Progress}[u.page])
 	}
 	setText(u.item(idInstalled), strings.Join(u.w.Installed(), "\r\n"))
 	for _, c := range u.ctrls {
@@ -555,7 +543,7 @@ func (u *wizardUI) show() {
 		pShowWindow.Call(c.hwnd, map[bool]uintptr{true: swShow, false: swHide}[visible])
 	}
 	u.reflow()
-	main := map[int]string{pageChoose: "&Next", pageReady: "&" + u.verb, pageProgress: u.verb, pageFinish: "&Close"}[u.page]
+	main := map[int]string{pageChoose: "&Next", pageReady: "&" + words.Verb, pageProgress: words.Verb, pageFinish: "&Close"}[u.page]
 	setText(u.item(idMain), main)
 	// Close stands alone on the finish page, in Cancel's place at the right.
 	mx := int32(clientW - margin - 2*btnW - gap)
@@ -577,7 +565,7 @@ func (u *wizardUI) show() {
 	}
 	if u.page == pageReady {
 		_, err := u.w.Plan()
-		ok = err == nil
+		ok = err == nil && words.Go
 		setText(u.item(idSummary), strings.Join(u.w.Summary(), "\r\n"))
 	}
 	pEnableWindow.Call(u.item(idMain), boolArg(ok && u.page != pageProgress))
@@ -665,7 +653,7 @@ func wndProc(hwnd, m, wp, lp uintptr) uintptr {
 		u.running = false
 		u.code = r.code
 		u.page = pageFinish
-		setText(u.item(idTitle), finishTitle(u.verb, r.code))
+		setText(u.item(idTitle), finishTitle(u.w.Words(), r.code))
 		text := strings.Join(r.notes, "\r\n\r\n")
 		if r.code == cmdline.UserExit {
 			text = "Nothing was changed: Windows did not give the installer administrator rights."
@@ -747,11 +735,11 @@ func (u *wizardUI) isNote(hwnd uintptr) bool {
 	return false
 }
 
-func finishTitle(verb string, code int) string {
+func finishTitle(words toolsetup.Words, code int) string {
 	if !cmdline.Succeeded(code) {
 		return "YAKBD Setup stopped"
 	}
-	return map[string]string{"Install": "YAKBD is installed", "Change": "YAKBD was changed", "Remove": "YAKBD was removed"}[verb]
+	return words.Finish
 }
 
 // openURL opens an https address in the user's browser (ShellExecuteW "open", on a thread of its own with COM
@@ -775,8 +763,8 @@ func (u *wizardUI) next() {
 			u.show()
 		}
 	case pageReady:
-		if _, err := u.w.Plan(); err != nil {
-			return
+		if _, err := u.w.Plan(); err != nil || !u.w.Words().Go {
+			return // the button is disabled then; Enter reaches here through DM_GETDEFID
 		}
 		req := u.w.Request()
 		// Programs that use the files to replace: ask to close them (Retry, Cancel), on this thread, before the work

@@ -749,3 +749,84 @@ func TestFilesInUse(t *testing.T) {
 		t.Errorf("%v %v", err, f.atReboot)
 	}
 }
+
+// TestWizardWords: the ready page's title, the main button, the progress page's title and the finish title follow
+// the plan of the boxes as they are; the choose page's title follows the wizard's kind only.
+func TestWizardWords(t *testing.T) {
+	const old, cur, newer = "0.1.0-preview.2", "0.1.0-preview.3", "0.1.0-preview.4"
+	both := func(v string) func(t *testing.T, f *fake) {
+		return func(t *testing.T, f *fake) { mustRun(t, guiSetup(t, f, v, v), Request{}) }
+	}
+	cliOnly := func(t *testing.T, f *fake) { mustRun(t, cliSetup(t, f, cur), Request{}) }
+	gui := func(t *testing.T, f *fake) *Setup { return guiSetup(t, f, cur, cur) }
+	cli := func(t *testing.T, f *fake) *Setup { return cliSetup(t, f, cur) }
+	upgrade := Words{"Upgrade", "Ready to upgrade", "Upgrading YAKBD", "YAKBD was upgraded", true}
+	change := Words{"Change", "Ready to change", "Changing YAKBD", "YAKBD was changed", true}
+	remove := Words{"Remove", "Ready to remove", "Removing YAKBD", "YAKBD was removed", true}
+	for _, c := range []struct {
+		name      string
+		installed func(t *testing.T, f *fake)
+		setup     func(t *testing.T, f *fake) *Setup
+		uninstall bool
+		toggles   []string
+		mode      string
+		want      Words
+		summary   string // the summary's last line
+	}{
+		{"nothing installed", func(*testing.T, *fake) {}, gui, false, nil, "Install YAKBD",
+			Words{"Install", "Ready to install", "Installing YAKBD", "YAKBD is installed", true}, "YAKBD Editor " + cur + " will be installed."},
+		{"plain upgrade", both(old), gui, false, nil, "Change YAKBD", upgrade, "YAKBD Editor will be upgraded from " + old + " to " + cur + "."},
+		{"upgrade, editor unticked", both(old), gui, false, []string{BoxEditor}, "Change YAKBD", change, "YAKBD Editor " + old + " will be removed."},
+		{"upgrade, PATH ticked", both(old), gui, false, []string{BoxPath}, "Change YAKBD", change, "YAKBD CLI will be added to PATH."},
+		{"repair (same version)", both(cur), gui, false, nil, "Change YAKBD",
+			Words{"Repair", "Ready to repair", "Repairing YAKBD", "YAKBD was repaired", true}, "YAKBD Editor " + cur + " will be repaired (written again)."},
+		{"nothing to do (installed newer)", both(newer), gui, false, nil, "Change YAKBD",
+			Words{"Change", "Nothing to change", "Changing YAKBD", "YAKBD was changed", false}, "Nothing will change."},
+		{"CLI installer over CLI + editor, same version", both(cur), cli, false, nil, "Change YAKBD",
+			Words{"Repair", "Ready to repair", "Repairing YAKBD", "YAKBD was repaired", true}, "YAKBD Editor " + cur + " stays as it is."},
+		{"change wizard, CLI unticked", cliOnly, cli, false, []string{BoxCLI}, "Change YAKBD", remove, "YAKBD CLI will be removed from PATH."},
+		{"change wizard, both unticked", both(cur), gui, false, []string{BoxEditor, BoxCLI}, "Change YAKBD", remove, "YAKBD Editor " + cur + " will be removed."},
+		{"editor setup on a CLI-only machine", cliOnly, gui, false, nil, "Change YAKBD", change, "YAKBD Editor " + cur + " will be installed."},
+		{"editor setup on a CLI-only machine, editor unticked", cliOnly, gui, false, []string{BoxEditor}, "Change YAKBD",
+			Words{"Repair", "Ready to repair", "Repairing YAKBD", "YAKBD was repaired", true}, "YAKBD CLI " + cur + " will be repaired (written again)."},
+		{"uninstall editor only", both(cur), gui, true, []string{BoxCLI}, "Remove YAKBD",
+			Words{"Remove", "Ready to remove", "Removing YAKBD", "YAKBD Editor was removed", true}, "YAKBD Editor " + cur + " will be removed."},
+		{"uninstall all", both(cur), gui, true, nil, "Remove YAKBD", remove, "YAKBD Editor " + cur + " will be removed."},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFake()
+			c.installed(t, f)
+			s := c.setup(t, f)
+			s.Log = func(string, ...any) {}
+			st, _ := s.Detect()
+			w, err := NewWizard(s, st, BuildX64, c.uninstall, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, b := range c.toggles {
+				w.Toggle(b)
+			}
+			if got := w.Words(); got != c.want {
+				t.Errorf("words %+v, want %+v", got, c.want)
+			}
+			if got := w.Mode(); got != c.mode {
+				t.Errorf("mode %q, want %q", got, c.mode)
+			}
+			sum := w.Summary()
+			if len(sum) == 0 || sum[len(sum)-1] != c.summary {
+				t.Errorf("summary %q, want it to end with %q", sum, c.summary)
+			}
+			if !c.want.Go {
+				return
+			}
+			// The plan the words name is what the run does.
+			p, err := w.Plan()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Apply(st, p); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
