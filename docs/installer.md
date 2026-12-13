@@ -172,7 +172,14 @@ files are deleted, or, when a process still holds one, deleted at the next resta
 without asking for one: the exit code stays 0. The shell's cached name, the values `@%SystemRoot%\system32\<name>.dll,-1000`
 (any `,-N`, any case) under `HKU\<SID>_Classes\Local Settings\MuiCache` of every loaded user, are deleted. **Typing**:
 the session keeps the tables it loaded until sign-out (inst §5); unloading and loading the HKL, removing and adding
-the layout, or a new Layout Id does not change that (measured), so an upgrade with other tables types them after
+the layout, or a new Layout Id does not change that (measured), and neither do `LoadKeyboardLayoutW` with
+`KLF_REPLACELANG` or `KLF_REORDER`, broadcasts of `WM_SETTINGCHANGE` (`SPI_SETDEFAULTINPUTLANG`, "intl") and
+`WM_INPUTLANGCHANGEREQUEST` to every window; `UnloadKeyboardLayout` fails while the
+session holds the layout, also with the layout off the user's list and no window on it (measured 2026-12-13). A new
+file name together with a new Layout Id, loaded with `LoadKeyboardLayoutW` in the user's session, types the new tables,
+but the old HKL stays in the switcher with the old tables, new programs start on it, and the switcher shows the
+entries with the language's name only; enabled with `InstallLayoutOrTip` instead, the new HKL did not load at all.
+The installer does neither, so an upgrade with other tables types them after
 sign-out, and says so ("Sign out and sign in again to type with the new version of the layout"); an upgrade that
 changes the name only is complete at once. Measured in a Windows 11 x64 guest on 2026-12-08; on ARM64 the same code
 handles the ARM64X file in System32 and the WOW64 file, not measured there. When the rename fails (a process opened

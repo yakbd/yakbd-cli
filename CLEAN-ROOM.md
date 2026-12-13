@@ -927,3 +927,12 @@ edition or language of Windows, or by another program.
   name as the constant of that value: the reference specification's MSKLC observations `tests/klc-format/README.md`
   and `expected.txt` (warnings and exit 0) and `tests/dll-format/README.md` (the `mod-number` and `deadkey-order`
   rows), already listed above. Nothing else was read.
+
+## Reloading a layout's tables in the session (2026-12-13)
+
+- Microsoft Learn `LoadKeyboardLayoutW` (https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-loadkeyboardlayoutw)
+  and `UnloadKeyboardLayout` (https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-unloadkeyboardlayout),
+  read 2026-12-13: the flags (`KLF_REPLACELANG`, `KLF_REORDER`, ...) and that an unload fails for a preloaded layout
+  or one in use. The rest is our own guest measurements of 2026-12-13 on Windows 11 x64, black-box only (registry,
+  files, typing through the VM keyboard, screen grabs); nothing disassembled. Used for the "Typing" sentence of
+  docs/installer.md §2.2.
