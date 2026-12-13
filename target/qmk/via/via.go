@@ -103,6 +103,18 @@ func place(l *model.Layout, res *build.Result, p *model.OnLoss, name string, r *
 		r.Merge(own)
 		return nil
 	}
+	for i, k := range res.Pins.Keys {
+		if k.Keycode == "" {
+			continue
+		}
+		if names := unchecked(keycode.VIASpelling(k.Keycode)); len(names) > 0 {
+			r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Warning, Code: KindUnchecked,
+				Where: loss.Where{Path: fmt.Sprintf("/targets/qmk/keys/%d/keycode", i)},
+				Message: fmt.Sprintf("the pinned keycode %s of board key %d is written as it stands: %s %s not in the position table, and %s loads a name it does not know as KC_NO without a message; "+
+					"in the file: targets.qmk.keys[%d].keycode", k.Keycode, i, strings.Join(names, ", "), isAre(len(names)), name, i),
+				Detail: map[string]any{"keycode": k.Keycode, "names": names}})
+		}
+	}
 	grid := make([][][]string, len(res.Layers))
 	for n, layer := range res.Layers {
 		g := make([][]string, m.Rows)
@@ -119,6 +131,39 @@ func place(l *model.Layout, res *build.Result, p *model.OnLoss, name string, r *
 		grid[n] = g
 	}
 	return grid
+}
+
+// KindUnchecked is the tool diagnostic (warning) of a pinned keycode with a name the position table does not hold.
+const KindUnchecked = "via.keycodeUnchecked"
+
+// checkedNames are the names besides the table's that the build writes: the wrappers of targets/qmk.md §5, the
+// layer key and the two fillers.
+var checkedNames = map[string]bool{"KC_NO": true, "KC_TRNS": true, "MO": true, "LCTL": true, "LSFT": true,
+	"LALT": true, "LGUI": true, "RCTL": true, "RSFT": true, "RALT": true, "RGUI": true}
+
+// unchecked returns the names in a keycode (VIA spelling) that are neither a via spelling of the position table nor
+// one of checkedNames; numbers are not names.
+func unchecked(kc string) []string {
+	var out []string
+	for _, n := range strings.FieldsFunc(kc, func(c rune) bool {
+		return c != '_' && (c < 'A' || c > 'Z') && (c < 'a' || c > 'z') && (c < '0' || c > '9')
+	}) {
+		if n[0] >= '0' && n[0] <= '9' || checkedNames[n] {
+			continue
+		}
+		if row, ok := keycode.ForName(n); ok && row.VIA == n {
+			continue
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+func isAre(n int) string {
+	if n == 1 {
+		return "is"
+	}
+	return "are"
 }
 
 // usbID reads a "0xHHHH" id of targets.qmk.via (the schema's pattern).

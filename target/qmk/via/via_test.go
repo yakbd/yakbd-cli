@@ -234,3 +234,28 @@ func TestExamples(t *testing.T) {
 		golden(t, name+".vil", data)
 	}
 }
+
+// TestUnchecked: a pinned keycode with names outside the position table is written as it stands, with a warning
+// that names them.
+func TestUnchecked(t *testing.T) {
+	doc := strings.Replace(board, `"keycode":"KC_NUM"`, `"keycode":"LT(1, KC_VOLU)"`, 1)
+	data, r := VialFile(read(t, doc), nil)
+	if data == nil || !bytes.Contains(data, []byte(`"LT(1, KC_VOLU)"`)) {
+		t.Fatalf("not written as it stands: %s\n%s", r.Summary(), data)
+	}
+	var found int
+	for _, e := range r.Entries {
+		if e.Code == KindUnchecked {
+			found++
+			if e.Severity != loss.Warning || e.Where.Path != "/targets/qmk/keys/7/keycode" || strings.Join(e.Detail["names"].([]string), " ") != "LT KC_VOLU" {
+				t.Errorf("entry: %+v", e)
+			}
+		}
+	}
+	if found != 1 {
+		t.Errorf("%d %s entries in %s", found, KindUnchecked, r.Summary())
+	}
+	if _, r := VIAFile(read(t, board), nil); strings.Contains(strings.Join(r.Codes(), " "), KindUnchecked) {
+		t.Errorf("table names reported: %s", r.Summary())
+	}
+}

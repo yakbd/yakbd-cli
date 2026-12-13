@@ -14,6 +14,7 @@ What the tool does. Most files here are pages of https://yakbd.github.io/, fetch
 | `github-actions.md` | `/cli/github-actions` | "Reusable build workflow": the inputs, outputs and artifact of `build-layouts.yml` |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md`, `qmk.md`, `kanata.md` | `/guide/<name>` | platform guides |
+| `via.md` | `/guide/via` (to be added in the site repo) | VIA and Vial saved layouts written by `convert` |
 | `arm64x.md`, `fuzzing.md`, `touch-runtime.md` | none (GitHub only) | developer notes; `touch-runtime.md` is the internal contract between `target/touchrt` and `runtime/` |
 
     go test ./tools/release ./installer/...   # link rule (no tag links) and the installer-cli.md tables
