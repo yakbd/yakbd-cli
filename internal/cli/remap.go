@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"strings"
 
@@ -35,11 +36,23 @@ func init() { readSecond = readOther }
 // and what a qmk or kanata output gets filled with.
 var remapFill *remap.Fill
 
-// readQMK reads a keymap.json with the board and host table of convert's -board and -host.
+// readQMK reads a keymap.json with the board and host table of convert's -board and -host. An info.json board
+// without -board-layout takes the keymap's own layout macro.
 func readQMK(b []byte, name string) (*model.Layout, *loss.Report) {
 	base := &model.Layout{}
 	r := &loss.Report{}
-	if !remapFill.Apply(base, readSecond, r) {
+	fill := remapFill
+	if fill != nil && fill.BoardLayout == "" && len(b) <= qmkkbl.MaxSize {
+		var k struct {
+			Layout string `json:"layout"`
+		}
+		if json.Unmarshal(b, &k) == nil && k.Layout != "" {
+			c := *fill
+			c.KeymapLayout = k.Layout
+			fill = &c
+		}
+	}
+	if !fill.Apply(base, readSecond, r) {
 		return nil, r
 	}
 	l, ir := qmkkbl.FromKeymap(b, name, base)

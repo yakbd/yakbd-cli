@@ -24,7 +24,7 @@ Both are filled from files you name, and `pin` writes them into the `.kbl.json` 
 | flag | fills |
 |---|---|
 | `-board FILE` | `targets.qmk.layout`, `keys` (with their `matrix` places) and `via` (the USB ids) from the board's QMK `info.json` or `keyboard.json`; or `targets.qmk` (and `targets.hostLayout`, without `-host`) from another `.kbl.json` |
-| `-board-layout NAME` | the layout macro of the board to take (default `targets.qmk.layout`, else the board's only layout) |
+| `-board-layout NAME` | the layout macro of the board to take (default: for a `keymap.json` input its `layout`, else `targets.qmk.layout`, else the board's only layout) |
 | `-keyboard NAME` | `targets.qmk.keyboard`, the QMK keyboard name (its folder under `keyboards/`); `info.json` does not hold it |
 | `-host FILE` | `targets.hostLayout` from the host's layout file: `.klc`, `.dll`, `.keylayout`, an XKB symbols file (its default section), or a `.kbl.json` (its `targets.hostLayout`, else its layers) |
 
@@ -87,7 +87,9 @@ keycode, `KC_NO` and `KC_TRNS` give no binding; any other keycode gives none and
 (layer keys, mod-taps, macros, keycodes of other features). Layers 1 and up are left out (`qmk.layerNotImported`).
 The new file has `metadata.name` from the keymap's `keyboard` and `keymap`, the board's positions without scan codes,
 `targets.qmk` and the host table. A file that is not a `keymap.json`, or whose layers do not have one keycode per board
-key, is `qmk.malformed`; without the board's keys the import is `qmk.boardMissing`.
+key, is `qmk.malformed`; without the board's keys the import is `qmk.boardMissing`. With an `info.json` board and no
+`-board-layout`, the import takes the board's layout named by the keymap's own `layout` (reported as `cli.boardLayout`,
+info); a board with only one layout is taken when it lists the keymap's layout under another name.
 
 ## Checked
 

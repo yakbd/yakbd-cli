@@ -50,6 +50,22 @@ func TestQMKCommands(t *testing.T) {
 	if !strings.Contains(string(b), `"format": "qmk"`) {
 		t.Errorf("import wrote %s", b)
 	}
+	// an info.json of two layouts: without -board-layout the import takes the keymap.json's own layout (cli.boardLayout)
+	two := filepath.Join(dir, "two.json")
+	twoBoard := strings.Replace(testBoard, `"layouts":{`, `"layouts":{"LAYOUT_u":{"layout":[{"matrix":[0,0],"x":0,"y":0}]},`, 1)
+	if err := os.WriteFile(two, []byte(twoBoard), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := filepath.Join(dir, "two.report.json")
+	if code, out, errOut := run("convert", "-report", rep, "-board", two, "-host", ex+"qmk-ortho-altgr-layer.kbl.json", km, back); code != 0 {
+		t.Fatalf("import with two layouts: %d %s %s", code, out, errOut)
+	}
+	if b, _ := os.ReadFile(rep); !strings.Contains(string(b), `"cli.boardLayout"`) || !strings.Contains(string(b), "LAYOUT_t") {
+		t.Errorf("report: %s", b)
+	}
+	if code, _, errOut := run("convert", "-board", two, "-board-layout", "LAYOUT_u", "-host", ex+"qmk-ortho-altgr-layer.kbl.json", km, back); code != 1 || !strings.Contains(errOut, "qmk.malformed") {
+		t.Errorf("-board-layout wins: %d %s", code, errOut)
+	}
 	kbd := filepath.Join(dir, "x.kbd")
 	if code, out, errOut := run("convert", pinned, kbd); code != 0 {
 		t.Fatalf("kanata: %d %s %s", code, out, errOut)

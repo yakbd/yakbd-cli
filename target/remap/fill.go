@@ -15,6 +15,9 @@ import (
 // -board-layout, -keyboard): what the file has is replaced for this run, and pin writes it into the file.
 type Fill struct {
 	Host, Board, BoardLayout, Keyboard string
+	// KeymapLayout is the layout macro of a keymap.json being read (its `layout`): the default of -board-layout
+	// for an info.json board, reported as cli.boardLayout. Not a flag.
+	KeymapLayout string
 }
 
 // Reader reads a layout file in any format the tool reads (the command line's reader).
@@ -26,14 +29,14 @@ func Flags(fs *flag.FlagSet, qmk bool) *Fill {
 	fs.StringVar(&f.Host, "host", "", "fill targets.hostLayout from the host's layout file (.klc, .dll, .keylayout, .kbl.json, or an XKB symbols file): per character the press that types it there")
 	if qmk {
 		fs.StringVar(&f.Board, "board", "", "fill targets.qmk.layout, keys and via from the board's QMK info.json (keyboard.json), positions by rule positions; or take targets.qmk of a .kbl.json (and its targets.hostLayout, without -host)")
-		fs.StringVar(&f.BoardLayout, "board-layout", "", "with -board: the board's layout macro (LAYOUT_<name>; default targets.qmk.layout, else the board's only layout)")
+		fs.StringVar(&f.BoardLayout, "board-layout", "", "with -board: the board's layout macro (LAYOUT_<name>; default: a keymap.json input's layout, else targets.qmk.layout, else the board's only layout)")
 		fs.StringVar(&f.Keyboard, "keyboard", "", "set targets.qmk.keyboard: the QMK keyboard name (its folder under keyboards/)")
 	}
 	return f
 }
 
 // Empty reports whether no file or value is named.
-func (f *Fill) Empty() bool { return f == nil || *f == Fill{} }
+func (f *Fill) Empty() bool { return f == nil || f.Host+f.Board+f.BoardLayout+f.Keyboard == "" }
 
 // Apply fills l (changed in place) and reports what it took from where; false when a file cannot be read (the
 // report says why).
@@ -94,10 +97,22 @@ func (f *Fill) Apply(l *model.Layout, read Reader, r *loss.Report) bool {
 			return false
 		}
 		name := f.BoardLayout
-		if name == "" && l.Targets != nil && l.Targets.QMK != nil {
+		fromKeymap := false
+		if name == "" && f.KeymapLayout != "" {
+			name, fromKeymap = f.KeymapLayout, true
+		} else if name == "" && l.Targets != nil && l.Targets.QMK != nil {
 			name = l.Targets.QMK.Layout
 		}
 		b, err := board.Read(data, name)
+		if err != nil && fromKeymap {
+			// the keymap names a layout the board lists under another name (an alias): its only layout still fits
+			if b2, err2 := board.Read(data, ""); err2 == nil {
+				b, err, fromKeymap = b2, nil, false
+			}
+		}
+		if fromKeymap && err == nil {
+			r.Infof("cli.boardLayout", loss.Where{Path: "/targets/qmk/layout"}, "targets.qmk.layout %s: the keymap.json's layout (default of -board-layout)", name)
+		}
 		if err != nil {
 			r.Errorf("io.board", loss.Where{File: f.Board}, "-board: %v", err)
 			return false
