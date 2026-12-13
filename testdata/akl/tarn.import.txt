@@ -7,6 +7,7 @@ warning akl.ruleDropped /magic/rules/2: magic rule 2: inputs or output is not a 
 warning akl.ruleDropped /magic/rules/3: magic rule 3: inputs or output is not a non-empty string: left out
 warning akl.memberDropped /magic/other: member magic.other is not a member of the format: left out
 warning akl.memberDropped /name: member "name" is not a member of the format: left out
+accept aklDefault.cells /layout/thumbs/0: the thumb cell leftThumb 0 types a space: position Space (not ThumbLeft1), pinned in targets.akl.keys.Space
 warning akl.tokenDropped /layout/fingers/3: token "extra" is not one character, space, ␣ or skip: left out
 warning akl.tokenDropped /layout/fingers/5: token "(n m)" is not one character, space, ␣ or skip: left out
 warning akl.memberDropped /fingermap: fingermap: 1 cell(s) that are not a digit 0 to 9: left out

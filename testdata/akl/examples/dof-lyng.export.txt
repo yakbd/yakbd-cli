@@ -1,9 +1,10 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, authors, year, url)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, description, authors, year, url)
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
 warning akl.layerDropped /hardware/layers/2: layer sym: an akl.gg layout file has the base layer only (and the implied shift layer): left out
 warning akl.outputNotExpressible /hardware/layers/0/bindings/ThumbRight1: an output that is not one character: written as skip
 warning akl.outputNotExpressible /hardware/layers/0/bindings/ThumbRight2: an output that is not one character: written as skip
-accept aklDefault.cells /targets/akl/keys: cells of 31 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
+accept aklDefault.cells /targets/akl/keys: cells of 30 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
 warning akl.transformNotExpressible /transforms/simple/0/transforms/0: a transform that is not literal text to literal text: left out
 warning akl.transformNotExpressible /transforms/simple/0/transforms/1: a transform that is not literal text to literal text: left out
 warning akl.transformNotExpressible /transforms/simple/0/transforms/2: a transform that is not literal text to literal text: left out

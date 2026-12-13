@@ -67,7 +67,16 @@ func TestFill(t *testing.T) {
 	if l.Positions["KeyA"].ScanCode != "1E" || l.Positions["ShiftLeft"] == nil {
 		t.Errorf("positions %v", l.Positions)
 	}
-	if got := strings.Join(r.Codes(), " "); !strings.Contains(got, "qmkDefault.positions") || !strings.Contains(got, "board.positionsAdded") {
+	if got := strings.Join(r.Codes(), " "); !strings.Contains(got, "qmkDefault.positions") || !strings.Contains(got, "board.positionAdded") {
 		t.Errorf("report %s", got)
+	}
+	added := 0
+	for _, e := range r.Entries {
+		if e.Code == "board.positionAdded" {
+			added++
+		}
+	}
+	if added != len(l.Positions)-1 {
+		t.Errorf("board.positionAdded %d times for %d added positions", added, len(l.Positions)-1)
 	}
 }

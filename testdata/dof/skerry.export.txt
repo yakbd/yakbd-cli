@@ -1,2 +1,3 @@
+accept general.metadataDropped /metadata: metadata a dof file has no member for: id
 accept dofDefault.cells /targets/dof/keys: cells of 54 position(s) from dof-iso-cell.tsv (minus the anchor); targets.dof.keys pins them
 accept dofDefault.finger /positions: fingers of 6 cell(s) from dof-iso-cell.tsv; positions.<p>.finger sets them

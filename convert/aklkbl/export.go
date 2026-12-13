@@ -296,7 +296,7 @@ func (ex *exporter) rules(f *akl.File) {
 func (ex *exporter) general() {
 	l := ex.l
 	m := l.Metadata
-	md := []string{"name"}
+	md := []string{"id", "name"}
 	for _, x := range []struct {
 		name string
 		set  bool

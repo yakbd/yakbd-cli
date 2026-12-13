@@ -72,4 +72,11 @@ func TestQMKCommands(t *testing.T) {
 	if code, _, errOut := run("validate", "-target", "qmk", "-board", info, "-board-layout", "LAYOUT_x", pinned); code != 1 || !strings.Contains(errOut, "LAYOUT_t") {
 		t.Errorf("unknown layout: %d %s", code, errOut)
 	}
+	// -host on an output that has no host table: a warning, the file is written
+	if code, _, errOut := run("convert", "-host", ex+"qmk-ortho-altgr-layer.kbl.json", pinned, filepath.Join(dir, "x.keylayout")); code != 0 || !strings.Contains(errOut, "cli.fillUnused") {
+		t.Errorf("unused -host: %d %s", code, errOut)
+	}
+	if code, _, errOut := run("convert", "-host", ex+"qmk-ortho-altgr-layer.kbl.json", pinned, kbd); code != 0 || strings.Contains(errOut, "cli.fillUnused") {
+		t.Errorf("used -host: %d %s", code, errOut)
+	}
 }

@@ -29,11 +29,13 @@ Both are filled from files you name, and `pin` writes them into the `.kbl.json` 
 | `-host FILE` | `targets.hostLayout` from the host's layout file: `.klc`, `.dll`, `.keylayout`, an XKB symbols file (its default section), or a `.kbl.json` (its `targets.hostLayout`, else its layers) |
 
 The flags work with `compile`, `validate` and `pin` (`-target qmk`) and with `convert`; what the file has is replaced
-for that run. The positions of the board's keys come from rule `positions` (`targets/qmk.md` §3: rows by their `y`,
+for that run. A `convert` whose input is not a `keymap.json` and whose output is not `qmk`, `via`, `vial` or
+`kanata` does not use them and reports `cli.fillUnused` (warning).
+The positions of the board's keys come from rule `positions` (`targets/qmk.md` §3: rows by their `y`,
 matched from the bottom row up to six fixed rows of a 60 % board, keys in a row by `x`); the report lists them as
 `qmkDefault.positions`. The rule knows nothing of split, ortholinear, ISO or 40 % boards: edit `keys[].position` in the
 file for those. A position the board gives that the file does not define is added to `positions` (without a scan
-code).
+code), each reported as `board.positionAdded` (info; kbl D332).
 
 The host table takes, per character, the press with the fewest modifiers: the states none, Shift, AltGr, Shift+AltGr,
 Alt, Shift+Alt, then the Control states, in that order, and within a state the keys in the order of the position

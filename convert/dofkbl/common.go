@@ -131,7 +131,7 @@ func Lost(r *loss.Report, kind string, w loss.Where, detail map[string]any, form
 }
 
 // MetadataDropped reports the metadata a format has no member for (general.metadataDropped): every member of
-// metadata other than id, name, provenance and those in keep, and authors' email and url.
+// metadata other than name, provenance and those in keep (id always: neither format has an id), and authors' email and url.
 func MetadataDropped(r *loss.Report, m model.Metadata, format string, keep ...string) {
 	has := func(k string) bool {
 		for _, x := range keep {
@@ -141,7 +141,7 @@ func MetadataDropped(r *loss.Report, m model.Metadata, format string, keep ...st
 		}
 		return false
 	}
-	var md []string
+	md := []string{"id"}
 	add := func(name string, set bool) {
 		if set && !has(name) {
 			md = append(md, name)

@@ -165,7 +165,7 @@ func usbID(v any) (string, bool) {
 
 // Fill writes the board into l's targets.qmk: layout, keys (positions by rule positions) and, when the file has
 // none, via's USB ids; keyboard when not empty. Every position a key gets that l does not define is added to
-// l.positions (without a scan code), so that the file stays valid (SPEC §19). The use of rule positions is reported
+// l.positions (without a scan code), so that the file stays valid (SPEC §19), and reported as board.positionAdded, one entry each (targets/qmk.md §3). The use of rule positions is reported
 // as qmkDefault.positions with the positions in detail.value, by key index.
 func Fill(l *model.Layout, b *Board, keyboard string, r *loss.Report) {
 	if l.Targets == nil {
@@ -212,8 +212,8 @@ func Fill(l *model.Layout, b *Board, keyboard string, r *loss.Report) {
 	r.Append(loss.Entry{Class: loss.Defaulted, Severity: loss.Accepted, Code: "qmkDefault.positions", Where: loss.Where{Path: "/targets/qmk/keys"},
 		Message: fmt.Sprintf("positions of %d of the %d keys of %s by their row and place (%d keys without one)", len(b.Assigned), len(b.Keys), b.Layout,
 			len(b.Keys)-len(b.Assigned)), Detail: map[string]any{"value": value}})
-	if len(added) > 0 {
-		sort.Strings(added)
-		r.Infof("board.positionsAdded", loss.Where{Path: "/positions"}, "positions added for keys of the board: %s", strings.Join(added, " "))
+	sort.Strings(added)
+	for _, p := range added {
+		r.Infof("board.positionAdded", loss.Where{Path: "/positions/" + model.Escape(p)}, "position %s added for a key of the board (the file had none)", p)
 	}
 }

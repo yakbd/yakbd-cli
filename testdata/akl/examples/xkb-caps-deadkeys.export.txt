@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, authors, version, license)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, description, authors, version, license)
 warning akl.deadKeyDropped /deadKeys: deadKeys: an akl.gg layout file has no dead keys; keys that are dead keys are written as skip
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
 warning akl.layerDropped /hardware/layers/1: layer shift: an akl.gg layout file has the base layer only (and the implied shift layer): left out

@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata a dof file has no member for: version, license
+accept general.metadataDropped /metadata: metadata a dof file has no member for: id, version, license
 warning dof.deadKeyDropped /deadKeys: deadKeys: a .dof file has no dead keys; keys that are dead keys are written as ~
 accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another
 warning dof.layerNotExpressible /hardware/layers/2: layer caps with the modifiers [caps]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out

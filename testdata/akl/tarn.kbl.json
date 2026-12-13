@@ -121,7 +121,8 @@
       "scanCode": "27",
       "finger": "RP"
     },
-    "ThumbLeft1": {
+    "Space": {
+      "scanCode": "39",
       "finger": "LT"
     },
     "ThumbLeft2": {
@@ -167,7 +168,7 @@
           "KeyZ": "z",
           "Quote": "'",
           "Semicolon": ";",
-          "ThumbLeft1": " ",
+          "Space": " ",
           "ThumbLeft2": " ",
           "ThumbRight1": "é"
         }
@@ -208,7 +209,7 @@
           "KeyZ": "Z",
           "Quote": "\"",
           "Semicolon": ":",
-          "ThumbLeft1": " ",
+          "Space": " ",
           "ThumbLeft2": " ",
           "ThumbRight1": "É"
         }
@@ -241,6 +242,12 @@
         "alphaTopRow": 1,
         "isRowStaggered": false,
         "splitAngle": 7.5
+      },
+      "keys": {
+        "Space": {
+          "row": "leftThumb",
+          "column": 0
+        }
       }
     }
   }

@@ -381,6 +381,8 @@ func convert(args []string, stdout, stderr io.Writer) int {
 			rf.finish(r, stderr)
 			return ExitError
 		}
+	} else if t != "qmk" && t != "kanata" && formatOfInput(in, *from) != "qmk" {
+		unusedFill(remapFill, r)
 	}
 	if f == nil || f.write == nil {
 		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s; an XKB symbols file has no suffix: -to xkb; an input of one layout is written as one file)\n", outPath, extList(true))

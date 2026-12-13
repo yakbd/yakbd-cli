@@ -15,7 +15,8 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
   message is the target's), `io.write` (an output file could not be written, `where.file` names it; output files are
   written before the report), `io.host` and `io.board` (the file of `-host` or `-board` was not read as one, docs/qmk.md) and
   `cli.failed` (a failure no other entry explains: a fault of yakbd). What `-host`, `-board` and `-keyboard` filled is
-  listed as `cli.host` and `cli.board` (info), positions a board added as `board.positionsAdded` (info).
+  listed as `cli.host` and `cli.board` (info), each position a board added as `board.positionAdded` (info, one entry per
+  position, kbl D332); fill flags a `convert` does not use as `cli.fillUnused` (warning, `detail.flags` names them).
 - Exit code 2: a usage error (unknown flag, wrong number of arguments, an unknown `-target` or a command the target does not have, docs/targets.md). One error line (for example the unexpected argument) and the usage text go to stderr and **no**
   report file is written.
 - `yakbd version` prints `yakbd V` and writes no report; `tool.version` of every report (§2) is the same `V`.

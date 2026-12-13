@@ -138,10 +138,11 @@
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbLeft2": {
+    "Space": {
+      "scanCode": "39",
       "finger": "LT"
     },
-    "ThumbLeft3": {
+    "ThumbLeft2": {
       "finger": "LT"
     },
     "ThumbRight1": {
@@ -197,7 +198,7 @@
           "Comma": "'",
           "Period": ";",
           "Slash": ".",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -252,7 +253,7 @@
           "Comma": "\"",
           "Period": ":",
           "Slash": ">",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -307,7 +308,7 @@
           "Comma": "+",
           "Period": "/",
           "Slash": "\\",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -357,6 +358,12 @@
       "board": "colstag",
       "languages": {
         "english": 100
+      },
+      "keys": {
+        "Space": {
+          "row": 3,
+          "column": 2
+        }
       }
     }
   }

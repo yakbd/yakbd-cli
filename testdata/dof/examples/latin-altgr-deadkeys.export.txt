@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata a dof file has no member for: locales, version, license
+accept general.metadataDropped /metadata: metadata a dof file has no member for: id, locales, version, license
 accept general.testsDropped /tests: tests: a .dof file has none
 warning dof.deadKeyDropped /deadKeys: deadKeys: a .dof file has no dead keys; keys that are dead keys are written as ~
 accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another

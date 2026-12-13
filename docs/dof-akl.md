@@ -37,6 +37,10 @@ or layout `.jsonc` at all is refused (`dof.malformed`, `akl.malformed`). Every m
 - **Thumb keys and cells outside the tables** become positions of this format: `ThumbLeft1` … `ThumbLeft3`,
   `ThumbRight1` … `ThumbRight3` (the `ortho` thumb row, akl.gg's `layout.thumbs`), `DofR<row>C<column>` and
   `Akl<Row><column>` (with their pin in `targets.dof.keys` or `targets.akl.keys`). These positions have no scan code.
+- **A thumb that types a space** is the position `Space` instead (scan code 39): the first such thumb, left thumbs
+  before right ones, with its pin in `targets.dof.keys.Space` or `targets.akl.keys.Space` so the export writes it back
+  to the same cell (reported as `dofDefault.cells` or `aklDefault.cells`). It types space on Windows, macOS and Linux
+  with no lines of its own. A second space thumb keeps its thumb id.
 - **Layers.** `main` is the layer `[]` and `shift` the layer `["shift"]`; without a `shift` layer (and in every akl.gg
   file) the import writes the implied one: upper case letters and the US shifted characters. A `.dof` layer reached by
   `@name` keys becomes a layer with a custom held modifier `name` operated by those positions (`["altR"]` when the key
@@ -57,13 +61,14 @@ lines in the file.
 | `windows.scanCodeMissing`, `macos.keyCodeMissing`, `xkb.keyNameMissing` | a bound position without a key on that platform: the thumb positions, `DofR…`, `Akl…` | a key for the position (below), or `onLoss` with the kind at `accept` (the position is left out) |
 | `windows.modifierUnmapped`, `macos.modifierUnmapped`, `xkb.modifierUnmapped` | a `.dof` layer reached by a layer key other than `AltRight` | `onLoss` with the kind at `accept` (the layer is left out) |
 
-Giving a thumb position a key of each platform, here the space bar:
+Giving another thumb position a key of each platform, here the Enter key (a space thumb needs nothing: it is
+`Space`, section 2):
 
 ```json
-"positions": { "ThumbLeft3": { "scanCode": "39" } },
+"positions": { "ThumbRight1": { "scanCode": "1C" } },
 "targets": {
-  "macos": { "keys": { "ThumbLeft3": { "keyCode": 49 } } },
-  "xkb": { "keys": { "ThumbLeft3": { "keyName": "SPCE" } } }
+  "macos": { "keys": { "ThumbRight1": { "keyCode": 36 } } },
+  "xkb": { "keys": { "ThumbRight1": { "keyName": "RTRN" } } }
 }
 ```
 
@@ -81,20 +86,24 @@ The magic and repeat transforms are not compiled by these builds (`windows.trans
 
 Measured on 2026-12-13 with seven `.dof` files and five akl.gg layout files: three-row `ansi` layouts and akl.gg files
 with empty thumbs build for macOS and XKB as imported, and for Windows with a LANGID; files with thumb keys or layer
-keys build once the lines above are in the file.
+keys build once the lines above are in the file; a space thumb needs no lines since it imports as `Space`.
 
 ## 4. What the export writes
 
 - **`.dof`**: `name`, `authors`, `year`, `description`, `link` (`metadata.url`), the board and anchor of
   `targets.dof` (default `ansi`, rule `board`), a grid per layer (`main`, `shift`, and each layer reached by a held
   custom modifier or `altR`, alone or with shift), the fingering (by name from `targets.dof.fingering`, else cell by
-  cell when any position has `finger` or the board has no named fingering), and `magic` from the magic group. A
+  cell when any position has `finger` or the board has no named fingering; a cell with no table position and no
+  `finger` takes `LI` in the left half of its row, `RI` in the right half)), and `magic` from the magic group. A
   position outside the grid (with the anchor `[1, 1]` of `ansi` and `iso`, the number row) is
   `dof.positionNotExpressible`: `targets.dof.anchor` `[0, 0]` or `targets.dof.keys` places it.
 - **akl.gg `.jsonc`**: the base layer only (other layers, and a `shift` layer that differs from the implied one, are
   `akl.layerDropped`), one character per key (`space` for a space, `skip` for anything else), the number row when a
-  position has a cell there, `fingermap` from `finger` (rule `finger` where missing), `board` from
+  position has a cell there, `fingermap` from `finger` (rule `finger` where missing: a cell with no table position takes `LI` in the left
+  half of its row, `RI` in the right half), `board` from
   `targets.akl.board` (rule `board`), and every literal transform as a magic rule. A character typed by two
   positions is written once (`akl.duplicateOutput`).
+- Metadata the file has no member for is `general.metadataDropped` (accepted); it always lists `metadata.id`, which
+  neither format has.
 - Every cell, finger and board taken from a rule is a `dofDefault.*` or `aklDefault.*` entry of the report (accepted
   by default; `"dofDefault.*": "error"` in `onLoss` makes the file state them).

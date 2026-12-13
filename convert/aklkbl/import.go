@@ -32,11 +32,12 @@ func rowNames(n int) []string {
 }
 
 type importer struct {
-	f    *akl.File
-	r    *loss.Report
-	l    *model.Layout
-	file string
-	pins map[string]*model.AklCell
+	f     *akl.File
+	r     *loss.Report
+	l     *model.Layout
+	file  string
+	pins  map[string]*model.AklCell
+	space *Cell // the thumb cell that becomes Space (thumbSpace), or nil
 }
 
 // tokenCell is one token of the file at its cell.
@@ -74,7 +75,34 @@ func (im *importer) cells(rows []string, fm bool) []tokenCell {
 	return out
 }
 
+// thumbSpace finds the thumb cell that becomes Space (rule cells, targets/akl.md §2): the first cell of leftThumb,
+// then of rightThumb, left to right, that is space or ␣. It is pinned and reported as aklDefault.cells.
+func (im *importer) thumbSpace() {
+	for side, row := range im.f.Thumbs {
+		rn := "leftThumb"
+		if side == 1 {
+			rn = "rightThumb"
+		}
+		for i, t := range akl.Tokens(row) {
+			if (t != "space" && t != "␣") || i > 255 {
+				continue
+			}
+			c := Cell{rn, i}
+			im.space = &c
+			im.pins["Space"] = &model.AklCell{Row: rn, Column: i}
+			im.r.Append(loss.Entry{Class: loss.Defaulted, Severity: dofkbl.SeverityOf("aklDefault.cells"), Code: "aklDefault.cells",
+				Where:   loss.Where{File: im.file, Path: fmt.Sprintf("/layout/thumbs/%d", side)},
+				Detail:  map[string]any{"value": map[string]any{"Space": fmt.Sprintf("%s %d", rn, i)}},
+				Message: fmt.Sprintf("the thumb cell %s %d types a space: position Space (not %s), pinned in targets.akl.keys.Space", rn, i, positionAt(c))})
+			return
+		}
+	}
+}
+
 func (im *importer) position(c Cell) string {
+	if im.space != nil && *im.space == c {
+		return "Space"
+	}
 	if p := positionAt(c); p != "" {
 		return p
 	}
@@ -96,6 +124,7 @@ func FromAkl(f *akl.File, name string) (*model.Layout, *loss.Report) {
 		n = "akl"
 	}
 	l.Metadata = model.Metadata{ID: dofkbl.Slug(n, "akl"), Name: n, Provenance: &model.Provenance{Source: base, Format: "akl"}}
+	im.thumbSpace()
 	base0 := map[string]*model.Binding{}
 	bind := func(tc tokenCell) {
 		if tc.cell.Col > 255 {
@@ -140,6 +169,8 @@ func FromAkl(f *akl.File, name string) (*model.Layout, *loss.Report) {
 			l.Positions[p].Finger = "LT"
 		} else if strings.HasPrefix(p, "ThumbRight") {
 			l.Positions[p].Finger = "RT"
+		} else if p == "Space" {
+			l.Positions[p].Finger = map[string]string{"leftThumb": "LT", "rightThumb": "RT"}[im.space.Row]
 		}
 	}
 	if f.Fingermap != nil {

@@ -1,2 +1,2 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name)
-accept aklDefault.cells /targets/akl/keys: cells of 32 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name)
+accept aklDefault.cells /targets/akl/keys: cells of 31 position(s) from akl-default-cell.tsv; targets.akl.keys pins them

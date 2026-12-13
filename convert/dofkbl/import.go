@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -113,6 +114,7 @@ type importer struct {
 	table  *Table
 	anchor Cell
 	pins   map[string]*model.DofCell
+	space  *Cell // the layer cell of the thumb that becomes Space (thumbSpace), or nil
 }
 
 // FromDof imports a .dof file (coverage/dof.md). name is the file's name, for provenance and messages.
@@ -123,6 +125,7 @@ func FromDof(f *dof.File, name string) (*model.Layout, *loss.Report) {
 	im.l = l
 	im.metadata(base)
 	im.target()
+	im.thumbSpace()
 	im.layers()
 	if len(l.Positions) == 0 {
 		l.Positions = nil
@@ -192,13 +195,71 @@ func (im *importer) target() {
 	im.l.Targets = &model.Targets{Dof: t}
 }
 
-// position returns the position of layer cell (r, c) (targets/dof.md §2): the table's position at the board cell,
-// or DofR<r>C<c> with its pin.
-func (im *importer) position(r, c int) string {
+// thumbSpace finds the thumb cell that becomes Space (rule cells, targets/dof.md §2): the first of ThumbLeft1 …
+// ThumbLeft3, ThumbRight1 … ThumbRight3 whose main key types a space. It is reported as dofDefault.cells.
+func (im *importer) thumbSpace() {
+	main := im.f.Layer("main")
+	if main == nil {
+		return
+	}
+	best, bestRank := "", 0
+	var at Cell
+	for r, row := range main.Rows {
+		for c, tok := range dof.Cells(row) {
+			if r > 255 || c > 255 {
+				continue
+			}
+			p := im.table.At(Cell{r + im.anchor.Row, c + im.anchor.Col})
+			k := readKey(tok)
+			rank := ThumbRank(p)
+			if rank == 0 || k.kind != keyText || k.text != " " {
+				continue
+			}
+			if best == "" || rank < bestRank {
+				best, bestRank, at = p, rank, Cell{r, c}
+			}
+		}
+	}
+	if best == "" {
+		return
+	}
+	im.space = &at
+	im.pins["Space"] = &model.DofCell{Row: at.Row, Column: at.Col}
+	im.r.Append(loss.Entry{Class: loss.Defaulted, Severity: SeverityOf("dofDefault.cells"), Code: "dofDefault.cells",
+		Where: im.at(fmt.Sprintf("/layers/main/%d", at.Row)), Detail: map[string]any{"value": map[string]any{"Space": fmt.Sprintf("%d %d", at.Row, at.Col)}},
+		Message: fmt.Sprintf("the thumb cell %d %d types a space: position Space (not %s), pinned in targets.dof.keys.Space", at.Row, at.Col, best)})
+}
+
+// ThumbRank orders the thumb positions ThumbLeft<n> (n) before ThumbRight<n> (100+n); 0 for any other position.
+func ThumbRank(p string) int {
+	for i, pre := range []string{"ThumbLeft", "ThumbRight"} {
+		if strings.HasPrefix(p, pre) {
+			if n, err := strconv.Atoi(p[len(pre):]); err == nil && n > 0 {
+				return i*100 + n
+			}
+		}
+	}
+	return 0
+}
+
+// cellPosition is the position of layer cell (r, c), without a pin: see position.
+func (im *importer) cellPosition(r, c int) string {
+	if im.space != nil && *im.space == (Cell{r, c}) {
+		return "Space"
+	}
 	if p := im.table.At(Cell{r + im.anchor.Row, c + im.anchor.Col}); p != "" {
 		return p
 	}
-	p := fmt.Sprintf("DofR%dC%d", r, c)
+	return fmt.Sprintf("DofR%dC%d", r, c)
+}
+
+// position returns the position of layer cell (r, c) (targets/dof.md §2): Space for the thumb cell of thumbSpace,
+// the table's position at the board cell, or DofR<r>C<c> with its pin.
+func (im *importer) position(r, c int) string {
+	p := im.cellPosition(r, c)
+	if !strings.HasPrefix(p, "DofR") {
+		return p
+	}
 	if r <= 255 && c <= 255 {
 		im.pins[p] = &model.DofCell{Row: r, Column: c}
 	}
@@ -456,12 +517,7 @@ func (im *importer) fingering() {
 				bad++
 				continue
 			}
-			var p string
-			if q := im.table.At(Cell{r + im.anchor.Row, c + im.anchor.Col}); q != "" {
-				p = q
-			} else {
-				p = fmt.Sprintf("DofR%dC%d", r, c)
-			}
+			p := im.cellPosition(r, c)
 			if pos := im.l.Positions[p]; pos != nil {
 				pos.Finger = fi
 			}

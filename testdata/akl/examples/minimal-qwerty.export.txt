@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, authors, version, license)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, description, authors, version, license)
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
 warning akl.layerDropped /hardware/layers/2: layer caps: an akl.gg layout file has the base layer only (and the implied shift layer): left out
 warning akl.layerDropped /hardware/layers/3: layer capsShift: an akl.gg layout file has the base layer only (and the implied shift layer): left out

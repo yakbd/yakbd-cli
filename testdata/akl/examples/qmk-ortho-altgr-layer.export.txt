@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, authors, version, license)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, description, authors, version, license)
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
 warning akl.layerDropped /hardware/layers/2: layer : an akl.gg layout file has the base layer only (and the implied shift layer): left out
 warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out

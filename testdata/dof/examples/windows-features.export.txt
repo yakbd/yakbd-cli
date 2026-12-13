@@ -1,4 +1,4 @@
-warning general.metadataDropped /metadata: metadata a dof file has no member for: locales, localizedNames, authors[].email/url, attribution, layoutPattern, indicator, version, license, copyright, organization, draft
+warning general.metadataDropped /metadata: metadata a dof file has no member for: id, locales, localizedNames, authors[].email/url, attribution, layoutPattern, indicator, version, license, copyright, organization, draft
 warning general.testsDropped /tests: tests: a .dof file has none
 warning general.extensionDropped /extensions: extensions: a .dof file has none
 warning dof.deadKeyDropped /deadKeys: deadKeys: a .dof file has no dead keys; keys that are dead keys are written as ~

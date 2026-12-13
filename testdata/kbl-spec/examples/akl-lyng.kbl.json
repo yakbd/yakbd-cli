@@ -134,7 +134,8 @@
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbRight1": {
+    "Space": {
+      "scanCode": "39",
       "finger": "RT"
     }
   },
@@ -177,7 +178,7 @@
           "Comma": "*",
           "Period": ";",
           "Slash": ".",
-          "ThumbRight1": " "
+          "Space": " "
         }
       },
       {
@@ -219,7 +220,7 @@
           "Comma": "*",
           "Period": ":",
           "Slash": ">",
-          "ThumbRight1": " "
+          "Space": " "
         }
       }
     ]
@@ -252,6 +253,12 @@
           0.75
         ],
         "splitAngle": 0
+      },
+      "keys": {
+        "Space": {
+          "row": "rightThumb",
+          "column": 0
+        }
       }
     }
   }

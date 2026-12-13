@@ -2,6 +2,7 @@ package cli
 
 import (
 	"path/filepath"
+	"strings"
 
 	"github.com/yakbd/yakbd-cli/convert/qmkkbl"
 	kanatabuild "github.com/yakbd/yakbd-cli/target/kanata/build"
@@ -65,4 +66,24 @@ func formatOfInput(path, from string) string {
 		return from
 	}
 	return formatOf(path)
+}
+
+// unusedFill warns (cli.fillUnused) about the fill flags of a convert whose input and output use neither a host
+// table nor a board: only a keymap.json input and a qmk, via, vial or kanata output read them.
+func unusedFill(f *remap.Fill, r *loss.Report) {
+	if f == nil {
+		return
+	}
+	var names []string
+	for _, x := range []struct{ flag, value string }{{"-host", f.Host}, {"-board", f.Board}, {"-board-layout", f.BoardLayout}, {"-keyboard", f.Keyboard}} {
+		if x.value != "" {
+			names = append(names, x.flag)
+		}
+	}
+	if len(names) == 0 {
+		return
+	}
+	r.Append(loss.Entry{Class: loss.Diagnostic, Severity: loss.Warning, Code: "cli.fillUnused",
+		Detail:  map[string]any{"flags": names},
+		Message: strings.Join(names, ", ") + ": not used; only a keymap.json input (-from qmk) and a qmk, via, vial or kanata output use the host table and the board"})
 }

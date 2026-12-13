@@ -83,6 +83,10 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | `-host FILE` | `qmk`, `kanata` output and `qmk` input: fill `targets.hostLayout` from the host's layout file ([qmk.md](qmk.md)) |
 | `-board FILE`, `-board-layout NAME`, `-keyboard NAME` | `qmk` output and input: fill `targets.qmk` from the board's `info.json` (or another `.kbl.json`), its layout macro, and the QMK keyboard name ([qmk.md](qmk.md)) |
 
+Given with any other input and output, `-host`, `-board`, `-board-layout` and `-keyboard` are not used: the report
+has the warning `cli.fillUnused` naming them, and the conversion goes on. The commands `compile`, `validate` and
+`pin` have these flags only for `-target qmk` and `kanata`; another target refuses them as unknown flags (exit 2).
+
 The loss kinds found while reading or writing follow the input file's `onLoss` (with `targets.T.onLoss` of the output
 format's target, such as `targets.klc` and `targets.windows` for a `.klc`) and `-accept`, as for a build. An import (any input
 but `.kbl.json`) always writes the `.kbl.json` file: what it could not take is in the report, at most as a warning.

@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, locales, description, version, license, copyright)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, locales, description, version, license, copyright)
 accept general.testsDropped /tests: tests: an akl.gg layout file has none
 accept general.displayDropped /displays: displays: an akl.gg layout file has none
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another

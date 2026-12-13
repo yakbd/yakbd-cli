@@ -1,4 +1,4 @@
-warning general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, locales, localizedNames, description, authors, attribution, version, license, copyright)
+warning general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name, locales, localizedNames, description, authors, attribution, version, license, copyright)
 warning general.testsDropped /tests: tests: an akl.gg layout file has none
 warning general.extensionDropped /extensions: extensions: an akl.gg layout file has none
 warning akl.deadKeyDropped /deadKeys: deadKeys: an akl.gg layout file has no dead keys; keys that are dead keys are written as skip

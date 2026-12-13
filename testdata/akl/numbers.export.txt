@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name)
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (id, name)
 accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
 warning akl.duplicateOutput /hardware/layers/0/bindings/Equal: "=" is typed by BracketRight too (akl.gg refuses a layout with a character twice): written as skip
 warning akl.duplicateOutput /hardware/layers/0/bindings/Period: "-" is typed by Minus too (akl.gg refuses a layout with a character twice): written as skip

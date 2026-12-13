@@ -1,4 +1,4 @@
-accept general.metadataDropped /metadata: metadata a dof file has no member for: version, license
+accept general.metadataDropped /metadata: metadata a dof file has no member for: id, version, license
 accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another
 warning dof.positionNotExpressible /positions/Digit0: position Digit0: its cell is outside the layers (above or left of the anchor [1, 1]): left out
 warning dof.positionNotExpressible /positions/Digit1: position Digit1: its cell is outside the layers (above or left of the anchor [1, 1]): left out
