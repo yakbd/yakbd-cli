@@ -1,0 +1,41 @@
+{
+  "board": {
+    "alphaTopRow": 1,
+    "isRowStaggered": false,
+    "splitAngle": 7.5
+  },
+  "fingermap": [
+    "0 1 2 3 3 6 6 7 8 9",
+    "0 1 2 3 3 6 6 7 8 9 9",
+    "0 1 2 3 3 6 6 7"
+  ],
+  "layers": null,
+  "layout": {
+    "fingers": [
+      "q w e r t y u i o p",
+      "a s d f g h j k l ; '",
+      "z x c v b skip , ."
+    ],
+    "thumbs": [
+      "space space",
+      "é"
+    ]
+  },
+  "magic": {
+    "magicKeys": [],
+    "rules": [
+      {
+        "inputs": "q'",
+        "output": "qu"
+      },
+      {
+        "inputs": "t'",
+        "output": "th"
+      },
+      {
+        "inputs": "s'",
+        "output": "th"
+      }
+    ]
+  }
+}

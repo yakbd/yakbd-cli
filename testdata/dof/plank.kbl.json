@@ -1,0 +1,147 @@
+{
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-plank",
+    "name": "Plank",
+    "provenance": {
+      "source": "plank.dof",
+      "format": "dof"
+    }
+  },
+  "positions": {
+    "Backslash": {
+      "scanCode": "2B"
+    },
+    "BracketLeft": {
+      "scanCode": "1A"
+    },
+    "BracketRight": {
+      "scanCode": "1B"
+    },
+    "DofR0C13": {},
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyF": {
+      "scanCode": "21"
+    },
+    "KeyG": {
+      "scanCode": "22"
+    },
+    "KeyI": {
+      "scanCode": "17"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "KeyP": {
+      "scanCode": "19"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyR": {
+      "scanCode": "13"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "KeyT": {
+      "scanCode": "14"
+    },
+    "KeyU": {
+      "scanCode": "16"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyY": {
+      "scanCode": "15"
+    },
+    "Period": {
+      "scanCode": "34"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "main",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Backslash": "m",
+          "BracketLeft": "k",
+          "BracketRight": "l",
+          "DofR0C13": "n",
+          "KeyA": "o",
+          "KeyD": "q",
+          "KeyE": "c",
+          "KeyF": "r",
+          "KeyG": "s",
+          "KeyI": "h",
+          "KeyO": "i",
+          "KeyP": "j",
+          "KeyQ": "a",
+          "KeyR": "d",
+          "KeyS": "p",
+          "KeyT": "e",
+          "KeyU": "g",
+          "KeyW": "b",
+          "KeyY": "f",
+          "Period": "x"
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Backslash": "M",
+          "BracketLeft": "K",
+          "BracketRight": "L",
+          "DofR0C13": "N",
+          "KeyA": "O",
+          "KeyD": "Q",
+          "KeyE": "C",
+          "KeyF": "R",
+          "KeyG": "S",
+          "KeyI": "H",
+          "KeyO": "I",
+          "KeyP": "J",
+          "KeyQ": "A",
+          "KeyR": "D",
+          "KeyS": "P",
+          "KeyT": "E",
+          "KeyU": "G",
+          "KeyW": "B",
+          "KeyY": "F",
+          "Period": "X"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "dof": {
+      "board": [
+        "1u 1u 1u",
+        "1u 1u 1u 1u 1u"
+      ],
+      "keys": {
+        "DofR0C13": {
+          "row": 0,
+          "column": 13
+        }
+      }
+    }
+  }
+}

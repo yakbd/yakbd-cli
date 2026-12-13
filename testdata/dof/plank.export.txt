@@ -1,0 +1,2 @@
+accept dofDefault.cells /targets/dof/keys: cells of 19 position(s) from dof-ortho-cell.tsv (minus the anchor); targets.dof.keys pins them
+accept dofDefault.finger /positions: fingers of 28 cell(s) from dof-ortho-cell.tsv; positions.<p>.finger sets them

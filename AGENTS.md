@@ -1,7 +1,7 @@
 # yakbd tool repository: agent rules
 
 `yakbd` (Go) converts keyboard layouts between `.kbl.json`, `.klc`, CLDR Keyboard 3.0 XML, macOS `.keylayout`,
-Linux XKB symbols and kbdgen bundles (docs/kbdgen.md), validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
+Linux XKB symbols, kbdgen bundles (docs/kbdgen.md), `.dof` and akl.gg layout `.jsonc` (docs/dof-akl.md), validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
 XKB (files plus `install.sh`). Android, iOS, ChromeOS and Keyman are planned. The format lives in the sibling repo
 `yakbd/kbl-spec`. Design and package map: `ARCHITECTURE.md`; how a target plugs in: `docs/targets.md`.
 
@@ -40,11 +40,11 @@ with `--repo <named repo>`.
   `installer/stub-386.exe` and `.version` with the change; otherwise `TestEmbeddedStubIsFresh` fails in CI. Locally
   that test skips unless your Go version equals the recorded one.
 - Spec copies must equal the spec repository: `format/kbljson/schema/<version>/kbl.schema.json`, one per format version
-  the reader implements (0.4 to 0.8; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv`, `target/chromeos/code/chromeos-default-code.tsv`, `target/qmk/keycode/qmk-default-keycode.tsv` and `target/kanata/keyname/kanata-default-keyname.tsv` (each `SpecCommit`, a kbl-spec commit), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.8/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
+  the reader implements (0.4 to 0.8; `Versions` with each `SchemaCommit` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv`, `target/chromeos/code/chromeos-default-code.tsv`, `target/qmk/keycode/qmk-default-keycode.tsv`, `target/kanata/keyname/kanata-default-keyname.tsv`, the `.tsv` position tables of `convert/dofkbl` and `convert/aklkbl` (each `SpecCommit`, a kbl-spec commit), `testdata/kbl-spec/formats/` (the spec's `testdata/formats/`), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.8/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
   (`TableASpecTag` in `target/windows/vk/scancodes.go`: a spec release tag, read at the tag when the checkout has it). Their drift tests skip silently, in CI too, unless the spec
   repo is checked out next to this one as `../kbl-spec` or `YAKBD_SPEC_DIR` names it. When you copy new
   versions, copy the files unchanged, move the commit constant, and run
-  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./knownvalues ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./target/chromeos/code ./target/qmk/keycode ./target/kanata/keyname ./policy`. The spec
+  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./knownvalues ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./target/chromeos/code ./target/qmk/keycode ./target/kanata/keyname ./convert/dofkbl ./convert/aklkbl ./policy`. The spec
   repo's `STATUS.md` changelog names the format changes the tool has to follow.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
   `go test ./format/klc -update`. Of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails

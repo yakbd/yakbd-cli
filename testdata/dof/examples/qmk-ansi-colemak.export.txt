@@ -1,0 +1,15 @@
+accept general.metadataDropped /metadata: metadata a dof file has no member for: version, license
+accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another
+warning dof.positionNotExpressible /positions/Digit0: position Digit0: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit1: position Digit1: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit2: position Digit2: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit3: position Digit3: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit4: position Digit4: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit5: position Digit5: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit6: position Digit6: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit7: position Digit7: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit8: position Digit8: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit9: position Digit9: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Equal: position Equal: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Minus: position Minus: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+accept dofDefault.cells /targets/dof/keys: cells of 32 position(s) from dof-ansi-cell.tsv (minus the anchor); targets.dof.keys pins them

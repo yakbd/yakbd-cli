@@ -1,7 +1,7 @@
 // Package jsonschema validates JSON documents against a JSON Schema (draft 2020-12), restricted to the keywords
 // the `.kbl.json` schema uses: type, properties, required, additionalProperties, patternProperties,
 // propertyNames, items, minItems, maxItems, uniqueItems, enum, const, pattern, minLength, maxLength, minimum,
-// maximum, oneOf, anyOf, allOf, not, contains (without minContains and maxContains), and local $ref ("#/$defs/..."). Annotation keywords are ignored. A schema
+// maximum, oneOf, anyOf, allOf, not, contains (without minContains and maxContains), prefixItems, and local $ref ("#/$defs/..."). Annotation keywords are ignored. A schema
 // that uses any other assertion keyword is rejected by Compile, so nothing is silently skipped.
 //
 // Regular expressions are Go's RE2; the patterns of the kbl schema use only syntax in which RE2 and ECMA-262 agree,
@@ -40,7 +40,8 @@ var annotations = map[string]bool{"$schema": true, "$id": true, "$comment": true
 var assertions = map[string]bool{"type": true, "properties": true, "required": true, "additionalProperties": true,
 	"patternProperties": true, "propertyNames": true, "items": true, "minItems": true, "maxItems": true,
 	"uniqueItems": true, "enum": true, "const": true, "pattern": true, "minLength": true, "maxLength": true,
-	"minimum": true, "maximum": true, "oneOf": true, "anyOf": true, "allOf": true, "not": true, "contains": true, "$ref": true}
+	"minimum": true, "maximum": true, "oneOf": true, "anyOf": true, "allOf": true, "not": true, "contains": true, "$ref": true,
+	"prefixItems": true}
 
 // Compile parses a schema and checks that it uses only supported keywords.
 func Compile(data []byte) (*Schema, error) {
@@ -97,7 +98,7 @@ func (s *Schema) check(n any, at string) error {
 			if err := s.check(v, at+"/"+k); err != nil {
 				return err
 			}
-		case "oneOf", "anyOf", "allOf":
+		case "oneOf", "anyOf", "allOf", "prefixItems":
 			for i, sub := range v.([]any) {
 				if err := s.check(sub, fmt.Sprintf("%s/%s/%d", at, k, i)); err != nil {
 					return err
@@ -306,8 +307,17 @@ func (s *Schema) validate(sch, v any, at string, errs *[]Error, depth int) {
 				fail("has no item that matches the schema under \"contains\"")
 			}
 		}
+		prefix, _ := m["prefixItems"].([]any)
+		for i, it := range x {
+			if i < len(prefix) {
+				s.validate(prefix[i], it, pointer(at, strconv.Itoa(i)), errs, depth+1)
+			}
+		}
 		if items, ok := m["items"]; ok {
 			for i, it := range x {
+				if i < len(prefix) {
+					continue
+				}
 				s.validate(items, it, pointer(at, strconv.Itoa(i)), errs, depth+1)
 			}
 		}

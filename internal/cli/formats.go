@@ -68,6 +68,9 @@ var formats = []fileFormat{
 	// a QMK keymap.json is named by its file name (keymap.json, <name>.keymap.json) or by -from / -to qmk (internal/cli/remap.go)
 	{name: "qmk", report: "qmk", ext: ".keymap.json", target: "qmk", read: readQMK, write: writeQMK},
 	{name: "kanata", report: "kanata", ext: ".kbd", target: "kanata", write: writeKanata},
+	// the .dof file of libdof and the layout .jsonc file of akl.gg (internal/cli/dofakl.go)
+	{name: "dof", report: "dof", ext: ".dof", target: "dof", read: readDof, write: writeDof},
+	{name: "akl", report: "akl", ext: ".jsonc", target: "akl", read: readAkl, write: writeAkl},
 }
 
 // formatByPath returns the format of a file by its name's suffix.

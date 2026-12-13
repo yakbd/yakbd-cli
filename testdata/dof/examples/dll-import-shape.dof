@@ -1,0 +1,27 @@
+{
+    "name": "DLL import shape (example)",
+    "description": "Example (e): the shape the DLL importer writes (section 11 of the Windows coverage document): useTableA false with every VK pinned, a scan code mapped to _none_ with flags, an extra modifier bit 40 (component bit40), a Kana lock from KANALOK rows, two pinned tables of the same width and an extra row of null cells, CompanyName kept as attribution only, no registration but the LANGID given to the importer. Not a usable layout.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "~",
+            "a",
+            "~ ~ ~ ~ b"
+        ],
+        "shift": [
+            "~",
+            "A",
+            "~ ~ ~ ~ B"
+        ],
+        "s64": [
+            "~",
+            "æ",
+            "~ ~ ~ ~ ~"
+        ],
+        "s8": [
+            "~",
+            "~",
+            "~ ~ ~ ~ コ"
+        ]
+    }
+}

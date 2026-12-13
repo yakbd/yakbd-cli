@@ -1,0 +1,32 @@
+/* A made-up layout in the shape of an akl.gg layout .jsonc,
+   reaching every import rule of coverage/akl.md. */
+{
+  "board": { "alphaTopRow": 1, "isRowStaggered": false, "splitAngle": 7.5, "tilt": 3 },
+  "fingermap": [
+    "0 1 2 3 3", "6 6 7 8 9",
+    "0 1 2 3 3", "6 6 7 8 9 9 x",
+    "0 1 2 3 3", "6 6 7 8 9", // pairs as the rows
+  ],
+  "layers": { "upper": ["A B"] },
+  "combos": [ { "keys": "a b" } ],
+  "layout": {
+    "fingers": [
+      "q w e r t", "y u i o p",
+      "a s d f g", "h j k l ; ' extra",
+      "z x c v b", "(n m) , . skip",
+    ],
+    "thumbs": ["space ␣", "é"],
+    "angle": 3
+  },
+  "magic": {
+    "magicKeys": ["*"],
+    "rules": [
+      { "inputs": "q'", "output": "qu" },
+      { "inputs": ["t'", "s'"], "output": "th" },
+      { "inputs": "", "output": "x" },
+      { "inputs": "x'", "output": 5 }
+    ],
+    "other": 1
+  },
+  "name": "ignored",
+}

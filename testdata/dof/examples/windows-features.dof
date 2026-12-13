@@ -1,0 +1,52 @@
+{
+    "name": "Windows feature tour (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (d): a synthetic layout that uses every Windows-only feature the format holds: Shift Lock, LRM/RLM on Shift+Backspace, an extra AltGr-like modifier on right Ctrl (VK OEM_8), a Kana modifier and Kana lock (KANALOK), CAPLOK, SGCAPS, CAPLOKALTGR and GRPSELTAP, an Alt-only column, a Ctrl column, E0 and E1 scan codes, a Num Lock key, key names and dead-key names, a ligature, chained dead keys, CodeUnits outputs (a lone surrogate, a marker value), extra rows, a fully pinned targets.windows (modifier bits, ModNumber, tables, flags, keyboard type, version word, strings in two languages, version resource, registration), and NLS and dispatcher data that are carried but not compiled. Not a usable layout.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "q ~ e ~ ~ ~ u ~ o",
+            "a ~ ~ ~ g ~ ~ k l ~ ~ ret",
+            "~",
+            "meta alt spc @altgr meta menu @level3"
+        ],
+        "shift": [
+            "Q ~ E ~ ~ ~ U ~ O",
+            "A ~ ~ ~ G ~ ~ K L ~ ~ ret",
+            "~",
+            "meta alt spc @altgrShift meta menu *"
+        ],
+        "altgr": [
+            "~ ~ ę ~ ~ ~ ~ ~ ø",
+            "~ ~ ~ ~ ~ ~ ~ ~ ł ~ ~ ~",
+            "~",
+            "meta alt ~ * meta menu *"
+        ],
+        "altgrShift": [
+            "~ ~ Ę ~ ~ ~ ~ ~ Ø",
+            "~ ~ ~ ~ ~ ~ ~ ~ Ł ~ ~ ~",
+            "~",
+            "meta alt ~ * meta menu *"
+        ],
+        "level3": [
+            "ʔ ~ ɛ ~ ~ ~ ~ ~ ~",
+            "ə ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt ~ * meta menu *"
+        ],
+        "kana": [
+            "た ~ い ~ ~ ~ ~ ~ ~",
+            "ち ~ ~ ~ ~ ~ ~ の きゃ ~ ~ ~",
+            "~",
+            "meta alt ~ * meta menu *"
+        ],
+        "kanaShift": [
+            "~ ~ ぃ ~ ~ ~ ~ ~ ~",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt ~ * meta menu *"
+        ]
+    }
+}

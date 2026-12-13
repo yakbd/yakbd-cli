@@ -1,0 +1,111 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-kvist",
+    "name": "Kvist (example)",
+    "description": "Example for the reference page of targets.dof: a small layout written as a .dof file on an ANSI board with the angle fingering, one key pinned to a cell of its own, and a magic key.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ],
+    "year": 2026,
+    "url": "https://yakbd.github.io/"
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "main",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "k",
+          "KeyW": "v",
+          "KeyA": "s",
+          "KeyS": "t",
+          "Quote": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "K",
+          "KeyW": "V",
+          "KeyA": "S",
+          "KeyS": "T",
+          "Space": " "
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "s\\m{mgc}",
+            "to": "st"
+          },
+          {
+            "from": "\\m{mgc}"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "dof": {
+      "board": "ansi",
+      "anchor": [1, 1],
+      "fingering": "angle",
+      "languages": {
+        "english": 100
+      },
+      "keys": {
+        "Quote": {
+          "row": 1,
+          "column": 10
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "dof.transformNotExpressible": "error"
+        }
+      }
+    }
+  }
+}

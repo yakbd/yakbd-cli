@@ -1,0 +1,23 @@
+warning general.metadataDropped /metadata: metadata a dof file has no member for: locales, localizedNames, authors[].email/url, attribution, layoutPattern, indicator, version, license, copyright, organization, draft
+warning general.testsDropped /tests: tests: a .dof file has none
+warning general.extensionDropped /extensions: extensions: a .dof file has none
+warning dof.deadKeyDropped /deadKeys: deadKeys: a .dof file has no dead keys; keys that are dead keys are written as ~
+warning dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another
+warning dof.layerNotExpressible /hardware/layers/2: layer ctrl with the modifiers [ctrl]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/3: layer altOnly with the modifiers [altL]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/6: layer caps with the modifiers [caps]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/7: layer capsShift with the modifiers [caps shift]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/8: layer capsAltgr with the modifiers [caps altR]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/9: layer capsAltgrShift with the modifiers [caps shift altR]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.layerNotExpressible /hardware/layers/13: layer kanaLock with the modifiers [kanaLock]: a .dof layer is main, shift, or reached by one held layer key (or AltRight), alone or with shift when the layer key alone reaches a layer too: left out
+warning dof.deadKeyDropped /hardware/layers/0/bindings/Digit2: a dead key: written as ~
+warning dof.deadKeyDropped /hardware/layers/1/bindings/Digit2: a dead key: written as ~
+warning dof.outputNotExpressible /hardware/layers/4/bindings/KeyU: an output with variables, markers other than magic keys, or CodeUnits: written as ~
+warning dof.positionNotExpressible /positions/Backspace: position Backspace: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Digit1: position Digit1: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dof.positionNotExpressible /positions/Escape: position Escape has no cell in dof-ansi-cell.tsv and no pin: left out
+warning dof.positionNotExpressible /positions/KanaMode: position KanaMode has no cell in dof-ansi-cell.tsv and no pin: left out
+warning dof.positionNotExpressible /positions/Numpad7: position Numpad7 has no cell in dof-ansi-cell.tsv and no pin: left out
+warning dof.positionNotExpressible /positions/NumpadEnter: position NumpadEnter has no cell in dof-ansi-cell.tsv and no pin: left out
+warning dof.positionNotExpressible /positions/Tab: position Tab: its cell is outside the layers (above or left of the anchor [1, 1]): left out
+warning dofDefault.cells /targets/dof/keys: cells of 12 position(s) from dof-ansi-cell.tsv (minus the anchor); targets.dof.keys pins them

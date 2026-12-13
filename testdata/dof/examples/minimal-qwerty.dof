@@ -1,0 +1,22 @@
+{
+    "name": "Minimal QWERTY (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (a): a minimal US-QWERTY-like layout. Caps Lock changes only the letters (settings.capsLockFallback). Everything not given comes from the Windows default rules, except the LANGID, which has no default (D30).",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "q w e r t y u i o p",
+            "a s d f g h j k l ~ ~ ret",
+            "z x c v b n m",
+            "meta alt spc"
+        ],
+        "shift": [
+            "Q W E R T Y U I O P",
+            "A S D F G H J K L ~ ~ ret",
+            "Z X C V B N M",
+            "meta alt spc"
+        ]
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "board": {
+    "alphaTopRow": 0,
+    "isRowStaggered": true,
+    "mirrorLeftRowStagger": false,
+    "rowOrColumnStagger": [0, 0.25, 0.75],
+    "splitAngle": 0
+  },
+  "fingermap": [
+    "0 1 2 3 3 6",
+    "0 1 2 3 3 6 6 7 8",
+    "0 1",
+    ""
+  ],
+  "layers": null,
+  "layout": {
+    "fingers": [
+      "skip skip skip skip skip 6",
+      "skip w e skip skip skip u skip o",
+      "a s",
+      ""
+    ],
+    "thumbs": [
+      "",
+      ""
+    ]
+  },
+  "magic": {
+    "magicKeys": [],
+    "rules": []
+  }
+}

@@ -1,0 +1,57 @@
+# The position table of targets/akl.md (rule cells): the cell of each position in a .jsonc layout file of akl.gg,
+# as "<row> <column>": the row number, top, home or bottom of layout.fingers (number only in a file with four rows),
+# the column counted from 0 at the left; and the finger of rule finger. Thumb keys (layout.thumbs) have no row here:
+# targets/akl.md §2 names them ThumbLeft<n> and ThumbRight<n>.
+# Sources (read 2026-12-13; see CLEAN-ROOM.md "akl.gg"):
+#   akl    = the rows akl.gg reads from layout.fingers (its import: three rows top, home, bottom; a fourth row before them
+#            is the number row) and the W3C code value of the key at that place on a PC keyboard (row-staggered, columns
+#            from KeyQ, KeyA, KeyZ and Digit1)
+#   finger = touch-typing convention: each finger keeps its column of the home row (F and J index fingers, the outer columns little fingers), thumbs on the bottom row
+# Columns: position, cell, finger, source.
+position	cell	finger	source
+Digit1	number 0	LP	akl finger
+Digit2	number 1	LR	akl finger
+Digit3	number 2	LM	akl finger
+Digit4	number 3	LI	akl finger
+Digit5	number 4	LI	akl finger
+Digit6	number 5	RI	akl finger
+Digit7	number 6	RI	akl finger
+Digit8	number 7	RM	akl finger
+Digit9	number 8	RR	akl finger
+Digit0	number 9	RP	akl finger
+Minus	number 10	RP	akl finger
+Equal	number 11	RP	akl finger
+KeyQ	top 0	LP	akl finger
+KeyW	top 1	LR	akl finger
+KeyE	top 2	LM	akl finger
+KeyR	top 3	LI	akl finger
+KeyT	top 4	LI	akl finger
+KeyY	top 5	RI	akl finger
+KeyU	top 6	RI	akl finger
+KeyI	top 7	RM	akl finger
+KeyO	top 8	RR	akl finger
+KeyP	top 9	RP	akl finger
+BracketLeft	top 10	RP	akl finger
+BracketRight	top 11	RP	akl finger
+Backslash	top 12	RP	akl finger
+KeyA	home 0	LP	akl finger
+KeyS	home 1	LR	akl finger
+KeyD	home 2	LM	akl finger
+KeyF	home 3	LI	akl finger
+KeyG	home 4	LI	akl finger
+KeyH	home 5	RI	akl finger
+KeyJ	home 6	RI	akl finger
+KeyK	home 7	RM	akl finger
+KeyL	home 8	RR	akl finger
+Semicolon	home 9	RP	akl finger
+Quote	home 10	RP	akl finger
+KeyZ	bottom 0	LP	akl finger
+KeyX	bottom 1	LR	akl finger
+KeyC	bottom 2	LM	akl finger
+KeyV	bottom 3	LI	akl finger
+KeyB	bottom 4	LI	akl finger
+KeyN	bottom 5	RI	akl finger
+KeyM	bottom 6	RI	akl finger
+Comma	bottom 7	RM	akl finger
+Period	bottom 8	RR	akl finger
+Slash	bottom 9	RP	akl finger

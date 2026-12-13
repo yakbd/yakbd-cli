@@ -81,7 +81,7 @@ type KanataKey struct {
 	Name string `json:"name"`
 }
 
-// KindsAddedIn08 are the loss kinds and default rules format 0.8 added (kbl D324, D325): an onLoss that names one
+// KindsAddedIn08 are the loss kinds and default rules format 0.8 added (kbl D324, D325, D327): an onLoss that names one
 // needs 0.8.
 var KindsAddedIn08 = []string{
 	"qmk.boardMissing", "qmk.characterNotTypable", "qmk.deadKeyNotCompiled", "qmk.hostLayoutMissing",
@@ -93,18 +93,32 @@ var KindsAddedIn08 = []string{
 	"kanata.characterNotTypable", "kanata.deadKeyNotCompiled", "kanata.hostLayoutMissing", "kanata.keyNameDuplicate",
 	"kanata.keyNameMissing", "kanata.layerKeyBound", "kanata.noHardwareLayers", "kanata.outputNotOneCharacter",
 	"kanata.stateFromHost", "kanata.transformNotCompiled", "kanataDefault.keyName", "kanataDefault.layers",
+	"dof.malformed", "dof.memberDropped", "dof.comboDropped", "dof.specialKeyDropped", "dof.layerKeyDropped", "dof.layerDropped",
+	"dof.positionNotExpressible", "dof.layerNotExpressible", "dof.outputNotExpressible", "dof.deadKeyDropped",
+	"dof.transformNotExpressible", "dofDefault.board", "dofDefault.cells", "dofDefault.finger", "dofDefault.layerNames",
+	"akl.malformed", "akl.memberDropped", "akl.tokenDropped", "akl.layersDropped", "akl.comboDropped", "akl.ruleDropped",
+	"akl.positionNotExpressible", "akl.layerDropped", "akl.outputNotExpressible", "akl.deadKeyDropped", "akl.duplicateOutput",
+	"akl.transformNotExpressible", "aklDefault.board", "aklDefault.cells", "aklDefault.finger",
 }
 
 // FamiliesAddedIn08 are the kind families format 0.8 added: naming one ("qmk.*") needs 0.8 too.
-var FamiliesAddedIn08 = []string{"qmk.*", "qmkDefault.*", "kanata.*", "kanataDefault.*"}
+var FamiliesAddedIn08 = []string{"qmk.*", "qmkDefault.*", "kanata.*", "kanataDefault.*", "dof.*", "dofDefault.*", "akl.*", "aklDefault.*"}
 
 // FormatsAddedIn08 are the metadata.provenance.format values format 0.8 added (kbl D326).
-var FormatsAddedIn08 = []string{"qmk"}
+var FormatsAddedIn08 = []string{"qmk", "dof", "akl"}
 
 // needs08 reports whether the layout has a member, a provenance format or an onLoss kind of format 0.8.
 func (l *Layout) needs08() bool {
-	if t := l.Targets; t != nil && (t.HostLayout != nil || t.QMK != nil || t.Kanata != nil) {
+	if t := l.Targets; t != nil && (t.HostLayout != nil || t.QMK != nil || t.Kanata != nil || t.Dof != nil || t.Akl != nil) {
 		return true
+	}
+	if l.Metadata.Year != nil || l.Metadata.URL != "" {
+		return true
+	}
+	for _, p := range l.Positions {
+		if p != nil && p.Finger != "" {
+			return true
+		}
 	}
 	if p := l.Metadata.Provenance; p != nil {
 		for _, f := range FormatsAddedIn08 {

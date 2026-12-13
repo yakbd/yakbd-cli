@@ -10,7 +10,7 @@ What the tool does. Most files here are pages of https://yakbd.github.io/, fetch
 | `report-file.md` | `/cli/report-file` | the JSON report that `-report` writes: its members, locations and stability rules; later versions only add members |
 | `updates.md` | `/guide/updates` | update checks and the editor's download of an update: what is asked and sent, when, how to turn them off; the JSON Schema of `release.json` (its `json` block is read by `go test ./tools/release`) |
 | `installer.md`, `installer-cli.md` | `/cli/installer`, `/cli/installer-cli` | Windows installers; `installer-cli.md` tables drive `installer/cmdline` tests |
-| `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen` | reference |
+| `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md`, `dof-akl.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen`, `/cli/dof-akl` | reference |
 | `github-actions.md` | `/cli/github-actions` | "Reusable build workflow": the inputs, outputs and artifact of `build-layouts.yml` |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
 | `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md`, `qmk.md`, `kanata.md` | `/guide/<name>` | platform guides |

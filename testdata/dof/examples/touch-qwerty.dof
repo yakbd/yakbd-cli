@@ -1,0 +1,16 @@
+{
+    "name": "Touch QWERTY (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (h): a touch-only QWERTY layout using the touch core: a phone set and a tablet set, relative row heights, a one-shot shift layer (returnLayerId) with caps lock on a double tap (multi-tap on the shift key), a next-keyboard key, hints over long-press keys, and a tablet set whose bottom row the target supplies (systemRow).",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "~"
+        ],
+        "shift": [
+            "~"
+        ]
+    }
+}

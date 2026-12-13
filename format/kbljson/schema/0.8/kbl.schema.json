@@ -246,6 +246,17 @@
         },
         "provenance": {
           "$ref": "#/$defs/Provenance"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999,
+          "description": "The year the layout was made, 0 to 9999 (.dof year; since 0.8)."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A web page about the layout (.dof link; since 0.8)."
         }
       },
       "required": [
@@ -302,9 +313,11 @@
             "kmn",
             "keymantouch",
             "qmk",
+            "dof",
+            "akl",
             "other"
           ],
-          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other."
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other."
         },
         "cldrConformsTo": {
           "type": "integer",
@@ -383,6 +396,22 @@
         "description": {
           "description": "Free text about the position.",
           "$ref": "#/$defs/Text"
+        },
+        "finger": {
+          "type": "string",
+          "enum": [
+            "LP",
+            "LR",
+            "LM",
+            "LI",
+            "LT",
+            "RT",
+            "RI",
+            "RM",
+            "RR",
+            "RP"
+          ],
+          "description": "The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8)."
         }
       },
       "additionalProperties": false,
@@ -1748,6 +1777,12 @@
         },
         "kanata": {
           "$ref": "#/$defs/TargetsKanata"
+        },
+        "dof": {
+          "$ref": "#/$defs/TargetsDof"
+        },
+        "akl": {
+          "$ref": "#/$defs/TargetsAkl"
         }
       },
       "additionalProperties": false,
@@ -2916,7 +2951,41 @@
               "kanata.transformNotCompiled",
               "kanataDefault.*",
               "kanataDefault.keyName",
-              "kanataDefault.layers"
+              "kanataDefault.layers",
+              "dof.*",
+              "dof.comboDropped",
+              "dof.deadKeyDropped",
+              "dof.layerDropped",
+              "dof.layerKeyDropped",
+              "dof.layerNotExpressible",
+              "dof.malformed",
+              "dof.memberDropped",
+              "dof.outputNotExpressible",
+              "dof.positionNotExpressible",
+              "dof.specialKeyDropped",
+              "dof.transformNotExpressible",
+              "dofDefault.*",
+              "dofDefault.board",
+              "dofDefault.cells",
+              "dofDefault.finger",
+              "dofDefault.layerNames",
+              "akl.*",
+              "akl.comboDropped",
+              "akl.deadKeyDropped",
+              "akl.duplicateOutput",
+              "akl.layerDropped",
+              "akl.layersDropped",
+              "akl.malformed",
+              "akl.memberDropped",
+              "akl.outputNotExpressible",
+              "akl.positionNotExpressible",
+              "akl.ruleDropped",
+              "akl.tokenDropped",
+              "akl.transformNotExpressible",
+              "aklDefault.*",
+              "aklDefault.board",
+              "aklDefault.cells",
+              "aklDefault.finger"
             ],
             "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
           },
@@ -4010,6 +4079,204 @@
       },
       "additionalProperties": false,
       "description": "Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout."
+    },
+    "TargetsDof": {
+      "type": "object",
+      "properties": {
+        "board": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "A named board: ansi, iso, ortho, colstag or another name."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "One row of a relative board: keys k or <width>k and gaps <width>."
+              },
+              "description": "A relative board: one string per row."
+            }
+          ],
+          "description": "The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board)."
+        },
+        "boardKeys": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "One key of the board: x y, optionally width and height."
+            },
+            "description": "One row of the board: its keys."
+          },
+          "description": "The .dof board when it is given key by key: rows of keys, each \"x y\" with an optional width and height."
+        },
+        "anchor": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255,
+              "description": "The column (x) of the board where the layers' first column sits."
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255,
+              "description": "The row (y) of the board where the layers' first row sits."
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own."
+        },
+        "fingering": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A named fingering (traditional, standard, angle, …), written in place of the positions' fingers."
+        },
+        "languages": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A language name."
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "The weight of the language."
+          },
+          "description": "The .dof languages: language names and their weights."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The row of the cell in the .dof layers, from 0 at the top."
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The column of the cell in its row, from 0 at the left."
+              }
+            },
+            "required": [
+              "row",
+              "column"
+            ],
+            "additionalProperties": false,
+            "description": "The cell of one position in the .dof layers."
+          },
+          "description": "Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells)."
+        },
+        "onLoss": {
+          "description": "Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "board",
+          "boardKeys"
+        ]
+      },
+      "description": "The dof layout file (since 0.8): board, anchor, named fingering, languages and the cell of each position."
+    },
+    "TargetsAkl": {
+      "type": "object",
+      "properties": {
+        "board": {
+          "type": "object",
+          "properties": {
+            "alphaTopRow": {
+              "type": "number",
+              "description": "The akl.gg board member alphaTopRow."
+            },
+            "isRowStaggered": {
+              "type": "boolean",
+              "description": "true: the rows are staggered; false: the columns are."
+            },
+            "mirrorLeftRowStagger": {
+              "type": "boolean",
+              "description": "The akl.gg board member mirrorLeftRowStagger."
+            },
+            "rowOrColumnStagger": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "description": "The stagger of one row or column, in key units."
+              },
+              "description": "The stagger of each row (or column), in key units."
+            },
+            "splitAngle": {
+              "type": "number",
+              "description": "The angle of a split board."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "top",
+                  "home",
+                  "bottom",
+                  "leftThumb",
+                  "rightThumb"
+                ],
+                "description": "The row of the cell: number, top, home, bottom, leftThumb or rightThumb."
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The column of the cell in its row, from 0 at the left."
+              }
+            },
+            "required": [
+              "row",
+              "column"
+            ],
+            "additionalProperties": false,
+            "description": "The cell of one position in the akl.gg layout."
+          },
+          "description": "Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells)."
+        },
+        "onLoss": {
+          "description": "Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The akl.gg layout .jsonc (since 0.8): its board and the cell of each position."
     }
   }
 }

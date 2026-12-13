@@ -1,0 +1,14 @@
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, locales, description, version, license, copyright)
+accept general.testsDropped /tests: tests: an akl.gg layout file has none
+accept general.displayDropped /displays: displays: an akl.gg layout file has none
+accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
+warning akl.layerDropped /hardware/layers/1: layer : an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/2: layer : an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.outputNotExpressible /hardware/layers/0/bindings/BracketLeft: an output that is not one character: written as skip
+warning akl.outputNotExpressible /hardware/layers/0/bindings/Quote: an output that is not one character: written as skip
+warning akl.positionNotExpressible /positions/Backquote: position Backquote has no cell in akl-default-cell.tsv and no pin: left out
+warning akl.positionNotExpressible /positions/IntlBackslash: position IntlBackslash has no cell in akl-default-cell.tsv and no pin: left out
+warning akl.positionNotExpressible /positions/IntlRo: position IntlRo has no cell in akl-default-cell.tsv and no pin: left out
+warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
+accept aklDefault.cells /targets/akl/keys: cells of 44 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.finger /positions: fingers of 45 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

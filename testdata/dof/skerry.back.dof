@@ -1,0 +1,62 @@
+{
+    "name": "Skerry Test",
+    "authors": [
+        "First Tester",
+        "Second Tester"
+    ],
+    "description": "A made-up layout that reaches every import rule of coverage/dof.md.",
+    "link": "https://example.invalid/skerry",
+    "languages": {
+        "english": 60,
+        "faroese": 40
+    },
+    "board": "iso",
+    "anchor": [0, 0],
+    "layers": {
+        "main": [
+            "` 1 2 3 4 5 6 7 8 9 0 - = bsp",
+            "tb q w e r t y u i o p #spc \\~ ret",
+            "cps a s d f g h j k l ; ' \\*",
+            "shft < z x c v b n m , . /",
+            "ctrl meta alt spc @nav @Num"
+        ],
+        "shift": [
+            "~ ! #@at # $ % ^ & 8 ( ) _ + bsp",
+            "tb Q W E R T Y U I O P ~ ##x ret",
+            "cps A S D F G H J K L : \" |",
+            "shft > Z X C V B N M < > ?",
+            "ctrl meta alt spc @Sym @nav"
+        ],
+        "nav": [
+            "esc ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ word ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "cps a rpt &mg ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "shft ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "ctrl meta alt ~ * *"
+        ],
+        "Sym": [
+            "~ ¹ ² ³ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "cps ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "shft ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "ctrl meta alt ~ * *"
+        ],
+        "Num": [
+            "~ ~ ~ ~ ~ ~ ~ 7 8 9 ~ ~ ~ ~",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "cps ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "shft ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "ctrl meta alt ~ * *"
+        ]
+    },
+    "magic": {
+        "mg": { "th": "e", "q": "u", "": "!" }
+    },
+    "fingering": [
+        "LP LP LR LM LI LI RI RI RM RR RP RP RP RP",
+        "LP LP LR LM LI LI RI RI RM RR RP RP RP RP",
+        "LP LP LR LM LI LI RI RI RM RR RP RP RP",
+        "LP LP LP LR LM LI LI RI RI RM RR RP",
+        "LP LP LT LT RT RT"
+    ]
+}

@@ -17,7 +17,8 @@ const schema = `{
     "u": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["x"]}]},
     "e": {"enum": ["a", "b"]},
     "t": {"not": {"const": 0}},
-    "c": {"type": "array", "not": {"allOf": [{"contains": {"const": "a"}}, {"contains": {"const": "b"}}]}}
+    "c": {"type": "array", "not": {"allOf": [{"contains": {"const": "a"}}, {"contains": {"const": "b"}}]}},
+    "p": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "string"}], "items": false}
   },
   "$defs": {"Hex": {"type": "string", "pattern": "^[0-9A-F]{4}$", "description": "four hex digits"}}
 }`
@@ -51,6 +52,9 @@ func TestValidate(t *testing.T) {
 		{`{"kbl":"0.1","c":["a","c"]}`, ""},
 		{`{"kbl":"0.1","c":[]}`, ""},
 		{`{"kbl":"0.1","c":["b","a"]}`, "must not match"},
+		{`{"kbl":"0.1","p":[1,"x"]}`, ""},
+		{`{"kbl":"0.1","p":["x"]}`, "/p/0"},
+		{`{"kbl":"0.1","p":[1,"x",2]}`, "/p/2: not allowed"},
 	}
 	for _, tt := range tests {
 		doc, err := Decode([]byte(tt.doc))

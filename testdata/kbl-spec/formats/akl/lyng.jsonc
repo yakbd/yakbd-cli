@@ -1,0 +1,32 @@
+// A made-up layout for the conversion tests of the .kbl.json specification,
+// in the shape of the layout .jsonc that akl.gg downloads.
+{
+  "board": {
+    "alphaTopRow": 0,
+    "isRowStaggered": true,
+    "mirrorLeftRowStagger": false,
+    "rowOrColumnStagger": [0, 0.25, 0.75],
+    "splitAngle": 0
+  },
+  "fingermap": [
+    "0 1 2 3 3 6 6 7 8 9 9",
+    "0 1 2 3 3 6 6 7 8 9 9",
+    "0 1 2 3 3 6 6 7 8 9"
+  ],
+  "layers": null,
+  "layout": {
+    "fingers": [
+      "q l d w z j f o u , skip",
+      "n r t s g y h e i a '",
+      "x m c v b k p * ; ."
+    ],
+    "thumbs": ["", "␣"]
+  },
+  "magic": {
+    "magicKeys": [],
+    "rules": [
+      { "inputs": "a*", "output": "ao" },
+      { "inputs": "e*", "output": "ee" },
+    ]
+  }
+}

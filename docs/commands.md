@@ -7,7 +7,7 @@ come before or after the file names.
 
 | command | what it does |
 |---|---|
-| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm`, Keyman `.kmn` (with its `.keyman-touch-layout`), XKB symbols, kbdgen bundles and QMK `keymap.json`, writes Kanata `.kbd`, reads a Windows layout DLL back and the keyboards of a Keyman package source `.kps` |
+| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm`, Keyman `.kmn` (with its `.keyman-touch-layout`), XKB symbols, kbdgen bundles, QMK `keymap.json`, `.dof` and akl.gg layout `.jsonc`, writes Kanata `.kbd`, reads a Windows layout DLL back and the keyboards of a Keyman package source `.kps` |
 | [`validate`](#validate) | checks a layout file and, with `-target`, that it builds for a platform |
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
@@ -62,10 +62,12 @@ argument "out/": the output goes with -o`, then the command's usage follows once
     yakbd convert -board layout.kbl.json keymap.json out.kbl.json   # read a keymap.json back with that board and host table
     yakbd convert layout.kbl.json mine.kbd          # Kanata
     yakbd convert layout.kbl.json board.layout.json # VIA saved layout; board.vil for Vial (written only, docs/via.md)
+    yakbd convert canary.dof canary.kbl.json       # a .dof layout file (docs/dof-akl.md)
+    yakbd convert night.jsonc night.kbl.json       # an akl.gg layout file; -from akl / -to akl for another suffix
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder), `qmk`; written only: `kanata` (`.kbd`), `via` (`.layout.json`), `vial` (`.vil`) |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder), `qmk`, `dof`, `akl`; written only: `kanata` (`.kbd`), `via` (`.layout.json`), `vial` (`.vil`) |
 | `-o FILE` | the output file, instead of the second argument (its suffix gives the format; a folder only for a kbdgen bundle or several layouts) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
@@ -88,7 +90,7 @@ It writes nothing only when there is no layout to write: a DLL of an architectur
 (`dll.architectureUnsupported`), a `.kps` keyboard whose `.kmn` is not found (`kmn.sourceMissing`; `-include` names
 more folders), or a file it cannot read as a layout (the report says why).
 
-More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md).
+More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md), [.dof and akl.gg layout files](dof-akl.md).
 
 ## validate
 

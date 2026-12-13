@@ -1,0 +1,34 @@
+{
+    "name": "XKB demo (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (g), for the Linux XKB target: Caps Lock that capitalises the letters of levels 1 and 2 but leaves the AltGr level of KeyT alone (no stock key type can, so the file asks for yakbd key types), a dead key with a sequence for itself, and a few targets.xkb pins; everything else comes from the default rules of the XKB target.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "~ ~ e ~ t",
+            "a ~ ð ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt spc @altgr"
+        ],
+        "shift": [
+            "~ ~ E ~ T",
+            "A ~ Ð ~ ~ ~ ~ ~ ~ ~ \"",
+            "~",
+            "meta alt spc @altgrShift"
+        ],
+        "altgr": [
+            "~ ~ € ~ þ",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt ~ *"
+        ],
+        "altgrShift": [
+            "~ ~ ~ ~ Þ",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt ~ *"
+        ]
+    }
+}

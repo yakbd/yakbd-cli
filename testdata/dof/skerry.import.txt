@@ -1,0 +1,10 @@
+warning dof.memberDropped /year: member "year" is above 9999: left out
+warning dof.memberDropped /languages/bad: member "languages/bad" is not a language name with a weight (an integer 0 to 4294967295): left out
+warning dof.memberDropped /foo: member "foo" is not a member of the format: left out
+warning dof.layerDropped /layers/9bad: layer "9bad": its name is not a modifier component name (a letter, then up to 31 letters and digits; not a built-in one such as shift or alt); left out
+warning dof.layerDropped /layers/orphan: layer "orphan": no layer key @orphan in main reaches it; left out
+warning dof.layerKeyDropped /magic/mg}: magic key "mg}": its label cannot be a marker id (no white space, comma, braces or backslash; not repeat); left out with its keys
+warning dof.specialKeyDropped /layers/shift/1: special key "ctrl" on BracketLeft, which is not that key: left out
+warning dof.layerKeyDropped /layers/nav/2: layer key "@Num" on Backslash in layer nav: a layer is reached from main or shift only; left out
+warning dof.memberDropped /fingering: fingering: 1 cell(s) that are not a finger (LP … RP or 0 … 9): left out
+warning dof.comboDropped /combos: combos (keys pressed together): left out; .kbl.json has no keys pressed together

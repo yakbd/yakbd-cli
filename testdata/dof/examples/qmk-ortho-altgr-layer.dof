@@ -1,0 +1,28 @@
+{
+    "name": "QWERTY with a symbol layer on a 4 x 12 board (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "A 4 x 12 board without a number row: the digits and symbols are on AltRight, built as a firmware layer (targets.qmk.layers) and as a Kanata layer, typed on a host set to US. Two board keys have no position: one pins KC_SPC, one KC_MUTE.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "q w e r t y u i o p",
+            "a s d f g h j k l ; '",
+            "z x c v b n m , . /",
+            "meta alt spc @altR"
+        ],
+        "shift": [
+            "Q W E R T Y U I O P",
+            "A S D F G H J K L : \"",
+            "Z X C V B N M < > ?",
+            "meta alt spc *"
+        ],
+        "altR": [
+            "1 2 3 4 5 6 7 8 9 0",
+            "! @ # $ % ^ & \\* ( ) ~",
+            "- = [ ] \\ ` \\~ ~ ~ ~",
+            "meta alt ~ *"
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "name": "Latin AltGr demo (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (b): QWERTY letters and digits (the punctuation positions are in the form but unbound) with an AltGr layer, dead keys, a chained dead key on AltGr+6 to AltGr+0 (circumflex then dot below, or the reverse, gives a third dead key), a dead key with noMatch emitText, multi-unit outputs (AltGr+Q gives a + combining acute; AltGr+M a supplementary character) and a multi-unit dead-key result (diaeresis then AltGr+Q gives ä + combining acute, compiled for Windows by the multi-unit recipe). Normalisation is disabled (settings.normalization, D75): the multi-unit recipe works on exact code points, and NFC would turn a + combining acute into one character.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "q w e r t y u i o p",
+            "a s d f g h j k l ~ ~ ret",
+            "z x c v b n m",
+            "meta alt spc @altgr"
+        ],
+        "shift": [
+            "Q W E R T Y U I O P",
+            "A S D F G H J K L ~ ~ ret",
+            "Z X C V B N M",
+            "meta alt spc @altgrShift"
+        ],
+        "altgr": [
+            "á ~ € ~ ~ ~ ~ ~ ø ~",
+            "æ ß ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ ~ ~ ~ ~ ŋ 𝔪",
+            "meta alt ~ *"
+        ],
+        "altgrShift": [
+            "Á ~ ¢ ~ ~ ~ ~ ~ Ø ~",
+            "Æ ẞ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ ~ ~ ~ ~ Ŋ 𝔐",
+            "meta alt ~ *"
+        ]
+    }
+}

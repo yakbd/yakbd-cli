@@ -1,0 +1,87 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-kvist",
+    "name": "Kvist (example)",
+    "description": "Example for the reference page of targets.akl: a small layout written as a layout .jsonc of the format akl, with fingers, a key on the left thumb, a column-staggered board and a magic rule on the * key."
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10",
+      "finger": "LP"
+    },
+    "KeyW": {
+      "scanCode": "11",
+      "finger": "LR"
+    },
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyS": {
+      "scanCode": "1F",
+      "finger": "LR"
+    },
+    "KeyZ": {
+      "scanCode": "2C",
+      "finger": "LR"
+    },
+    "Space": {
+      "scanCode": "39",
+      "finger": "LT"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "k",
+          "KeyW": "v",
+          "KeyA": "s",
+          "KeyS": "t",
+          "KeyZ": "*",
+          "Space": "e"
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "s\\u{2a}",
+            "to": "st"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "akl": {
+      "board": {
+        "alphaTopRow": 0,
+        "isRowStaggered": false,
+        "mirrorLeftRowStagger": false,
+        "rowOrColumnStagger": [0.45, 0.15, 0, 0.15, 0.3],
+        "splitAngle": 0
+      },
+      "keys": {
+        "Space": {
+          "row": "leftThumb",
+          "column": 0
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "aklDefault.*": "warning"
+        }
+      }
+    }
+  }
+}

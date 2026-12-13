@@ -251,6 +251,16 @@ func (c *checker) run() {
 			}
 		}
 	}
+	if t := l.Targets; t != nil && t.Dof != nil {
+		for _, p := range sortedIDs(t.Dof.Keys) {
+			c.position(p, "/targets/dof/keys/"+p)
+		}
+	}
+	if t := l.Targets; t != nil && t.Akl != nil {
+		for _, p := range sortedIDs(t.Akl.Keys) {
+			c.position(p, "/targets/akl/keys/"+p)
+		}
+	}
 	if t := l.Targets; t != nil && t.ChromeOS != nil {
 		for _, p := range sortedIDs(t.ChromeOS.Keys) {
 			c.position(p, "/targets/chromeos/keys/"+p)

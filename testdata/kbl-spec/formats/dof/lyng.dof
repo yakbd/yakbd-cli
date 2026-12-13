@@ -1,0 +1,32 @@
+{
+    "name": "Lyng",
+    "authors": ["The YAKBD contributors"],
+    "year": 2026,
+    "description": "A made-up layout for the conversion tests of the .kbl.json specification.",
+    "link": "https://yakbd.github.io/",
+    "languages": { "english": 100 },
+    "board": "colstag",
+    "layers": {
+        "main": [
+            "q l d w z  j f o u ,",
+            "n r t s g  y h e i a",
+            "x m c v b  k p ' ; .",
+            "~ @sym spc  &mgc rpt ~"
+        ],
+        "sym": [
+            "1 2 3 4 5  6 7 8 9 0",
+            "! ? # $ %  ^ & \\* ( )",
+            "[ ] { } -  _ = + / \\",
+            "~ * spc  * * ~"
+        ]
+    },
+    "magic": {
+        "mgc": { "a": "o", "th": "e" }
+    },
+    "fingering": [
+        "LP LR LM LI LI  RI RI RM RR RP",
+        "LP LR LM LI LI  RI RI RM RR RP",
+        "LP LR LM LI LI  RI RI RM RR RP",
+        "LT LT LT  RT RT RT"
+    ]
+}

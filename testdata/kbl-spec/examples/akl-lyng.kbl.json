@@ -1,0 +1,258 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-lyng",
+    "name": "lyng",
+    "provenance": {
+      "source": "lyng.jsonc",
+      "format": "akl"
+    }
+  },
+  "positions": {
+    "Comma": {
+      "scanCode": "33",
+      "finger": "RM"
+    },
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyB": {
+      "scanCode": "30",
+      "finger": "LI"
+    },
+    "KeyC": {
+      "scanCode": "2E",
+      "finger": "LM"
+    },
+    "KeyD": {
+      "scanCode": "20",
+      "finger": "LM"
+    },
+    "KeyE": {
+      "scanCode": "12",
+      "finger": "LM"
+    },
+    "KeyF": {
+      "scanCode": "21",
+      "finger": "LI"
+    },
+    "KeyG": {
+      "scanCode": "22",
+      "finger": "LI"
+    },
+    "KeyH": {
+      "scanCode": "23",
+      "finger": "RI"
+    },
+    "KeyI": {
+      "scanCode": "17",
+      "finger": "RM"
+    },
+    "KeyJ": {
+      "scanCode": "24",
+      "finger": "RI"
+    },
+    "KeyK": {
+      "scanCode": "25",
+      "finger": "RM"
+    },
+    "KeyL": {
+      "scanCode": "26",
+      "finger": "RR"
+    },
+    "KeyM": {
+      "scanCode": "32",
+      "finger": "RI"
+    },
+    "KeyN": {
+      "scanCode": "31",
+      "finger": "RI"
+    },
+    "KeyO": {
+      "scanCode": "18",
+      "finger": "RR"
+    },
+    "KeyP": {
+      "scanCode": "19",
+      "finger": "RP"
+    },
+    "KeyQ": {
+      "scanCode": "10",
+      "finger": "LP"
+    },
+    "KeyR": {
+      "scanCode": "13",
+      "finger": "LI"
+    },
+    "KeyS": {
+      "scanCode": "1F",
+      "finger": "LR"
+    },
+    "KeyT": {
+      "scanCode": "14",
+      "finger": "LI"
+    },
+    "KeyU": {
+      "scanCode": "16",
+      "finger": "RI"
+    },
+    "KeyV": {
+      "scanCode": "2F",
+      "finger": "LI"
+    },
+    "KeyW": {
+      "scanCode": "11",
+      "finger": "LR"
+    },
+    "KeyX": {
+      "scanCode": "2D",
+      "finger": "LR"
+    },
+    "KeyY": {
+      "scanCode": "15",
+      "finger": "RI"
+    },
+    "KeyZ": {
+      "scanCode": "2C",
+      "finger": "LP"
+    },
+    "Period": {
+      "scanCode": "34",
+      "finger": "RR"
+    },
+    "Quote": {
+      "scanCode": "28",
+      "finger": "RP"
+    },
+    "Semicolon": {
+      "scanCode": "27",
+      "finger": "RP"
+    },
+    "Slash": {
+      "scanCode": "35",
+      "finger": "RP"
+    },
+    "ThumbRight1": {
+      "finger": "RT"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "l",
+          "KeyE": "d",
+          "KeyR": "w",
+          "KeyT": "z",
+          "KeyY": "j",
+          "KeyU": "f",
+          "KeyI": "o",
+          "KeyO": "u",
+          "KeyP": ",",
+          "KeyA": "n",
+          "KeyS": "r",
+          "KeyD": "t",
+          "KeyF": "s",
+          "KeyG": "g",
+          "KeyH": "y",
+          "KeyJ": "h",
+          "KeyK": "e",
+          "KeyL": "i",
+          "Semicolon": "a",
+          "Quote": "'",
+          "KeyZ": "x",
+          "KeyX": "m",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "k",
+          "KeyM": "p",
+          "Comma": "*",
+          "Period": ";",
+          "Slash": ".",
+          "ThumbRight1": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "L",
+          "KeyE": "D",
+          "KeyR": "W",
+          "KeyT": "Z",
+          "KeyY": "J",
+          "KeyU": "F",
+          "KeyI": "O",
+          "KeyO": "U",
+          "KeyP": "<",
+          "KeyA": "N",
+          "KeyS": "R",
+          "KeyD": "T",
+          "KeyF": "S",
+          "KeyG": "G",
+          "KeyH": "Y",
+          "KeyJ": "H",
+          "KeyK": "E",
+          "KeyL": "I",
+          "Semicolon": "A",
+          "Quote": "\"",
+          "KeyZ": "X",
+          "KeyX": "M",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "K",
+          "KeyM": "P",
+          "Comma": "*",
+          "Period": ":",
+          "Slash": ">",
+          "ThumbRight1": " "
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "a\\u{2a}",
+            "to": "ao"
+          },
+          {
+            "from": "e\\u{2a}",
+            "to": "ee"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "akl": {
+      "board": {
+        "alphaTopRow": 0,
+        "isRowStaggered": true,
+        "mirrorLeftRowStagger": false,
+        "rowOrColumnStagger": [
+          0,
+          0.25,
+          0.75
+        ],
+        "splitAngle": 0
+      }
+    }
+  }
+}

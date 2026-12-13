@@ -1,0 +1,52 @@
+# A position table of targets/dof.md (rule cells): the cell of each position on the dof preset board "ortho",
+# as "row column" counted from 0 at the top left of the board's rows (libdof's preset board, keyboard.rs), and the
+# finger of rule finger. A layer cell is the board cell minus the anchor (targets/dof.md §2).
+# The same table serves the boards "colstag" and every board given as an array (targets/dof.md §2). Rows 0-2 hold the
+# alphanumeric block from KeyQ, KeyA and KeyZ; columns past 9 continue the rows of a PC keyboard. Row 3 is the thumb row:
+# ThumbLeft1-3 and ThumbRight1-3 are position ids of this table (SPEC §6.1 allows ids other than W3C codes).
+# Sources (read 2026-12-13; see CLEAN-ROOM.md "dof"):
+#   libdof = the preset board "ortho" of libdof's src/keyboard.rs (rows and the number of keys in each) and the W3C code
+#            value of the key at that place on a PC keyboard of that kind (https://www.w3.org/TR/uievents-code/)
+#   finger = touch-typing convention: each finger keeps its column of the home row (F and J index fingers, the outer columns little fingers), thumbs on the bottom row
+# Columns: position, cell, finger, source.
+position	cell	finger	source
+KeyQ	0 0	LP	libdof finger
+KeyW	0 1	LR	libdof finger
+KeyE	0 2	LM	libdof finger
+KeyR	0 3	LI	libdof finger
+KeyT	0 4	LI	libdof finger
+KeyY	0 5	RI	libdof finger
+KeyU	0 6	RI	libdof finger
+KeyI	0 7	RM	libdof finger
+KeyO	0 8	RR	libdof finger
+KeyP	0 9	RP	libdof finger
+BracketLeft	0 10	RP	libdof finger
+BracketRight	0 11	RP	libdof finger
+Backslash	0 12	RP	libdof finger
+KeyA	1 0	LP	libdof finger
+KeyS	1 1	LR	libdof finger
+KeyD	1 2	LM	libdof finger
+KeyF	1 3	LI	libdof finger
+KeyG	1 4	LI	libdof finger
+KeyH	1 5	RI	libdof finger
+KeyJ	1 6	RI	libdof finger
+KeyK	1 7	RM	libdof finger
+KeyL	1 8	RR	libdof finger
+Semicolon	1 9	RP	libdof finger
+Quote	1 10	RP	libdof finger
+KeyZ	2 0	LP	libdof finger
+KeyX	2 1	LR	libdof finger
+KeyC	2 2	LM	libdof finger
+KeyV	2 3	LI	libdof finger
+KeyB	2 4	LI	libdof finger
+KeyN	2 5	RI	libdof finger
+KeyM	2 6	RI	libdof finger
+Comma	2 7	RM	libdof finger
+Period	2 8	RR	libdof finger
+Slash	2 9	RP	libdof finger
+ThumbLeft1	3 0	LT	libdof finger
+ThumbLeft2	3 1	LT	libdof finger
+ThumbLeft3	3 2	LT	libdof finger
+ThumbRight1	3 3	RT	libdof finger
+ThumbRight2	3 4	RT	libdof finger
+ThumbRight3	3 5	RT	libdof finger

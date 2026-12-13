@@ -945,3 +945,14 @@ edition or language of Windows, or by another program.
 - Our own checks, outside this repository: QMK's `qmk via2json` and host tests on the written files (boards `dz60`
   and `crkbd/rev1`, QMK 0.34.8), and Vial's own loader run unchanged on written `.vil` files against a simulated
   board. No code or table of VIA, Vial or QMK is in `target/qmk/via`.
+
+## `.dof` and akl.gg layout files (2026-12-13)
+
+- The spec repository's `coverage/dof.md`, `coverage/akl.md`, `targets/dof.md`, `targets/akl.md` and their position
+  tables at kbl-spec 5d64638, which name their own sources (libdof, akl.gg's import and download).
+- libdof (https://github.com/O-X-E-Y/libdof, Apache-2.0) at commit 4868cf5: `src/dofinitions.rs`, the names it reads
+  for special keys and fingers (case ignored, `\~`, `\*`, `#`, `\#`, `\@`, `\&` prefixes); read for behaviour, no code
+  copied.
+- For the measurement of docs/dof-akl.md §3 only, not in the repository: five `.dof` files of
+  https://github.com/O-X-E-Y/oxeylyzer-2 (`layouts/`), libdof's `example_dofs/` and five akl.gg layout files the spec
+  piece made locally with akl.gg's own converter. No network access to akl.gg or akldb.org by the tool.

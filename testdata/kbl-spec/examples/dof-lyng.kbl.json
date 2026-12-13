@@ -1,0 +1,363 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-lyng",
+    "name": "Lyng",
+    "description": "A made-up layout for the conversion tests of the .kbl.json specification.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ],
+    "year": 2026,
+    "url": "https://yakbd.github.io/",
+    "provenance": {
+      "source": "lyng.dof",
+      "format": "dof"
+    }
+  },
+  "positions": {
+    "Comma": {
+      "scanCode": "33",
+      "finger": "RM"
+    },
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyB": {
+      "scanCode": "30",
+      "finger": "LI"
+    },
+    "KeyC": {
+      "scanCode": "2E",
+      "finger": "LM"
+    },
+    "KeyD": {
+      "scanCode": "20",
+      "finger": "LM"
+    },
+    "KeyE": {
+      "scanCode": "12",
+      "finger": "LM"
+    },
+    "KeyF": {
+      "scanCode": "21",
+      "finger": "LI"
+    },
+    "KeyG": {
+      "scanCode": "22",
+      "finger": "LI"
+    },
+    "KeyH": {
+      "scanCode": "23",
+      "finger": "RI"
+    },
+    "KeyI": {
+      "scanCode": "17",
+      "finger": "RM"
+    },
+    "KeyJ": {
+      "scanCode": "24",
+      "finger": "RI"
+    },
+    "KeyK": {
+      "scanCode": "25",
+      "finger": "RM"
+    },
+    "KeyL": {
+      "scanCode": "26",
+      "finger": "RR"
+    },
+    "KeyM": {
+      "scanCode": "32",
+      "finger": "RI"
+    },
+    "KeyN": {
+      "scanCode": "31",
+      "finger": "RI"
+    },
+    "KeyO": {
+      "scanCode": "18",
+      "finger": "RR"
+    },
+    "KeyP": {
+      "scanCode": "19",
+      "finger": "RP"
+    },
+    "KeyQ": {
+      "scanCode": "10",
+      "finger": "LP"
+    },
+    "KeyR": {
+      "scanCode": "13",
+      "finger": "LI"
+    },
+    "KeyS": {
+      "scanCode": "1F",
+      "finger": "LR"
+    },
+    "KeyT": {
+      "scanCode": "14",
+      "finger": "LI"
+    },
+    "KeyU": {
+      "scanCode": "16",
+      "finger": "RI"
+    },
+    "KeyV": {
+      "scanCode": "2F",
+      "finger": "LI"
+    },
+    "KeyW": {
+      "scanCode": "11",
+      "finger": "LR"
+    },
+    "KeyX": {
+      "scanCode": "2D",
+      "finger": "LR"
+    },
+    "KeyY": {
+      "scanCode": "15",
+      "finger": "RI"
+    },
+    "KeyZ": {
+      "scanCode": "2C",
+      "finger": "LP"
+    },
+    "Period": {
+      "scanCode": "34",
+      "finger": "RR"
+    },
+    "Semicolon": {
+      "scanCode": "27",
+      "finger": "RP"
+    },
+    "Slash": {
+      "scanCode": "35",
+      "finger": "RP"
+    },
+    "ThumbLeft2": {
+      "finger": "LT"
+    },
+    "ThumbLeft3": {
+      "finger": "LT"
+    },
+    "ThumbRight1": {
+      "finger": "RT"
+    },
+    "ThumbRight2": {
+      "finger": "RT"
+    }
+  },
+  "customModifiers": {
+    "sym": {
+      "kind": "held",
+      "positions": [
+        "ThumbLeft2"
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "main",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "l",
+          "KeyE": "d",
+          "KeyR": "w",
+          "KeyT": "z",
+          "KeyY": "j",
+          "KeyU": "f",
+          "KeyI": "o",
+          "KeyO": "u",
+          "KeyP": ",",
+          "KeyA": "n",
+          "KeyS": "r",
+          "KeyD": "t",
+          "KeyF": "s",
+          "KeyG": "g",
+          "KeyH": "y",
+          "KeyJ": "h",
+          "KeyK": "e",
+          "KeyL": "i",
+          "Semicolon": "a",
+          "KeyZ": "x",
+          "KeyX": "m",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "k",
+          "KeyM": "p",
+          "Comma": "'",
+          "Period": ";",
+          "Slash": ".",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "L",
+          "KeyE": "D",
+          "KeyR": "W",
+          "KeyT": "Z",
+          "KeyY": "J",
+          "KeyU": "F",
+          "KeyI": "O",
+          "KeyO": "U",
+          "KeyP": "<",
+          "KeyA": "N",
+          "KeyS": "R",
+          "KeyD": "T",
+          "KeyF": "S",
+          "KeyG": "G",
+          "KeyH": "Y",
+          "KeyJ": "H",
+          "KeyK": "E",
+          "KeyL": "I",
+          "Semicolon": "A",
+          "KeyZ": "X",
+          "KeyX": "M",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "K",
+          "KeyM": "P",
+          "Comma": "\"",
+          "Period": ":",
+          "Slash": ">",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "sym",
+        "modifiers": [
+          [
+            "sym"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "1",
+          "KeyW": "2",
+          "KeyE": "3",
+          "KeyR": "4",
+          "KeyT": "5",
+          "KeyY": "6",
+          "KeyU": "7",
+          "KeyI": "8",
+          "KeyO": "9",
+          "KeyP": "0",
+          "KeyA": "!",
+          "KeyS": "?",
+          "KeyD": "#",
+          "KeyF": "$",
+          "KeyG": "%",
+          "KeyH": "^",
+          "KeyJ": "&",
+          "KeyK": "*",
+          "KeyL": "(",
+          "Semicolon": ")",
+          "KeyZ": "[",
+          "KeyX": "]",
+          "KeyC": "{",
+          "KeyV": "}",
+          "KeyB": "-",
+          "KeyN": "_",
+          "KeyM": "=",
+          "Comma": "+",
+          "Period": "/",
+          "Slash": "\\",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "th\\m{mgc}",
+            "to": "the"
+          },
+          {
+            "from": "a\\m{mgc}",
+            "to": "ao"
+          },
+          {
+            "from": "\\m{mgc}"
+          },
+          {
+            "from": "([\\u{20}\\u{21}\\u{22}\\u{23}\\u{24}\\u{25}\\u{26}\\u{27}\\u{28}\\u{29}\\u{2a}\\u{2b}\\u{2c}\\u{2d}\\u{2e}\\u{2f}0123456789\\u{3a}\\u{3b}\\u{3c}\\u{3d}\\u{3e}\\u{3f}ABCDEFGHIJKLMNOPQRSTUVWXYZ\\u{5b}\\u{5c}\\u{5d}\\u{5e}\\u{5f}abcdefghijklmnopqrstuvwxyz\\u{7b}\\u{7d}])\\m{repeat}",
+            "to": "$1$1"
+          },
+          {
+            "from": "\\m{repeat}"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "dof": {
+      "board": "colstag",
+      "languages": {
+        "english": 100
+      }
+    }
+  }
+}

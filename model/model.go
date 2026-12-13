@@ -91,6 +91,12 @@ func (l *Layout) onLosses() []*OnLoss {
 		if t.Kanata != nil {
 			out = append(out, t.Kanata.OnLoss)
 		}
+		if t.Dof != nil {
+			out = append(out, t.Dof.OnLoss)
+		}
+		if t.Akl != nil {
+			out = append(out, t.Akl.OnLoss)
+		}
 	}
 	var set []*OnLoss
 	for _, p := range out {
@@ -142,6 +148,9 @@ type Metadata struct {
 	Organization   string            `json:"organization,omitempty"`
 	Draft          string            `json:"draft,omitempty"`
 	Provenance     *Provenance       `json:"provenance,omitempty"`
+	// Year and URL: SPEC §4 (format 0.8).
+	Year *int   `json:"year,omitempty"`
+	URL  string `json:"url,omitempty"`
 }
 
 // Author is one entry of metadata.authors.
@@ -173,6 +182,7 @@ type Position struct {
 	ScanCode    string `json:"scanCode,omitempty"`
 	Name        string `json:"name,omitempty"`
 	NumLock     *bool  `json:"numLock,omitempty"`
+	Finger      string `json:"finger,omitempty"` // SPEC §6.1 (format 0.8)
 	Description string `json:"description,omitempty"`
 }
 
@@ -407,6 +417,9 @@ type Targets struct {
 	HostLayout *HostLayout   `json:"hostLayout,omitempty"`
 	QMK        *QMKTarget    `json:"qmk,omitempty"`
 	Kanata     *KanataTarget `json:"kanata,omitempty"`
+	// Dof and Akl: SPEC §16.15, §16.16 (format 0.8).
+	Dof *DofTarget `json:"dof,omitempty"`
+	Akl *AklTarget `json:"akl,omitempty"`
 }
 
 // The targets of SPEC §16.6 to §16.10: each platform adds its members to its own type, in schema order.

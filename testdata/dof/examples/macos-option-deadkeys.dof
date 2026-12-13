@@ -1,0 +1,28 @@
+{
+    "name": "macOS demo (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example (f): an ISO layout (IntlBackslash bound, so rule isoKeys swaps the codes of Backquote and IntlBackslash) with an Option layer (alt), a Caps Lock layer that differs per key (the letters are capitals, Backquote is not), a multi-character output (KeyQ gives ng), dead keys reached with Option, a chained dead key (acute then circumflex), a Command component and a few targets.macos pins; everything else comes from the default rules of the macOS target.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "ng w e ~ ~ ~ u ~ o",
+            "a s",
+            "~",
+            "@command alt spc alt @command"
+        ],
+        "shift": [
+            "NG W E ~ ~ ~ U ~ O",
+            "A S",
+            "~",
+            "@command alt spc alt @command"
+        ],
+        "command": [
+            "q w e ~ ~ ~ u ~ o",
+            "a s",
+            "~",
+            "* alt ~ alt *"
+        ]
+    }
+}

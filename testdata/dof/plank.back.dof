@@ -1,0 +1,24 @@
+{
+    "name": "Plank",
+    "board": [
+        "1u 1u 1u",
+        "1u 1u 1u 1u 1u"
+    ],
+    "layers": {
+        "main": [
+            "a b c d e f g h i j k l m n",
+            "o p q r s",
+            "~ ~ ~ ~ ~ ~ ~ ~ x"
+        ],
+        "shift": [
+            "A B C D E F G H I J K L M N",
+            "O P Q R S",
+            "~ ~ ~ ~ ~ ~ ~ ~ X"
+        ]
+    },
+    "fingering": [
+        "LP LR LM LI LI RI RI RM RR RP RP RP RP RI",
+        "LP LR LM LI LI",
+        "LP LR LM LI LI RI RI RM RR"
+    ]
+}

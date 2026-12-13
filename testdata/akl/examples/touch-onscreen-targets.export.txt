@@ -1,0 +1,9 @@
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, authors, version, license)
+accept general.touchDropped /touch: touch layouts: an akl.gg layout file has none
+warning akl.deadKeyDropped /deadKeys: deadKeys: an akl.gg layout file has no dead keys; keys that are dead keys are written as skip
+accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
+warning akl.layerDropped /hardware/layers/1: layer : an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/2: layer : an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.deadKeyDropped /hardware/layers/0/bindings/Equal: a dead key: written as skip
+accept aklDefault.cells /targets/akl/keys: cells of 5 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.finger /positions: fingers of 22 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

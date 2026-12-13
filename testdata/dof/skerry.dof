@@ -1,0 +1,52 @@
+{
+    "name": "Skerry Test",
+    "authors": ["First Tester", "Second Tester"],
+    "year": 12000,
+    "description": "A made-up layout that reaches every import rule of coverage/dof.md.",
+    "link": "https://example.invalid/skerry",
+    "languages": { "english": 60, "faroese": 40, "bad": -1 },
+    "board": "iso",
+    "anchor": [0, 0],
+    "foo": true,
+    "layers": {
+        "main": [
+            "` 1 2 3 4 5 6 7 8 9 0 - = bsp",
+            "tb q w e r t y u i o p #spc \\~ ret",
+            "cps a s d f g h j k l ; ' \\*",
+            "shft < z x c v b n m , . / shft",
+            "ctl meta alt spc @nav @Num &mg} ctrl"
+        ],
+        "shift": [
+            "~ ! \\@at # $ % ^ & * ( ) _ + bsp",
+            "tb Q W E R T Y U I O P ctrl \\#x ret",
+            "cps A S D F G H J K L : \" |",
+            "shft > Z X C V B N M < > ? shft",
+            "ctl meta alt spc @Sym @nav ~ ctrl"
+        ],
+        "nav": [
+            "esc ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ word ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ * rpt &mg ~ ~ ~ ~ ~ ~ ~ ~ @Num"
+        ],
+        "Sym": [
+            "~ ¹ ² ³"
+        ],
+        "Num": [
+            "~ ~ ~ ~ ~ ~ ~ 7 8 9"
+        ],
+        "9bad": [ "x" ],
+        "orphan": [ "y" ]
+    },
+    "magic": {
+        "mg": { "q": "u", "th": "e", "": "!" },
+        "mg}": { "a": "b" }
+    },
+    "combos": { "main": { "d f": "x" } },
+    "fingering": [
+        "LP LP LR LM LI LI RI RI RM RR RP RP RP RP",
+        "lp 0 1 2 3 3 6 6 7 8 9 9 9 XX",
+        "LP LP LR LM LI LI RI RI RM RR RP RP RP",
+        "LP LP LP LR LM LI LI RI RI RM RR RP RP",
+        "LP LP LT LT RT RT RP RP"
+    ]
+}

@@ -41,6 +41,8 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzRead` | `format/keymantouch` | `.keyman-touch-layout` JSON | write → read → write is stable; the touch-only import writes as `.kbl.json` |
 | `FuzzImport` | `convert/qmkkbl` | QMK `keymap.json` bytes, with a fixed board of four keys and a host table | an accepted file imports without error, writes as `.kbl.json`, reads again and builds a `keymap.json` |
 | `FuzzRead` | `target/qmk/board` | QMK `info.json` bytes and a layout name | a board it accepts fills a layout that writes as `.kbl.json` |
+| `FuzzRead` | `format/dof` | `.dof` bytes | refused only as `dof.malformed`; the import (`convert/dofkbl`) reports no error, passes SPEC §19 and writes as `.kbl.json`; its export reads again and write → read → write is stable |
+| `FuzzRead` | `format/akl` | akl.gg layout `.jsonc` bytes | refused only as `akl.malformed`; the import (`convert/aklkbl`) reports no error, passes SPEC §19 and writes as `.kbl.json`; its export reads again and write → read → write is stable |
 
 Seeds come from the repository's test data, read by glob at test time, so new corpus files are picked up: the
 reference specification's `.klc` corpus (`testdata/reference-spec/*/`, also re-encoded as UTF-16LE), every CLDR

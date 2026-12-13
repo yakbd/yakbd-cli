@@ -1,0 +1,12 @@
+warning akl.memberDropped /layout/angle: member layout.angle is not a member of the format: left out
+warning akl.memberDropped /board/tilt: board member "tilt" is not one of alphaTopRow, isRowStaggered, mirrorLeftRowStagger, rowOrColumnStagger and splitAngle with its type: left out
+warning akl.layersDropped /layers: layers (other layers): left out; the import reads the base layer only
+warning akl.comboDropped /combos: combos (keys pressed together): left out; .kbl.json has no keys pressed together
+warning akl.memberDropped /magic/magicKeys: magic.magicKeys is not empty: left out
+warning akl.ruleDropped /magic/rules/2: magic rule 2: inputs or output is not a non-empty string: left out
+warning akl.ruleDropped /magic/rules/3: magic rule 3: inputs or output is not a non-empty string: left out
+warning akl.memberDropped /magic/other: member magic.other is not a member of the format: left out
+warning akl.memberDropped /name: member "name" is not a member of the format: left out
+warning akl.tokenDropped /layout/fingers/3: token "extra" is not one character, space, ␣ or skip: left out
+warning akl.tokenDropped /layout/fingers/5: token "(n m)" is not one character, space, ␣ or skip: left out
+warning akl.memberDropped /fingermap: fingermap: 1 cell(s) that are not a digit 0 to 9: left out

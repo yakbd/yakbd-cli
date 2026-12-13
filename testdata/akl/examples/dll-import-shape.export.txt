@@ -1,0 +1,7 @@
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, description, attribution, copyright)
+accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
+warning akl.layerDropped /hardware/layers/2: layer s64: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/3: layer s8: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/4: layer kanaLock: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+accept aklDefault.cells /targets/akl/keys: cells of 2 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.finger /positions: fingers of 6 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

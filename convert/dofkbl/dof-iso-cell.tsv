@@ -1,0 +1,72 @@
+# A position table of targets/dof.md (rule cells): the cell of each position on the dof preset board "iso",
+# as "row column" counted from 0 at the top left of the board's rows (libdof's preset board, keyboard.rs), and the
+# finger of rule finger. A layer cell is the board cell minus the anchor (targets/dof.md §2).
+# The ISO Enter is the last key of row 1, as libdof places it (a rectangle reaching into row 2).
+# Sources (read 2026-12-13; see CLEAN-ROOM.md "dof"):
+#   libdof = the preset board "iso" of libdof's src/keyboard.rs (rows and the number of keys in each) and the W3C code
+#            value of the key at that place on a PC keyboard of that kind (https://www.w3.org/TR/uievents-code/)
+#   finger = touch-typing convention: each finger keeps its column of the home row (F and J index fingers, the outer columns little fingers), thumbs on the bottom row
+# Columns: position, cell, finger, source.
+position	cell	finger	source
+Backquote	0 0	LP	libdof finger
+Digit1	0 1	LP	libdof finger
+Digit2	0 2	LR	libdof finger
+Digit3	0 3	LM	libdof finger
+Digit4	0 4	LI	libdof finger
+Digit5	0 5	LI	libdof finger
+Digit6	0 6	RI	libdof finger
+Digit7	0 7	RI	libdof finger
+Digit8	0 8	RM	libdof finger
+Digit9	0 9	RR	libdof finger
+Digit0	0 10	RP	libdof finger
+Minus	0 11	RP	libdof finger
+Equal	0 12	RP	libdof finger
+Backspace	0 13	RP	libdof finger
+Tab	1 0	LP	libdof finger
+KeyQ	1 1	LP	libdof finger
+KeyW	1 2	LR	libdof finger
+KeyE	1 3	LM	libdof finger
+KeyR	1 4	LI	libdof finger
+KeyT	1 5	LI	libdof finger
+KeyY	1 6	RI	libdof finger
+KeyU	1 7	RI	libdof finger
+KeyI	1 8	RM	libdof finger
+KeyO	1 9	RR	libdof finger
+KeyP	1 10	RP	libdof finger
+BracketLeft	1 11	RP	libdof finger
+BracketRight	1 12	RP	libdof finger
+Enter	1 13	RP	libdof finger
+CapsLock	2 0	LP	libdof finger
+KeyA	2 1	LP	libdof finger
+KeyS	2 2	LR	libdof finger
+KeyD	2 3	LM	libdof finger
+KeyF	2 4	LI	libdof finger
+KeyG	2 5	LI	libdof finger
+KeyH	2 6	RI	libdof finger
+KeyJ	2 7	RI	libdof finger
+KeyK	2 8	RM	libdof finger
+KeyL	2 9	RR	libdof finger
+Semicolon	2 10	RP	libdof finger
+Quote	2 11	RP	libdof finger
+Backslash	2 12	RP	libdof finger
+ShiftLeft	3 0	LP	libdof finger
+IntlBackslash	3 1	LP	libdof finger
+KeyZ	3 2	LP	libdof finger
+KeyX	3 3	LR	libdof finger
+KeyC	3 4	LM	libdof finger
+KeyV	3 5	LI	libdof finger
+KeyB	3 6	LI	libdof finger
+KeyN	3 7	RI	libdof finger
+KeyM	3 8	RI	libdof finger
+Comma	3 9	RM	libdof finger
+Period	3 10	RR	libdof finger
+Slash	3 11	RP	libdof finger
+ShiftRight	3 12	RP	libdof finger
+ControlLeft	4 0	LP	libdof finger
+MetaLeft	4 1	LP	libdof finger
+AltLeft	4 2	LT	libdof finger
+Space	4 3	LT	libdof finger
+AltRight	4 4	RT	libdof finger
+MetaRight	4 5	RT	libdof finger
+ContextMenu	4 6	RP	libdof finger
+ControlRight	4 7	RP	libdof finger

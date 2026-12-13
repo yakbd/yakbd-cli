@@ -1,0 +1,4 @@
+accept general.metadataDropped /metadata: metadata a dof file has no member for: version, license
+accept general.touchDropped /touch: touch layouts: a .dof file has none
+accept general.displayDropped /displays: displays: a .dof file has none
+accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another

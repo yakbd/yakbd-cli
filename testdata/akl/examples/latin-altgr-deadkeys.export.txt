@@ -1,0 +1,17 @@
+accept general.metadataDropped /metadata: metadata: an akl.gg layout file has none (name, locales, description, authors, version, license)
+accept general.testsDropped /tests: tests: an akl.gg layout file has none
+warning akl.deadKeyDropped /deadKeys: deadKeys: an akl.gg layout file has no dead keys; keys that are dead keys are written as skip
+accept aklDefault.board /targets/akl/board: board: a row-staggered PC keyboard; targets.akl.board describes another
+warning akl.layerDropped /hardware/layers/2: layer caps: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/3: layer capsShift: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/4: layer altgr: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/5: layer altgrShift: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/6: layer capsAltgr: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.layerDropped /hardware/layers/7: layer capsAltgrShift: an akl.gg layout file has the base layer only (and the implied shift layer): left out
+warning akl.outputNotExpressible /hardware/layers/0/bindings/Enter: an output that is not one character: written as skip
+warning akl.outputNotExpressible /hardware/layers/0/bindings/Tab: an output that is not one character: written as skip
+warning akl.positionNotExpressible /positions/Backspace: position Backspace has no cell in akl-default-cell.tsv and no pin: left out
+warning akl.positionNotExpressible /positions/Escape: position Escape has no cell in akl-default-cell.tsv and no pin: left out
+warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
+accept aklDefault.cells /targets/akl/keys: cells of 36 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.finger /positions: fingers of 36 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

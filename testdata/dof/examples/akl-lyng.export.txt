@@ -1,0 +1,4 @@
+accept dofDefault.board /targets/dof/board: board: ansi (a row-staggered PC keyboard); targets.dof.board names another
+warning dof.transformNotExpressible /transforms/simple/0: a transform group other than the magic group (coverage/dof.md §4): left out
+warning dof.positionNotExpressible /positions/ThumbRight1: position ThumbRight1 has no cell in dof-ansi-cell.tsv and no pin: left out
+accept dofDefault.cells /targets/dof/keys: cells of 31 position(s) from dof-ansi-cell.tsv (minus the anchor); targets.dof.keys pins them

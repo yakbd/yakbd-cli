@@ -39,7 +39,7 @@ var Versions = []*Version{
 	{Kbl: "0.7", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json",
 		SchemaCommit: "11f1541a267b016a51ad1258369b121eedd9417b"}, // tag v0.7.0
 	{Kbl: "0.8", SchemaID: "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-		SchemaCommit: "7dffaaaaa4156a9770530c18b8665d8bd2e6dcb2"}, // main; tag v0.8.0 at release
+		SchemaCommit: "5d646381c5d875c7aa621a23a6cf0ffe8b01c22f"}, // main; tag v0.8.0 at release
 }
 
 // Withdrawn are the `kbl` values of the withdrawn previews (D281): such a file means the same as a 0.4 file once its
@@ -192,7 +192,7 @@ var ErrNotImplemented = fmt.Errorf("kbljson: decoding into the model is not impl
 // older version that has one gets the schema's "unknown property" error with the fix.
 var Added = map[string][]string{
 	"0.5": {"/targets/windows/indicatorIcon"},
-	"0.8": {"/targets/hostLayout", "/targets/qmk", "/targets/kanata"},
+	"0.8": {"/targets/hostLayout", "/targets/qmk", "/targets/kanata", "/targets/dof", "/targets/akl", "/metadata/year", "/metadata/url"},
 }
 
 // AddedKinds are the loss kinds a format version added: an older file whose onLoss names one gets the schema's

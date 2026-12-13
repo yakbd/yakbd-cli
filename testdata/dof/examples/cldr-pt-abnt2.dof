@@ -1,0 +1,25 @@
+{
+    "name": "Portuguese (Brazil) (ABNT2)",
+    "description": "Example (c): CLDR release-49 keyboards/3.0/pt-t-k0-abnt2.xml converted by hand, with its imports keys-Zyyy-punctuation.xml and keys-Zyyy-currency.xml inlined (only the keys are kept; implied keys are not repeated), the implied form abnt2 inlined, and its test file pt-t-k0-abnt2-test.xml converted. The five dead keys are CLDR markers without transforms, as in the source (which has a TODO for them); they are kept as markers, not converted to deadKeys. A Windows build needs targets.windows.registration.langId (D30) and a virtual key for IntlRo, which has no default (D29); the source gives neither. Data under the Unicode License v3 (see NOTICE).",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "q w e r t y u i o p ~ [ ]",
+            "a s d f g h j k l ç",
+            "z x c v b n m , . ;",
+            "meta alt spc @altR"
+        ],
+        "shift": [
+            "Q W E R T Y U I O P ~ { }",
+            "A S D F G H J K L Ç",
+            "Z X C V B N M < > :",
+            "meta alt spc *"
+        ],
+        "altR": [
+            "/ ? ° ~ ~ ~ ~ ~ ~ ~ ~ ª º",
+            "~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~ ~ ₢ ~ ~ ~ ~ ~ ~ ~",
+            "meta alt spc *"
+        ]
+    }
+}
