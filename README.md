@@ -13,8 +13,9 @@ format, checks them, and builds layouts that install like any other, on any comp
 | Android (physical-keyboard `.kcm` layout and on-screen keyboard, as sources for your own app) | available |
 | iOS (keyboard extension sources to add to your own app) | available |
 | Keyman (`.kmp` package, `.kmn` and touch layouts) | available |
-| QMK (`keymap.json` of a programmable keyboard, typing through the host layout) | next release |
-| Kanata (`.kbd` configuration, typing through the host layout) | next release |
+| QMK (`keymap.json` of a programmable keyboard, read and written; VIA `.layout.json` and Vial `.vil` written; typing through the host layout) | available |
+| Kanata (`.kbd` configuration, typing through the host layout) | available |
+| `.dof` and akl.gg layout files (read and written) | available |
 
 ## Get it
 
@@ -34,7 +35,8 @@ yakbd installer my-layout.kbl.json               # a Windows installer; -target 
 - [Install](https://yakbd.github.io/guide/) and [quick start](https://yakbd.github.io/guide/quick-start)
 - [Moving from MSKLC](https://yakbd.github.io/guide/migrating-from-msklc), [recovering a layout](https://yakbd.github.io/guide/recover-a-layout)
 - [Windows](https://yakbd.github.io/guide/windows), [macOS](https://yakbd.github.io/guide/macos), [Linux](https://yakbd.github.io/guide/linux),
-  [ChromeOS](https://yakbd.github.io/guide/chromeos), [Android](https://yakbd.github.io/guide/android), [iOS](https://yakbd.github.io/guide/ios) and [Keyman](https://yakbd.github.io/guide/keyman)
+  [ChromeOS](https://yakbd.github.io/guide/chromeos), [Android](https://yakbd.github.io/guide/android), [iOS](https://yakbd.github.io/guide/ios), [Keyman](https://yakbd.github.io/guide/keyman),
+  [QMK](https://yakbd.github.io/guide/qmk), [VIA and Vial](https://yakbd.github.io/guide/via), [Kanata](https://yakbd.github.io/guide/kanata) and [.dof and akl.gg](https://yakbd.github.io/cli/dof-akl)
 - [Command reference](https://yakbd.github.io/cli/)
 - [Reusable build workflow](https://yakbd.github.io/cli/github-actions)
 - [What's new](https://yakbd.github.io/releases)
