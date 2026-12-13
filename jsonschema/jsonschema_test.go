@@ -16,7 +16,8 @@ const schema = `{
     "o": {"type": "object", "propertyNames": {"pattern": "^[A-Z]"}, "additionalProperties": {"type": "boolean"}},
     "u": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["x"]}]},
     "e": {"enum": ["a", "b"]},
-    "t": {"not": {"const": 0}}
+    "t": {"not": {"const": 0}},
+    "c": {"type": "array", "not": {"allOf": [{"contains": {"const": "a"}}, {"contains": {"const": "b"}}]}}
   },
   "$defs": {"Hex": {"type": "string", "pattern": "^[0-9A-F]{4}$", "description": "four hex digits"}}
 }`
@@ -47,6 +48,9 @@ func TestValidate(t *testing.T) {
 		{`{"kbl":"0.1","u":3}`, "no alternative"},
 		{`{"kbl":"0.1","e":"c"}`, "not one of"},
 		{`{"kbl":"0.1","t":0}`, "must not match"},
+		{`{"kbl":"0.1","c":["a","c"]}`, ""},
+		{`{"kbl":"0.1","c":[]}`, ""},
+		{`{"kbl":"0.1","c":["b","a"]}`, "must not match"},
 	}
 	for _, tt := range tests {
 		doc, err := Decode([]byte(tt.doc))

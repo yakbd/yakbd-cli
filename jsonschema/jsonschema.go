@@ -1,7 +1,7 @@
 // Package jsonschema validates JSON documents against a JSON Schema (draft 2020-12), restricted to the keywords
 // the `.kbl.json` schema uses: type, properties, required, additionalProperties, patternProperties,
 // propertyNames, items, minItems, maxItems, uniqueItems, enum, const, pattern, minLength, maxLength, minimum,
-// maximum, oneOf, anyOf, allOf, not, and local $ref ("#/$defs/..."). Annotation keywords are ignored. A schema
+// maximum, oneOf, anyOf, allOf, not, contains (without minContains and maxContains), and local $ref ("#/$defs/..."). Annotation keywords are ignored. A schema
 // that uses any other assertion keyword is rejected by Compile, so nothing is silently skipped.
 //
 // Regular expressions are Go's RE2; the patterns of the kbl schema use only syntax in which RE2 and ECMA-262 agree,
@@ -40,7 +40,7 @@ var annotations = map[string]bool{"$schema": true, "$id": true, "$comment": true
 var assertions = map[string]bool{"type": true, "properties": true, "required": true, "additionalProperties": true,
 	"patternProperties": true, "propertyNames": true, "items": true, "minItems": true, "maxItems": true,
 	"uniqueItems": true, "enum": true, "const": true, "pattern": true, "minLength": true, "maxLength": true,
-	"minimum": true, "maximum": true, "oneOf": true, "anyOf": true, "allOf": true, "not": true, "$ref": true}
+	"minimum": true, "maximum": true, "oneOf": true, "anyOf": true, "allOf": true, "not": true, "contains": true, "$ref": true}
 
 // Compile parses a schema and checks that it uses only supported keywords.
 func Compile(data []byte) (*Schema, error) {
@@ -93,7 +93,7 @@ func (s *Schema) check(n any, at string) error {
 					return err
 				}
 			}
-		case "items", "additionalProperties", "propertyNames", "not":
+		case "items", "additionalProperties", "propertyNames", "not", "contains":
 			if err := s.check(v, at+"/"+k); err != nil {
 				return err
 			}
@@ -290,6 +290,20 @@ func (s *Schema) validate(sch, v any, at string, errs *[]Error, depth int) {
 					fail("items %d and %d are equal", j, i)
 				}
 				seen[c] = i
+			}
+		}
+		if c, ok := m["contains"]; ok {
+			found := false
+			for i, it := range x {
+				var e []Error
+				s.validate(c, it, pointer(at, strconv.Itoa(i)), &e, depth+1)
+				if len(e) == 0 {
+					found = true
+					break
+				}
+			}
+			if !found {
+				fail("has no item that matches the schema under \"contains\"")
 			}
 		}
 		if items, ok := m["items"]; ok {

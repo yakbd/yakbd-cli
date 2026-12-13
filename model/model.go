@@ -13,8 +13,8 @@ const FormatVersion = "0.4"
 
 // NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
 // targets.windows.indicatorIcon to 0.4, 0.6 the loss kind klc.importPinsDropped to 0.5, and 0.7 loss kinds, one
-// default rule and six integer maxima to 0.6; MinFormatVersion tells which one a layout needs.
-const NewestFormatVersion = "0.7"
+// default rule and six integer maxima to 0.6, and 0.8 the host table and the targets qmk and kanata to 0.7; MinFormatVersion tells which one a layout needs.
+const NewestFormatVersion = "0.8"
 
 // KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
 var KindsAddedIn06 = []string{"klc.importPinsDropped"}
@@ -24,9 +24,13 @@ var KindsAddedIn06 = []string{"klc.importPinsDropped"}
 var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid", "cldr.controlKeyLeftOut",
 	"cldr.layerSetDropped", "cldr.idShortened", "cldr.valueDropped", "kbdgen.entrySkipped", "keymanDefault.touchFromHardware"}
 
-// MinFormatVersion is the oldest format version that can hold the layout: 0.7 or 0.6 when an onLoss names a kind
+// MinFormatVersion is the oldest format version that can hold the layout: 0.8 when it has a member, provenance
+// format or onLoss kind of 0.8; 0.7 or 0.6 when an onLoss names a kind
 // that version added, 0.5 when it has a member that 0.5 added, else 0.4.
 func (l *Layout) MinFormatVersion() string {
+	if l.needs08() {
+		return "0.8"
+	}
 	for _, p := range l.onLosses() {
 		for _, k := range KindsAddedIn07 {
 			if _, ok := p.Kinds[k]; ok {
@@ -80,6 +84,12 @@ func (l *Layout) onLosses() []*OnLoss {
 		}
 		if t.Keyman != nil {
 			out = append(out, t.Keyman.OnLoss)
+		}
+		if t.QMK != nil {
+			out = append(out, t.QMK.OnLoss)
+		}
+		if t.Kanata != nil {
+			out = append(out, t.Kanata.OnLoss)
 		}
 	}
 	var set []*OnLoss
@@ -393,6 +403,10 @@ type Targets struct {
 	IOS        *IOSTarget        `json:"ios,omitempty"`
 	ChromeOS   *ChromeOSTarget   `json:"chromeos,omitempty"`
 	Keyman     *KeymanTarget     `json:"keyman,omitempty"`
+	// HostLayout, QMK and Kanata: SPEC §16.12 to §16.14 (format 0.8).
+	HostLayout *HostLayout   `json:"hostLayout,omitempty"`
+	QMK        *QMKTarget    `json:"qmk,omitempty"`
+	Kanata     *KanataTarget `json:"kanata,omitempty"`
 }
 
 // The targets of SPEC §16.6 to §16.10: each platform adds its members to its own type, in schema order.

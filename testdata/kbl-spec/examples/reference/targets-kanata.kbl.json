@@ -1,0 +1,101 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-kblkan",
+    "name": "Three keys and AltGr for Kanata (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.kanata: three keys and an AltGr layer, typed on a host set to US International.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "AltRight": {
+      "name": "AltGr"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US International",
+      "characters": {
+        "q": {
+          "position": "KeyQ"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "€": {
+          "position": "Digit5",
+          "modifiers": [
+            "altR"
+          ]
+        }
+      }
+    },
+    "kanata": {
+      "keys": {
+        "KeyQ": {
+          "name": "q"
+        },
+        "KeyW": {
+          "name": "w"
+        },
+        "KeyE": {
+          "name": "e"
+        },
+        "AltRight": {
+          "name": "ralt"
+        }
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "onLoss": {
+        "kinds": {
+          "kanataDefault.*": "error"
+        }
+      }
+    }
+  }
+}

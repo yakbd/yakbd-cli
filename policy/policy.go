@@ -15,7 +15,7 @@ func Known(kind string) bool {
 		return true
 	}
 	for _, p := range []string{"windowsDefault.", "macosDefault.", "xkbDefault.", "androidDefault.", "androidimeDefault.", "iosDefault.",
-		"chromeosDefault.", "keymanDefault."} {
+		"chromeosDefault.", "keymanDefault.", "qmkDefault.", "kanataDefault."} {
 		if strings.HasPrefix(kind, p) {
 			return true
 		}
@@ -38,7 +38,7 @@ func severity(p string) (loss.Severity, bool) {
 	return 0, false
 }
 
-// Resolve sets the severity of every Loss and Defaulted entry of r, for target ("windows", "klc", "cldr", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", or ""
+// Resolve sets the severity of every Loss and Defaulted entry of r, for target ("windows", "klc", "cldr", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata", or ""
 // for none), by the rules of SPEC §17.2: target kind, file kind, target prefix.*, file prefix.*, target
 // default, file default, the kind's default. Fatal kinds stay errors. extra, if not nil, is applied after the
 // file (the command line's -strict-defaults, for example).
@@ -98,6 +98,14 @@ func ResolveFallback(r *loss.Report, l *model.Layout, target string, extra *mode
 			case "keyman":
 				if t.Keyman != nil {
 					tgt = t.Keyman.OnLoss
+				}
+			case "qmk":
+				if t.QMK != nil {
+					tgt = t.QMK.OnLoss
+				}
+			case "kanata":
+				if t.Kanata != nil {
+					tgt = t.Kanata.OnLoss
 				}
 			}
 		}

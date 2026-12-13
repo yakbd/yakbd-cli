@@ -291,6 +291,33 @@ func (c *checker) run() {
 			c.dead(d, "/targets/android/deadKeys/"+Escape(d))
 		}
 	}
+	// targets.qmk and targets.kanata name positions of the file (not targets.hostLayout, whose positions are keys of the
+	// host; SPEC §19 item 1, format 0.8)
+	remap := func(name string, layers *[]*RemapLayer) {
+		if layers == nil {
+			return
+		}
+		for i, rl := range *layers {
+			c.modifierSet(rl.Modifiers, fmt.Sprintf("/targets/%s/layers/%d/modifiers", name, i))
+			for j, p := range rl.Keys {
+				c.position(p, fmt.Sprintf("/targets/%s/layers/%d/keys/%d", name, i, j))
+			}
+		}
+	}
+	if t := l.Targets; t != nil && t.QMK != nil {
+		for i, k := range t.QMK.Keys {
+			if k != nil && k.Position != "" {
+				c.position(k.Position, fmt.Sprintf("/targets/qmk/keys/%d/position", i))
+			}
+		}
+		remap("qmk", t.QMK.Layers)
+	}
+	if t := l.Targets; t != nil && t.Kanata != nil {
+		for _, p := range sortedIDs(t.Kanata.Keys) {
+			c.position(p, "/targets/kanata/keys/"+p)
+		}
+		remap("kanata", t.Kanata.Layers)
+	}
 	// systemRow keyIds name a defined or implied key (SPEC §19 item 1, kbl D266)
 	systemRow := func(name string, items []SystemRowItem) {
 		for i, it := range items {

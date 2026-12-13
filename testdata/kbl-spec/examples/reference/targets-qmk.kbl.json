@@ -1,0 +1,134 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-kblqmk",
+    "name": "Three keys and AltGr for QMK (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "AltRight": {
+      "name": "AltGr"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US International",
+      "characters": {
+        "q": {
+          "position": "KeyQ"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "€": {
+          "position": "Digit5",
+          "modifiers": [
+            "altR"
+          ]
+        }
+      }
+    },
+    "qmk": {
+      "keyboard": "example/four_keys",
+      "layout": "LAYOUT",
+      "keymap": "yakbd",
+      "keys": [
+        {
+          "position": "KeyQ",
+          "matrix": [
+            0,
+            0
+          ]
+        },
+        {
+          "position": "KeyW",
+          "matrix": [
+            0,
+            1
+          ]
+        },
+        {
+          "position": "KeyE",
+          "matrix": [
+            0,
+            2
+          ]
+        },
+        {
+          "position": "AltRight",
+          "matrix": [
+            0,
+            3
+          ]
+        }
+      ],
+      "matrix": {
+        "rows": 1,
+        "cols": 4
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "layerCount": 4,
+      "via": {
+        "name": "Four keys",
+        "vendorId": "0xFEED",
+        "productId": "0x0004"
+      },
+      "vial": {
+        "uid": "12345678901234567890",
+        "layoutOptions": 0
+      },
+      "onLoss": {
+        "kinds": {
+          "qmkDefault.*": "error"
+        }
+      }
+    }
+  }
+}

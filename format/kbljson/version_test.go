@@ -20,6 +20,9 @@ func TestVersions(t *testing.T) {
 	const s05 = "https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json"
 	const s06 = "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"
 	const s07 = "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
+	const s08 = "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json"
+	host := `,"targets":{"hostLayout":{"characters":{"a":{"position":"KeyA"}}}}`
+	qmkKind := `,"onLoss":{"kinds":{"qmk.stateFromHost":"accept"}}`
 	key := `,"targets":{"windows":{"onLoss":{"kinds":{"windows.keyNameShared":"accept"}}}}`
 	pins := `,"targets":{"klc":{"onLoss":{"kinds":{"klc.importPinsDropped":"accept"}}}}`
 	body := `"metadata":{"id":"en","name":"x"},"positions":{"KeyA":{"scanCode":"1E"}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"a"}}]}`
@@ -33,6 +36,9 @@ func TestVersions(t *testing.T) {
 		{`{"kbl":"0.6",` + body + `}`, "0.6"},
 		{`{"$schema":"` + s07 + `","kbl":"0.7",` + body + key + `}`, "0.7"},
 		{`{"kbl":"0.7",` + body + `}`, "0.7"},
+		{`{"$schema":"` + s08 + `","kbl":"0.8",` + body + host + `}`, "0.8"},
+		{`{"kbl":"0.8",` + body + `}`, "0.8"},
+		{`{"kbl":"0.8",` + body + qmkKind + `}`, "0.8"},
 	} {
 		l, r := Read([]byte(c.doc), "t")
 		if l == nil {
@@ -61,7 +67,7 @@ func TestVersions(t *testing.T) {
 	}
 	for _, kbl := range []string{"0.1", "0.2", "0.3"} {
 		r := Validate([]byte(`{"$schema":"https://yakbd.github.io/kbl-spec/schema/`+kbl+`/kbl.schema.json","kbl":"`+kbl+`",`+body+`}`), "t")
-		want := `format version "` + kbl + `" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7); 0.1–0.3 files become 0.4 files by changing "kbl" to "0.4" and "$schema" to ` + s04
+		want := `format version "` + kbl + `" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7, 0.8); 0.1–0.3 files become 0.4 files by changing "kbl" to "0.4" and "$schema" to ` + s04
 		if len(r.Entries) != 1 || r.Entries[0].Message != want || r.Entries[0].Where.Path != "/kbl" {
 			t.Errorf("kbl %s:\n%s\nwant one error at /kbl: %s", kbl, r.Summary(), want)
 		}
@@ -76,15 +82,25 @@ func TestVersions(t *testing.T) {
 	if len(r.Entries) != 1 || r.Entries[0].Message != want {
 		t.Errorf("0.7 kind in a 0.6 file:\n%s\nwant: %s", r.Summary(), want)
 	}
-	r = Validate([]byte(`{"kbl":"0.8",`+body+`}`), "t")
-	if len(r.Entries) != 1 || !strings.Contains(r.Entries[0].Message, `format version "0.8" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7); a newer yakbd may read it`) {
-		t.Errorf("kbl 0.8:\n%s", r.Summary())
+	r = Validate([]byte(`{"$schema":"`+s07+`","kbl":"0.7",`+body+qmkKind+`}`), "t")
+	want = `qmk.stateFromHost is a loss kind of format 0.8; set "kbl" to "0.8" and "$schema" to ` + s08
+	if len(r.Entries) != 1 || r.Entries[0].Message != want {
+		t.Errorf("0.8 kind of a new family in a 0.7 file:\n%s\nwant: %s", r.Summary(), want)
+	}
+	r = Validate([]byte(`{"$schema":"`+s07+`","kbl":"0.7",`+body+host+`}`), "t")
+	want = `unknown property: a member of format 0.8; set "kbl" to "0.8" and "$schema" to ` + s08
+	if len(r.Entries) != 1 || r.Entries[0].Message != want || r.Entries[0].Where.Path != "/targets/hostLayout" {
+		t.Errorf("0.8 member in a 0.7 file:\n%s\nwant: %s", r.Summary(), want)
+	}
+	r = Validate([]byte(`{"kbl":"0.9",`+body+`}`), "t")
+	if len(r.Entries) != 1 || !strings.Contains(r.Entries[0].Message, `format version "0.9" is not read by this yakbd (it reads 0.4, 0.5, 0.6, 0.7, 0.8); a newer yakbd may read it`) {
+		t.Errorf("kbl 0.9:\n%s", r.Summary())
 	}
 }
 
-// TestKindsAddedIn07: the loss kinds and default rules of the 0.7 schema's onLoss that the 0.6 schema lacks are
-// model.KindsAddedIn07, so MinFormatVersion and the schema messages name 0.7 for each of them.
-func TestKindsAddedIn07(t *testing.T) {
+// TestKindsAdded: the loss kinds and default rules of the 0.7 (0.8) schema's onLoss that the 0.6 (0.7) schema lacks are
+// model.KindsAddedIn07 (KindsAddedIn08), so MinFormatVersion and the schema messages name the version for each.
+func TestKindsAdded(t *testing.T) {
 	kinds := func(v string) map[string]bool {
 		b, err := os.ReadFile("schema/" + v + "/kbl.schema.json")
 		if err != nil {
@@ -118,17 +134,22 @@ func TestKindsAddedIn07(t *testing.T) {
 		walk(doc)
 		return out
 	}
-	k6, k7 := kinds("0.6"), kinds("0.7")
-	var added []string
-	for k := range k7 {
-		if !k6[k] {
-			added = append(added, k)
+	for _, c := range []struct {
+		from, to string
+		want     []string
+	}{{"0.6", "0.7", model.KindsAddedIn07}, {"0.7", "0.8", model.KindsAddedIn08}} {
+		before, after := kinds(c.from), kinds(c.to)
+		var added []string
+		for k := range after {
+			if !before[k] {
+				added = append(added, k)
+			}
 		}
-	}
-	want := append([]string(nil), model.KindsAddedIn07...)
-	sort.Strings(added)
-	sort.Strings(want)
-	if strings.Join(added, " ") != strings.Join(want, " ") {
-		t.Errorf("0.7 adds %v, model.KindsAddedIn07 is %v", added, want)
+		want := append([]string(nil), c.want...)
+		sort.Strings(added)
+		sort.Strings(want)
+		if strings.Join(added, " ") != strings.Join(want, " ") {
+			t.Errorf("%s adds %v, the model lists %v", c.to, added, want)
+		}
 	}
 }
