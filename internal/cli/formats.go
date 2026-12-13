@@ -65,11 +65,17 @@ var formats = []fileFormat{
 	// VIA and Vial saved layouts of a programmable keyboard: written only (internal/cli/via.go)
 	{name: "via", report: "via", ext: ".layout.json", target: "qmk", write: writeVIA},
 	{name: "vial", report: "vial", ext: ".vil", target: "qmk", write: writeVial},
+	// a QMK keymap.json is named by its file name (keymap.json, <name>.keymap.json) or by -from / -to qmk (internal/cli/remap.go)
+	{name: "qmk", report: "qmk", ext: ".keymap.json", target: "qmk", read: readQMK, write: writeQMK},
+	{name: "kanata", report: "kanata", ext: ".kbd", target: "kanata", write: writeKanata},
 }
 
 // formatByPath returns the format of a file by its name's suffix.
 func formatByPath(path string) *fileFormat {
 	p := strings.ToLower(path)
+	if filepath.Base(p) == "keymap.json" {
+		return formatByName("qmk")
+	}
 	for i := range formats {
 		if formats[i].ext != "" && strings.HasSuffix(p, formats[i].ext) {
 			return &formats[i]

@@ -51,6 +51,9 @@ type info struct {
 
 var layoutRE = regexp.MustCompile(`^LAYOUT(_[0-9A-Za-z_]{1,240})?$`)
 
+// KeyboardRE is the pattern of targets.qmk.keyboard.
+var KeyboardRE = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$`)
+
 // MaxKeys is the most keys targets.qmk.keys holds.
 const MaxKeys = 1024
 

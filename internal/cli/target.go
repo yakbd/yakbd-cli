@@ -191,7 +191,7 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	var res *target.Result
 	if c != nil {
 		res = c.Run(&target.Job{Layout: l, Report: r, Policy: runPolicy, StrictPolicy: rf.extra(), ToolVersion: Version,
-			ToolName: "yakbd " + VersionString()})
+			ToolName: "yakbd " + VersionString(), Read: readOther})
 	}
 	if res != nil && res.Fail != "" {
 		r.Errorf("build.failed", loss.Where{}, "%s", res.Fail)

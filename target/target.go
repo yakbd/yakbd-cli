@@ -67,6 +67,8 @@ type Job struct {
 	// ToolVersion is the tool's version in four numbers, ToolName "yakbd <version>".
 	ToolVersion [4]uint16
 	ToolName    string
+	// Read reads another layout file in any format the tool reads (a target's -host); nil in tests that need none.
+	Read func(path string) (*model.Layout, *loss.Report)
 }
 
 // Result is what a command made. A nil Result means nothing was made (the report says why).

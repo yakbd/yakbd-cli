@@ -5,8 +5,9 @@ A **target** is a platform a layout is built for: `windows` (layout DLLs and an 
 [linux.md](linux.md)), `android` (a folder with a key character map for physical keyboards) and `androidime`
 (the sources of an on-screen keyboard; both for the developer's own app, [android.md](android.md)), `ios` (the
 sources of a keyboard extension,
-[ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)) and `keyman` (a `.kmp` package
-built with Keyman's compiler, [keyman.md](keyman.md)). `yakbd targets` lists them with their commands and outputs
+[ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)), `keyman` (a `.kmp` package
+built with Keyman's compiler, [keyman.md](keyman.md)), `qmk` (a QMK `keymap.json`, [qmk.md](qmk.md)) and `kanata` (a
+Kanata `.kbd` file, [kanata.md](kanata.md)). `yakbd targets` lists them with their commands and outputs
 (`-json` prints it as JSON, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
 work on a target, picked with `-target`:
 

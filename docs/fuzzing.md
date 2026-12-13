@@ -39,6 +39,8 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzRead` | `format/kcm` | Android `.kcm` bytes | write → read → write is stable with the same character in each of the 64 build states; the import (`convert/kcmkbl`) reports no error, writes as `.kbl.json`, and builds for Android (`target/android/build`) |
 | `FuzzRead` | `format/kmn` | Keyman `.kmn` bytes (UTF-8 or UTF-16) | write → read → write is stable; the import (`convert/kmnkbl`) writes as `.kbl.json` |
 | `FuzzRead` | `format/keymantouch` | `.keyman-touch-layout` JSON | write → read → write is stable; the touch-only import writes as `.kbl.json` |
+| `FuzzImport` | `convert/qmkkbl` | QMK `keymap.json` bytes, with a fixed board of four keys and a host table | an accepted file imports without error, writes as `.kbl.json`, reads again and builds a `keymap.json` |
+| `FuzzRead` | `target/qmk/board` | QMK `info.json` bytes and a layout name | a board it accepts fills a layout that writes as `.kbl.json` |
 
 Seeds come from the repository's test data, read by glob at test time, so new corpus files are picked up: the
 reference specification's `.klc` corpus (`testdata/reference-spec/*/`, also re-encoded as UTF-16LE), every CLDR
@@ -110,3 +112,6 @@ kept as a seed in `installer/toolsetup/testdata/fuzz`.
 
 kcm `FuzzRead` (added 2026-11-28 with the Android target) ran 2 minutes with `-parallel 4`: 587 381 executions, no
 finding.
+
+qmkkbl `FuzzImport` and board `FuzzRead` (added 2026-12-13 with the qmk target) ran 5 minutes each with
+`-parallel 2`, side by side: 11 497 302 and 12 062 479 executions, no finding.

@@ -13,7 +13,9 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 - Every exit code 1 has at least one `error` entry that says why (since 2026-12-09). Besides the input's own errors
   these are `build.failed` (a target's build stopped, for example because Keyman's compiler `kmc` is missing; the
   message is the target's), `io.write` (an output file could not be written, `where.file` names it; output files are
-  written before the report) and `cli.failed` (a failure no other entry explains: a fault of yakbd).
+  written before the report), `io.host` and `io.board` (the file of `-host` or `-board` was not read as one, docs/qmk.md) and
+  `cli.failed` (a failure no other entry explains: a fault of yakbd). What `-host`, `-board` and `-keyboard` filled is
+  listed as `cli.host` and `cli.board` (info), positions a board added as `board.positionsAdded` (info).
 - Exit code 2: a usage error (unknown flag, wrong number of arguments, an unknown `-target` or a command the target does not have, docs/targets.md). One error line (for example the unexpected argument) and the usage text go to stderr and **no**
   report file is written.
 - `yakbd version` prints `yakbd V` and writes no report; `tool.version` of every report (§2) is the same `V`.
@@ -52,7 +54,7 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 | `tool.name`, `tool.version` | `yakbd` and the version `yakbd version` prints |
 | `command` | the command: `compile`, `installer`, `convert`, `validate` or `pin` |
 | `input.file` | the input file as given on the command line |
-| `input.format` | `kbl.json`, `klc`, `cldr` (CLDR keyboard XML), `dll`, `keylayout` (macOS, since 2026-11-28) or `xkb` (an XKB symbols file, named by `convert -from xkb`, since 2026-11-28), `kbdgen` (a kbdgen bundle folder, since 2026-11-28), by the file's extension or convert's `-from`; empty for an unknown one |
+| `input.format` | `kbl.json`, `klc`, `cldr` (CLDR keyboard XML), `dll`, `keylayout` (macOS, since 2026-11-28) or `xkb` (an XKB symbols file, named by `convert -from xkb`, since 2026-11-28), `kbdgen` (a kbdgen bundle folder, since 2026-11-28), `qmk` (a QMK `keymap.json`, by the name `keymap.json` or `*.keymap.json` or `-from qmk`, format 0.8), by the file's extension or convert's `-from`; empty for an unknown one |
 | `input.layout` | kbdgen input only (since 2026-11-28): the layout of the bundle the report is for (its file `layouts/<layout>.yaml`). A bundle with several layouts gives one report per layout: `convert -report DIR` then names a folder and writes `DIR/<layout>.report.json` (docs/kbdgen.md §1) |
 | `entries` | every entry, in the order the steps made them; an empty list when there is nothing to say |
 | `class` | `diagnostic` (a remark on the input), `loss` (data a conversion or build dropped or changed) or `defaulted` (a value a default rule chose, §4) |

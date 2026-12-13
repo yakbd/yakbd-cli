@@ -18,6 +18,7 @@ import (
 	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target/registry"
+	"github.com/yakbd/yakbd-cli/target/remap"
 	"github.com/yakbd/yakbd-cli/target/windows/wintarget"
 )
 
@@ -247,6 +248,10 @@ func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
 		return readOneOfMany(f, path)
 	}
 	if f == nil || f.read == nil {
+		if f != nil {
+			r.Errorf("io.format", loss.Where{File: path}, "%s is written only, not read (want %s)", f.name, extList(false))
+			return nil, r
+		}
 		r.Errorf("io.format", loss.Where{File: path}, "unknown format (want %s; an XKB symbols file has no suffix: convert -from xkb)", extList(false))
 		return nil, r
 	}
@@ -286,6 +291,8 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	compose := fs.String("compose", "", "xkb: the Compose file of the layout's dead keys (read with an XKB input; written with an XKB output, default <output>.XCompose)")
 	include := fs.String("include", "", "xkb: folders of the symbols files an include names; kps: folders of the keyboards' .kmn sources; separated by ':' (default: the input's folder)")
 	layoutFlag := fs.String("layout", "", "kbdgen: the layout of a bundle input to convert (its file layouts/<tag>.yaml); kps: the keyboard ID of a package input; without it an input of several layouts is written into the output folder")
+	remapFill = remap.Flags(fs, true)
+	defer func() { remapFill = nil }()
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
 		return ExitUsage
@@ -368,6 +375,12 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	if *langID != "" && !wintarget.HasLangID(l) {
 		wintarget.SetLangID(l, *langID)
 		r.Infof("cli.langid", loss.Where{}, "LANGID %s from -langid", *langID)
+	}
+	if t := f.policyTarget(); (t == "qmk" || t == "kanata") && formatOfInput(in, *from) != "qmk" {
+		if !remapFill.Apply(l, readOther, r) {
+			rf.finish(r, stderr)
+			return ExitError
+		}
 	}
 	if f == nil || f.write == nil {
 		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s; an XKB symbols file has no suffix: -to xkb; an input of one layout is written as one file)\n", outPath, extList(true))

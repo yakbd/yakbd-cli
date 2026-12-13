@@ -1,0 +1,68 @@
+package cli
+
+import (
+	"path/filepath"
+
+	"github.com/yakbd/yakbd-cli/convert/qmkkbl"
+	kanatabuild "github.com/yakbd/yakbd-cli/target/kanata/build"
+	"github.com/yakbd/yakbd-cli/target/remap"
+
+	"github.com/yakbd/yakbd-cli/loss"
+	"github.com/yakbd/yakbd-cli/model"
+)
+
+// readOther reads a second layout file during a command (the host layout of -host, a .kbl.json of -board): any format
+// readLayout reads, an XKB symbols file (no suffix) by its default section. The running command's reader options are
+// kept as they were.
+func readOther(path string) (*model.Layout, *loss.Report) {
+	ff, xo, dir := forcedFormat, xkbIO, inputDir
+	defer func() { forcedFormat, xkbIO, inputDir = ff, xo, dir }()
+	forcedFormat.path, forcedFormat.name = "", ""
+	if f := formatByPath(path); f == nil {
+		forcedFormat.path, forcedFormat.name = path, "xkb"
+		xkbIO = xkbOptions{dir: filepath.Dir(path)}
+	}
+	return readLayout(path, "")
+}
+
+// readSecond is readOther, set in init: the formats table (which names readQMK) and readLayout refer to each other.
+var readSecond remap.Reader
+
+func init() { readSecond = readOther }
+
+// remapFill is convert's -host, -board, -board-layout and -keyboard: the board and host table of a keymap.json input,
+// and what a qmk or kanata output gets filled with.
+var remapFill *remap.Fill
+
+// readQMK reads a keymap.json with the board and host table of convert's -board and -host.
+func readQMK(b []byte, name string) (*model.Layout, *loss.Report) {
+	base := &model.Layout{}
+	r := &loss.Report{}
+	if !remapFill.Apply(base, readSecond, r) {
+		return nil, r
+	}
+	l, ir := qmkkbl.FromKeymap(b, name, base)
+	r.Merge(ir)
+	checked(l, r)
+	return l, r
+}
+
+func writeQMK(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
+	return qmkkbl.ToKeymap(l, o.extra)
+}
+
+func writeKanata(l *model.Layout, o writeOptions) ([]byte, *loss.Report) {
+	res, r := kanatabuild.Build(l, kanatabuild.Options{Policy: o.extra})
+	if res == nil {
+		return nil, r
+	}
+	return kanatabuild.File(res), r
+}
+
+// formatOfInput is the format of convert's input: -from, else by its name.
+func formatOfInput(path, from string) string {
+	if from != "" {
+		return from
+	}
+	return formatOf(path)
+}

@@ -13,6 +13,8 @@ format, checks them, and builds layouts that install like any other, on any comp
 | Android (physical-keyboard `.kcm` layout and on-screen keyboard, as sources for your own app) | available |
 | iOS (keyboard extension sources to add to your own app) | available |
 | Keyman (`.kmp` package, `.kmn` and touch layouts) | available |
+| QMK (`keymap.json` of a programmable keyboard, typing through the host layout) | next release |
+| Kanata (`.kbd` configuration, typing through the host layout) | next release |
 
 ## Get it
 

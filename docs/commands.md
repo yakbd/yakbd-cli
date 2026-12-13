@@ -7,7 +7,7 @@ come before or after the file names.
 
 | command | what it does |
 |---|---|
-| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm`, Keyman `.kmn` (with its `.keyman-touch-layout`), XKB symbols and kbdgen bundles, reads a Windows layout DLL back and the keyboards of a Keyman package source `.kps` |
+| [`convert`](#convert) | converts a layout between `.kbl.json`, `.klc`, CLDR `.xml`, macOS `.keylayout`, Android `.kcm`, Keyman `.kmn` (with its `.keyman-touch-layout`), XKB symbols, kbdgen bundles and QMK `keymap.json`, writes Kanata `.kbd`, reads a Windows layout DLL back and the keyboards of a Keyman package source `.kps` |
 | [`validate`](#validate) | checks a layout file and, with `-target`, that it builds for a platform |
 | [`compile`](#compile) | builds the platform files of a layout (Windows DLLs, a macOS bundle, XKB files) |
 | [`installer`](#installer) | builds one ready-to-install package (Windows `-setup.exe`, macOS `.zip`, Linux `.tar.gz`) |
@@ -30,6 +30,8 @@ come before or after the file names.
 | `ios` | one folder with the sources of one keyboard extension per layout (Swift, `layout.json`, `Info.plist`), to add to your own app | [iOS](ios.md) |
 | `chromeos` | a ChromeOS input-method extension (Manifest V3) in a folder; a `.zip` of it | [ChromeOS](chromeos.md) |
 | `keyman` | a Keyman package folder (sources, and with Keyman's compiler `kmc` the `.kmp`); `installer` writes the `.kmp` alone | [Keyman](keyman.md) |
+| `qmk` | QMK `keymap.json` for one board (the keymap of a programmable keyboard) | [QMK](qmk.md) |
+| `kanata` | a Kanata configuration file (`.kbd`) | [Kanata](kanata.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
 
@@ -39,7 +41,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 |---|---|
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
-| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`) |
+| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`, `qmkDefault.*`, `kanataDefault.*`, …) |
 | `-accept KINDS` | `compile`, `installer`, `convert`: comma-separated loss kinds (or `prefix.*`) to accept for this run, on top of the file's `onLoss` (where `"accept"` accepts a kind for every run) |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
@@ -56,11 +58,14 @@ argument "out/": the output goes with -o`, then the command's usage follows once
     yakbd convert mine.kmn out.kbl.json            # Keyman source; its touch layout (&LAYOUTFILE) is read beside it
     yakbd convert layout.kbl.json mine.kmn         # writes mine.kmn and, with touch sets, mine.keyman-touch-layout
     yakbd convert -include ../kb pkg.kps out       # a Keyman package source: out/<ID>.kbl.json per keyboard
+    yakbd convert layout.kbl.json mine.keymap.json  # QMK keymap.json (also a file named keymap.json; docs/qmk.md)
+    yakbd convert -board layout.kbl.json keymap.json out.kbl.json   # read a keymap.json back with that board and host table
+    yakbd convert layout.kbl.json mine.kbd          # Kanata
     yakbd convert layout.kbl.json board.layout.json # VIA saved layout; board.vil for Vial (written only, docs/via.md)
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder); written only: `via` (`.layout.json`), `vial` (`.vil`) |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder), `qmk`; written only: `kanata` (`.kbd`), `via` (`.layout.json`), `vial` (`.vil`) |
 | `-o FILE` | the output file, instead of the second argument (its suffix gives the format; a folder only for a kbdgen bundle or several layouts) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
@@ -73,6 +78,8 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
 | `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry: the result depends on the DLL alone |
 | `-accept KINDS` | loss kinds to accept for this run; for a `.kbl.json` input on top of its `onLoss` |
+| `-host FILE` | `qmk`, `kanata` output and `qmk` input: fill `targets.hostLayout` from the host's layout file ([qmk.md](qmk.md)) |
+| `-board FILE`, `-board-layout NAME`, `-keyboard NAME` | `qmk` output and input: fill `targets.qmk` from the board's `info.json` (or another `.kbl.json`), its layout macro, and the QMK keyboard name ([qmk.md](qmk.md)) |
 
 The loss kinds found while reading or writing follow the input file's `onLoss` (with `targets.T.onLoss` of the output
 format's target, such as `targets.klc` and `targets.windows` for a `.klc`) and `-accept`, as for a build. An import (any input
@@ -126,10 +133,12 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
     yakbd compile -target xkb -o out layout.kbl.json     # out/xkb/ and out/compose/
     yakbd compile -target androidime layout.kbl.json    # <id>-androidime/: keyboard sources for your app
     yakbd compile -target android layout.kbl.json       # <id>-android/: .kcm and resources for your app
+    yakbd compile -target qmk layout.kbl.json           # keymap.json
+    yakbd compile -target kanata layout.kbl.json        # <slug of metadata.id>.kbd
 
 | flag | meaning |
 |---|---|
-| `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`) |
+| `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`; `qmk`, `kanata`: the file, default `keymap.json`, `<slug of metadata.id>.kbd`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
 | `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; a DLL build without either fails with `windows.langIdMissing` (set the member in the file; the message names the known LANGIDs of `metadata.id`'s language; `"accept"` in the file's `onLoss` writes the strings under `0000`) |
 | `-emit-expectations` | also write a file listing what every key types (Windows: `<name>.expect.txt`; macOS, XKB, ChromeOS: `expect.tsv`) |
@@ -137,6 +146,8 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 | `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
 | `-kmc PATH` | `keyman`: Keyman's compiler (default: `kmc` on `PATH`; `off`: write the sources and the `kmc` commands) |
 | `-route R` | `keyman`: `ldml` or `kmn` (default `targets.keyman.route`, else `kmn` for a file with touch sets) |
+| `-host FILE` | `qmk`, `kanata` (also `pin`, `validate`): fill `targets.hostLayout` for this run from the host's layout file (`.klc`, `.dll`, `.keylayout`, XKB symbols, `.kbl.json`) |
+| `-board FILE`, `-board-layout NAME`, `-keyboard NAME` | `qmk` (also `pin`, `validate`): fill `targets.qmk` for this run from the board's `info.json`, or another `.kbl.json` ([qmk.md](qmk.md)) |
 
 ## installer
 
@@ -194,6 +205,7 @@ What the Windows installer does and its command line: [installer.md](installer.m
     yakbd pin layout.kbl.json                        # rewrite the file with every Windows default written out
     yakbd pin -target xkb layout.kbl.json pinned.kbl.json
     yakbd pin -target keyman layout.kbl.json        # targets.keyman, the route included
+    yakbd pin -target qmk -board info.json -keyboard dz60 -host us.klc layout.kbl.json   # board, host table and qmk defaults
 
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target. One
 exception: a Windows file without `registration.langId` stays without one, because the installer takes the user's
