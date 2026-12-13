@@ -15,7 +15,7 @@ func TestImport(t *testing.T) {
 	if len(b) != 2 || b["KeyA"].Text != "A" || b["KeyE"].Text != "€" {
 		t.Errorf("bindings %v", b)
 	}
-	if l.Metadata.Name != "k m" || l.Targets.QMK.Layout != "LAYOUT_x" || l.MinFormatVersion() != "0.8" {
+	if l.Metadata.Name != "k m" || l.Targets.QMK.Layout != "LAYOUT_x" || l.Kbl != "0.12" {
 		t.Errorf("layout %+v", l.Metadata)
 	}
 	if got := strings.Join(r.Codes(), " "); got != "qmk.keycodeNotImported qmk.layerNotImported" {

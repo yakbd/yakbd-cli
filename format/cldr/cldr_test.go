@@ -379,9 +379,9 @@ func TestPositionNotInFormOnce(t *testing.T) {
 
 func TestWriteKinds(t *testing.T) {
 	tr := true
-	l := &model.Layout{Kbl: "0.4", Metadata: model.Metadata{ID: "en", Name: "x", License: "MIT-0"},
+	l := &model.Layout{Kbl: "0.12", Metadata: model.Metadata{ID: "en", Name: "x", License: "MIT-0"},
 		Settings:        &model.Settings{CapsLockOffBy: "shift"},
-		Positions:       map[string]*model.Position{"KeyQ": {ScanCode: "10", Name: "Q"}, "Escape": {ScanCode: "01"}},
+		Positions:       map[string]*model.Position{"KeyQ": {ScanCode: "10", Description: "Q"}, "Escape": {ScanCode: "01"}},
 		CustomModifiers: map[string]*model.CustomModifier{"kana": {Kind: "held", Positions: []string{"Escape"}}},
 		Hardware: &model.Hardware{FormID: "us", Layers: []*model.HardwareLayer{
 			{Modifiers: []model.ModifierSet{{}}, Bindings: map[string]*model.Binding{
@@ -557,7 +557,7 @@ func TestMarkerCatchAll(t *testing.T) {
 // TestFunctionsReported: every key function is one cldr.touchDataDropped entry (kbl D267); a key with only a
 // function is written as a gap.
 func TestFunctionsReported(t *testing.T) {
-	l, r := kbljson.Read([]byte(`{"kbl":"0.4","metadata":{"id":"x-t-k0-test","name":"T"},
+	l, r := kbljson.Read([]byte(`{"kbl":"0.12","metadata":{"id":"x-t-k0-test","name":"T"},
 	 "keys":{"bs":{"function":"backspace"},"nk":{"function":"nextKeyboard","hint":"globe"},"a":{"output":"a"}},
 	 "touch":[{"layers":[{"id":"base","rows":[["bs","nk","a"]]}]}]}`), "t.kbl.json")
 	if r.HasErrors() {

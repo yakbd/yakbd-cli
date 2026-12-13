@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "es-t-k0-kblkeys",
     "name": "Keys (example)",

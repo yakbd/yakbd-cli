@@ -12,7 +12,7 @@ import (
 // formats yakbd reads.
 func TestConvertVIA(t *testing.T) {
 	dir := t.TempDir()
-	in := "../../testdata/kbl-spec/examples/qmk-ortho-altgr-layer.kbl.json"
+	in := addMembers(t, "../../testdata/kbl-spec/examples/qmk-ansi-colemak.kbl.json", dir, "vial")
 	for _, c := range []struct{ args []string }{
 		{[]string{"convert", "-q", in, filepath.Join(dir, "a.layout.json")}},
 		{[]string{"convert", "-q", in, filepath.Join(dir, "a.vil")}},
@@ -26,7 +26,7 @@ func TestConvertVIA(t *testing.T) {
 	}
 	a, _ := os.ReadFile(filepath.Join(dir, "a.layout.json"))
 	b, _ := os.ReadFile(filepath.Join(dir, "b.json"))
-	if !bytes.Contains(a, []byte(`"vendorProductId": 4276945938`)) || !bytes.Equal(a, b) {
+	if !bytes.Contains(a, []byte(`"vendorProductId": 4276969568`)) || !bytes.Equal(a, b) {
 		t.Errorf("VIA output by suffix and by -to differ or lack the ids:\n%s", a)
 	}
 	v, _ := os.ReadFile(filepath.Join(dir, "a.vil"))

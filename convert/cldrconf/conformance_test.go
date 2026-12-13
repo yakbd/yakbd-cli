@@ -32,7 +32,7 @@ const repo = "../.."
 //     tests included. Without the kbl <special> element (targets.cldr.carryInSpecial false) the paths that differ
 //     are recorded: they are what plain CLDR elements cannot hold;
 //   - tests: the CLDR test file becomes the file's tests, one test per <test> element;
-//   - `yakbd validate -windows` and `yakbd compile` (LANGID LangID; again accepting Accepted when the plain build
+//   - with the windows output added to the file, `yakbd validate -windows` and `yakbd compile` (LANGID LangID; again accepting Accepted when the plain build
 //     fails) run, and their losses are recorded: severity, kind and location, no message text;
 //   - every check of the tests becomes a case (Cases), typed by the emulator; the typed cases are what
 //     tools/cldrbundle has a Windows guest type.
@@ -130,15 +130,25 @@ func conformance(t *testing.T, k Keyboard) string {
 		b.WriteString("tests: no CLDR test file\n")
 	}
 
-	// Validate and build.
-	code, rep = runCLI(t, filepath.Join(dir, "validate.json"), "validate", "-windows", "-report", filepath.Join(dir, "validate.json"), kblPath)
+	// Validate and build, after adding the windows output to the imported file (as a person does, kbl D335).
+	win, _ := kbljson.Read(data, k.Name)
+	win.Add("windows")
+	winData, wr := kbljson.Write(win)
+	if winData == nil {
+		t.Fatal(wr.Summary())
+	}
+	winPath := filepath.Join(dir, k.Name+".windows.kbl.json")
+	if err := os.WriteFile(winPath, winData, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, rep = runCLI(t, filepath.Join(dir, "validate.json"), "validate", "-windows", "-report", filepath.Join(dir, "validate.json"), winPath)
 	section(&b, "validate -windows", code, rep)
 	cargs := []string{"compile", "-q", "-langid", LangID, "-o", filepath.Join(dir, "build"), "-report", filepath.Join(dir, "build.json")}
-	code, rep = runCLI(t, filepath.Join(dir, "build.json"), append(cargs, kblPath)...)
+	code, rep = runCLI(t, filepath.Join(dir, "build.json"), append(cargs, winPath)...)
 	section(&b, "compile -langid "+LangID, code, rep)
 	if code != 0 && hasAccepted(rep) {
 		acc := strings.Join(Accepted, ",")
-		code, rep = runCLI(t, filepath.Join(dir, "build.json"), append(cargs, "-accept", acc, kblPath)...)
+		code, rep = runCLI(t, filepath.Join(dir, "build.json"), append(cargs, "-accept", acc, winPath)...)
 		section(&b, "compile -langid "+LangID+" -accept "+acc, code, rep)
 	}
 

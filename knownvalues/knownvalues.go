@@ -1,4 +1,4 @@
-// Package knownvalues is the spec's list of known values of some fields (kbl-spec schema/0.8/kbl.known-values.json,
+// Package knownvalues is the spec's list of known values of some fields (kbl-spec schema/0.12/kbl.known-values.json,
 // embedded unchanged; kbl D285): the Windows LANGIDs, virtual keys and keyboard types with English labels. The tool
 // uses it for messages only, never to choose a value (D16, D30).
 package knownvalues
@@ -13,8 +13,8 @@ import (
 //go:embed kbl.known-values.json
 var file []byte
 
-// SpecCommit is the kbl-spec revision (release tag or commit) whose schema/0.8/kbl.known-values.json the embedded file equals.
-const SpecCommit = "v0.8.0"
+// SpecCommit is the kbl-spec revision (release tag or commit) whose schema/0.12/kbl.known-values.json the embedded file equals.
+const SpecCommit = "19175e411a70e1e423149f76b444fc074dd00641"
 
 // Value is one known value: Value is its JSON value as text (a string as it is, an integer in decimal).
 type Value struct {

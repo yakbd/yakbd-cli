@@ -30,8 +30,8 @@ func VIAFile(l *model.Layout, p *model.OnLoss) ([]byte, *loss.Report) {
 		return nil, r
 	}
 	var b bytes.Buffer
-	fmt.Fprintf(&b, "{\n  \"name\": %s,\n  \"vendorProductId\": %d,\n  \"layers\": [\n", quote(res.Pins.VIA.Name),
-		usbID(res.Pins.VIA.VendorID)<<16|usbID(res.Pins.VIA.ProductID))
+	fmt.Fprintf(&b, "{\n  \"name\": %s,\n  \"vendorProductId\": %d,\n  \"layers\": [\n", quote(res.VIA.Name),
+		usbID(res.VIA.VendorID)<<16|usbID(res.VIA.ProductID))
 	for n, layer := range grid {
 		var flat []string
 		for _, row := range layer {
@@ -62,7 +62,7 @@ func VialFile(l *model.Layout, p *model.OnLoss) ([]byte, *loss.Report) {
 	}
 	var b bytes.Buffer
 	// uid is a JSON number of up to 20 digits, written as its decimal digits (no float rounding)
-	fmt.Fprintf(&b, "{\n  \"version\": 1,\n  \"uid\": %s,\n  \"layout\": [\n", res.Pins.Vial.UID)
+	fmt.Fprintf(&b, "{\n  \"version\": 1,\n  \"uid\": %s,\n  \"layout\": [\n", res.Vial.UID)
 	for n, layer := range grid {
 		b.WriteString("    [\n")
 		for i, row := range layer {
@@ -79,7 +79,7 @@ func VialFile(l *model.Layout, p *model.OnLoss) ([]byte, *loss.Report) {
 		b.WriteString("\n")
 	}
 	enc := strings.TrimSuffix(strings.Repeat("[], ", len(grid)), ", ")
-	fmt.Fprintf(&b, "  ],\n  \"encoder_layout\": [%s],\n  \"layout_options\": %d,\n", enc, *res.Pins.Vial.LayoutOptions)
+	fmt.Fprintf(&b, "  ],\n  \"encoder_layout\": [%s],\n  \"layout_options\": %d,\n", enc, *res.Vial.LayoutOptions)
 	b.WriteString("  \"tap_dance\": [],\n  \"combo\": [],\n  \"key_override\": [],\n  \"alt_repeat_key\": [],\n" +
 		"  \"settings\": {},\n  \"vial_protocol\": 6,\n  \"via_protocol\": 9\n}\n")
 	return b.Bytes(), r

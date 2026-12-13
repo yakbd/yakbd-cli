@@ -13,7 +13,7 @@ func TestNameInvalid(t *testing.T) {
 	body := `"positions":{"KeyQ":{}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyQ":"q"}}]},` +
 		`"targets":{"androidime":{"packageName":"a.class.b"}}}`
 	for _, acc := range []string{"", `"onLoss":{"default":"accept"},`} {
-		l, rr := kbljson.Read([]byte(`{"kbl":"0.4","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`+acc+body), "t.kbl.json")
+		l, rr := kbljson.Read([]byte(`{"kbl":"0.12","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`+acc+body), "t.kbl.json")
 		if l == nil {
 			t.Fatal(rr.Summary())
 		}

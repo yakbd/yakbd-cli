@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-yakcheck",
     "name": "YAKBD check transforms",
@@ -22,5 +22,6 @@
       "systemRow": true,
       "layers": [{ "id": "base", "rows": [["c", "h", "e", "s", "acute", "bksp"]] }]
     }
-  ]
+  ],
+  "targets": { "androidime": {} }
 }

@@ -21,7 +21,7 @@ import (
 // Outputs of Options.Output.
 const (
 	Keymap = "keymap" // keymap.json (the default)
-	VIA    = "via"    // VIA .layout.json: needs matrix places and targets.qmk.via
+	VIA    = "via"    // VIA .layout.json: needs matrix places and the USB ids of targets.via
 	Vial   = "vial"   // Vial .vil: needs matrix places
 	PinAll = "pin"    // every rule decided, for pin -target qmk (targets/qmk.md §8)
 )
@@ -38,9 +38,12 @@ type Options struct {
 type Result struct {
 	// Pins holds every value of targets.qmk the output uses, pinned by the file or decided by a rule: Keyboard,
 	// Layout, Keymap, Keys (Keys[i].Keycode set where rule keycode decided it, for PinAll), Layers; for VIA, Vial
-	// and PinAll also Matrix and LayerCount, VIA.Name (VIA, and PinAll when the file has via) and Vial (Vial,
-	// PinAll).
+	// and PinAll also Matrix and LayerCount.
 	Pins *model.QMKTarget
+	// VIA is targets.via with its name decided (VIA, and PinAll when the file adds via); Vial is targets.vial with
+	// its uid and layout options decided (Vial, and PinAll when the file adds vial).
+	VIA  *model.VIATarget
+	Vial *model.VialTarget
 	// Layers holds the keycodes of each built layer, the base layer first: one per entry of Pins.Keys, in QMK's
 	// short spelling (keycode.VIASpelling gives VIA's and Vial's). For VIA and Vial at most Pins.LayerCount layers.
 	Layers [][]string
@@ -51,7 +54,7 @@ type Result struct {
 func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 	r := &loss.Report{}
 	res := build(l, opt, r)
-	policy.Resolve(r, l, "qmk", opt.Policy)
+	policy.Resolve(r, l, member(opt.Output), opt.Policy)
 	if res == nil || r.HasErrors() {
 		return nil, r
 	}
@@ -59,6 +62,14 @@ func Build(l *model.Layout, opt Options) (*Result, *loss.Report) {
 }
 
 const tp = "/targets/qmk/"
+
+// member is the output whose onLoss governs the build (SPEC §16.17, §16.18).
+func member(output string) string {
+	if output == VIA || output == Vial {
+		return output
+	}
+	return "qmk"
+}
 
 func defaulted(r *loss.Report, rule, field string, value any, format string, args ...any) {
 	r.Append(loss.Entry{Class: loss.Defaulted, Severity: loss.Accepted, Code: "qmkDefault." + rule,
@@ -190,9 +201,14 @@ func build(l *model.Layout, opt Options, r *loss.Report) *Result {
 			}
 		}
 	}
-	if output == VIA && pins.VIA == nil {
-		remap.Lost(r, "qmk.viaIdMissing", "/targets/qmk", "the VIA output needs the board's USB ids: VIA loads a file only on the board with them; "+
-			"in the file: give targets.qmk.via.vendorId and productId from the board's info.json (usb.vid, usb.pid)")
+	var via *model.VIATarget
+	if t := l.Targets; t != nil && t.VIA != nil {
+		v := *t.VIA
+		via = &v
+	}
+	if output == VIA && (via == nil || via.VendorID == "" || via.ProductID == "") {
+		remap.Lost(r, "qmk.viaIdMissing", "/targets/via", "the VIA output needs the board's USB ids: VIA loads a file only on the board with them; "+
+			"in the file: give targets.via.vendorId and productId from the board's info.json (usb.vid, usb.pid)")
 	}
 	if pins.Matrix == nil && complete {
 		m := &model.QMKMatrix{}
@@ -223,29 +239,28 @@ func build(l *model.Layout, opt Options, r *loss.Report) *Result {
 			}
 		}
 	}
-	if pins.VIA != nil && (output == VIA || output == PinAll) && pins.VIA.Name == "" {
-		v := *pins.VIA
-		v.Name = cut(l.Metadata.Name, 250)
-		pins.VIA = &v
-		defaulted(r, "viaName", tp+"via/name", v.Name, "the VIA file's name from metadata.name")
+	if via != nil && (output == VIA || output == PinAll) && via.Name == "" {
+		via.Name = cut(l.Metadata.Name, 250)
+		defaulted(r, "viaName", "/targets/via/name", via.Name, "the VIA file's name from metadata.name")
 	}
-	if output == Vial || output == PinAll {
-		v := model.QMKVial{}
-		if pins.Vial != nil {
-			v = *pins.Vial
+	var vial *model.VialTarget
+	if t := l.Targets; output == Vial || (output == PinAll && t != nil && t.Vial != nil) {
+		v := model.VialTarget{}
+		if t != nil && t.Vial != nil {
+			v = *t.Vial
 		}
 		if v.UID == "" {
 			v.UID = "0"
-			defaulted(r, "vialUid", tp+"vial/uid", "0", "Vial keyboard id 0")
+			defaulted(r, "vialUid", "/targets/vial/uid", "0", "Vial keyboard id 0")
 		}
 		if v.LayoutOptions == nil {
 			var zero uint32
 			v.LayoutOptions = &zero
-			defaulted(r, "vialLayoutOptions", tp+"vial/layoutOptions", 0, "Vial layout options 0")
+			defaulted(r, "vialLayoutOptions", "/targets/vial/layoutOptions", 0, "Vial layout options 0")
 		}
-		pins.Vial = &v
+		vial = &v
 	}
-	return &Result{Pins: &pins, Layers: layers}
+	return &Result{Pins: &pins, VIA: via, Vial: vial, Layers: layers}
 }
 
 func outputName(o string) string {

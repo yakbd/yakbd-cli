@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblcros",
     "name": "Latin AltGr for ChromeOS (example)",
@@ -36,12 +36,10 @@
       "scanCode": "28"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "AltGr"
+      "scanCode": "E038"
     }
   },
   "deadKeys": {

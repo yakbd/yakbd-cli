@@ -133,8 +133,8 @@ func build(l *model.Layout, r *loss.Report) *Result {
 			Message: "no layers above the base layer: Shift, AltGr and the other modifier keys are the host's own keys", Detail: map[string]any{"value": []any{}}})
 	}
 	res := &Result{Pins: &pins, Source: src, Names: names, Name: l.Metadata.Name}
-	if t := l.Targets; t != nil && t.HostLayout != nil {
-		res.HostName = t.HostLayout.Name
+	if l.HostLayout != nil {
+		res.HostName = l.HostLayout.Name
 	}
 	res.Layers = make([][]string, len(plan.Layers)+1)
 	for n := range res.Layers {

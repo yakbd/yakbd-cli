@@ -33,7 +33,7 @@ const accept = `"onLoss":{"default":"accept"},`
 // TestAcceptedKinds: an accepted kind builds correct output (kbl D312, D316); by default it is an error whose
 // message and detail.inFile name the member.
 func TestAcceptedKinds(t *testing.T) {
-	head := `{"kbl":"0.4","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
+	head := `{"kbl":"0.12","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
 	touch := `"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`
 	dup := `"positions":{"KeyA":{},"KeyB":{}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"a","KeyB":"b"}}]},"targets":{"macos":{"keys":{"KeyA":{"keyCode":11}}}}}`
 	state := `"positions":{"KeyA":{},"KeyC":{},"KeyD":{}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"a","KeyC":{"deadKey":"x"},"KeyD":{"deadKey":"y"}}}]},` +

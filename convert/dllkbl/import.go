@@ -1135,7 +1135,10 @@ func (im *importer) keyNames() {
 				p = &position{id: id, scan: sc, none: true}
 				im.posOf[sc] = p
 			}
-			im.l.Positions[p.id].Name = kn.Name
+			if im.w.Keys[p.id] == nil {
+				im.w.Keys[p.id] = &model.WindowsKey{}
+			}
+			im.w.Keys[p.id].Name = kn.Name // targets.windows.keys.<p>.name (kbl D337)
 		}
 	}
 }

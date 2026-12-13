@@ -100,3 +100,9 @@ func unusedFill(f *remap.Fill, r *loss.Report) {
 		Detail:  map[string]any{"flags": names},
 		Message: strings.Join(names, ", ") + ": not used; only a keymap.json input (-from qmk) and a qmk, via, vial or kanata output use the host table and the board"})
 }
+
+// readsBoard reports whether the output member reads the board or the host table that the fill flags fill: qmk,
+// via, vial (the board of targets.qmk) and kanata (hostLayout).
+func readsBoard(member string) bool {
+	return member == "qmk" || member == "via" || member == "vial" || member == "kanata"
+}

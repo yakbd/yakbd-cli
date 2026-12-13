@@ -8,6 +8,8 @@ version) and the layout as data (`layout.js`). What every choice means is the kb
 
 ## Build
 
+The layout file must add the target: `"targets": {"chromeos": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
+
     yakbd compile -target chromeos -o out layout.kbl.json          # out/<engineId>/manifest.json, background.js, layout.js
     yakbd installer -target chromeos layout.kbl.json               # <engineId>.zip: the same files at the zip's root
     yakbd validate -target chromeos layout.kbl.json                # the build's report, nothing written

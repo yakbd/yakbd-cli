@@ -18,11 +18,16 @@ come before or after the file names.
 
 ## Targets
 
-`compile`, `installer`, `pin` and `validate -target` build for a platform, chosen with `-target` (`yakbd targets` lists them):
+`compile`, `installer`, `pin` and `validate -target` build for a platform, chosen with `-target` (`yakbd targets` lists them).
+The layout file must add the target: its member in `targets`, `{}` for the default rules (`"targets": {"macos": {}}`;
+[targets.md](targets.md#add-a-target-to-the-file)). A target the file does not add is refused with the error
+`target.notAdded`, which names the member to add, and nothing is written. Without `-target` they use the file's only
+added build target; a file that adds none gets `target.notAdded`, one that adds several is a usage error that lists
+them. `yakbd targets -layout FILE` lists what a file adds.
 
 | `-target` | builds | guide |
 |---|---|---|
-| `windows` (the default) | layout DLLs for x64, WOW64, x86 and ARM64; one `-setup.exe` | [Moving from MSKLC](migrating-from-msklc.md) |
+| `windows` | layout DLLs for x64, WOW64, x86 and ARM64; one `-setup.exe` | [Moving from MSKLC](migrating-from-msklc.md) |
 | `macos` | a `.keylayout` in a `.bundle`; a `.zip` with the bundle and install steps | [macOS](macos.md) |
 | `xkb` | XKB symbols, registry and Compose files for Wayland and X11; a `.tar.gz` with `install.sh` | [Linux](linux.md) |
 | `android` | a folder with a key character map (`.kcm`) for physical keyboards, its resources and the manifest `<receiver>` to paste, for your own Android app | [Android](android.md) |
@@ -80,7 +85,7 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 | `-keep-keyboard-type` | DLL input: keep its keyboard type and subtype |
 | `-no-registry` | DLL input on Windows: do not read the LANGID and Layout Text from the registry: the result depends on the DLL alone |
 | `-accept KINDS` | loss kinds to accept for this run; for a `.kbl.json` input on top of its `onLoss` |
-| `-host FILE` | `qmk`, `kanata` output and `qmk` input: fill `targets.hostLayout` from the host's layout file ([qmk.md](qmk.md)) |
+| `-host FILE` | `qmk`, `kanata` output and `qmk` input: fill `hostLayout` from the host's layout file ([qmk.md](qmk.md)) |
 | `-board FILE`, `-board-layout NAME`, `-keyboard NAME` | `qmk` output and input: fill `targets.qmk` from the board's `info.json` (or another `.kbl.json`), its layout macro, and the QMK keyboard name ([qmk.md](qmk.md)) |
 
 Given with any other input and output, `-host`, `-board`, `-board-layout` and `-keyboard` are not used: the report
@@ -93,6 +98,14 @@ but `.kbl.json`) always writes the `.kbl.json` file: what it could not take is i
 It writes nothing only when there is no layout to write: a DLL of an architecture yakbd does not read
 (`dll.architectureUnsupported`), a `.kps` keyboard whose `.kmn` is not found (`kmn.sourceMissing`; `-include` names
 more folders), or a file it cannot read as a layout (the report says why).
+
+**Outputs.** A format other than `.kbl.json` is written only when the layout adds its member (`klc` for `.klc`,
+`cldr` for CLDR `.xml`, `macos` for `.keylayout`, `xkb`, `android` for `.kcm`, `keyman` for `.kmn`, `qmk`, `via`,
+`vial`, `kanata`, `dof`, `akl`, `kbdgen`; `yakbd targets -json` gives each format's `member`). Otherwise `convert`
+writes nothing and fails with `target.notAdded`, naming the member. An import (into `.kbl.json`) adds the member of
+the format it reads and no other ([targets.md](targets.md#add-a-target-to-the-file)), so converting `in.klc` to
+`out.keylayout` is refused: convert to `.kbl.json`, add `"macos": {}` there, and convert that file. `-langid` with a
+`.kbl.json` output whose layout does not add `windows` writes no LANGID and says so (`cli.langid`, a warning).
 
 More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md), [.dof and akl.gg layout files](dof-akl.md).
 
@@ -123,13 +136,15 @@ and `capsLock`. Repertoires are not run
 (`kbl.testNotRun`). Num Lock counts as on. One `kbl.tests` entry (info) at `/tests` gives the counts. `compile`,
 `installer` and `pin` do not run tests.
 
-Every command reads `.kbl.json` format 0.4 (`"kbl": "0.4"`). A file of the withdrawn previews 0.1 to 0.3 is refused
-(`kbl.schema` at `/kbl`); it becomes a 0.4 file that means the same by changing `"kbl"` to `"0.4"` and `"$schema"` to
-`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`. There is no command that does it for you.
+Every command reads and writes `.kbl.json` format 0.12 (`"kbl": "0.12"`, `"$schema":
+"https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`). A file of another format version (the withdrawn
+0.1 to 0.8, or a newer one) is refused with one error, `kbl.schema` at `/kbl`, whose message names 0.12.
 
 A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is read like a file by `validate`,
 `compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`); one of several layouts is an error
-(`io.layout`): convert the one you want first (`convert -layout`).
+(`io.layout`): convert the one you want first (`convert -layout`). Such a file adds only its own output, `keyman` for a
+`.kps` and `kbdgen` for a bundle (a format, no build target): to build a bundle's layout, convert it to `.kbl.json`
+and add the target there.
 
 ## compile
 
@@ -152,7 +167,7 @@ A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is rea
 | `-touch-file FILE` | `androidime`: also write the touch runtime file (the keyboard's asset) to this file |
 | `-kmc PATH` | `keyman`: Keyman's compiler (default: `kmc` on `PATH`; `off`: write the sources and the `kmc` commands) |
 | `-route R` | `keyman`: `ldml` or `kmn` (default `targets.keyman.route`, else `kmn` for a file with touch sets) |
-| `-host FILE` | `qmk`, `kanata` (also `pin`, `validate`): fill `targets.hostLayout` for this run from the host's layout file (`.klc`, `.dll`, `.keylayout`, XKB symbols, `.kbl.json`) |
+| `-host FILE` | `qmk`, `kanata` (also `pin`, `validate`): fill `hostLayout` for this run from the host's layout file (`.klc`, `.dll`, `.keylayout`, XKB symbols, `.kbl.json`) |
 | `-board FILE`, `-board-layout NAME`, `-keyboard NAME` | `qmk` (also `pin`, `validate`): fill `targets.qmk` for this run from the board's `info.json`, or another `.kbl.json` ([qmk.md](qmk.md)) |
 
 ## installer
@@ -230,7 +245,7 @@ and no `windowsDefault.modNumber`: the layer states past the 15th column stay wi
     yakbd icon logo.png -json                         # {"ico": base64, "frames": [...], "diagnostics": [...]}
 
 The icon a Windows layout shows in the taskbar's input indicator and in the Windows key + Space list instead of the
-language's abbreviation (`targets.windows.indicatorIcon`, format 0.5; kbl `targets/windows.md` §2.2). Only `.png`
+language's abbreviation (`targets.windows.indicatorIcon`; kbl `targets/windows.md` §2.2). Only `.png`
 and `.ico` are read:
 
 - a `.png` (any colour type, 8 or 16 bits, with or without alpha) becomes an `.ico` with square frames of 16, 20, 24,
@@ -243,8 +258,9 @@ and `.ico` are read:
   (`icon.sizesMissing`, the detail lists them) are warnings.
 
 Without `-o`, `-json` or `-into`, a `.png` is written as an `.ico` of the same name beside it and an `.ico` is only
-checked. `-into FILE` sets `targets.windows.indicatorIcon` of a `.kbl.json` file and writes it back in the writer's form;
-a 0.4 file becomes a 0.5 file (`kbl` and a `$schema` that named the 0.4 schema change; nothing else does). `-placement
+checked. `-into FILE` sets `targets.windows.indicatorIcon` of a `.kbl.json` file that adds the `windows` output and
+writes it back in the writer's form; a file without `targets.windows` is refused with `target.notAdded` and left as it
+is. `-placement
 dll|file` (with `-into`; without it the file's placement stays) chooses where the installer puts the icon: `dll`
 (the default) builds it into the layout DLL as its only icon group; `file` installs the `.ico` as a file of its own
 ([installer.md](installer.md) §2.6), which can be replaced without a restart. `validate -target windows`, `compile` and
@@ -255,21 +271,27 @@ dll|file` (with `-into`; without it the file's placement stays) chooses where th
 
     yakbd targets          # one line per target: what it builds from, its commands and what each writes
     yakbd targets -json    # the same as JSON, with every flag of each command and the formats
+    yakbd targets -layout layout.kbl.json          # the outputs the file adds: "<member>\ttarget" or "<member>\tformat" per line
+    yakbd targets -layout layout.kbl.json -json    # {"layout", "outputs": [...], "buildTargets": [...]}
 
 What it lists comes from the tool itself (the target registry and the format table), so it always matches the
 commands. `-json` prints one object:
 
 | member | meaning |
 |---|---|
-| `format` | `1`; a later tool adds members and keeps this number unless a member changes meaning |
+| `format` | `2` (yakbd 0.12.0 on; `1` had `defaultTarget`); a later tool adds members and keeps this number unless a member changes meaning |
 | `tool` | the tool's version, as `yakbd version` prints it |
-| `defaultTarget` | the target without `-target`: `windows` |
+| `outputs[]` | every member of `targets` a file can add, in the schema's order: `name` and `kind` (`target`: a build target `-target` names; `format`: a format only `convert` writes) |
 | `targets[]` | `name`, `defaultsKind` (the prefix `-strict-defaults` makes an error), `layers` (`hardware`, `touch` or `touchOrDerived`: what it builds from, [targets.md](targets.md) §5), `commands` |
 | `commands.<command>` | one entry per command the target has (`compile`, `installer`, `pin`, `validate`): `output`, `default`, `suffix`, `flags` |
 | `output` | what `-o` names: `dir` (a folder the build is written into), `folder` (the folder the build becomes) or `file`; absent without `-o` |
 | `default`, `suffix` | `-o`'s default as its help says (`.`, `<packageId>.kmp`), and a file's suffix (`.kmp`, `.tar.gz`) |
 | `flags[]` | the target's own flags of that command, `name` and `usage` (`package`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
-| `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`) |
+| `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`), `member` (the output a write needs the file to add), `adds` (the members an import into `.kbl.json` adds) |
+
+With `-layout FILE`, `targets` prints the outputs that layout file adds instead, in the schema's order; with `-json`,
+one object: `layout` (the file as given), `outputs[]` (every added member) and `buildTargets[]` (the added build
+targets). A file that cannot be read is exit code 1 with its report on stderr.
 
 ## version
 

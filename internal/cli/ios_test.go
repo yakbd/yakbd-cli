@@ -9,7 +9,7 @@ import (
 
 // TestIOS runs the ios target's commands end to end: compile writes the keyboard folder, no app.
 func TestIOS(t *testing.T) {
-	const demo = "../../testdata/kbl-spec/examples/touch-qwerty.kbl.json"
+	demo := withOutputs(t, "../../testdata/kbl-spec/examples/touch-qwerty.kbl.json", t.TempDir(), "ios")
 	dir := t.TempDir()
 	if code, _, se := run("compile", "-target", "ios", "-runtime", dir, demo); code != ExitUsage || !strings.Contains(se, "-runtime") {
 		t.Errorf("-runtime is gone: %d %s", code, se)

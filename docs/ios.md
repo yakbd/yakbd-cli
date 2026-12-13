@@ -5,11 +5,13 @@
 yakbd builds an iOS on-screen keyboard from one `.kbl.json` file: the sources of one keyboard extension for that
 one layout, for a developer to add to their own iOS app. yakbd writes no app, no Xcode project and no bundle ids,
 and signs nothing: the app, its ids and its signing are the developer's. What every choice means is the kbl
-specification's `targets/ios.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.4); the layout goes into the extension as a touch runtime file (build output, internal to yakbd:
+specification's `targets/ios.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12); the layout goes into the extension as a touch runtime file (build output, internal to yakbd:
 [`touch-runtime.md`](touch-runtime.md)). iOS has no third-party layouts for physical keyboards: this target
 builds the touch layers only.
 
 ### Build
+
+The layout file must add the target: `"targets": {"ios": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
 
     yakbd compile -target ios layout.kbl.json                 # writes <slug>-ios/
     yakbd compile -target ios -o da-ios layout.kbl.json

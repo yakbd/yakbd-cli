@@ -30,6 +30,8 @@ func run(args ...string) (int, string, string) {
 
 func TestCommands(t *testing.T) {
 	dir := t.TempDir()
+	cldrWin := withOutputs(t, cldrPT, dir, "windows") // the CLDR import adds cldr only
+	xkbChrome := withOutputs(t, xkbDemo, dir, "chromeos")
 	tests := []struct {
 		name string
 		args []string
@@ -46,8 +48,9 @@ func TestCommands(t *testing.T) {
 		{"validate klc with a skipped line", []string{"validate", "../../testdata/reference-spec/klc-format/w-vk-unknown.klc"}, ExitOK, "valid", "klc.vk.unknown"},
 		{"validate bad klc", []string{"validate", "../../testdata/reference-spec/klc-format/w-modifiers-no-bit.klc"}, ExitError, "", "klc.modifiers.bit"},
 		{"validate cldr", []string{"validate", cldrPT}, ExitOK, "valid", ""},
-		{"validate cldr for windows needs pins", []string{"validate", "-windows", cldrPT}, ExitError, "", "windows.vkMissing"},
-		{"compile without langId", []string{"compile", "-o", filepath.Join(dir, "nolang"), cldrPT}, ExitError, "", "or build an installer (yakbd installer)"},
+		{"validate cldr for windows needs pins", []string{"validate", "-windows", cldrWin}, ExitError, "", "windows.vkMissing"},
+		{"validate cldr for windows without the output", []string{"validate", "-windows", cldrPT}, ExitError, "", "target.notAdded"},
+		{"compile without langId", []string{"compile", "-o", filepath.Join(dir, "nolang"), cldrWin}, ExitError, "", "or build an installer (yakbd installer)"},
 		{"compile klc", []string{"compile", "-o", dir, "-emit-expectations", kbdtst}, ExitOK, "kbdtst.expect.txt", "builds x86, x64, wow64, arm64x"},
 		{"compile kbl", []string{"compile", "-o", filepath.Join(dir, "kbl"), example}, ExitOK, "x64", ""},
 		{"compile one", []string{"compile", "-o", filepath.Join(dir, "one"), "-target", "wow64", kbdtst}, ExitOK, "SysWOW64", ""},
@@ -73,9 +76,9 @@ func TestCommands(t *testing.T) {
 		{"convert xkb to kbl", []string{"convert", "-from", "xkb", "-variant", "nodeadkeys", xkbFO, filepath.Join(dir, "fo.kbl.json")}, ExitOK, "", "include latin(type2) inlined"},
 		{"convert xkb with compose", []string{"convert", "-from", "xkb", "-compose", "../../testdata/xkb/test.XCompose", xkbFO, filepath.Join(dir, "fo2.kbl.json")}, ExitOK, "", "xkb.composeSequenceDropped"},
 		{"convert xkb unknown variant", []string{"convert", "-from", "xkb", "-variant", "nope", xkbFO, filepath.Join(dir, "fo3.kbl.json")}, ExitError, "", "io.variant"},
-		{"compile -target chromeos", []string{"compile", "-target", "chromeos", "-o", filepath.Join(dir, "c"), "-emit-expectations", xkbDemo}, ExitOK, "yakbd-fo-t-k0-xkbdemo/manifest.json", "chromeosDefault.engineId"},
-		{"installer -target chromeos", []string{"installer", "-target", "chromeos", "-o", filepath.Join(dir, "c.zip"), xkbDemo}, ExitOK, "manifest.json, background.js, layout.js", ""},
-		{"pin -target chromeos", []string{"pin", "-target", "chromeos", xkbDemo, filepath.Join(dir, "cp.kbl.json")}, ExitOK, "pinned", "chromeosDefault.code"},
+		{"compile -target chromeos", []string{"compile", "-target", "chromeos", "-o", filepath.Join(dir, "c"), "-emit-expectations", xkbChrome}, ExitOK, "yakbd-fo-t-k0-xkbdemo/manifest.json", "chromeosDefault.engineId"},
+		{"installer -target chromeos", []string{"installer", "-target", "chromeos", "-o", filepath.Join(dir, "c.zip"), xkbChrome}, ExitOK, "manifest.json, background.js, layout.js", ""},
+		{"pin -target chromeos", []string{"pin", "-target", "chromeos", xkbChrome, filepath.Join(dir, "cp.kbl.json")}, ExitOK, "pinned", "chromeosDefault.code"},
 		{"validate -target chromeos pinned", []string{"validate", "-target", "chromeos", "-strict-defaults", filepath.Join(dir, "cp.kbl.json")}, ExitOK, "valid", ""},
 		{"convert unknown -from", []string{"convert", "-from", "amiga", xkbFO, filepath.Join(dir, "fo4.kbl.json")}, ExitUsage, "", "unknown format \"amiga\""},
 		{"convert xkb without -from", []string{"convert", xkbFO, filepath.Join(dir, "fo5.kbl.json")}, ExitError, "", "io.format"},
@@ -198,7 +201,7 @@ func TestCompileLangIDAndAccept(t *testing.T) {
 	if code, _, e := run("compile", "-o", dir, "-langid", "0409", base); code != ExitOK {
 		t.Fatal(e)
 	}
-	if code, _, e := run("compile", "-o", filepath.Join(dir, "pt"), "-langid", "0416", "-accept", "windows.vkMissing", cldrPT); code != ExitOK {
+	if code, _, e := run("compile", "-o", filepath.Join(dir, "pt"), "-langid", "0416", "-accept", "windows.vkMissing", withOutputs(t, cldrPT, dir, "windows")); code != ExitOK {
 		t.Errorf("CLDR with -langid and -accept: %s", e)
 	}
 }
@@ -250,9 +253,6 @@ func TestUsageListsTargetsAndFormats(t *testing.T) {
 		if !strings.Contains(h, n) {
 			t.Errorf("help does not name target %s:\n%s", n, h)
 		}
-	}
-	if !strings.Contains(h, registry.Default+" (the default)") {
-		t.Errorf("help does not name the default target:\n%s", h)
 	}
 	for _, f := range formats {
 		if !strings.Contains(h, f.name+" (") {
@@ -328,7 +328,7 @@ func TestInstallerSupplies(t *testing.T) {
 		}
 		return ""
 	}
-	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
+	src := withOutputs(t, "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json", dir, "windows")
 	if code, _, e := run("validate", "-target", "windows", "-report", rep, src); code != ExitOK || langIDMissing() != "warning" || supplies() != 0 {
 		t.Errorf("validate: %d %s", code, e)
 	}
@@ -363,19 +363,19 @@ func TestInstallerSupplies(t *testing.T) {
 	if code, _, e := run("validate", "-target", "windows", "-report", rep, accepted); code != ExitOK || langIDMissing() != "accept" {
 		t.Errorf("validate, accepted in the file: %d %s", code, e)
 	}
-	if code, _, e := run("compile", "-q", "-o", filepath.Join(dir, "dll2"), accepted); code != ExitOK {
+	if code, _, e := run("compile", "-q", "-target", "windows", "-o", filepath.Join(dir, "dll2"), accepted); code != ExitOK {
 		t.Errorf("compile, accepted in the file: %d %s", code, e)
 	}
-	if code, _, e := run("installer", "-q", "-o", filepath.Join(dir, "a.exe"), "-report", rep, src); code != ExitOK || supplies() != 1 {
+	if code, _, e := run("installer", "-q", "-target", "windows", "-o", filepath.Join(dir, "a.exe"), "-report", rep, src); code != ExitOK || supplies() != 1 {
 		t.Errorf("installer: %d %s", code, e)
 	}
-	if code, _, e := run("installer", "-q", "-langid", "0409", "-o", filepath.Join(dir, "b.exe"), "-report", rep, src); code != ExitOK || supplies() != 0 {
+	if code, _, e := run("installer", "-q", "-target", "windows", "-langid", "0409", "-o", filepath.Join(dir, "b.exe"), "-report", rep, src); code != ExitOK || supplies() != 0 {
 		t.Errorf("installer -langid: %d %s", code, e)
 	}
-	if code, _, e := run("compile", "-q", "-o", filepath.Join(dir, "dll"), src); code != ExitError || !strings.Contains(e, "windows.langIdMissing") {
+	if code, _, e := run("compile", "-q", "-target", "windows", "-o", filepath.Join(dir, "dll"), src); code != ExitError || !strings.Contains(e, "windows.langIdMissing") {
 		t.Errorf("compile: %d %s", code, e)
 	}
-	if code, _, e := run("installer", "-q", "-strict-defaults", "-o", filepath.Join(dir, "c.exe"), src); code != ExitError || !strings.Contains(e, "windowsDefault.registration") {
+	if code, _, e := run("installer", "-q", "-target", "windows", "-strict-defaults", "-o", filepath.Join(dir, "c.exe"), src); code != ExitError || !strings.Contains(e, "windowsDefault.registration") {
 		t.Errorf("installer -strict-defaults: %d %s", code, e)
 	}
 }
@@ -383,7 +383,7 @@ func TestInstallerSupplies(t *testing.T) {
 // TestOutputDirectory: -o naming an existing directory writes a one-file build's default file name into it
 // (target.OutFile); convert to a directory fails with one line before any report.
 func TestOutputDirectory(t *testing.T) {
-	src := "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
+	src := withOutputs(t, "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json", t.TempDir(), "windows", "xkb", "macos")
 	for _, tg := range []string{"windows", "xkb", "macos"} {
 		dir := t.TempDir()
 		if code, out, e := run("installer", "-q", "-target", tg, "-o", dir, src); code != ExitOK || !strings.HasPrefix(out, dir+string(filepath.Separator)) {

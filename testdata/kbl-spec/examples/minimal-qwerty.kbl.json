@@ -1,12 +1,12 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblmin",
     "name": "Minimal QWERTY (example)",
     "version": "0.1.0",
     "license": "MIT-0",
-    "description": "Example (a): a minimal US-QWERTY-like layout. Caps Lock changes only the letters (settings.capsLockFallback). Everything not given comes from the Windows default rules, except the LANGID, which has no default (D30).",
+    "description": "Example (a): a minimal US-QWERTY-like layout with one output, Windows. Caps Lock changes only the letters (settings.capsLockFallback). Everything targets.windows does not give comes from the Windows default rules, except the LANGID, which has no default (D30).",
     "authors": [
       {
         "name": "The YAKBD contributors"
@@ -15,8 +15,7 @@
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
@@ -49,12 +48,10 @@
       "scanCode": "0B"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -87,8 +84,7 @@
       "scanCode": "19"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "KeyA": {
       "scanCode": "1E"
@@ -139,8 +135,7 @@
       "scanCode": "32"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     }
   },
   "hardware": {
@@ -324,6 +319,23 @@
     "windows": {
       "registration": {
         "langId": "0409"
+      },
+      "keys": {
+        "Escape": {
+          "name": "Esc"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Tab": {
+          "name": "Tab"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "Space": {
+          "name": "Space"
+        }
       }
     }
   }

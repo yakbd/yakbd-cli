@@ -1,8 +1,8 @@
 # Importing existing layout DLLs
 
-`yakbd convert some.dll some.kbl.json` (or `-o some.kbl.json`, or `some.klc`) reads any Windows keyboard-layout
-DLL that follows the reference specification's `dll-format` and writes a `.kbl.json` file whose Windows build
-gives the same tables again. `yakbd compile some.dll` builds a DLL set from it directly. Code:
+`yakbd convert some.dll some.kbl.json` (or `-o some.kbl.json`) reads any Windows keyboard-layout
+DLL that follows the reference specification's `dll-format` and writes a `.kbl.json` file that adds the `windows`
+output and whose Windows build gives the same tables again. `yakbd compile some.dll` builds a DLL set from it directly. Code:
 `target/windows/decode.go` (`ReadImage`, the reader), `convert/dllkbl` (DLL → model), `target/windows/compare.go`
 (`Canonical`, `Differences`: what "the same tables" means).
 
@@ -85,7 +85,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
 - **Dead keys**: one per dead character, id `u<hex>`, entries in file order, `DKF_DEAD` results as dead-key
   references, names from `pKeyNamesDead`.
 - **Flags and the rest**: `localeFlags`, `kbdVersion`, `scanCodeTableSize` pinned where the rules give others (`keyboardType` only with `-keep-keyboard-type`); `KLLF_SHIFTLOCK`
-  and `KLLF_LRM_RLM` also as `settings`; key names → `positions.<p>.name` (each on the position Windows reports it for: `pKeyNamesExt` 45 names the Num Lock key, scan code 45, and `pKeyNames` 45 the Pause key, E11D; before 0.6.1 they went to positions 45 and E045, kbl D291); `dllName` from the file name (the
+  and `KLLF_LRM_RLM` also as `settings`; key names → `targets.windows.keys.<p>.name` (each on the position Windows reports it for: `pKeyNamesExt` 45 names the Num Lock key, scan code 45, and `pKeyNames` 45 the Pause key, E11D; before 0.6.1 they went to positions 45 and E045, kbl D291); `dllName` from the file name (the
   export directory's name is not reliable, dll §1.3; an import of one of Windows' own DLLs keeps its name, which the installer cannot install: `validate -target windows` reports `installer.dllNameTaken` with a free name to use, kbl D300); `metadata.id` from string 1200, else the language tag of the
   LANGID (`-langid` or the registry) from the known values (`0406` gives `da-DK`), else `und`, which
   `dll.registrationMissing` then asks the person to set: it names the built files (the macOS bundle identifier, the XKB

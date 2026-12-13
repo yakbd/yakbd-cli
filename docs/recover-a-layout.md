@@ -58,7 +58,7 @@ part is in [`dll-import.md`](dll-import.md).
 ## 3. Check it and go on
 
     yakbd validate -windows kbdmine.kbl.json     # the file is valid and builds for Windows (with its langId)
-    yakbd convert kbdmine.kbl.json kbdmine.klc   # a .klc file again
+    yakbd convert kbdmine.kbl.json kbdmine.klc   # a .klc file again, once the file adds "klc": {} to targets
 
 From here the file is an ordinary `.kbl.json` file: edit it, build it with `yakbd compile`, or make an installer
 with `yakbd installer`. To replace the installed layout with the rebuilt one, follow the side-by-side steps in
@@ -69,7 +69,7 @@ every scan code, the order of the tables, the flags. Two of these a `.klc` file 
 them: `useTableA: false` (MSKLC adds its default keys where the DLL has none) and the order of the tables (MSKLC
 orders them itself). The `.klc` file is written without them, with the warning `klc.importPinsDropped` (from yakbd
 0.9.0; before, the export stopped); the keys of the DLL type as before. `"klc.importPinsDropped": "accept"` in the
-file's `onLoss` or `targets.klc.onLoss` (a `"kbl": "0.6"` file; `"klc.*"` in older ones) or `-accept
+file's `onLoss` or `targets.klc.onLoss` or `-accept
 klc.importPinsDropped` silences it, `"error"` makes the export stop. Other details a `.klc` cannot hold (unusual
 modifier bits or row attributes, scan codes without a key) stop the export with `klc.notRepresentable` errors that
 list them; the `.kbl.json` file keeps them. Add `-msklc` to write a `.klc` file meant for MSKLC's editor.

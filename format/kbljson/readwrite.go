@@ -31,17 +31,10 @@ func Read(data []byte, name string) (*model.Layout, *loss.Report) {
 // Write encodes a layout as `.kbl.json`: UTF-8, two-space indentation, object properties in a fixed order (struct
 // fields in schema order, map keys sorted), no HTML escaping, a final newline. The output is validated; a
 // layout the schema refuses gives a report with errors and no bytes. A layout without `kbl` is written as
-// the oldest version that holds it (model.Layout.MinFormatVersion); a layout of an older version than that is raised to
-// it, `$schema` with it when set (SPEC §1.1: a writer raises the version only when it adds a member or kind of a later
-// one); `kbl` and `$schema` are otherwise written as they are.
+// format 0.12 (model.FormatVersion).
 func Write(l *model.Layout) ([]byte, *loss.Report) {
 	if l.Kbl == "" {
-		l.Kbl = l.MinFormatVersion()
-	} else if min := l.MinFormatVersion(); older(l.Kbl, min) {
-		l.Kbl = min
-		if l.Schema != "" {
-			l.Schema = VersionOf(min).SchemaID
-		}
+		l.Kbl = model.FormatVersion
 	}
 	var buf bytes.Buffer
 	e := json.NewEncoder(&buf)
@@ -108,18 +101,4 @@ func integers(v any) any {
 		}
 	}
 	return v
-}
-
-// older reports whether format version a comes before b; false when either is not a version this package reads.
-func older(a, b string) bool {
-	ia, ib := -1, -1
-	for i, v := range Versions {
-		if v.Kbl == a {
-			ia = i
-		}
-		if v.Kbl == b {
-			ib = i
-		}
-	}
-	return ia >= 0 && ib >= 0 && ia < ib
 }

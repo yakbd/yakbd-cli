@@ -160,14 +160,13 @@ installer supplies on the machine, when the file lacks it (kbl D290). `validate 
 |---|---|---|---|
 | `installer.supplies` | `warning` | the member, `/targets/windows/registration/langId` (`where.missing` `true`); the only member today | fine if the layout should install for whatever keyboard language is active: leaving it out is supported, and the installer then uses the user's keyboard language at install time (or `LANGID=XXXX`); to fix it to one language, or for a bare DLL (`compile`), which needs a LANGID, set it, and how (the known LANGIDs of `metadata.id`'s language, or `-langid`). Like every diagnostic, `onLoss`, `-accept` and `-strict-defaults` do not change it; a warning never fails the run. `compile` reports the same member as the loss `windows.langIdMissing` (error, unless an `onLoss` policy of the file applies to it), `validate -target windows` as a warning |
 
-`compile`, `installer` and `validate -target windows` (from 0.6.1) report two named positions whose names would fill the same
-key-name entry of the DLL (kbl D291), and two keys of one `targets.windows.strings` member that name one LANGID. Since
-2026-12-09 (format 0.7, kbl D315) both are loss kinds (class `loss`), so `onLoss` and `-accept` reach them; before,
-the first was the diagnostic `kbl.keyNameShared`:
+`compile`, `installer` and `validate -target windows` report two key names (`targets.windows.keys.<p>.name`) that
+would fill the same key-name entry of the DLL (kbl D291), and two keys of one `targets.windows.strings` member that
+name one LANGID. Both are loss kinds (class `loss`), so `onLoss` and `-accept` reach them:
 
 | kind | severity | `where.pointer` | what |
 |---|---|---|---|
-| `windows.keyNameShared` | `error` | `/positions/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45. Files that yakbd 0.6.0 or earlier imported from a DLL or `.klc` have Pause's name on `NumLock` and Num Lock's on `scE045`: put Num Lock's name on `NumLock` and Pause's on `Pause` (`E11D`), and remove `scE045`. `detail` names the two positions and, for such a file, carries the repair (below). Accepted (`onLoss`), the name of the position with scan code `45` is written |
+| `windows.keyNameShared` | `error` | `/targets/windows/keys/<p>/name` of the position with scan code `E045` | it and the Num Lock key (`45`) both name `pKeyNamesExt` 45: remove the name of the `E045` position. `detail.positions` names the two positions, the Num Lock key first |
 | `windows.stringKeyDuplicate` | `error` | `/targets/windows/strings/<member>` | two keys of the member name one LANGID in different case (`0c09` and `0C09`): remove one of them. Accepted, the key first in code-point order (upper-case letters sort first) is written |
 
 `installer` and `validate -target windows` (error) and `compile` (warning) report, from 0.7.1, a DLL name the installer
@@ -178,7 +177,7 @@ cannot use (kbl D300):
 | `installer.dllNameTaken` | `error` (`installer`, `validate -target windows`), `warning` (`compile`) | `/targets/windows/dllName`; `/metadata/id` when the file has no `dllName` and rule `dllName` gives the name | the name is that of a layout DLL Windows ships (`kbdda`, from a list of the files in a Windows 11 System32): the installer never overwrites such a file and refuses to install. Pick a new name of 1 to 8 characters; the message suggests one. Also a `warning`, everywhere, for a `dllName` equal to the DLL or `.klc` file the layout was imported from (`metadata.provenance.source` without its extension). A diagnostic: `onLoss` and `-accept` do not change it |
 
 From 0.8.0 `validate -target windows`, `compile`, `installer` and `yakbd icon` check the indicator icon
-(`targets.windows.indicatorIcon.ico`, format 0.5, kbl D304, D307; `yakbd icon` reports the same kinds with the input
+(`targets.windows.indicatorIcon.ico`, kbl D304, D307; `yakbd icon` reports the same kinds with the input
 file's name in `path`):
 
 | kind | severity | `where.pointer` | what |
@@ -201,13 +200,14 @@ Entries with these members in `detail`:
 | `windows.deadKeyResultUnencodable` | one entry per dead key, at `/deadKeys/<id>` (before 2026-11-30: one per entry, at `/deadKeys/<id>/entries/<i>`) | `deadCharacter`: the dead key's Windows dead character; `entries`: one object per dropped entry, `entry` (its index in `entries`), `base`, `result` and `windowsTypes`, what Windows types for the dead key and that base instead (the dead character and the base, or under `noMatch` `emitText` the base alone) |
 | `xkb.deadKeysymMissing` | `/deadKeys/<id>`, when rule `deadKeysym` has no keysym left | `keysym`: a free dead keysym to pin as `targets.xkb.deadKeys.<id>.keysym` (a different one for each dead key of the run) |
 | `dll.sharedVK` (`diagnostic`, `info`; DLL input) | `path` `/positions/<p>` | none. A scan code without a position name that gives the VK of a named position (`kbdda.dll`: 7C gives TAB, as Tab does) gets no bindings of its own ([dll-import.md](dll-import.md) §2) |
-| `windows.keyNameShared` (`kbl.keyNameShared` before 2026-12-09) | `pointer` `/positions/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`); `fix`, when the E045 position is used by nothing but its name: the repair (below) that moves the Num Lock key's name (Pause's, in an old import) to the position with scan code `E11D` unless that one has a name (adding `/positions/Pause` with `scanCode` `E11D` when the file has no such position), moves the E045 position's name to the Num Lock key and removes the E045 position. Without `fix` the names are the author's to sort out |
+| `windows.keyNameShared` | `pointer` `/targets/windows/keys/<p>/name` of the E045 position | `positions`: the two positions, the Num Lock key first (`["NumLock", "scE045"]`) |
+| `target.notAdded` (`loss`, `error`, fatal) | none | `member`: the member of `targets` to add (`"macos"`); `members`, in place of `member`, when a build names no target and the file adds no build target: the build targets one of which to add |
 | `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name: `kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), else, for a file imported from a DLL or `.klc` file, that file's name with a digit (`kbdus1`; from 0.9.0, kbl D310), else rule `dllName` on `metadata.id`, else on `metadata.name`, each with a digit when it is taken; `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
 | `dll.registrationMissing`, `dll.registration` (DLL input on Windows, `convert`) | `file` the DLL | `registry`, when the registry of the machine names the DLL: `candidates`, one object per KLID whose `Layout File` is the DLL's name, lowest KLID first, each with `klid`, `langId` (its low word) and `layoutText`; when values were taken, also `klid`, `langId` and `layoutText` of the KLID they came from, and `auto` `true` when `-langid auto` chose it (from 0.9.0, kbl D309). With candidates of several LANGIDs and no `-langid`, the entry is the warning `dll.registrationMissing` and nothing is taken |
 | `via.keycodeUnchecked` (`diagnostic`, `warning`; `convert` to `via` or `vial`) | `pointer` `/targets/qmk/keys/<i>/keycode` | `keycode`: the pinned keycode as written; `names`: its names that the position table of the qmk target does not hold (besides `KC_NO`, `KC_TRNS`, `MO` and the modifier wrappers). The keycode is written as it stands; VIA and Vial load a name they do not know as `KC_NO` ([via.md](via.md)) |
 
-A `detail.fix` (since 0.6.2) is a repair of the input document as a list of
+A `detail.fix` is a repair of the input document as a list of
 [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations, applied in order, each `add`, `remove`, `replace`
 or `move` with `path` (and `from`, `value`) as JSON Pointers into the input document. The operations are computed
-from the file the report is for. In the editor it is the entry's **Fix** button.
-Only the kinds listed above with `fix` carry one.
+from the file the report is for. In the editor it is the entry's **Fix** button. From 0.12.0 no kind carries one
+(before, `windows.keyNameShared` did, for files of the withdrawn formats).

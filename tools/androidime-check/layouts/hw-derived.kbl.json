@@ -1,5 +1,5 @@
 {
-  "kbl": "0.4",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-yakbdemu",
     "name": "Emulator check (hardware)",
@@ -16,5 +16,6 @@
       {"modifiers": [["shift"]], "bindings": {"Digit1": "!", "KeyQ": "Q", "KeyW": "W", "KeyE": "E", "KeyA": "A", "KeyZ": "Z", "Space": " "}},
       {"modifiers": [["altR"]], "bindings": {"KeyW": "ø", "KeyQ": "đ"}}
     ]
-  }
+  },
+  "targets": { "androidime": {} }
 }

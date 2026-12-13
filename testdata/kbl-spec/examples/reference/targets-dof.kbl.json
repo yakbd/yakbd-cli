@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-kvist",
     "name": "Kvist (example)",
@@ -9,9 +9,7 @@
       {
         "name": "The YAKBD contributors"
       }
-    ],
-    "year": 2026,
-    "url": "https://yakbd.github.io/"
+    ]
   },
   "positions": {
     "KeyQ": {
@@ -90,7 +88,10 @@
   "targets": {
     "dof": {
       "board": "ansi",
-      "anchor": [1, 1],
+      "anchor": [
+        1,
+        1
+      ],
       "fingering": "angle",
       "languages": {
         "english": 100
@@ -105,7 +106,9 @@
         "kinds": {
           "dof.transformNotExpressible": "error"
         }
-      }
+      },
+      "year": 2026,
+      "link": "https://yakbd.github.io/"
     }
   }
 }

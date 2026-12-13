@@ -1,111 +1,15 @@
 // Package model is the format-neutral in-memory layout: the hub every format reader writes into and every writer
-// and compiler reads from. Its types follow the `.kbl.json` formats 0.4 and 0.5 (kbl-spec SPEC.md and
-// schema/0.5/kbl.schema.json, which is 0.4 plus targets.windows.indicatorIcon) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
+// and compiler reads from. Its types follow the `.kbl.json` format 0.12 (kbl-spec SPEC.md and
+// schema/0.12/kbl.schema.json) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
 // same meaning. Union types of the format (Binding, MarkedText, TextOrUnits, ...) have their own JSON methods in
 // json.go. The semantic rules of the format (resolution, matching) are in resolve.go.
 package model
 
 import "encoding/json"
 
-// FormatVersion is the `kbl` value a converter writes into a new layout: the oldest format version this package
-// implements, which every file without a member of a later version keeps (kbl COMPATIBILITY.md).
-const FormatVersion = "0.4"
-
-// NewestFormatVersion is the newest `kbl` value this package implements. Format 0.5 adds
-// targets.windows.indicatorIcon to 0.4, 0.6 the loss kind klc.importPinsDropped to 0.5, and 0.7 loss kinds, one
-// default rule and six integer maxima to 0.6, and 0.8 the host table and the targets qmk and kanata to 0.7; MinFormatVersion tells which one a layout needs.
-const NewestFormatVersion = "0.8"
-
-// KindsAddedIn06 are the loss kinds format 0.6 added (kbl D308): an onLoss that names one needs 0.6.
-var KindsAddedIn06 = []string{"klc.importPinsDropped"}
-
-// KindsAddedIn07 are the loss kinds and default rules format 0.7 added (kbl D311, D312, D315, D317, D320): an onLoss that
-// names one needs 0.7.
-var KindsAddedIn07 = []string{"windows.keyNameShared", "windows.stringKeyDuplicate", "androidime.nameInvalid", "cldr.controlKeyLeftOut",
-	"cldr.layerSetDropped", "cldr.idShortened", "cldr.valueDropped", "kbdgen.entrySkipped", "keymanDefault.touchFromHardware"}
-
-// MinFormatVersion is the oldest format version that can hold the layout: 0.8 when it has a member, provenance
-// format or onLoss kind of 0.8; 0.7 or 0.6 when an onLoss names a kind
-// that version added, 0.5 when it has a member that 0.5 added, else 0.4.
-func (l *Layout) MinFormatVersion() string {
-	if l.needs08() {
-		return "0.8"
-	}
-	for _, p := range l.onLosses() {
-		for _, k := range KindsAddedIn07 {
-			if _, ok := p.Kinds[k]; ok {
-				return "0.7"
-			}
-		}
-	}
-	for _, p := range l.onLosses() {
-		for _, k := range KindsAddedIn06 {
-			if _, ok := p.Kinds[k]; ok {
-				return "0.6"
-			}
-		}
-	}
-	if l.Targets != nil && l.Targets.Windows != nil && l.Targets.Windows.IndicatorIcon != nil {
-		return "0.5"
-	}
-	return FormatVersion
-}
-
-// onLosses are the file's onLoss and every target's, those that are set.
-func (l *Layout) onLosses() []*OnLoss {
-	out := []*OnLoss{l.OnLoss}
-	if t := l.Targets; t != nil {
-		if t.Windows != nil {
-			out = append(out, t.Windows.OnLoss)
-		}
-		if t.KLC != nil {
-			out = append(out, t.KLC.OnLoss)
-		}
-		if t.CLDR != nil {
-			out = append(out, t.CLDR.OnLoss)
-		}
-		if t.MacOS != nil {
-			out = append(out, t.MacOS.OnLoss)
-		}
-		if t.XKB != nil {
-			out = append(out, t.XKB.OnLoss)
-		}
-		if t.Android != nil {
-			out = append(out, t.Android.OnLoss)
-		}
-		if t.AndroidIME != nil {
-			out = append(out, t.AndroidIME.OnLoss)
-		}
-		if t.IOS != nil {
-			out = append(out, t.IOS.OnLoss)
-		}
-		if t.ChromeOS != nil {
-			out = append(out, t.ChromeOS.OnLoss)
-		}
-		if t.Keyman != nil {
-			out = append(out, t.Keyman.OnLoss)
-		}
-		if t.QMK != nil {
-			out = append(out, t.QMK.OnLoss)
-		}
-		if t.Kanata != nil {
-			out = append(out, t.Kanata.OnLoss)
-		}
-		if t.Dof != nil {
-			out = append(out, t.Dof.OnLoss)
-		}
-		if t.Akl != nil {
-			out = append(out, t.Akl.OnLoss)
-		}
-	}
-	var set []*OnLoss
-	for _, p := range out {
-		if p != nil {
-			set = append(set, p)
-		}
-	}
-	return set
-}
+// FormatVersion is the `kbl` value of every layout this package reads and writes: format 0.12, the reset of kbl D334.
+// Formats 0.1 to 0.8 are withdrawn and not read.
+const FormatVersion = "0.12"
 
 // Layout is one `.kbl.json` file (SPEC §3).
 type Layout struct {
@@ -125,6 +29,7 @@ type Layout struct {
 	Variables       []*Variable                `json:"variables,omitempty"`
 	Transforms      *Transforms                `json:"transforms,omitempty"`
 	Tests           []*TestFile                `json:"tests,omitempty"`
+	HostLayout      *HostLayout                `json:"hostLayout,omitempty"`
 	Targets         *Targets                   `json:"targets,omitempty"`
 	OnLoss          *OnLoss                    `json:"onLoss,omitempty"`
 	Extensions      map[string]json.RawMessage `json:"extensions,omitempty"`
@@ -148,9 +53,6 @@ type Metadata struct {
 	Organization   string            `json:"organization,omitempty"`
 	Draft          string            `json:"draft,omitempty"`
 	Provenance     *Provenance       `json:"provenance,omitempty"`
-	// Year and URL: SPEC §4 (format 0.8).
-	Year *int   `json:"year,omitempty"`
-	URL  string `json:"url,omitempty"`
 }
 
 // Author is one entry of metadata.authors.
@@ -180,7 +82,6 @@ type Settings struct {
 // Position is one physical key (SPEC §6.1).
 type Position struct {
 	ScanCode    string `json:"scanCode,omitempty"`
-	Name        string `json:"name,omitempty"`
 	NumLock     *bool  `json:"numLock,omitempty"`
 	Finger      string `json:"finger,omitempty"` // SPEC §6.1 (format 0.8)
 	Description string `json:"description,omitempty"`
@@ -413,13 +314,15 @@ type Targets struct {
 	IOS        *IOSTarget        `json:"ios,omitempty"`
 	ChromeOS   *ChromeOSTarget   `json:"chromeos,omitempty"`
 	Keyman     *KeymanTarget     `json:"keyman,omitempty"`
-	// HostLayout, QMK and Kanata: SPEC §16.12 to §16.14 (format 0.8).
-	HostLayout *HostLayout   `json:"hostLayout,omitempty"`
-	QMK        *QMKTarget    `json:"qmk,omitempty"`
-	Kanata     *KanataTarget `json:"kanata,omitempty"`
-	// Dof and Akl: SPEC §16.15, §16.16 (format 0.8).
-	Dof *DofTarget `json:"dof,omitempty"`
-	Akl *AklTarget `json:"akl,omitempty"`
+	// QMK, VIA, Vial and Kanata: SPEC §16.13, §16.14, §16.17, §16.18.
+	QMK    *QMKTarget    `json:"qmk,omitempty"`
+	VIA    *VIATarget    `json:"via,omitempty"`
+	Vial   *VialTarget   `json:"vial,omitempty"`
+	Kanata *KanataTarget `json:"kanata,omitempty"`
+	// Dof, Akl and Kbdgen: SPEC §16.15, §16.16, §16.19.
+	Dof    *DofTarget    `json:"dof,omitempty"`
+	Akl    *AklTarget    `json:"akl,omitempty"`
+	Kbdgen *KbdgenTarget `json:"kbdgen,omitempty"`
 }
 
 // The targets of SPEC §16.6 to §16.10: each platform adds its members to its own type, in schema order.
@@ -595,6 +498,7 @@ type WindowsKey struct {
 	VK            string   `json:"vk,omitempty"`
 	ScanCodeFlags []string `json:"scanCodeFlags,omitzero"` // nil: not pinned; empty: pinned to none
 	Attributes    []string `json:"attributes,omitzero"`    // nil: not pinned; empty: pinned to none
+	Name          string   `json:"name,omitempty"`         // the key name (SPEC §16.1, kbl D337)
 }
 
 // WindowsTable pins one character table: its width and row order.

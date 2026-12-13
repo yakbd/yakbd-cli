@@ -17,7 +17,7 @@ func layoutOf(t *testing.T, positions, base, shift, target string) *model.Layout
 	if shift == "" {
 		shift = "{}"
 	}
-	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":` + positions +
+	js := `{"kbl":"0.12","metadata":{"id":"und","name":"R"},"positions":` + positions +
 		`,"hardware":{"layers":[{"id":"b","modifiers":[[]],"bindings":` + base + `},{"id":"s","modifiers":[["shift"]],"bindings":` + shift + `}]}`
 	if target != "" {
 		js += `,"targets":{"xkb":` + target + `}`
@@ -129,7 +129,7 @@ func TestSystemLayoutShadowed(t *testing.T) {
 
 // TestLevelFiveAlt: levelFive takes alt as levelThree does: both Alt keys shift to level 5 (kbl D282).
 func TestLevelFiveAlt(t *testing.T) {
-	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{}},` +
+	js := `{"kbl":"0.12","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{}},` +
 		`"customModifiers":{"iso3":{"kind":"held","positions":["CapsLock"]}},"hardware":{"layers":[` +
 		`{"modifiers":[[]],"bindings":{"KeyA":"a"}},{"modifiers":[["iso3"]],"bindings":{"KeyA":"b"}},{"modifiers":[["alt"]],"bindings":{"KeyA":"c"}}]},` +
 		`"targets":{"xkb":{"modifiers":{"levelThree":"iso3","levelFive":"alt"}}}}`
@@ -152,7 +152,7 @@ func TestLevelFiveAlt(t *testing.T) {
 // holds c (targets/xkb.md §3: the states that differ all have Caps Lock on). FOUR_LEVEL_PLUS_LOCK ties on the
 // number of states but its level 5 is the Caps Lock level and LevelFive types a.
 func TestLevelFiveWithoutLevelThree(t *testing.T) {
-	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{},"CapsLock":{}},` +
+	js := `{"kbl":"0.12","metadata":{"id":"und","name":"R"},"positions":{"KeyA":{},"AltLeft":{},"AltRight":{},"CapsLock":{}},` +
 		`"customModifiers":{"iso3":{"kind":"held","positions":["CapsLock"]}},"hardware":{"layers":[` +
 		`{"modifiers":[[]],"bindings":{"KeyA":"a"}},{"modifiers":[["alt"]],"bindings":{"KeyA":"c"}}]},` +
 		`"targets":{"xkb":{TYPES"modifiers":{"levelThree":"iso3","levelFive":"alt"}}}}`
@@ -187,7 +187,7 @@ func TestDeadKeysymMissingNamesFix(t *testing.T) {
 		base = append(base, fmt.Sprintf(`"%s":{"deadKey":"n%d"}`, p, i))
 		dks = append(dks, fmt.Sprintf(`"n%d":{"spacing":"%d","entries":[{"base":" ","result":"%d"}]}`, i, i, i))
 	}
-	js := `{"kbl":"0.4","metadata":{"id":"und","name":"R"},"positions":{` + strings.Join(pos, ",") +
+	js := `{"kbl":"0.12","metadata":{"id":"und","name":"R"},"positions":{` + strings.Join(pos, ",") +
 		`},"hardware":{"layers":[{"modifiers":[[]],"bindings":{` + strings.Join(base, ",") + `}}]},"deadKeys":{` + strings.Join(dks, ",") + `}PINS}`
 	read := func(pins string) *model.Layout {
 		l, r := kbljson.Read([]byte(strings.Replace(js, "PINS", pins, 1)), "t.kbl.json")

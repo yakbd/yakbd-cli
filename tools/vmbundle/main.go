@@ -95,8 +95,13 @@ func run(args []string, stdout, stderr io.Writer, buildRunners bool) int {
 		dir := filepath.Join(*out, "layouts", s.name)
 		args := append([]string{"compile", "-q", "-o", dir, "-emit-expectations", "-langid", "0409",
 			"-accept", "windows.vkMissing"}, s.extra...)
+		src, err := wincheck.WithWindows(s.path, filepath.Join(*out, "sources"))
+		if err != nil {
+			skipped = append(skipped, fmt.Sprintf("%s: %v", s.name, err))
+			continue
+		}
 		var o, e bytes.Buffer
-		if code := cli.Run(append(args, s.path), &o, &e); code != 0 {
+		if code := cli.Run(append(args, src), &o, &e); code != 0 {
 			reason := strings.TrimSpace(firstLine(e.String()))
 			skipped = append(skipped, fmt.Sprintf("%s: %s", s.name, reason))
 			os.RemoveAll(dir)

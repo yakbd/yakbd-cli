@@ -1,5 +1,5 @@
 {
-  "kbl": "0.8",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-skerry-test",
     "name": "Skerry Test",
@@ -15,8 +15,7 @@
     "provenance": {
       "source": "skerry.dof",
       "format": "dof"
-    },
-    "url": "https://example.invalid/skerry"
+    }
   },
   "positions": {
     "AltRight": {
@@ -465,7 +464,8 @@
       "languages": {
         "english": 60,
         "faroese": 40
-      }
+      },
+      "link": "https://example.invalid/skerry"
     }
   }
 }

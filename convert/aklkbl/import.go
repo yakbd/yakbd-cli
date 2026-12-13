@@ -226,6 +226,5 @@ func FromAkl(f *akl.File, name string) (*model.Layout, *loss.Report) {
 		}
 		l.Transforms = &model.Transforms{Simple: []*model.TransformGroup{{Transforms: g}}}
 	}
-	l.Kbl = l.MinFormatVersion()
 	return l, im.r
 }

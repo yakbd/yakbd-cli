@@ -163,12 +163,10 @@ func Pin(l *model.Layout, opt Options) (*model.Layout, *loss.Report) {
 		pins.OnLoss = l.Targets.AndroidIME.OnLoss
 	}
 	t.AndroidIME = &pins
-	if len(res.Touch.KeyCodes) > 0 {
-		// rule keyCode pins into targets.android.keys (targets/androidime.md §6)
-		a := model.AndroidTarget{}
-		if t.Android != nil {
-			a = *t.Android
-		}
+	if len(res.Touch.KeyCodes) > 0 && t.Android != nil {
+		// rule keyCode pins into targets.android.keys (targets/androidime.md §6), when the file adds android: a pin
+		// never adds an output (SPEC §16.7)
+		a := *t.Android
 		keys := map[string]*model.AndroidKey{}
 		for p, k := range a.Keys {
 			keys[p] = k

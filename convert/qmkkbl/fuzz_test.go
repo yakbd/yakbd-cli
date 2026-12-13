@@ -48,7 +48,8 @@ func FuzzImport(f *testing.F) {
 func testBase() *model.Layout {
 	return &model.Layout{Targets: &model.Targets{
 		QMK: &model.QMKTarget{Keyboard: "k", Layout: "LAYOUT", Keys: []*model.QMKKey{{Position: "KeyA"}, {Position: "KeyB"}, {Position: "KeyE"}, {}}},
+	},
 		HostLayout: &model.HostLayout{Name: "H", Characters: map[string]*model.HostStroke{
 			"a": {Position: "KeyA"}, "A": {Position: "KeyA", Modifiers: []string{"shift"}}, "€": {Position: "KeyE", Modifiers: []string{"shift", "altR"}}}},
-	}}
+	}
 }

@@ -38,7 +38,7 @@ func severity(p string) (loss.Severity, bool) {
 	return 0, false
 }
 
-// Resolve sets the severity of every Loss and Defaulted entry of r, for target ("windows", "klc", "cldr", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata", "dof", "akl", or ""
+// Resolve sets the severity of every Loss and Defaulted entry of r, for the output target (a member of `targets`, model.OutputMembers, or ""
 // for none), by the rules of SPEC §17.2: target kind, file kind, target prefix.*, file prefix.*, target
 // default, file default, the kind's default. Fatal kinds stay errors. extra, if not nil, is applied after the
 // file (the command line's -strict-defaults, for example).
@@ -57,66 +57,7 @@ func ResolveFallback(r *loss.Report, l *model.Layout, target string, extra *mode
 	var file, tgt *model.OnLoss
 	if l != nil {
 		file = l.OnLoss
-		if t := l.Targets; t != nil {
-			switch target {
-			case "windows":
-				if t.Windows != nil {
-					tgt = t.Windows.OnLoss
-				}
-			case "klc":
-				if t.KLC != nil {
-					tgt = t.KLC.OnLoss
-				}
-			case "cldr":
-				if t.CLDR != nil {
-					tgt = t.CLDR.OnLoss
-				}
-			case "macos":
-				if t.MacOS != nil {
-					tgt = t.MacOS.OnLoss
-				}
-			case "xkb":
-				if t.XKB != nil {
-					tgt = t.XKB.OnLoss
-				}
-			case "android":
-				if t.Android != nil {
-					tgt = t.Android.OnLoss
-				}
-			case "androidime":
-				if t.AndroidIME != nil {
-					tgt = t.AndroidIME.OnLoss
-				}
-			case "ios":
-				if t.IOS != nil {
-					tgt = t.IOS.OnLoss
-				}
-			case "chromeos":
-				if t.ChromeOS != nil {
-					tgt = t.ChromeOS.OnLoss
-				}
-			case "keyman":
-				if t.Keyman != nil {
-					tgt = t.Keyman.OnLoss
-				}
-			case "qmk":
-				if t.QMK != nil {
-					tgt = t.QMK.OnLoss
-				}
-			case "kanata":
-				if t.Kanata != nil {
-					tgt = t.Kanata.OnLoss
-				}
-			case "dof":
-				if t.Dof != nil {
-					tgt = t.Dof.OnLoss
-				}
-			case "akl":
-				if t.Akl != nil {
-					tgt = t.Akl.OnLoss
-				}
-			}
-		}
+		tgt = l.OnLossOf(target)
 	}
 	for i := range r.Entries {
 		e := &r.Entries[i]

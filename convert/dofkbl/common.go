@@ -167,8 +167,6 @@ func MetadataDropped(r *loss.Report, m model.Metadata, format string, keep ...st
 	add("copyright", m.Copyright != "")
 	add("organization", m.Organization != "")
 	add("draft", m.Draft != "")
-	add("year", m.Year != nil)
-	add("url", m.URL != "")
 	if len(md) > 0 {
 		Lost(r, "general.metadataDropped", loss.Where{Path: "/metadata"}, map[string]any{"members": md},
 			"metadata a %s file has no member for: %s", format, strings.Join(md, ", "))

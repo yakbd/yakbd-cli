@@ -10,7 +10,7 @@ import (
 // writes route kmn (kbl D312).
 func TestNoHardwareLayersTakesKMN(t *testing.T) {
 	for _, acc := range []string{"", `"onLoss":{"default":"accept"},`} {
-		l, rr := kbljson.Read([]byte(`{"kbl":"0.4",`+acc+`"metadata":{"id":"en-t-k0-empty","name":"Empty","version":"0.1.0"}}`), "t.kbl.json")
+		l, rr := kbljson.Read([]byte(`{"kbl":"0.12",`+acc+`"metadata":{"id":"en-t-k0-empty","name":"Empty","version":"0.1.0"}}`), "t.kbl.json")
 		if l == nil {
 			t.Fatal(rr.Summary())
 		}

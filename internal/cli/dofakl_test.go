@@ -21,6 +21,7 @@ func TestConvertDofAkl(t *testing.T) {
 	if b, _ := os.ReadFile(kbl + ".report.json"); !strings.Contains(string(b), `"format": "dof"`) {
 		t.Errorf("report: %.300s", b)
 	}
+	kbl = withOutputs(t, kbl, dir, "akl", "macos") // the import adds dof only (SPEC §16)
 	for _, out := range []string{"back.dof", "back.jsonc"} {
 		if code, _, e := run("convert", "-q", kbl, filepath.Join(dir, out)); code != ExitOK {
 			t.Fatalf("%s: exit %d: %s", out, code, e)
@@ -32,7 +33,7 @@ func TestConvertDofAkl(t *testing.T) {
 	if code, _, e := run("convert", "-q", "-from", "akl", txt, filepath.Join(dir, "a.kbl.json")); code != ExitOK {
 		t.Fatalf("-from akl: exit %d: %s", code, e)
 	}
-	if code, _, e := run("convert", "-q", "-to", "dof", filepath.Join(dir, "a.kbl.json"), filepath.Join(dir, "a.txt")); code != ExitOK {
+	if code, _, e := run("convert", "-q", "-to", "dof", withOutputs(t, filepath.Join(dir, "a.kbl.json"), dir, "dof"), filepath.Join(dir, "a.txt")); code != ExitOK {
 		t.Fatalf("-to dof: exit %d: %s", code, e)
 	}
 	bad := filepath.Join(dir, "bad.dof")

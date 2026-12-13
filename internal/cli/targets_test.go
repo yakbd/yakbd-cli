@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,8 +22,14 @@ func TestTargetsJSON(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &c); err != nil {
 		t.Fatal(err)
 	}
-	if c.Format != CapabilitiesFormat || c.Default != registry.Default || len(c.Shared) == 0 {
+	if c.Format != CapabilitiesFormat || len(c.Shared) == 0 || len(c.Outputs) != 17 {
 		t.Errorf("header %+v", c)
+	}
+	// every build target is an output of kind "target"
+	for _, n := range registry.Names() {
+		if !slices.Contains(c.Outputs, OutputInfo{Name: n, Kind: "target"}) {
+			t.Errorf("target %s is not an output of kind target: %v", n, c.Outputs)
+		}
 	}
 	if len(c.Targets) != len(registry.Targets) {
 		t.Fatalf("%d targets, registry %d", len(c.Targets), len(registry.Targets))

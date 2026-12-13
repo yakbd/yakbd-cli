@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 
@@ -27,8 +28,11 @@ type fileFormat struct {
 	name   string // internal name: what formatOf returns
 	report string // input.format of the -report file (docs/report-file.md §2)
 	ext    string // the file name suffix, lower case; "" for a format named only by convert's -from and -to
-	// target names the targets.T whose onLoss governs a conversion to the format (SPEC §17.2); "" for none.
+	// target names the output member of the format (SPEC §16.11): a conversion to the format needs it in the file
+	// (target.notAdded otherwise, kbl D335), and its onLoss governs the conversion (SPEC §17.2); "" for none.
 	target string
+	// adds are the members an import of the format adds to the layout it reads (SPEC §16, kbl D338).
+	adds []string
 	// read reads a file of the format into the model, with the checks of SPEC §19 (Layout.Check) for every format
 	// other than .kbl.json, whose reader runs them itself. nil: the format is not read.
 	read func(data []byte, name string) (*model.Layout, *loss.Report)
@@ -50,27 +54,27 @@ type writeOptions struct {
 
 var formats = []fileFormat{
 	{name: "kbl", report: "kbl.json", ext: ".kbl.json", read: readKBL, write: writeKBL},
-	{name: "klc", report: "klc", ext: ".klc", target: "klc", read: readKLC, write: writeKLC},
-	{name: "cldr", report: "cldr", ext: ".xml", target: "cldr", read: readCLDR, write: writeCLDR},
-	{name: "dll", report: "dll", ext: ".dll", read: readDLL},
-	{name: "keylayout", report: "keylayout", ext: ".keylayout", target: "macos", read: readKeylayout, write: writeKeylayout},
-	{name: "kcm", report: "kcm", ext: ".kcm", target: "android", read: readKCM, write: writeKCM},
+	{name: "klc", report: "klc", ext: ".klc", target: "klc", adds: []string{"windows", "klc"}, read: readKLC, write: writeKLC},
+	{name: "cldr", report: "cldr", ext: ".xml", target: "cldr", adds: []string{"cldr"}, read: readCLDR, write: writeCLDR},
+	{name: "dll", report: "dll", ext: ".dll", adds: []string{"windows"}, read: readDLL},
+	{name: "keylayout", report: "keylayout", ext: ".keylayout", target: "macos", adds: []string{"macos"}, read: readKeylayout, write: writeKeylayout},
+	{name: "kcm", report: "kcm", ext: ".kcm", target: "android", adds: []string{"android"}, read: readKCM, write: writeKCM},
 	// XKB symbols files have no suffix: convert names the format with -from / -to (internal/cli/xkb.go)
-	{name: "xkb", report: "xkb", target: "xkb", read: readXKB, write: writeXKB},
+	{name: "xkb", report: "xkb", target: "xkb", adds: []string{"xkb"}, read: readXKB, write: writeXKB},
 	// a kbdgen bundle is a folder: convert reads and writes it itself (internal/cli/kbdgen.go)
-	{name: "kbdgen", report: "kbdgen", ext: ".kbdgen", read: readNone, write: writeNone},
-	{name: "kmn", report: "kmn", ext: ".kmn", target: "keyman", read: readKMN, write: writeKMN},
-	{name: "keymantouch", report: "keymantouch", ext: ".keyman-touch-layout", target: "keyman", read: readKeymanTouch, write: writeKeymanTouch},
-	{name: "kps", report: "kps", ext: ".kps", readMany: readKPS},
+	{name: "kbdgen", report: "kbdgen", ext: ".kbdgen", target: "kbdgen", adds: []string{"kbdgen"}, read: readNone, write: writeNone},
+	{name: "kmn", report: "kmn", ext: ".kmn", target: "keyman", adds: []string{"keyman"}, read: readKMN, write: writeKMN},
+	{name: "keymantouch", report: "keymantouch", ext: ".keyman-touch-layout", target: "keyman", adds: []string{"keyman"}, read: readKeymanTouch, write: writeKeymanTouch},
+	{name: "kps", report: "kps", ext: ".kps", adds: []string{"keyman"}, readMany: readKPS},
 	// VIA and Vial saved layouts of a programmable keyboard: written only (internal/cli/via.go)
-	{name: "via", report: "via", ext: ".layout.json", target: "qmk", write: writeVIA},
-	{name: "vial", report: "vial", ext: ".vil", target: "qmk", write: writeVial},
+	{name: "via", report: "via", ext: ".layout.json", target: "via", write: writeVIA},
+	{name: "vial", report: "vial", ext: ".vil", target: "vial", write: writeVial},
 	// a QMK keymap.json is named by its file name (keymap.json, <name>.keymap.json) or by -from / -to qmk (internal/cli/remap.go)
-	{name: "qmk", report: "qmk", ext: ".keymap.json", target: "qmk", read: readQMK, write: writeQMK},
+	{name: "qmk", report: "qmk", ext: ".keymap.json", target: "qmk", adds: []string{"qmk"}, read: readQMK, write: writeQMK},
 	{name: "kanata", report: "kanata", ext: ".kbd", target: "kanata", write: writeKanata},
 	// the .dof file of libdof and the layout .jsonc file of akl.gg (internal/cli/dofakl.go)
-	{name: "dof", report: "dof", ext: ".dof", target: "dof", read: readDof, write: writeDof},
-	{name: "akl", report: "akl", ext: ".jsonc", target: "akl", read: readAkl, write: writeAkl},
+	{name: "dof", report: "dof", ext: ".dof", target: "dof", adds: []string{"dof"}, read: readDof, write: writeDof},
+	{name: "akl", report: "akl", ext: ".jsonc", target: "akl", adds: []string{"akl"}, read: readAkl, write: writeAkl},
 }
 
 // formatByPath returns the format of a file by its name's suffix.
@@ -236,4 +240,36 @@ func (f *fileFormat) policyTarget() string {
 		return ""
 	}
 	return f.target
+}
+
+// imported adds to a layout read from f the members an import of f adds (SPEC §16, kbl D338).
+func (f *fileFormat) imported(l *model.Layout) {
+	if f == nil || l == nil {
+		return
+	}
+	for _, m := range f.adds {
+		l.Add(m)
+	}
+}
+
+// writable reports whether a layout can be written in f: the layout adds f's output member (SPEC §16, kbl D335).
+// When it does not, it reports target.notAdded; inFormat is the input's format, and for an input other than
+// .kbl.json the message says that the member is added to the .kbl.json file the input converts to.
+func (f *fileFormat) writable(l *model.Layout, inFormat string, r *loss.Report) bool {
+	if f == nil || f.target == "" || l.Adds(f.target) {
+		return true
+	}
+	notAdded(r, f.target, "convert to "+f.name, inFormat)
+	return false
+}
+
+// notAdded reports target.notAdded for an operation on the output member of a layout read from a file of
+// inFormat ("kbl" or "" for a .kbl.json file).
+func notAdded(r *loss.Report, member, what, inFormat string) {
+	model.NotAdded(r, member, what)
+	if in := formatByName(inFormat); in != nil && len(in.adds) > 0 {
+		e := &r.Entries[len(r.Entries)-1]
+		e.Message += fmt.Sprintf(" (the input is a %s file, which adds only %s: convert it to .kbl.json, add the output there, and use that file)",
+			inFormat, strings.Join(in.adds, " and "))
+	}
 }

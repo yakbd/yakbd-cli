@@ -33,8 +33,8 @@ func writePNG(t *testing.T, path string, w, h int) {
 }
 
 // TestIconCommand: a .png becomes an .ico (default name beside it); -json prints the icon, frames and diagnostics;
-// -into puts it into a 0.4 file, which becomes a 0.5 file that validates and whose installer and DLL builds carry
-// the icon; a 0.5 member in a 0.4 file and a broken icon are errors.
+// -into puts it into targets.windows of a file that adds windows, which validates and whose DLL builds carry the icon;
+// a file without the windows output and a broken icon are errors.
 func TestIconCommand(t *testing.T) {
 	dir := t.TempDir()
 	pngPath := filepath.Join(dir, "fo.png")
@@ -71,7 +71,7 @@ func TestIconCommand(t *testing.T) {
 		t.Fatal(r.Summary())
 	}
 	ic := l.Targets.Windows.IndicatorIcon
-	if l.Kbl != "0.5" || !strings.Contains(l.Schema, "/0.5/") || ic == nil || ic.Placement != "file" || ic.ICO != j.ICO {
+	if l.Kbl != "0.12" || ic == nil || ic.Placement != "file" || ic.ICO != j.ICO {
 		t.Fatalf("after -into: kbl %s $schema %s icon %+v", l.Kbl, l.Schema, ic)
 	}
 	if code, _, errs := run("validate", "-windows", layout); code != ExitOK {
@@ -96,11 +96,14 @@ func TestIconCommand(t *testing.T) {
 		t.Errorf("no built DLL carries the icon: %v", dll)
 	}
 
-	// A 0.5 member in a 0.4 file.
-	bad := strings.Replace(string(b), `"kbl": "0.5"`, `"kbl": "0.4"`, 1)
-	os.WriteFile(layout, []byte(bad), 0o644)
-	if code, _, errs := run("validate", layout); code != ExitError || !strings.Contains(errs, `set "kbl" to "0.5"`) {
-		t.Errorf("0.5 member in 0.4: %d %s", code, errs)
+	// A file without the windows output: refused, the file unchanged.
+	core := coreOnly(t, example, dir)
+	before, _ := os.ReadFile(core)
+	if code, _, errs := run("icon", icoPath, "-into", core); code != ExitError || !strings.Contains(errs, "target.notAdded") {
+		t.Errorf("-into a file without windows: %d %s", code, errs)
+	}
+	if after, _ := os.ReadFile(core); !bytes.Equal(before, after) {
+		t.Error("-into a file without windows changed it")
 	}
 	// A broken icon.
 	broken := strings.Replace(string(b), j.ICO, "AAABAAEAEBA=", 1)

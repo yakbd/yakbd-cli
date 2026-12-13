@@ -136,7 +136,6 @@ func FromDof(f *dof.File, name string) (*model.Layout, *loss.Report) {
 	if f.Combos {
 		Lost(im.r, "dof.comboDropped", im.at("/combos"), nil, "combos (keys pressed together): left out; .kbl.json has no keys pressed together")
 	}
-	l.Kbl = l.MinFormatVersion()
 	return l, im.r
 }
 
@@ -153,14 +152,12 @@ func (im *importer) metadata(base string) {
 	for _, a := range f.Authors {
 		m.Authors = append(m.Authors, model.Author{Name: a})
 	}
-	m.Year = f.Year
-	m.URL = f.Link
 	m.Provenance = &model.Provenance{Source: base, Format: "dof"}
 }
 
 func (im *importer) target() {
 	f := im.f
-	t := &model.DofTarget{}
+	t := &model.DofTarget{Year: f.Year, Link: f.Link}
 	board := "ansi"
 	if b := f.Board; b != nil {
 		switch {

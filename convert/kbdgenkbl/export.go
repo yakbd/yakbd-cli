@@ -25,7 +25,7 @@ func ToBundle(l *model.Layout, extra ...*model.OnLoss) (*kbdgen.Bundle, *loss.Re
 	if len(extra) > 0 {
 		x = extra[0]
 	}
-	policy.Resolve(ex.r, l, "", x)
+	policy.Resolve(ex.r, l, "kbdgen", x)
 	return b, ex.r
 }
 
@@ -87,23 +87,23 @@ func (ex *exporter) project() *kbdgen.Node {
 // targets writes targets/android.yaml, ios.yaml and macos.yaml from the targets that have their fields; kbdgen
 // requires its members, so a missing version is "1.0.0" and a missing build 1.
 func (ex *exporter) targets(b *kbdgen.Bundle) {
-	t := ex.l.Targets
-	if t == nil {
+	if ex.l.Targets == nil || ex.l.Targets.Kbdgen == nil {
 		return
 	}
+	t := ex.l.Targets.Kbdgen
 	or := func(s, d string) string {
 		if s == "" {
 			return d
 		}
 		return s
 	}
-	if a := t.AndroidIME; a != nil && a.PackageName != "" {
+	if a := t.Android; a != nil && a.PackageID != "" {
 		// The version is the developer's app's (kbl D277): kbdgen needs one, so the export writes 1.0.0, build 1.
-		b.Targets["android"] = kbdgen.M("packageId", a.PackageName, "version", "1.0.0", "build", kbdgen.I(1))
+		b.Targets["android"] = kbdgen.M("packageId", a.PackageID, "version", "1.0.0", "build", kbdgen.I(1))
 	}
-	if m := t.MacOS; m != nil && (m.BundleID != "" || m.BundleName != "" || m.BundleVersion != "") {
-		b.Targets["macos"] = kbdgen.M("packageId", m.BundleID, "bundleName", or(m.BundleName, ex.l.Metadata.Name),
-			"version", or(m.BundleVersion, "1.0.0"), "build", "1", "codeSignId", "")
+	if m := t.MacOS; m != nil && (m.PackageID != "" || m.BundleName != "" || m.Version != "") {
+		b.Targets["macos"] = kbdgen.M("packageId", m.PackageID, "bundleName", or(m.BundleName, ex.l.Metadata.Name),
+			"version", or(m.Version, "1.0.0"), "build", "1", "codeSignId", "")
 	}
 }
 

@@ -13,17 +13,18 @@ only. VIA and Vial files are not read.
 
 | member | VIA | Vial | without it |
 |---|---|---|---|
+| `targets.via` (VIA), `targets.vial` (Vial): the output added | yes | yes | `target.notAdded` (fatal); nothing is written |
 | `targets.qmk.keyboard`, `layout`, `keys` | yes | yes | `qmk.boardMissing` (fatal) |
 | `targets.qmk.keys[].matrix` on every key | yes | yes | `qmk.matrixMissing` (fatal) |
-| `targets.qmk.via` (`vendorId`, `productId`) | yes | no | `qmk.viaIdMissing` (fatal) |
+| `targets.via` (`vendorId`, `productId`) | yes | no | `qmk.viaIdMissing` (fatal) |
 | `targets.qmk.matrix` | rule `matrix` | rule `matrix` | one more than the largest row and column of `keys[].matrix` |
 | `targets.qmk.layerCount` | rule `layerCount` | rule `layerCount` | 4 |
-| `targets.qmk.via.name` | rule `viaName` | — | `metadata.name`, cut to 250 characters |
-| `targets.qmk.vial.uid` | — | rule `vialUid` | `0` |
-| `targets.qmk.vial.layoutOptions` | — | rule `vialLayoutOptions` | `0` |
+| `targets.via.name` | rule `viaName` | — | `metadata.name`, cut to 250 characters |
+| `targets.vial.uid` | — | rule `vialUid` | `0` |
+| `targets.vial.layoutOptions` | — | rule `vialLayoutOptions` | `0` |
 
-[qmk.md](qmk.md) says how yakbd fills `keyboard`, `layout`, `keys` (with their matrix places) and `via` from the
-board's `info.json`. A key whose matrix place lies outside a pinned `targets.qmk.matrix` is `qmk.matrixMissing` too.
+[qmk.md](qmk.md) says how yakbd fills `keyboard`, `layout`, `keys` (with their matrix places) and the USB ids of
+`targets.via` from the board's `info.json`. `targets.via.onLoss` and `targets.vial.onLoss` apply to their own output. A key whose matrix place lies outside a pinned `targets.qmk.matrix` is `qmk.matrixMissing` too.
 More built layers than `layerCount` is `qmk.tooManyLayers` (error); accepted, the layers past `layerCount` are left
 out and the keys that turn them on hold `KC_NO`. Every other kind and rule is the `qmk` target's and is reported the
 same way ([report-file.md](report-file.md)).

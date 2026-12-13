@@ -316,7 +316,7 @@ func (ex *exporter) general() {
 		set  bool
 	}{{"locales", len(m.Locales) > 0}, {"localizedNames", len(m.LocalizedNames) > 0}, {"description", m.Description != ""},
 		{"authors", len(m.Authors) > 0}, {"attribution", m.Attribution != ""}, {"version", m.Version != ""}, {"license", m.License != ""},
-		{"copyright", m.Copyright != ""}, {"year", m.Year != nil}, {"url", m.URL != ""}} {
+		{"copyright", m.Copyright != ""}} {
 		if x.set {
 			md = append(md, x.name)
 		}

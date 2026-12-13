@@ -64,6 +64,9 @@ func readBundle(path string) (*kbdgen.Bundle, *loss.Report) {
 // importLayout imports one layout of a bundle, with the checks of SPEC §19.
 func importLayout(b *kbdgen.Bundle, tag, path string) (*model.Layout, *loss.Report) {
 	l, r := kbdgenkbl.FromBundle(b, tag, filepath.Base(filepath.Clean(path)))
+	if l != nil {
+		l.Add("kbdgen") // kbl D338
+	}
 	checked(l, r)
 	return l, r
 }
@@ -147,7 +150,7 @@ func convertBundle(in, out string, f *fileFormat, rf *reportFlags, o writeOption
 		policy.Resolve(lr, l, f.policyTarget(), o.extra) // the import's kinds, under the layout's policies (SPEC §17.2)
 		var data []byte
 		target := filepath.Join(out, lf.Tag+f.ext)
-		if l != nil && !lr.HasErrors() {
+		if l != nil && !lr.HasErrors() && f.writable(l, "kbdgen", lr) {
 			o.out = target
 			var side []sideFile
 			o.side = &side

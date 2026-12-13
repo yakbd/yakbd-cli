@@ -90,9 +90,14 @@ func runARM64(repo, out string, stdout, stderr io.Writer, buildRunners, signin b
 	var layouts []built
 	for _, l := range arm64Layouts {
 		dir := filepath.Join(out, "layouts", l.name)
+		src, err := wincheck.WithWindows(filepath.Join(repo, l.path), filepath.Join(out, "sources"))
+		if err != nil {
+			fmt.Fprintf(stderr, "vmbundle: %s: %v\n", l.name, err)
+			return 1
+		}
 		var o, e bytes.Buffer
 		args := []string{"compile", "-q", "-o", dir, "-emit-expectations", "-langid", "0409", "-accept", "windows.vkMissing",
-			"-target", "x64,wow64,x86", filepath.Join(repo, l.path)}
+			"-target", "x64,wow64,x86", src}
 		if code := cli.Run(args, &o, &e); code != 0 {
 			fmt.Fprintf(stderr, "vmbundle: %s: %s\n", l.name, firstLine(e.String()))
 			return 1

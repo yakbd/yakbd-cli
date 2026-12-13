@@ -57,11 +57,11 @@ func TestFill(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l := &model.Layout{Positions: map[string]*model.Position{"KeyA": {ScanCode: "1E"}}}
+	l := &model.Layout{Positions: map[string]*model.Position{"KeyA": {ScanCode: "1E"}}, Targets: &model.Targets{VIA: &model.VIATarget{}}}
 	r := &loss.Report{}
 	Fill(l, b, "test/board", r)
 	q := l.Targets.QMK
-	if q.Keyboard != "test/board" || q.Layout != "LAYOUT_small" || len(q.Keys) != 7 || q.VIA == nil {
+	if q.Keyboard != "test/board" || q.Layout != "LAYOUT_small" || len(q.Keys) != 7 || l.Targets.VIA.VendorID == "" {
 		t.Errorf("filled %+v", q)
 	}
 	if l.Positions["KeyA"].ScanCode != "1E" || l.Positions["ShiftLeft"] == nil {

@@ -3,7 +3,7 @@
     "authors": [
         "The YAKBD contributors"
     ],
-    "description": "A 60 % ANSI board typing Colemak on a host set to US: the base layer is remapped, Shift and the other modifiers stay the host's.",
+    "description": "A 60 % ANSI board typing Colemak on a host set to US, as a QMK keymap.json and a VIA file: the base layer is remapped, Shift and the other modifiers stay the host's.",
     "board": "ansi",
     "layers": {
         "main": [

@@ -3,7 +3,7 @@
     "authors": [
         "The YAKBD contributors"
     ],
-    "description": "Example (a): a minimal US-QWERTY-like layout. Caps Lock changes only the letters (settings.capsLockFallback). Everything not given comes from the Windows default rules, except the LANGID, which has no default (D30).",
+    "description": "Example (a): a minimal US-QWERTY-like layout with one output, Windows. Caps Lock changes only the letters (settings.capsLockFallback). Everything targets.windows does not give comes from the Windows default rules, except the LANGID, which has no default (D30).",
     "board": "ansi",
     "layers": {
         "main": [

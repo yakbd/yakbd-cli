@@ -16,19 +16,27 @@ const (
 )
 
 // TestConvertOneLayoutBundle: a bundle of one layout converts without -layout into the output file in the asked
-// format; a bundle of several gives a folder of one .kbl.json per layout.
+// format, the formats other than .kbl.json once the file adds their output; a bundle of several gives a folder of one
+// .kbl.json per layout.
 func TestConvertOneLayoutBundle(t *testing.T) {
 	dir := t.TempDir()
-	for _, out := range []string{"fo.kmn", "fo.kbl.json", "fo.klc"} {
+	if code, _, e := run("convert", "-q", faoBundle, filepath.Join(dir, "x.kmn")); code != ExitError || !strings.Contains(e, "which adds only kbdgen") {
+		t.Errorf("kbdgen to .kmn: exit %d: %s", code, e)
+	}
+	for _, out := range []string{"fo.kbl.json", "fo.kmn", "fo.klc"} {
 		p := filepath.Join(dir, out)
-		if code, _, e := run("convert", "-q", "-report", p+".report.json", faoBundle, p); code != ExitOK {
+		in := faoBundle
+		if out != "fo.kbl.json" {
+			in = addMembers(t, filepath.Join(dir, "fo.kbl.json"), dir, "keyman", "klc", "windows")
+		}
+		if code, _, e := run("convert", "-q", "-report", p+".report.json", in, p); code != ExitOK {
 			t.Fatalf("%s: exit %d: %s", out, code, e)
 		}
 		if st, err := os.Stat(p); err != nil || st.IsDir() {
 			t.Errorf("%s: want a file: %v", out, err)
 		}
 	}
-	if b, _ := os.ReadFile(filepath.Join(dir, "fo.kmn.report.json")); !strings.Contains(string(b), `"layout": "fo"`) {
+	if b, _ := os.ReadFile(filepath.Join(dir, "fo.kbl.json.report.json")); !strings.Contains(string(b), `"layout": "fo"`) {
 		t.Errorf("the report names no input.layout: %.300s", b)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "fo.kmn")); !strings.Contains(string(b), "store(&NAME)") {
@@ -44,7 +52,7 @@ func TestConvertOneLayoutBundle(t *testing.T) {
 
 // TestKbdgenWindowsBuild: a kbdgen import carries Appendix A scan codes, so it builds for Windows.
 func TestKbdgenWindowsBuild(t *testing.T) {
-	code, _, e := run("compile", "-target", "windows", "-langid", "0409", "-o", t.TempDir(), faoBundle)
+	code, _, e := run("compile", "-target", "windows", "-langid", "0409", "-o", t.TempDir(), withOutputs(t, faoBundle, t.TempDir(), "windows"))
 	if code != ExitOK || strings.Contains(e, "windows.scanCodeMissing") {
 		t.Fatalf("exit %d: %s", code, e)
 	}
@@ -56,7 +64,7 @@ func TestReadKPS(t *testing.T) {
 	if code, _, e := run("validate", kbdfrKPS); code != ExitOK {
 		t.Fatalf("validate: exit %d: %s", code, e)
 	}
-	_, o, e := run("compile", "-target", "android", "-o", filepath.Join(t.TempDir(), "fr"), kbdfrKPS)
+	_, o, e := run("compile", "-target", "android", "-o", filepath.Join(t.TempDir(), "fr"), withOutputs(t, kbdfrKPS, t.TempDir(), "android"))
 	if !strings.Contains(o+e, "org.yakbd.keyboard.fr.kcm") {
 		t.Errorf("compile: no package name from the package's language:\n%s%s", o, e)
 	}

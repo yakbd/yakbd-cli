@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblset",
     "name": "Settings (example)",
@@ -21,8 +21,7 @@
       "scanCode": "30"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "ShiftLeft": {
       "scanCode": "2A"
@@ -115,7 +114,7 @@
                   }
                 },
                 {
-                  "check": "\u200F"
+                  "check": "‏"
                 }
               ]
             }
@@ -123,5 +122,6 @@
         }
       ]
     }
-  ]
+  ],
+  "targets": {}
 }

@@ -23,7 +23,7 @@ func TestLyng(t *testing.T) {
 	for _, e := range r.Entries {
 		t.Logf("%s", e)
 	}
-	l.Schema = "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json"
+	l.Schema = "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"
 	got, _ := json.Marshal(l)
 	want, _ := os.ReadFile("../../testdata/kbl-spec/examples/akl-lyng.kbl.json")
 	if d := kbljson.DiffJSON(got, want); d != "" {

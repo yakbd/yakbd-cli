@@ -309,13 +309,18 @@ func (im *importer) positions() {
 		}
 	}
 	// Each name goes to the position Windows reports it for (vk.NamedScan): KEYNAME_EXT 45 is Num Lock, KEYNAME 45 Pause.
+	// The names are targets.windows.keys.<p>.name (kbl D337).
+	name := func(id, n string) {
+		if w.Keys[id] == nil {
+			w.Keys[id] = &model.WindowsKey{}
+		}
+		w.Keys[id].Name = n
+	}
 	for _, kn := range f.KeyNames {
-		id := ensure(vk.NamedScan(byte(kn.Code), false))
-		l.Positions[id].Name = kn.Name
+		name(ensure(vk.NamedScan(byte(kn.Code), false)), kn.Name)
 	}
 	for _, kn := range f.KeyNamesExt {
-		id := ensure(vk.NamedScan(byte(kn.Code), true))
-		l.Positions[id].Name = kn.Name
+		name(ensure(vk.NamedScan(byte(kn.Code), true)), kn.Name)
 	}
 }
 

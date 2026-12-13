@@ -140,9 +140,8 @@ func iconDone(r *loss.Report, quiet, asJSON bool, res *icoconv.Result, stdout, s
 	return ExitOK
 }
 
-// iconInto sets targets.windows.indicatorIcon of a .kbl.json file and writes the file back (in the writer's form):
-// "kbl" becomes 0.5 when it was older, and a "$schema" that named the old version's schema names 0.5's. A placement
-// of "" keeps the file's placement.
+// iconInto sets targets.windows.indicatorIcon of a .kbl.json file and writes the file back (in the writer's form); the
+// file must add the windows output (target.notAdded). A placement of "" keeps the file's placement.
 func iconInto(path string, icoData []byte, placement string, r *loss.Report) bool {
 	w := loss.Where{File: filepath.Base(path)}
 	if formatOf(path) != "kbl" {
@@ -159,25 +158,15 @@ func iconInto(path string, icoData []byte, placement string, r *loss.Report) boo
 	if l == nil {
 		return false
 	}
-	if l.Targets == nil {
-		l.Targets = &model.Targets{}
-	}
-	if l.Targets.Windows == nil {
-		l.Targets.Windows = &model.WindowsTarget{}
+	if !l.Adds("windows") {
+		model.NotAdded(r, "windows", "an indicator icon")
+		return false
 	}
 	ic := &model.IndicatorIcon{ICO: base64.StdEncoding.EncodeToString(icoData), Placement: placement}
 	if old := l.Targets.Windows.IndicatorIcon; old != nil && placement == "" {
 		ic.Placement = old.Placement
 	}
 	l.Targets.Windows.IndicatorIcon = ic
-	if v := kbljson.VersionOf(l.Kbl); v != nil && l.Kbl != l.MinFormatVersion() && l.Kbl == model.FormatVersion {
-		nv := kbljson.VersionOf(l.MinFormatVersion())
-		if l.Schema == v.SchemaID {
-			l.Schema = nv.SchemaID
-		}
-		r.Infof("icon.formatRaised", w, "kbl %s -> %s (targets.windows.indicatorIcon is a member of format %s)", l.Kbl, nv.Kbl, nv.Kbl)
-		l.Kbl = nv.Kbl
-	}
 	data, wr := kbljson.Write(l)
 	r.Merge(wr)
 	if data == nil {

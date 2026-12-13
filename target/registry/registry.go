@@ -16,9 +16,6 @@ import (
 	"github.com/yakbd/yakbd-cli/target/xkb"
 )
 
-// Default is the target of a command line without -target.
-const Default = "windows"
-
 // Targets are the known targets.
 var Targets = []target.Target{
 	wintarget.Target{},

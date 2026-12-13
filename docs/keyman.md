@@ -3,7 +3,7 @@
 yakbd builds a [Keyman](https://keyman.com) keyboard package from a `.kbl.json` file: one `.kmp` holding that one
 keyboard. yakbd writes the sources, a CLDR keyboard 3.0 file and a package source (`.kps`); Keyman's own compiler
 `kmc` turns them into the package. What every choice means is the kbl specification's `targets/keyman.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.4).
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12).
 
 ## kmc
 
@@ -16,6 +16,8 @@ yakbd never bundles it. `compile` runs `kmc` when it is on `PATH` (or named with
 `--no-error-reporting`, so no error report leaves your machine.
 
 ## Build
+
+The layout file must add the target: `"targets": {"keyman": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
 
     yakbd compile -target keyman -o out layout.kbl.json        # out/<keyboardId>/source/ and, with kmc, build/
     yakbd compile -target keyman -kmc off -o out layout.kbl.json   # the sources only
@@ -128,7 +130,7 @@ other rule is reported (`kmn.ruleNotExpressible`). A `.kps` with several keyboar
 `-report DIR`, one report per keyboard; each keyboard's `.kmn` is looked for next to the `.kps` and in the
 `-include` folders (not found: `kmn.sourceMissing`, fatal, no file for that keyboard), its languages come from the
 package. `validate`, `compile`, `installer` and `pin` read a `.kps`
-of one keyboard directly (its `.kmn` beside it); a package of several is converted first. A `.kmn` read without its
+of one keyboard directly (its `.kmn` beside it; it adds the `keyman` output); a package of several is converted first. A `.kmn` read without its
 package and without `&ETHNOLOGUECODE` gets `und-x-` and its keyboard id (the file name, letters and digits, at most
 8 per subtag) as `metadata.id`, reported as `kmn.languageUnknown`: set `metadata.id` to the language.
 A compiled package (`.kmp`) holds no source and is not read.

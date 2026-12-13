@@ -21,15 +21,15 @@ func TestExamplesValidate(t *testing.T) {
 }
 
 func TestValidateRejects(t *testing.T) {
-	ok := `{"kbl":"0.4","metadata":{"id":"en","name":"x"}}`
+	ok := `{"kbl":"0.12","metadata":{"id":"en","name":"x"}}`
 	tests := []struct{ name, doc, code, path string }{
-		{"unknown property", `{"kbl":"0.4","metadata":{"id":"en","name":"x"},"colour":1}`, "kbl.schema", "/colour"},
-		{"missing metadata", `{"kbl":"0.4"}`, "kbl.schema", ""},
+		{"unknown property", `{"kbl":"0.12","metadata":{"id":"en","name":"x"},"colour":1}`, "kbl.schema", "/colour"},
+		{"missing metadata", `{"kbl":"0.12"}`, "kbl.schema", ""},
 		{"unknown version", `{"kbl":"9.9","metadata":{"id":"en","name":"x"}}`, "kbl.schema", "/kbl"},
 		{"version not a string", `{"kbl":2,"metadata":{"id":"en","name":"x"}}`, "kbl.schema", "/kbl"},
-		{"unknown target", `{"kbl":"0.4","metadata":{"id":"en","name":"x"},"targets":{"amiga":{}}}`, "kbl.schema", "/targets"},
-		{"lone high", `{"kbl":"0.4","metadata":{"id":"en","name":"\ud83d"}}`, "kbl.loneSurrogate", ""},
-		{"lone low", `{"kbl":"0.4","metadata":{"id":"en","name":"a\ude00"}}`, "kbl.loneSurrogate", ""},
+		{"unknown target", `{"kbl":"0.12","metadata":{"id":"en","name":"x"},"targets":{"amiga":{}}}`, "kbl.schema", "/targets"},
+		{"lone high", `{"kbl":"0.12","metadata":{"id":"en","name":"\ud83d"}}`, "kbl.loneSurrogate", ""},
+		{"lone low", `{"kbl":"0.12","metadata":{"id":"en","name":"a\ude00"}}`, "kbl.loneSurrogate", ""},
 		{"bom", "\xef\xbb\xbf" + ok, "kbl.bom", ""},
 		{"not json", `{"kbl":`, "kbl.json", ""},
 		{"trailing", ok + `{}`, "kbl.json", ""},
@@ -46,7 +46,7 @@ func TestValidateRejects(t *testing.T) {
 			t.Errorf("%s: want %s at %s, got\n%s", tt.name, tt.code, tt.path, r.Summary())
 		}
 	}
-	if r := Validate([]byte(`{"kbl":"0.4","metadata":{"id":"en","name":"\ud83d\ude00 \\ud83d"}}`), "t"); len(r.Entries) != 0 {
+	if r := Validate([]byte(`{"kbl":"0.12","metadata":{"id":"en","name":"\ud83d\ude00 \\ud83d"}}`), "t"); len(r.Entries) != 0 {
 		t.Errorf("a pair or an escaped backslash was taken as a lone surrogate: %s", r.Summary())
 	}
 	if r := Validate([]byte(ok), "t"); len(r.Entries) != 0 {
@@ -103,7 +103,7 @@ func TestIntegerWithFraction(t *testing.T) {
 // names the member, never as kbl.decode, and read at the maximum.
 func TestIntegerMaxima(t *testing.T) {
 	file := func(prov, lp, tc, typ, sub string) string {
-		return `{"kbl": "0.7", "metadata": {"id": "en-t-k0-max", "name": "Maxima",
+		return `{"kbl": "0.12", "metadata": {"id": "en-t-k0-max", "name": "Maxima",
   "provenance": {"format": "cldr", "cldrConformsTo": ` + prov + `}},
  "keys": {"a": {"output": "a"}},
  "tests": [{"info": {"name": "t"}, "suites": [{"name": "s", "tests": [{"name": "x", "steps": [

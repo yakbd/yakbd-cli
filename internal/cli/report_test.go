@@ -69,7 +69,12 @@ func reportCorpus(t *testing.T, dir string) []string {
 	if len(files) < 40 {
 		t.Fatalf("corpus of %d files", len(files))
 	}
-	return append(files, brokenCorpus(t, dir)...)
+	// The commands below build and write the windows, klc and cldr outputs: every file adds them (SPEC §16).
+	files = append(files, brokenCorpus(t, dir)...)
+	for i, f := range files {
+		files[i] = addMembers(t, f, dir, "windows", "klc", "cldr")
+	}
+	return files
 }
 
 // brokenCorpus are schema-valid files with errors and losses of the model checks and the Windows build: an
@@ -172,17 +177,17 @@ func TestReportPointers(t *testing.T) {
 		pinnedPath := filepath.Join(dir, "pinned.kbl.json")
 		_ = os.Remove(pinnedPath)
 		var pinned any
-		if code, _, _ := run("pin", in, pinnedPath); code == ExitOK {
+		if code, _, _ := run("pin", "-target", "windows", in, pinnedPath); code == ExitOK {
 			pinned = readDoc(pinnedPath)
 		}
 		rep := filepath.Join(dir, "r.json")
 		for _, args := range [][]string{
 			{"validate", "-windows", in},
-			{"compile", "-o", filepath.Join(dir, "out"), in},
-			{"installer", "-langid", "0C00", "-o", filepath.Join(dir, "out.exe"), in},
+			{"compile", "-target", "windows", "-o", filepath.Join(dir, "out"), in},
+			{"installer", "-target", "windows", "-langid", "0C00", "-o", filepath.Join(dir, "out.exe"), in},
 			{"convert", in, filepath.Join(dir, "out.klc")},
 			{"convert", in, filepath.Join(dir, "out.xml")},
-			{"pin", in, filepath.Join(dir, "out.kbl.json")},
+			{"pin", "-target", "windows", in, filepath.Join(dir, "out.kbl.json")},
 		} {
 			_ = os.Remove(rep)
 			cmd := append(append([]string{}, args...), "-report", rep, "-q")
@@ -253,12 +258,13 @@ func TestReportPointers(t *testing.T) {
 // result (docs/report-file.md §5).
 func TestFlagsAfterArguments(t *testing.T) {
 	dir := t.TempDir()
+	ex := addMembers(t, example, dir, "klc")
 	for _, c := range []struct{ before, after []string }{
-		{[]string{"validate", "-windows", "-report", filepath.Join(dir, "a.json"), example}, []string{"validate", example, "-windows", "-report", filepath.Join(dir, "b.json")}},
-		{[]string{"compile", "-o", filepath.Join(dir, "a"), "-report", filepath.Join(dir, "a.json"), example}, []string{"compile", example, "-o", filepath.Join(dir, "b"), "-report", filepath.Join(dir, "b.json")}},
-		{[]string{"installer", "-o", filepath.Join(dir, "a.exe"), "-report", filepath.Join(dir, "a.json"), example}, []string{"installer", example, "-report", filepath.Join(dir, "b.json"), "-o", filepath.Join(dir, "b.exe")}},
-		{[]string{"pin", "-report", filepath.Join(dir, "a.json"), example, filepath.Join(dir, "a.kbl.json")}, []string{"pin", example, "-report", filepath.Join(dir, "b.json"), filepath.Join(dir, "b.kbl.json")}},
-		{[]string{"convert", "-report", filepath.Join(dir, "a.json"), example, filepath.Join(dir, "a.klc")}, []string{"convert", example, filepath.Join(dir, "b.klc"), "-report", filepath.Join(dir, "b.json")}},
+		{[]string{"validate", "-windows", "-report", filepath.Join(dir, "a.json"), ex}, []string{"validate", ex, "-windows", "-report", filepath.Join(dir, "b.json")}},
+		{[]string{"compile", "-o", filepath.Join(dir, "a"), "-report", filepath.Join(dir, "a.json"), ex}, []string{"compile", ex, "-o", filepath.Join(dir, "b"), "-report", filepath.Join(dir, "b.json")}},
+		{[]string{"installer", "-o", filepath.Join(dir, "a.exe"), "-report", filepath.Join(dir, "a.json"), ex}, []string{"installer", ex, "-report", filepath.Join(dir, "b.json"), "-o", filepath.Join(dir, "b.exe")}},
+		{[]string{"pin", "-report", filepath.Join(dir, "a.json"), ex, filepath.Join(dir, "a.kbl.json")}, []string{"pin", ex, "-report", filepath.Join(dir, "b.json"), filepath.Join(dir, "b.kbl.json")}},
+		{[]string{"convert", "-report", filepath.Join(dir, "a.json"), ex, filepath.Join(dir, "a.klc")}, []string{"convert", ex, filepath.Join(dir, "b.klc"), "-report", filepath.Join(dir, "b.json")}},
 	} {
 		ca, oa, ea := run(c.before...)
 		cb, ob, eb := run(c.after...)

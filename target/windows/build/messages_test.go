@@ -12,7 +12,7 @@ import (
 )
 
 // unencLayout: dead key on Backquote (dead character ^) with two results longer than one unit; NOMATCH is replaced.
-const unencLayout = `{"kbl":"0.4","metadata":{"id":"en","name":"T"},
+const unencLayout = `{"kbl":"0.12","metadata":{"id":"en","name":"T"},
  "positions":{"KeyA":{"scanCode":"1E"},"KeyB":{"scanCode":"30"},"KeyE":{"scanCode":"12"},"Backquote":{"scanCode":"29"}},
  "hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"a","KeyB":"b","KeyE":"e","Backquote":{"deadKey":"hat"}}}]},
  "deadKeys":{"hat":{"spacing":"^","entries":[{"base":"e","result":"ê"},{"base":"a","result":"a1"},{"base":"b","result":"b22"}]NOMATCH}},
@@ -70,7 +70,7 @@ func TestDeadKeyResultUnencodable(t *testing.T) {
 }
 
 // altGrCaps: Caps Lock swaps the case with and without AltGr (CAPLOK and CAPLOKALTGR); PINS is replaced.
-const altGrCaps = `{"kbl":"0.4","metadata":{"id":"en","name":"T"},
+const altGrCaps = `{"kbl":"0.12","metadata":{"id":"en","name":"T"},
  "positions":{"KeyA":{"scanCode":"1E"}},
  "hardware":{"layers":[
   {"modifiers":[[]],"bindings":{"KeyA":"a"}},{"modifiers":[["shift"]],"bindings":{"KeyA":"A"}},

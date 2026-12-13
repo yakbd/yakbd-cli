@@ -1,5 +1,5 @@
 {
-  "kbl": "0.4",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-genmulti",
     "name": "yakbd check: several characters per key",
@@ -17,5 +17,5 @@
       { "modifiers": [["shift", "altR"]], "bindings": { "Digit1": "¡", "KeyN": "Ŋ" } }
     ]
   },
-  "targets": { "xkb": { "symbolsName": "yakbd-gen-multi", "shortDescription": "ym" } }
+  "targets": { "xkb": {}, "xkb": { "symbolsName": "yakbd-gen-multi", "shortDescription": "ym" } }
 }

@@ -55,17 +55,17 @@ func golden(t *testing.T, name string, got []byte) {
 
 // A 2 × 4 board in a 3 × 5 matrix: an AltGr layer, keys the base layer leaves alone (ScrollLock, NumLock: table
 // keycodes respelled for VIA), pinned keycodes in QMK's short, long and current spelling.
-const board = `{"kbl":"0.8","metadata":{"id":"und","name":"Board \"t\" <1>"},
+const board = `{"kbl":"0.12","metadata":{"id":"und","name":"Board \"t\" <1>"},
 "positions":{"KeyA":{},"KeyB":{},"ScrollLock":{},"NumLock":{},"AltRight":{},"IntlRo":{},"Lang1":{}},
 "hardware":{"layers":[
  {"modifiers":[[]],"bindings":{"KeyA":"a","KeyB":"b"}},
  {"modifiers":[["altR"]],"bindings":{"KeyA":"æ"}}]},
-"targets":{"hostLayout":{"characters":{"a":{"position":"KeyA"},"b":{"position":"KeyB"},"æ":{"position":"KeyQ","modifiers":["altR"]}}},
- "qmk":{"keyboard":"k","layout":"LAYOUT","matrix":{"rows":3,"cols":5},
+"hostLayout":{"characters":{"a":{"position":"KeyA"},"b":{"position":"KeyB"},"æ":{"position":"KeyQ","modifiers":["altR"]}}},
+"targets":{"qmk":{"keyboard":"k","layout":"LAYOUT","matrix":{"rows":3,"cols":5},
   "keys":[{"position":"KeyA","matrix":[0,0]},{"position":"KeyB","matrix":[0,1]},{"position":"ScrollLock","matrix":[0,2]},{"position":"NumLock","matrix":[0,4]},
    {"position":"AltRight","matrix":[2,0]},{"position":"IntlRo","matrix":[2,1],"keycode":"LSFT(KC_INT1)"},{"position":"Lang1","matrix":[2,2],"keycode":"KC_LANGUAGE_1"},{"matrix":[2,4],"keycode":"KC_NUM"}],
-  "layers":[{"modifiers":["altR"],"keys":["AltRight"]}],
-  "via":{"vendorId":"0xFEED","productId":"0x6060"},"vial":{"uid":"18446744073709551615","layoutOptions":3}}}}`
+  "layers":[{"modifiers":["altR"],"keys":["AltRight"]}]},
+  "via":{"vendorId":"0xFEED","productId":"0x6060"},"vial":{"uid":"18446744073709551615","layoutOptions":3}}}`
 
 func TestVIAFile(t *testing.T) {
 	data, r := VIAFile(read(t, board), nil)
@@ -168,7 +168,7 @@ func TestRefusals(t *testing.T) {
 		{"no ids", `"via":{"vendorId":"0xFEED","productId":"0x6060"},`, "", "qmk.viaIdMissing", false},
 		{"no matrix place", `{"position":"KeyB","matrix":[0,1]}`, `{"position":"KeyB"}`, "qmk.matrixMissing", true},
 		{"outside the matrix", `"matrix":{"rows":3,"cols":5}`, `"matrix":{"rows":2,"cols":5}`, "qmk.matrixMissing", true},
-		{"too many layers", `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],`, `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],"layerCount":1,`, "qmk.tooManyLayers", false},
+		{"too many layers", `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}]}`, `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],"layerCount":1}`, "qmk.tooManyLayers", false},
 	}
 	for _, c := range cases {
 		doc := strings.Replace(board, c.from, c.to, 1)
@@ -190,7 +190,7 @@ func TestRefusals(t *testing.T) {
 		for _, e := range r.Entries {
 			if e.Code == c.kind && e.Severity == loss.Error {
 				found = true
-				if !strings.Contains(e.Message, "targets.qmk") {
+				if !strings.Contains(e.Message, "in the file: ") || !strings.Contains(e.Message, "targets.") {
 					t.Errorf("%s: no way through the file in %q", c.name, e.Message)
 				}
 			}
@@ -203,8 +203,9 @@ func TestRefusals(t *testing.T) {
 
 // TestTooManyLayersAccepted: accepted, the layers past layerCount are left out and their layer keys hold KC_NO.
 func TestTooManyLayersAccepted(t *testing.T) {
-	doc := strings.Replace(board, `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],`,
-		`"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],"layerCount":1,"onLoss":{"kinds":{"qmk.tooManyLayers":"accept"}},`, 1)
+	doc := strings.Replace(strings.Replace(board, `"layers":[{"modifiers":["altR"],"keys":["AltRight"]}]}`,
+		`"layers":[{"modifiers":["altR"],"keys":["AltRight"]}],"layerCount":1}`, 1),
+		`"via":{"vendorId":"0xFEED","productId":"0x6060"}`, `"via":{"vendorId":"0xFEED","productId":"0x6060","onLoss":{"kinds":{"qmk.tooManyLayers":"accept"}}}`, 1)
 	data, r := VIAFile(read(t, doc), nil)
 	if data == nil {
 		t.Fatal(r.Summary())
@@ -218,9 +219,9 @@ func TestTooManyLayersAccepted(t *testing.T) {
 	}
 }
 
-// TestExamples writes the spec's qmk examples that have VIA ids.
+// TestExamples writes the spec's qmk example that adds VIA.
 func TestExamples(t *testing.T) {
-	for _, name := range []string{"qmk-ansi-colemak", "qmk-ortho-altgr-layer"} {
+	for _, name := range []string{"qmk-ansi-colemak"} {
 		l := example(t, name+".kbl.json")
 		data, r := VIAFile(l, nil)
 		if data == nil {

@@ -11,7 +11,7 @@ import (
 	"github.com/yakbd/yakbd-cli/target/qmk/board"
 )
 
-// Fill names the files the command line fills targets.hostLayout and targets.qmk from (-host, -board,
+// Fill names the files the command line fills hostLayout and targets.qmk from (-host, -board,
 // -board-layout, -keyboard): what the file has is replaced for this run, and pin writes it into the file.
 type Fill struct {
 	Host, Board, BoardLayout, Keyboard string
@@ -26,9 +26,9 @@ type Reader func(path string) (*model.Layout, *loss.Report)
 // Flags registers -host and, with qmk, -board, -board-layout and -keyboard on fs.
 func Flags(fs *flag.FlagSet, qmk bool) *Fill {
 	f := &Fill{}
-	fs.StringVar(&f.Host, "host", "", "fill targets.hostLayout from the host's layout file (.klc, .dll, .keylayout, .kbl.json, or an XKB symbols file): per character the press that types it there")
+	fs.StringVar(&f.Host, "host", "", "fill hostLayout from the host's layout file (.klc, .dll, .keylayout, .kbl.json, or an XKB symbols file): per character the press that types it there")
 	if qmk {
-		fs.StringVar(&f.Board, "board", "", "fill targets.qmk.layout, keys and via from the board's QMK info.json (keyboard.json), positions by rule positions; or take targets.qmk of a .kbl.json (and its targets.hostLayout, without -host)")
+		fs.StringVar(&f.Board, "board", "", "fill targets.qmk.layout and keys (and the USB ids of targets.via, when the file adds via) from the board's QMK info.json (keyboard.json), positions by rule positions; or take targets.qmk of a .kbl.json (and its hostLayout, without -host)")
 		fs.StringVar(&f.BoardLayout, "board-layout", "", "with -board: the board's layout macro (LAYOUT_<name>; default: a keymap.json input's layout, else targets.qmk.layout, else the board's only layout)")
 		fs.StringVar(&f.Keyboard, "keyboard", "", "set targets.qmk.keyboard: the QMK keyboard name (its folder under keyboards/)")
 	}
@@ -60,8 +60,8 @@ func (f *Fill) Apply(l *model.Layout, read Reader, r *loss.Report) bool {
 			r.Errorf("io.host", loss.Where{File: f.Host}, "-host: the layout types no character in one press")
 			return false
 		}
-		targets(l).HostLayout = h
-		r.Infof("cli.host", loss.Where{Path: "/targets/hostLayout"}, "targets.hostLayout from %s: %d characters", filepath.Base(f.Host), len(h.Characters))
+		l.HostLayout = h
+		r.Infof("cli.host", loss.Where{Path: "/hostLayout"}, "hostLayout from %s: %d characters", filepath.Base(f.Host), len(h.Characters))
 	}
 	switch {
 	case f.Board != "" && strings.HasSuffix(strings.ToLower(f.Board), ".kbl.json"):
@@ -76,8 +76,8 @@ func (f *Fill) Apply(l *model.Layout, read Reader, r *loss.Report) bool {
 			q.OnLoss = t.OnLoss
 		}
 		targets(l).QMK = &q
-		if f.Host == "" && src.Targets.HostLayout != nil {
-			targets(l).HostLayout = src.Targets.HostLayout
+		if f.Host == "" && src.HostLayout != nil {
+			l.HostLayout = src.HostLayout
 		}
 		for _, k := range q.Keys {
 			if k != nil && k.Position != "" {
@@ -89,7 +89,7 @@ func (f *Fill) Apply(l *model.Layout, read Reader, r *loss.Report) bool {
 				}
 			}
 		}
-		r.Infof("cli.board", loss.Where{Path: "/targets/qmk"}, "targets.qmk (and targets.hostLayout, without -host) from %s", filepath.Base(f.Board))
+		r.Infof("cli.board", loss.Where{Path: "/targets/qmk"}, "targets.qmk (and hostLayout, without -host) from %s", filepath.Base(f.Board))
 	case f.Board != "":
 		data, err := os.ReadFile(f.Board)
 		if err != nil {

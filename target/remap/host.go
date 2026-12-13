@@ -20,15 +20,15 @@ var HostStates = [][]string{
 
 var hostKeyRE = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,63}$`)
 
-// HostTable builds targets.hostLayout from the layout of a host (read from its .klc, DLL, .keylayout, XKB or
+// HostTable builds hostLayout from the layout of a host (read from its .klc, DLL, .keylayout, XKB or
 // .kbl.json file): for each state of HostStates in turn and each of its positions in the order of the qmk position
 // table (then the others in code-point order), a binding that types exactly one character gives that character the
 // press, unless an earlier state or position gave it one. Dead keys, strings, markers and Caps Lock states are not
-// read. A .kbl.json that has targets.hostLayout gives that table as it stands. Name is the table's name: the
+// read. A .kbl.json that has hostLayout gives that table as it stands. Name is the table's name: the
 // layout's metadata.name.
 func HostTable(host *model.Layout) *model.HostLayout {
-	if t := host.Targets; t != nil && t.HostLayout != nil {
-		return t.HostLayout
+	if host.HostLayout != nil {
+		return host.HostLayout
 	}
 	h := &model.HostLayout{Name: hostName(host.Metadata.Name), Characters: map[string]*model.HostStroke{}}
 	var order []string

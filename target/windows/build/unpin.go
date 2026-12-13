@@ -88,7 +88,8 @@ func withTarget(l *model.Layout, w *model.WindowsTarget) *model.Layout {
 	return &out
 }
 
-// stripRules is a copy of w without the pins Unpin considers (but keys.<p>.vk when keepVK).
+// stripRules is a copy of w without the pins Unpin considers (but keys.<p>.vk when keepVK, and every key name: a
+// name is no rule's).
 func stripRules(w *model.WindowsTarget, keepVK bool) *model.WindowsTarget {
 	c := *w
 	c.LocaleFlags, c.KbdVersion, c.KeyboardType, c.ScanCodeTableSize, c.Tables = nil, nil, nil, nil, nil
@@ -96,12 +97,17 @@ func stripRules(w *model.WindowsTarget, keepVK bool) *model.WindowsTarget {
 		c.Modifiers = &model.WindowsModifiers{KanaLockComponent: w.Modifiers.KanaLockComponent}
 	}
 	c.Keys = nil
-	if keepVK {
-		c.Keys = map[string]*model.WindowsKey{}
-		for id, k := range w.Keys {
-			if k.VK != "" {
-				c.Keys[id] = &model.WindowsKey{VK: k.VK}
+	for id, k := range w.Keys {
+		var nk model.WindowsKey
+		if keepVK {
+			nk.VK = k.VK
+		}
+		nk.Name = k.Name
+		if nk.VK != "" || nk.Name != "" {
+			if c.Keys == nil {
+				c.Keys = map[string]*model.WindowsKey{}
 			}
+			c.Keys[id] = &nk
 		}
 	}
 	return &c
@@ -177,7 +183,7 @@ func dropReproduced(w, ref, def *model.WindowsTarget, keepVK bool, allow func(st
 					k.Attributes = nil
 				}
 			}
-			if k.VK != "" || k.ScanCodeFlags != nil || k.Attributes != nil {
+			if k.VK != "" || k.ScanCodeFlags != nil || k.Attributes != nil || k.Name != "" {
 				c.Keys[id] = &k
 			}
 		}

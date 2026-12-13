@@ -116,7 +116,7 @@ func TestWrongCheckFails(t *testing.T) {
 	}
 }
 
-const layout = `{"kbl":"0.4","metadata":{"id":"und","name":"t"},
+const layout = `{"kbl":"0.12","metadata":{"id":"und","name":"t"},
  "positions":{"KeyA":{"scanCode":"1E"},"KeyE":{"scanCode":"12"},"Quote":{"scanCode":"28"},"Backspace":{"scanCode":"0E"},"Space":{"scanCode":"39"},"KeyQ":{"scanCode":"10"}},
  "keys":{"lp":{"output":"o","longPressKeyIds":["e"]}},
  "settings":{"bidiMarksOnShiftBackspace":true},

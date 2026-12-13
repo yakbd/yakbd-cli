@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json",
-  "title": ".kbl.json keyboard layout, version 0.6",
+  "$id": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "title": ".kbl.json keyboard layout, version 0.12",
   "description": "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
   "type": "object",
   "properties": {
@@ -11,8 +11,8 @@
     },
     "kbl": {
       "type": "string",
-      "const": "0.6",
-      "description": "The format version, \"0.6\"."
+      "const": "0.12",
+      "description": "The format version, \"0.12\"."
     },
     "metadata": {
       "$ref": "#/$defs/Metadata"
@@ -130,11 +130,14 @@
       },
       "description": "Test files (SPEC §15), CLDR keyboard tests held in the layout."
     },
+    "hostLayout": {
+      "$ref": "#/$defs/HostLayout"
+    },
     "targets": {
       "$ref": "#/$defs/Targets"
     },
     "onLoss": {
-      "description": "Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.",
+      "description": "Loss policy for every output (SPEC §17.2); an output's own onLoss comes first.",
       "$ref": "#/$defs/OnLoss"
     },
     "extensions": {
@@ -145,7 +148,7 @@
         "description": "An absolute URI or a reverse-DNS name owned by the writer."
       },
       "additionalProperties": {},
-      "description": "Data of other tools, by URI or reverse-DNS name (SPEC §18)."
+      "description": "Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18)."
     },
     "cldrSpecial": {
       "type": "array",
@@ -180,7 +183,7 @@
           "description": "Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales)."
         },
         "name": {
-          "description": "The keyboard's name (CLDR info/@name); the default display name everywhere.",
+          "description": "The keyboard's name (CLDR info/@name); the default display name of every output.",
           "$ref": "#/$defs/Text"
         },
         "localizedNames": {
@@ -301,14 +304,18 @@
             "kbdgen",
             "kmn",
             "keymantouch",
+            "qmk",
+            "dof",
+            "akl",
             "other"
           ],
-          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other."
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other."
         },
         "cldrConformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45."
+          "maximum": 999,
+          "description": "The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999."
         },
         "cldrImports": {
           "type": "array",
@@ -370,10 +377,6 @@
           "pattern": "^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$",
           "description": "PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions."
         },
-        "name": {
-          "description": "The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).",
-          "$ref": "#/$defs/Text"
-        },
         "numLock": {
           "type": "boolean",
           "description": "true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false."
@@ -381,10 +384,26 @@
         "description": {
           "description": "Free text about the position.",
           "$ref": "#/$defs/Text"
+        },
+        "finger": {
+          "type": "string",
+          "enum": [
+            "LP",
+            "LR",
+            "LM",
+            "LI",
+            "LT",
+            "RT",
+            "RI",
+            "RM",
+            "RR",
+            "RP"
+          ],
+          "description": "The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb."
         }
       },
       "additionalProperties": false,
-      "description": "A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour."
+      "description": "A physical key (SPEC §6.1): its scan code, Num Lock behaviour and finger."
     },
     "Id": {
       "type": "string",
@@ -1633,12 +1652,14 @@
         "longPress": {
           "type": "integer",
           "minimum": 0,
-          "description": "Long-press the key and choose this item; 0 = the default choice."
+          "maximum": 999,
+          "description": "Long-press the key and choose this item, 0 to 999; 0 = the default choice."
         },
         "tapCount": {
           "type": "integer",
           "minimum": 2,
-          "description": "Tap the key this many times quickly, at least 2."
+          "maximum": 999,
+          "description": "Tap the key this many times quickly, 2 to 999."
         }
       },
       "required": [
@@ -1703,6 +1724,78 @@
       "additionalProperties": false,
       "description": "Press a hardware position with these modifiers held and these locks on (kbl extension)."
     },
+    "HostLayout": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,128}$",
+          "description": "The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative."
+        },
+        "characters": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[\\s\\S]$",
+            "description": "One character (one Unicode scalar value)."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/HostStroke"
+          },
+          "description": "Per character: the host key press that types it under the host layout."
+        }
+      },
+      "required": [
+        "characters"
+      ],
+      "additionalProperties": false,
+      "description": "The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout."
+    },
+    "HostStroke": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+          "description": "The host key, by its W3C code value (as a position name); a key of the host, not a position of this file."
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "shift",
+              "ctrl",
+              "alt",
+              "altR",
+              "gui"
+            ],
+            "description": "A host modifier: shift, ctrl, alt, altR (AltGr) or gui."
+          },
+          "uniqueItems": true,
+          "description": "The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.",
+          "not": {
+            "allOf": [
+              {
+                "contains": {
+                  "const": "alt"
+                }
+              },
+              {
+                "contains": {
+                  "const": "altR"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "additionalProperties": false,
+      "description": "One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12)."
+    },
     "Targets": {
       "type": "object",
       "properties": {
@@ -1735,10 +1828,31 @@
         },
         "keyman": {
           "$ref": "#/$defs/TargetsKeyman"
+        },
+        "qmk": {
+          "$ref": "#/$defs/TargetsQmk"
+        },
+        "via": {
+          "$ref": "#/$defs/TargetsVia"
+        },
+        "vial": {
+          "$ref": "#/$defs/TargetsVial"
+        },
+        "kanata": {
+          "$ref": "#/$defs/TargetsKanata"
+        },
+        "dof": {
+          "$ref": "#/$defs/TargetsDof"
+        },
+        "akl": {
+          "$ref": "#/$defs/TargetsAkl"
+        },
+        "kbdgen": {
+          "$ref": "#/$defs/TargetsKbdgen"
         }
       },
       "additionalProperties": false,
-      "description": "Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules."
+      "description": "The outputs added to the file (SPEC §16): one member per output; an output can be built or written only when its member is present ({} = added with the default rules)."
     },
     "TargetsWindows": {
       "type": "object",
@@ -1950,7 +2064,7 @@
             "ico"
           ],
           "additionalProperties": false,
-          "description": "The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation."
+          "description": "The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation."
         }
       },
       "additionalProperties": false,
@@ -2072,10 +2186,14 @@
           },
           "uniqueItems": true,
           "description": "The attributes of the position's character row, each at most once (rule attributes)."
+        },
+        "name": {
+          "description": "The key's name as Windows shows it, such as Esc or Num Enter: the key-name tables of the DLL, .klc KEYNAME.",
+          "$ref": "#/$defs/Text"
         }
       },
       "additionalProperties": false,
-      "description": "The Windows data of one position: its virtual key, scan-code flags and row attributes."
+      "description": "The Windows data of one position: its virtual key, scan-code flags, row attributes and key name."
     },
     "WindowsTable": {
       "type": "object",
@@ -2437,12 +2555,14 @@
               "type": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type)."
+                "maximum": 4294967295,
+                "description": "dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type)."
               },
               "subType": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType)."
+                "maximum": 4294967295,
+                "description": "dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType)."
               }
             },
             "required": [
@@ -2486,9 +2606,12 @@
             "enum": [
               "cldr.*",
               "cldr.capsFallbackExpanded",
+              "cldr.controlKeyLeftOut",
               "cldr.customForm",
               "cldr.customModifierDropped",
+              "cldr.idShortened",
               "cldr.keyIdGenerated",
+              "cldr.layerSetDropped",
               "cldr.positionNotInForm",
               "cldr.windowsOnlyDropped",
               "dll.*",
@@ -2535,6 +2658,8 @@
               "klc.importPinsDropped",
               "klc.nameTooLong",
               "klc.notRepresentable",
+              "target.*",
+              "target.notAdded",
               "windows.*",
               "windows.altGrConflict",
               "windows.altOnlyLayer",
@@ -2554,6 +2679,7 @@
               "windows.frameKeyWithoutText",
               "windows.installerMachinesMissing",
               "windows.kanaLockNotExpressible",
+              "windows.keyNameShared",
               "windows.langIdMissing",
               "windows.ligatureTooLong",
               "windows.ligatureTruncatedTyped",
@@ -2573,6 +2699,7 @@
               "windows.sharedVkRowConflict",
               "windows.sideModifierWidened",
               "windows.sizeLimit",
+              "windows.stringKeyDuplicate",
               "windows.stringLanguageUnmapped",
               "windows.tooManyColumns",
               "windows.transformNotCompiled",
@@ -2697,6 +2824,7 @@
               "xkbDefault.symbolsName",
               "xkbDefault.variant",
               "cldr.touchDataDropped",
+              "cldr.valueDropped",
               "general.deviceClassDerived",
               "general.rowHeightsMismatch",
               "android.*",
@@ -2735,6 +2863,7 @@
               "androidime.keyCodeMissing",
               "androidime.layerNotDerived",
               "androidime.modifierUnmapped",
+              "androidime.nameInvalid",
               "androidime.noTouchLayout",
               "androidime.outputUnencodable",
               "androidime.settingNotCompiled",
@@ -2804,10 +2933,12 @@
               "keymanDefault.name",
               "keymanDefault.packageId",
               "keymanDefault.route",
+              "keymanDefault.touchFromHardware",
               "keymanDefault.version",
               "kbdgen.*",
               "kbdgen.bundleDataDropped",
               "kbdgen.deadKeyNotExpressible",
+              "kbdgen.entrySkipped",
               "kbdgen.geometryDropped",
               "kbdgen.gestureDropped",
               "kbdgen.hardwareSectionsDiffer",
@@ -2850,7 +2981,83 @@
               "keymantouch.outputNeedsRules",
               "keymantouch.platformDropped",
               "keymantouch.presentationDropped",
-              "keymantouch.setNotExpressible"
+              "keymantouch.setNotExpressible",
+              "qmk.*",
+              "qmk.boardMissing",
+              "qmk.characterNotTypable",
+              "qmk.deadKeyNotCompiled",
+              "qmk.hostLayoutMissing",
+              "qmk.keycodeMissing",
+              "qmk.keycodeNotImported",
+              "qmk.layerKeyBound",
+              "qmk.layerNotImported",
+              "qmk.malformed",
+              "qmk.matrixMissing",
+              "qmk.noHardwareLayers",
+              "qmk.outputNotOneCharacter",
+              "qmk.positionWithoutBoardKey",
+              "qmk.stateFromHost",
+              "qmk.tooManyLayers",
+              "qmk.transformNotCompiled",
+              "qmk.viaIdMissing",
+              "qmkDefault.*",
+              "qmkDefault.keycode",
+              "qmkDefault.keymap",
+              "qmkDefault.layerCount",
+              "qmkDefault.layers",
+              "qmkDefault.matrix",
+              "qmkDefault.positions",
+              "qmkDefault.viaName",
+              "qmkDefault.vialLayoutOptions",
+              "qmkDefault.vialUid",
+              "kanata.*",
+              "kanata.characterNotTypable",
+              "kanata.deadKeyNotCompiled",
+              "kanata.hostLayoutMissing",
+              "kanata.keyNameDuplicate",
+              "kanata.keyNameMissing",
+              "kanata.layerKeyBound",
+              "kanata.noHardwareLayers",
+              "kanata.outputNotOneCharacter",
+              "kanata.stateFromHost",
+              "kanata.transformNotCompiled",
+              "kanataDefault.*",
+              "kanataDefault.keyName",
+              "kanataDefault.layers",
+              "dof.*",
+              "dof.comboDropped",
+              "dof.deadKeyDropped",
+              "dof.layerDropped",
+              "dof.layerKeyDropped",
+              "dof.layerNotExpressible",
+              "dof.malformed",
+              "dof.memberDropped",
+              "dof.outputNotExpressible",
+              "dof.positionNotExpressible",
+              "dof.specialKeyDropped",
+              "dof.transformNotExpressible",
+              "dofDefault.*",
+              "dofDefault.board",
+              "dofDefault.cells",
+              "dofDefault.finger",
+              "dofDefault.layerNames",
+              "akl.*",
+              "akl.comboDropped",
+              "akl.deadKeyDropped",
+              "akl.duplicateOutput",
+              "akl.layerDropped",
+              "akl.layersDropped",
+              "akl.malformed",
+              "akl.memberDropped",
+              "akl.outputNotExpressible",
+              "akl.positionNotExpressible",
+              "akl.ruleDropped",
+              "akl.tokenDropped",
+              "akl.transformNotExpressible",
+              "aklDefault.*",
+              "aklDefault.board",
+              "aklDefault.cells",
+              "aklDefault.finger"
             ],
             "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
           },
@@ -2888,7 +3095,8 @@
         "conformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data."
+          "maximum": 999,
+          "description": "The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data."
         },
         "locale": {
           "type": "string",
@@ -3665,6 +3873,472 @@
       },
       "additionalProperties": false,
       "description": "Keyman package build choices (SPEC §16.10, targets/keyman.md)."
+    },
+    "TargetsQmk": {
+      "type": "object",
+      "properties": {
+        "keyboard": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$",
+          "description": "The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard)."
+        },
+        "layout": {
+          "type": "string",
+          "pattern": "^LAYOUT(_[0-9A-Za-z_]{1,240})?$",
+          "description": "The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout)."
+        },
+        "keymap": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "The keymap name written as keymap.json keymap (rule keymap: yakbd)."
+        },
+        "keys": {
+          "minItems": 1,
+          "maxItems": 1024,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "description": "The position of the file this board key is; absent: the board key has none.",
+                "$ref": "#/$defs/PositionId"
+              },
+              "matrix": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "description": "A row or column number, 0 to 255."
+                },
+                "description": "The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it."
+              },
+              "keycode": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\([A-Za-z0-9_(), |]*\\))?$",
+                "description": "A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode."
+              }
+            },
+            "additionalProperties": false,
+            "description": "One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode."
+          },
+          "description": "The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode."
+        },
+        "matrix": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "description": "The number of matrix rows, 1 to 256."
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "description": "The number of matrix columns, 1 to 256."
+            }
+          },
+          "required": [
+            "rows",
+            "cols"
+          ],
+          "additionalProperties": false,
+          "description": "The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys)."
+        },
+        "layers": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RemapLayer"
+          },
+          "description": "The layers built above the base layer, at most 15 (rule layers: none). Layer n of the firmware is entry n-1."
+        },
+        "layerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32,
+          "description": "The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the QMK keymap.json output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read; characters come from hostLayout."
+    },
+    "RemapLayer": {
+      "type": "object",
+      "properties": {
+        "modifiers": {
+          "description": "The modifier state whose bindings this layer types (SPEC §7.3).",
+          "$ref": "#/$defs/ModifierSet"
+        },
+        "keys": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "uniqueItems": true,
+          "description": "The positions whose key turns the layer on while held; at least one, each once."
+        }
+      },
+      "required": [
+        "modifiers",
+        "keys"
+      ],
+      "additionalProperties": false,
+      "description": "A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3)."
+    },
+    "TargetsVia": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,250}$",
+          "description": "The name the VIA file carries (rule viaName: metadata.name)."
+        },
+        "vendorId": {
+          "type": "string",
+          "pattern": "^0x[0-9A-Fa-f]{4}$",
+          "description": "The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid)."
+        },
+        "productId": {
+          "type": "string",
+          "pattern": "^0x[0-9A-Fa-f]{4}$",
+          "description": "The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the VIA .layout.json output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name; the board comes from targets.qmk."
+    },
+    "TargetsVial": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$",
+          "description": "The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0)."
+        },
+        "layoutOptions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the Vial .vil output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options; the board comes from targets.qmk."
+    },
+    "TargetsKanata": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[!#-'*-:<-~]{1,32}$",
+                "description": "The Kanata key name of this position's key (rule keyName)."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "The Kanata key of one position."
+          },
+          "description": "Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv)."
+        },
+        "layers": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RemapLayer"
+          },
+          "description": "The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1."
+        },
+        "onLoss": {
+          "description": "Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from hostLayout."
+    },
+    "TargetsDof": {
+      "type": "object",
+      "properties": {
+        "board": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "A named board: ansi, iso, ortho, colstag or another name."
+            },
+            {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "One row of a relative board: keys k or <width>k and gaps <width>."
+              },
+              "description": "A relative board: one string per row."
+            }
+          ],
+          "description": "The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board)."
+        },
+        "boardKeys": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "One key of the board: x y, optionally width and height."
+            },
+            "description": "One row of the board: its keys."
+          },
+          "description": "The .dof board when it is given key by key: rows of keys, each \"x y\" with an optional width and height."
+        },
+        "anchor": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255,
+              "description": "The column (x) of the board where the layers' first column sits."
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255,
+              "description": "The row (y) of the board where the layers' first row sits."
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own."
+        },
+        "fingering": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A named fingering (traditional, standard, angle, …), written in place of the positions' fingers."
+        },
+        "languages": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A language name."
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "description": "The weight of the language."
+          },
+          "description": "The .dof languages: language names and their weights."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The row of the cell in the .dof layers, from 0 at the top."
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The column of the cell in its row, from 0 at the left."
+              }
+            },
+            "required": [
+              "row",
+              "column"
+            ],
+            "additionalProperties": false,
+            "description": "The cell of one position in the .dof layers."
+          },
+          "description": "Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells)."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999,
+          "description": "The .dof year: the year the layout was made, 0 to 9999."
+        },
+        "link": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The .dof link: a web page about the layout."
+        },
+        "onLoss": {
+          "description": "Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "board",
+          "boardKeys"
+        ]
+      },
+      "description": "The dof layout file: board, anchor, named fingering, languages and the cell of each position."
+    },
+    "TargetsAkl": {
+      "type": "object",
+      "properties": {
+        "board": {
+          "type": "object",
+          "properties": {
+            "alphaTopRow": {
+              "type": "number",
+              "description": "The akl.gg board member alphaTopRow."
+            },
+            "isRowStaggered": {
+              "type": "boolean",
+              "description": "true: the rows are staggered; false: the columns are."
+            },
+            "mirrorLeftRowStagger": {
+              "type": "boolean",
+              "description": "The akl.gg board member mirrorLeftRowStagger."
+            },
+            "rowOrColumnStagger": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "description": "The stagger of one row or column, in key units."
+              },
+              "description": "The stagger of each row (or column), in key units."
+            },
+            "splitAngle": {
+              "type": "number",
+              "description": "The angle of a split board."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "top",
+                  "home",
+                  "bottom",
+                  "leftThumb",
+                  "rightThumb"
+                ],
+                "description": "The row of the cell: number, top, home, bottom, leftThumb or rightThumb."
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "description": "The column of the cell in its row, from 0 at the left."
+              }
+            },
+            "required": [
+              "row",
+              "column"
+            ],
+            "additionalProperties": false,
+            "description": "The cell of one position in the akl.gg layout."
+          },
+          "description": "Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells)."
+        },
+        "onLoss": {
+          "description": "Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The akl.gg layout .jsonc: its board and the cell of each position."
+    },
+    "TargetsKbdgen": {
+      "type": "object",
+      "properties": {
+        "android": {
+          "type": "object",
+          "properties": {
+            "packageId": {
+              "type": "string",
+              "maxLength": 255,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
+              "description": "The packageId of the bundle's targets/android.yaml, an Android package name."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The bundle's targets/android.yaml: its packageId."
+        },
+        "macos": {
+          "type": "object",
+          "properties": {
+            "packageId": {
+              "type": "string",
+              "maxLength": 255,
+              "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+              "description": "The packageId of the bundle's targets/macos.yaml, a reverse-DNS name."
+            },
+            "bundleName": {
+              "type": "string",
+              "pattern": "^[^/:\\x00-\\x1f\\x7f]{1,128}$",
+              "description": "The bundleName of the bundle's targets/macos.yaml."
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,2}$",
+              "description": "The version of the bundle's targets/macos.yaml: a, a.b or a.b.c in digits."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The bundle's targets/macos.yaml: packageId, bundleName and version."
+        },
+        "onLoss": {
+          "description": "Loss policy for the kbdgen output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The kbdgen bundle output (SPEC §16.19): the bundle data of targets/android.yaml and targets/macos.yaml."
     }
   }
 }

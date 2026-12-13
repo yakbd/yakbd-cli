@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblkan",
     "name": "Three keys and AltGr for Kanata (example)",
@@ -17,9 +17,7 @@
     "KeyQ": {},
     "KeyW": {},
     "KeyE": {},
-    "AltRight": {
-      "name": "AltGr"
-    }
+    "AltRight": {}
   },
   "hardware": {
     "layers": [
@@ -45,27 +43,27 @@
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US International",
-      "characters": {
-        "q": {
-          "position": "KeyQ"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "€": {
-          "position": "Digit5",
-          "modifiers": [
-            "altR"
-          ]
-        }
+  "hostLayout": {
+    "name": "US International",
+    "characters": {
+      "q": {
+        "position": "KeyQ"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "kanata": {
       "keys": {
         "KeyQ": {

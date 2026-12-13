@@ -3,24 +3,26 @@
 yakbd writes a Kanata configuration file (`.kbd`) from a `.kbl.json` file. Kanata runs on the computer, reads the
 keys of the keyboard and sends other keys in their place. It sends keys, not characters: each character of the layout
 is sent as the key press, with its modifiers, that types it under the keyboard layout selected on the computer (the
-**host layout**, `targets.hostLayout`, as for [QMK](qmk.md)). What every choice means is the kbl specification's
-`targets/kanata.md` and `coverage/kanata.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.8).
+**host layout**, `hostLayout`, as for [QMK](qmk.md)). What every choice means is the kbl specification's
+`targets/kanata.md` and `coverage/kanata.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12).
 There is no import.
 
 ## Build
 
+The layout file must add the target: `"targets": {"kanata": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
+
     yakbd compile -target kanata layout.kbl.json             # <slug of metadata.id>.kbd
     yakbd compile -target kanata -host us.klc -o mine.kbd layout.kbl.json
     yakbd validate -target kanata layout.kbl.json            # the build's report, nothing written
-    yakbd pin -target kanata -host us.klc layout.kbl.json    # targets.hostLayout and targets.kanata written into the file
+    yakbd pin -target kanata -host us.klc layout.kbl.json    # hostLayout and targets.kanata written into the file
     yakbd convert layout.kbl.json mine.kbd                   # the same file
 
-`-host FILE` fills `targets.hostLayout` from the host's layout file for that run (`.klc`, `.dll`, `.keylayout`, an
+`-host FILE` fills `hostLayout` from the host's layout file for that run (`.klc`, `.dll`, `.keylayout`, an
 XKB symbols file, or a `.kbl.json`); `pin` writes it into the file. How the table is read: [qmk.md](qmk.md).
 
 The file:
 
-    ;; <metadata.name>, for the host layout <targets.hostLayout.name>
+    ;; <metadata.name>, for the host layout <hostLayout.name>
     (defsrc <the key names of the keys the file remaps>)
     (deflayer base <one action per key>)
     (deflayer layer1 <...>)

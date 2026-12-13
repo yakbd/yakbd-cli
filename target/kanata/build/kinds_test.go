@@ -40,10 +40,10 @@ func TestOrthoExample(t *testing.T) {
 
 // TestKinds: names pinned twice and positions without a name, chords with AltGr, a file without hardware layers.
 func TestKinds(t *testing.T) {
-	l := read(t, []byte(`{"kbl":"0.8","metadata":{"id":"und","name":"t"},"positions":{"KeyA":{},"KeyB":{},"PrintScreen":{}},
+	l := read(t, []byte(`{"kbl":"0.12","metadata":{"id":"und","name":"t"},"positions":{"KeyA":{},"KeyB":{},"PrintScreen":{}},
 "hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyA":"€","KeyB":"b","PrintScreen":"a"}}]},
-"targets":{"hostLayout":{"characters":{"€":{"position":"KeyE","modifiers":["shift","altR","ctrl"]},"b":{"position":"KeyB"},"a":{"position":"KeyA"}}},
-"kanata":{"keys":{"KeyB":{"name":"a"}},"onLoss":{"default":"accept"}}}}`))
+"hostLayout":{"characters":{"€":{"position":"KeyE","modifiers":["shift","altR","ctrl"]},"b":{"position":"KeyB"},"a":{"position":"KeyA"}}},
+"targets":{"kanata":{"keys":{"KeyB":{"name":"a"}},"onLoss":{"default":"accept"}}}}`))
 	res, r := Build(l, Options{})
 	if res == nil {
 		t.Fatal(r.Summary())

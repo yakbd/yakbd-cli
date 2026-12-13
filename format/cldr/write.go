@@ -261,8 +261,8 @@ func (wr *writer) reportDrops() {
 	}
 	for _, id := range sortedKeys(l.Positions) {
 		p := l.Positions[id]
-		if p.Name != "" || p.NumLock != nil || p.Description != "" {
-			wr.lost("cldr.windowsOnlyDropped", "/positions", nil, "position names, numLock and descriptions have no CLDR form")
+		if p.NumLock != nil || p.Description != "" {
+			wr.lost("cldr.windowsOnlyDropped", "/positions", nil, "numLock and descriptions of positions have no CLDR form")
 			break
 		}
 	}

@@ -1,5 +1,5 @@
 {
-  "kbl": "0.4",
+  "kbl": "0.12",
   "metadata": {
     "id": "und",
     "name": "keyman-check route B touch",
@@ -40,5 +40,6 @@
   "deadKeys": {
     "acute": { "spacing": "´", "entries": [ { "base": "ɛ", "result": "ɛ́" }, { "base": "Ɛ", "result": "Ɛ́" } ] }
   },
-  "displays": { "entries": [ { "keyId": "ka", "display": "a" }, { "keyId": "ke", "display": "e" }, { "keyId": "kq", "display": "q" } ] }
+  "displays": { "entries": [ { "keyId": "ka", "display": "a" }, { "keyId": "ke", "display": "e" }, { "keyId": "kq", "display": "q" } ] },
+  "targets": { "keyman": {} }
 }

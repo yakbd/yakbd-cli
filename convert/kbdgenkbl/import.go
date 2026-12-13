@@ -209,10 +209,10 @@ func (im *importer) locales(n *kbdgen.Node, primary string) {
 // target copies one targets/<name>.yaml.
 func (im *importer) target(name string, n *kbdgen.Node) {
 	file := "targets/" + name + ".yaml"
-	t := im.l.Targets
-	if t == nil {
-		t = &model.Targets{}
+	if im.l.Targets == nil || im.l.Targets.Kbdgen == nil {
+		im.l.Add("kbdgen")
 	}
+	t := im.l.Targets.Kbdgen
 	var dropped []string
 	str := func(k string) string { s, _ := n.Get(k).Str(); return s }
 	for _, p := range n.Pairs {
@@ -221,13 +221,13 @@ func (im *importer) target(name string, n *kbdgen.Node) {
 		switch name + "." + p.Key {
 		case "android.packageId":
 			if androidPackageRE.MatchString(v) && len(v) <= 255 && androidbuild.SourcePackage(v) == nil {
-				t.AndroidIME = orNew(t.AndroidIME)
-				t.AndroidIME.PackageName, kept = v, true
+				t.Android = orNew(t.Android)
+				t.Android.PackageID, kept = v, true
 			}
 		case "macos.packageId":
 			if reverseDNSRE.MatchString(v) && len(v) <= 255 {
 				t.MacOS = orNew(t.MacOS)
-				t.MacOS.BundleID, kept = v, true
+				t.MacOS.PackageID, kept = v, true
 			}
 		case "macos.bundleName":
 			if macFileNameRE.MatchString(v) {
@@ -237,7 +237,7 @@ func (im *importer) target(name string, n *kbdgen.Node) {
 		case "macos.version":
 			if bundleVersionRE.MatchString(v) {
 				t.MacOS = orNew(t.MacOS)
-				t.MacOS.BundleVersion, kept = v, true
+				t.MacOS.Version, kept = v, true
 			}
 		}
 		if !kept && !(v == "" && p.Value.Kind == kbdgen.Scalar) {
@@ -245,9 +245,6 @@ func (im *importer) target(name string, n *kbdgen.Node) {
 		}
 	}
 	_ = str
-	if t.Windows != nil || t.MacOS != nil || t.AndroidIME != nil || t.IOS != nil {
-		im.l.Targets = t
-	}
 	if len(dropped) > 0 {
 		lost(im.r, "kbdgen.bundleDataDropped", loss.Where{File: file, Line: n.Line},
 			map[string]any{"file": file, "members": dropped},

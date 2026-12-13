@@ -72,6 +72,9 @@ func readKPS(path string, o manyOptions) []bundleItem {
 		if l != nil && l.Metadata.Version == "" {
 			l.Metadata.Version = k.Version
 		}
+		if l != nil {
+			l.Add("keyman") // kbl D338
+		}
 		out = append(out, bundleItem{id: k.ID, l: l, r: r})
 	}
 	return out
@@ -145,7 +148,7 @@ func convertMany(f *fileFormat, in, outPath, to, pick string, o manyOptions, rf 
 		var data []byte
 		var side []sideFile
 		policy.Resolve(r, it.l, of.policyTarget(), rf.extra()) // the reader's kinds (SPEC §17.2)
-		if it.l != nil && !r.HasErrors() {
+		if it.l != nil && !r.HasErrors() && of.writable(it.l, f.name, r) {
 			var wr *loss.Report
 			data, wr = of.write(it.l, writeOptions{extra: rf.extra(), out: out, side: &side})
 			r.Merge(wr)

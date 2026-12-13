@@ -6,10 +6,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/yakbd/yakbd-cli/loss"
+	"github.com/yakbd/yakbd-cli/model"
 	"github.com/yakbd/yakbd-cli/policy"
 	"github.com/yakbd/yakbd-cli/target"
 	"github.com/yakbd/yakbd-cli/target/registry"
@@ -18,8 +20,9 @@ import (
 )
 
 // The commands that build for a target: compile, installer, pin and validate (docs/targets.md). -target picks the
-// target (registry.Default without it); the target adds its own flags and does the work, the command line reads
-// the layout, prints the report and writes the files.
+// target; without it compile, installer and pin build the file's only added build target (SPEC §16, kbl D335). The
+// target adds its own flags and does the work, the command line reads the layout, prints the report and writes the
+// files. A target whose member the file does not add is refused (target.notAdded).
 
 var targetArgs = map[string]string{
 	"compile":   "layout",
@@ -60,10 +63,10 @@ func findTarget(cmd string, args []string) (string, []string, error) {
 		}
 	}
 	if at < 0 {
-		if cmd == "validate" && !windows {
-			return "", args, nil
+		if windows {
+			return "windows", args, nil
 		}
-		return registry.Default, args, nil
+		return "", args, nil
 	}
 	if _, ok := registry.Lookup(name); ok {
 		if windows && name != "windows" {
@@ -95,6 +98,22 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "yakbd %s: %v\n", cmd, err)
 		return ExitUsage
 	}
+	// noTarget: a build that names no target in a file that adds no build target (target.notAdded once the layout
+	// is read); tname is then only the target whose flags the command line parses with.
+	noTarget := false
+	if tname == "" && cmd != "validate" {
+		var added []string
+		tname, added = defaultTarget(cmd, args)
+		switch {
+		case len(added) == 1:
+			tname = added[0]
+		case len(added) > 1:
+			fmt.Fprintf(stderr, "yakbd %s: the file adds several build targets (%s): name one with -target\n", cmd, strings.Join(added, ", "))
+			return ExitUsage
+		default:
+			noTarget = true
+		}
+	}
 	var t target.Target
 	if tname != "" {
 		t, _ = registry.Lookup(tname)
@@ -112,11 +131,11 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 		fs.String("target", "", "also check that the layout builds for this target ("+strings.Join(registry.Names(), ", ")+"): the build's report")
 		fs.Bool("windows", false, "the same as -target windows")
 	default:
-		help := "the target to build for: " + strings.Join(registry.Names(), ", ")
+		help := "the target to build for: " + strings.Join(registry.Names(), ", ") + "; the file must add it (targets.<target>); default: the file's only added build target"
 		if cmd == "compile" {
 			help += "; a list of Windows builds (x64,wow64) still means -target windows -build <list>"
 		}
-		fs.String("target", registry.Default, help)
+		fs.String("target", "", help)
 	}
 	if cmd == "compile" || cmd == "installer" {
 		accept = fs.String("accept", "", "comma-separated loss kinds (or prefix.*) to accept for this run, on top of the file's onLoss")
@@ -182,6 +201,17 @@ func targetCmd(cmd string, args []string, stdout, stderr io.Writer) int {
 	policy.Resolve(r, l, tname, runPolicy) // the kinds found while reading, under the file's policy (SPEC §17.2)
 	if l == nil || r.HasErrors() {
 		mustSayWhy(r, "the layout was not read")
+		rf.finish(r, stderr)
+		return ExitError
+	}
+	if noTarget {
+		model.NotAdded(r, "", "yakbd "+cmd)
+		rf.finish(r, stderr)
+		return ExitError
+	}
+	// Every registered target is a member of the format; one that is not (a test's own) has no member to add.
+	if tname != "" && slices.Contains(model.OutputMembers, tname) && !l.Adds(tname) {
+		notAdded(r, tname, cmd+" -target "+tname, formatOf(pos[0]))
 		rf.finish(r, stderr)
 		return ExitError
 	}
@@ -258,4 +288,39 @@ func mustSayWhy(r *loss.Report, what string) {
 	if !r.HasErrors() {
 		r.Errorf("cli.failed", loss.Where{}, "%s, and no entry above says why: this is a fault of yakbd; please report it with the input", what)
 	}
+}
+
+// defaultTarget finds the build targets the layout of a command line without -target adds (SPEC §16: the file's
+// only added build target is the default). The target's flags are not known before the target is, so the command
+// line is parsed with each target's flags in turn until one fits; that parse names the layout file, which is read.
+// parsedWith is the first target whose flags fit (the command line is parsed with them when the file adds no build
+// target); added is nil when no parse fits or the layout does not read (the command then reports why).
+func defaultTarget(cmd string, args []string) (parsedWith string, added []string) {
+	for _, t := range registry.Targets {
+		fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
+		fs.SetOutput(io.Discard)
+		fs.Usage = func() {}
+		var rf reportFlags
+		rf.register(fs, t.DefaultsKind())
+		fs.String("target", "", "")
+		if cmd == "compile" || cmd == "installer" {
+			fs.String("accept", "", "")
+		}
+		if t.Command(cmd, fs) == nil {
+			continue
+		}
+		pos, err := parseInterleaved(fs, args)
+		if err != nil || len(pos) == 0 {
+			continue
+		}
+		if parsedWith == "" {
+			parsedWith = t.Name()
+		}
+		l, _ := readLayout(pos[0], "")
+		if l == nil {
+			return parsedWith, nil
+		}
+		return parsedWith, l.AddedBuildTargets()
+	}
+	return parsedWith, nil
 }

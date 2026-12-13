@@ -22,16 +22,17 @@ func TestQMKCommands(t *testing.T) {
 	if err := os.WriteFile(info, []byte(testBoard), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	minimal := addMembers(t, ex+"minimal-qwerty.kbl.json", dir, "qmk", "kanata", "macos")
 	pinned := filepath.Join(dir, "p.kbl.json")
 	code, out, errOut := run("pin", "-target", "qmk", "-board", info, "-keyboard", "test/board", "-host", ex+"qmk-ortho-altgr-layer.kbl.json",
-		ex+"minimal-qwerty.kbl.json", pinned)
+		minimal, pinned)
 	if code != 0 {
 		t.Fatalf("pin: %d %s %s", code, out, errOut)
 	}
 	b, _ := os.ReadFile(pinned)
 	l, r := kbljson.Read(b, "p")
-	if l == nil || l.Kbl != "0.8" || l.Targets.QMK.Keyboard != "test/board" || len(l.Targets.QMK.Keys) != 4 || l.Targets.HostLayout == nil ||
-		!strings.Contains(l.Schema, "/0.8/") {
+	if l == nil || l.Kbl != "0.12" || l.Targets.QMK.Keyboard != "test/board" || len(l.Targets.QMK.Keys) != 4 || l.HostLayout == nil ||
+		!strings.Contains(l.Schema, "/0.12/") {
 		t.Fatalf("pinned: %v %s", l, r.Summary())
 	}
 	// rule positions: the bottom board row is the row of ControlLeft, the one above it the row of ShiftLeft
@@ -78,7 +79,7 @@ func TestQMKCommands(t *testing.T) {
 		t.Errorf("kbd input: %d %s", code, errOut)
 	}
 	// no board: fatal, the message names the members and the flags
-	if code, _, errOut := run("compile", "-target", "qmk", "-o", km, ex+"minimal-qwerty.kbl.json"); code != 1 || !strings.Contains(errOut, "-board") {
+	if code, _, errOut := run("compile", "-target", "qmk", "-o", km, minimal); code != 1 || !strings.Contains(errOut, "-board") {
 		t.Errorf("no board: %d %s", code, errOut)
 	}
 	// a board file that is not one, and a layout it lacks: the report says why

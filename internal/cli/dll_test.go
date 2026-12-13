@@ -24,7 +24,7 @@ func TestDLLCommands(t *testing.T) {
 		if code, _, e := run("convert", in, "-o", out, "-langid", "0409"); code != ExitOK || !strings.Contains(e, "dll.registration") {
 			t.Fatalf("%s: convert: %d %s", a, code, e)
 		}
-		if code, _, e := run("convert", in, filepath.Join(dir, a, "kbdtst.klc")); code != ExitOK {
+		if code, _, e := run("convert", withOutputs(t, in, filepath.Join(dir, a), "klc"), filepath.Join(dir, a, "kbdtst.klc")); code != ExitOK {
 			t.Fatalf("%s: convert to .klc: %s", a, e)
 		}
 		for _, src := range []string{out, filepath.Join(dir, a, "kbdtst.klc")} {
@@ -134,6 +134,7 @@ func TestKLCOfDLLImport(t *testing.T) {
 	if err := json.Unmarshal(b0, &doc); err != nil {
 		t.Fatal(err)
 	}
+	doc["targets"].(map[string]any)["klc"] = map[string]any{}
 	w := doc["targets"].(map[string]any)["windows"].(map[string]any)
 	tables := w["tables"].([]any)
 	if len(tables) < 2 {
@@ -163,9 +164,9 @@ func TestKLCOfDLLImport(t *testing.T) {
 		t.Errorf("-accept: %d %s", code, e)
 	}
 	data, _ := os.ReadFile(kbl)
-	strict := strings.Replace(string(data), `"kbl": "0.4"`, `"kbl": "0.6"`, 1)
-	strict = strings.Replace(strict, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"`, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"`, 1)
-	strict = strings.Replace(strict, `"kbl": "0.6",`, `"kbl": "0.6", "onLoss": {"kinds": {"klc.importPinsDropped": "error"}},`, 1)
+	strict := strings.Replace(string(data), `"kbl": "0.12"`, `"kbl": "0.12"`, 1)
+	strict = strings.Replace(strict, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`, 1)
+	strict = strings.Replace(strict, `"kbl": "0.12",`, `"kbl": "0.12", "onLoss": {"kinds": {"klc.importPinsDropped": "error"}},`, 1)
 	sf := filepath.Join(dir, "strict.kbl.json")
 	os.WriteFile(sf, []byte(strict), 0o644)
 	if code, _, e := run("convert", sf, filepath.Join(dir, "c.klc")); code != ExitError || !strings.Contains(e, "/targets/windows/tables: error (loss)") {

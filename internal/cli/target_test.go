@@ -145,7 +145,7 @@ func TestTouchTarget(t *testing.T) {
 	defer func() { registry.Targets = saved }()
 	dir := t.TempDir()
 	touchOnly := filepath.Join(dir, "touch.kbl.json")
-	os.WriteFile(touchOnly, []byte(`{"kbl":"0.4","metadata":{"id":"und-t-k0-touch","name":"Touch only"},"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`), 0o644)
+	os.WriteFile(touchOnly, []byte(`{"kbl":"0.12","metadata":{"id":"und-t-k0-touch","name":"Touch only"},"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`), 0o644)
 	if code, so, se := run("compile", "-target", "faketouch", touchOnly); code != ExitOK || !strings.Contains(so, "touch layer sets: 1") {
 		t.Errorf("touch-only: %d %s %s", code, so, se)
 	}
@@ -162,15 +162,15 @@ func TestTouchTarget(t *testing.T) {
 		t.Errorf("validate: %d %s %s", code, so, se)
 	}
 	// The hardware targets are unchanged: a touch-only file is their loss, not a usage error.
-	if code, _, se := run("compile", "-target", "macos", "-o", dir, touchOnly); code != ExitError || !strings.Contains(se, "macos.noHardwareLayers") {
+	if code, _, se := run("compile", "-target", "macos", "-o", dir, addMembers(t, touchOnly, dir, "macos")); code != ExitError || !strings.Contains(se, "macos.noHardwareLayers") {
 		t.Errorf("macos: %d %s", code, se)
 	}
 }
 
 // TestKeyman runs the Keyman target without kmc: the sources and the kmc commands.
 func TestKeyman(t *testing.T) {
-	const demo = "../../testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json"
 	dir := t.TempDir()
+	demo := addMembers(t, "../../testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json", t.TempDir(), "keyman")
 	code, so, se := run("compile", "-target", "keyman", "-q", "-kmc", "off", "-o", dir, demo)
 	if code != ExitOK || !strings.Contains(so, "kmc build --no-error-reporting source/") {
 		t.Fatalf("compile: %d %s %s", code, so, se)

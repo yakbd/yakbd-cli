@@ -55,11 +55,7 @@ func usage() string {
 	var targets, installers []string
 	for _, n := range registry.Names() {
 		t, _ := registry.Lookup(n)
-		if n == registry.Default {
-			targets = append(targets, n+" (the default)")
-		} else {
-			targets = append(targets, n)
-		}
+		targets = append(targets, n)
 		if t.Command("installer", flag.NewFlagSet("", flag.ContinueOnError)) != nil {
 			installers = append(installers, n)
 		}
@@ -75,10 +71,12 @@ commands:
   validate  check a layout file and, with -target, that it can be built for that target
   pin       write every default of a target into a .kbl.json file
   icon      make or check the taskbar icon of a Windows layout (.png or .ico) and put it into a .kbl.json file
-  targets   list the targets, their commands and outputs, and the formats (-json: as JSON)
+  targets   list the targets, their commands and outputs, and the formats (-json: as JSON;
+            -layout <file>: the outputs a layout file adds)
   version   print the version; -check asks whether a newer release exists
 
--target names the platform of compile, installer, pin and validate: ` + strings.Join(targets, ", ") + `.
+-target names the platform of compile, installer, pin and validate: ` + strings.Join(targets, ", ") + `;
+the layout file must add it (targets.<target>). Without -target they use the file's only added build target.
 Run "yakbd <command> -h" for the arguments of a command.
 `
 }
@@ -258,6 +256,7 @@ func readLayout(path, testsPath string) (*model.Layout, *loss.Report) {
 	inputDir = filepath.Dir(path)
 	l, fr := f.read(b, filepath.Base(path))
 	r.Merge(fr)
+	f.imported(l)
 	if l == nil {
 		return nil, r
 	}
@@ -372,18 +371,6 @@ func convert(args []string, stdout, stderr io.Writer) int {
 		rf.finish(r, stderr)
 		return ExitError
 	}
-	if *langID != "" && !wintarget.HasLangID(l) {
-		wintarget.SetLangID(l, *langID)
-		r.Infof("cli.langid", loss.Where{}, "LANGID %s from -langid", *langID)
-	}
-	if t := f.policyTarget(); (t == "qmk" || t == "kanata") && formatOfInput(in, *from) != "qmk" {
-		if !remapFill.Apply(l, readOther, r) {
-			rf.finish(r, stderr)
-			return ExitError
-		}
-	} else if t != "qmk" && t != "kanata" && formatOfInput(in, *from) != "qmk" {
-		unusedFill(remapFill, r)
-	}
 	if f == nil || f.write == nil {
 		fmt.Fprintf(stderr, "yakbd convert: unknown output format of %s (want %s; an XKB symbols file has no suffix: -to xkb; an input of one layout is written as one file)\n", outPath, extList(true))
 		return ExitUsage
@@ -391,6 +378,26 @@ func convert(args []string, stdout, stderr io.Writer) int {
 	if f.name != "kbdgen" && isDir(outPath) {
 		fmt.Fprintf(stderr, "yakbd convert: %s is a directory; name the output file (its suffix gives the format)\n", outPath)
 		return ExitUsage
+	}
+	if *langID != "" && !wintarget.HasLangID(l) {
+		if f.name == "kbl" && !l.Adds("windows") {
+			r.Warnf("cli.langid", loss.Where{}, "-langid %s is not written: the file does not add the windows output", *langID)
+		} else {
+			wintarget.SetLangID(l, *langID)
+			r.Infof("cli.langid", loss.Where{}, "LANGID %s from -langid", *langID)
+		}
+	}
+	if !f.writable(l, formatOfInput(in, *from), r) {
+		rf.finish(r, stderr)
+		return ExitError
+	}
+	if t := f.policyTarget(); readsBoard(t) && formatOfInput(in, *from) != "qmk" {
+		if !remapFill.Apply(l, readOther, r) {
+			rf.finish(r, stderr)
+			return ExitError
+		}
+	} else if !readsBoard(t) && formatOfInput(in, *from) != "qmk" {
+		unusedFill(remapFill, r)
 	}
 	if f.name == "kbdgen" {
 		r.Merge(writeBundle(l, outPath, rf.extra()))

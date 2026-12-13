@@ -1,6 +1,6 @@
-# Check of the reusable workflow build-layouts.yml as a caller uses it: three spec examples (one
-# named by a glob) x four targets (android has no installer command, so it gets its compile folder), then
-# the artifact's tree. Manual only (docs/github-actions.md §4).
+# Check of the reusable workflow build-layouts.yml as a caller uses it: four spec examples (one named by a glob),
+# each built for the build target it adds (windows, macos or xkb), then the artifact's tree. Manual only
+# (docs/github-actions.md §4).
 name: build-layouts check
 on:
   workflow_dispatch:
@@ -12,9 +12,9 @@ jobs:
     with:
       layouts: |
         testdata/kbl-spec/examples/minimal-qwerty.kbl.json
-        testdata/kbl-spec/examples/latin-altgr-deadkeys.kbl.json
+        testdata/kbl-spec/examples/macos-option-deadkeys.kbl.json
+        testdata/kbl-spec/examples/xkb-caps-deadkeys.kbl.json
         testdata/kbl-spec/examples/windows-*.kbl.json
-      targets: windows, macos, xkb, android
       artifact-name: layouts-check
       retention-days: 1
 
@@ -34,15 +34,14 @@ jobs:
           test "$FAILED" = 0
           cd out
           find . | LC_ALL=C sort
-          for l in minimal-qwerty latin-altgr-deadkeys windows-features; do
-            d="testdata/kbl-spec/examples/$l"
-            for t in windows macos xkb android; do
-              test -s "$d/$t.report.json"
-              jq -e '.format == 1 and .command != null' "$d/$t.report.json" >/dev/null
-            done
-            ls "$d"/windows/*-setup.exe "$d"/macos/*.zip "$d"/xkb/*.tar.gz >/dev/null
-            test -d "$(echo "$d"/android/*-android)"
-            test "$(jq -r .command "$d/android.report.json")" = compile
-            test "$(jq -r .command "$d/windows.report.json")" = installer
+          d=testdata/kbl-spec/examples
+          for l in minimal-qwerty:windows macos-option-deadkeys:macos xkb-caps-deadkeys:xkb windows-features:windows; do
+            f="$d/${l%%:*}"
+            t="${l##*:}"
+            test -s "$f/$t.report.json"
+            jq -e '.format == 1 and .command == "installer"' "$f/$t.report.json" >/dev/null
+            test "$(find "$f" -name '*.report.json' | wc -l)" = 1
           done
-          echo "artifact tree as documented: 3 layouts x 4 targets" >> "$GITHUB_STEP_SUMMARY"
+          ls "$d"/minimal-qwerty/windows/*-setup.exe "$d"/windows-features/windows/*-setup.exe \
+            "$d"/macos-option-deadkeys/macos/*.zip "$d"/xkb-caps-deadkeys/xkb/*.tar.gz >/dev/null
+          echo "artifact tree as documented: 4 layouts, each built for the one target it adds" >> "$GITHUB_STEP_SUMMARY"

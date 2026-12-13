@@ -1,12 +1,12 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblqmk",
     "name": "Three keys and AltGr for QMK (example)",
     "version": "1.0.0",
     "license": "MIT-0",
-    "description": "Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.",
+    "description": "Reference example for hostLayout, targets.qmk, targets.via and targets.vial: a board of four keys, one layer for AltGr, every member of targets.qmk, targets.via and targets.vial given.",
     "authors": [
       {
         "name": "The YAKBD contributors"
@@ -17,9 +17,7 @@
     "KeyQ": {},
     "KeyW": {},
     "KeyE": {},
-    "AltRight": {
-      "name": "AltGr"
-    }
+    "AltRight": {}
   },
   "hardware": {
     "layers": [
@@ -45,27 +43,27 @@
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US International",
-      "characters": {
-        "q": {
-          "position": "KeyQ"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "€": {
-          "position": "Digit5",
-          "modifiers": [
-            "altR"
-          ]
-        }
+  "hostLayout": {
+    "name": "US International",
+    "characters": {
+      "q": {
+        "position": "KeyQ"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "qmk": {
       "keyboard": "example/four_keys",
       "layout": "LAYOUT",
@@ -115,20 +113,20 @@
         }
       ],
       "layerCount": 4,
-      "via": {
-        "name": "Four keys",
-        "vendorId": "0xFEED",
-        "productId": "0x0004"
-      },
-      "vial": {
-        "uid": "12345678901234567890",
-        "layoutOptions": 0
-      },
       "onLoss": {
         "kinds": {
           "qmkDefault.*": "error"
         }
       }
+    },
+    "via": {
+      "name": "Four keys",
+      "vendorId": "0xFEED",
+      "productId": "0x0004"
+    },
+    "vial": {
+      "uid": "12345678901234567890",
+      "layoutOptions": 0
     }
   }
 }

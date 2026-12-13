@@ -128,7 +128,11 @@ func run(args []string, stdout, stderr io.Writer, buildRunners bool) int {
 // paths of each build.
 func compile(repo, out string, k cldrconf.Keyboard) (map[string]string, error) {
 	dir := filepath.Join(out, "layouts", k.Name)
-	args := []string{"compile", "-q", "-o", dir, "-langid", cldrconf.LangID, "-accept", strings.Join(cldrconf.Accepted, ","), k.Path}
+	src, err := wincheck.WithWindows(k.Path, filepath.Join(out, "sources"))
+	if err != nil {
+		return nil, err
+	}
+	args := []string{"compile", "-q", "-o", dir, "-langid", cldrconf.LangID, "-accept", strings.Join(cldrconf.Accepted, ","), src}
 	var o, e bytes.Buffer
 	if code := cli.Run(args, &o, &e); code != 0 {
 		return nil, fmt.Errorf("%s: compile: %s", k.Name, e.String())

@@ -33,6 +33,9 @@ func TestKLCExportPolicy(t *testing.T) {
 			tg["windows"] = w
 		}
 		w["keys"] = map[string]any{"KeyQ": map[string]any{"vk": "W"}} // KeyQ and KeyW both W: windows.vkDuplicate
+		if _, ok := tg["klc"]; !ok {
+			tg["klc"] = map[string]any{} // the .klc output is added (SPEC §16)
+		}
 		change(doc)
 		out, _ := json.Marshal(doc)
 		p := filepath.Join(dir, name+".kbl.json")

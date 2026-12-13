@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-kblwin",
     "locales": [
@@ -33,8 +33,7 @@
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
@@ -43,12 +42,10 @@
       "scanCode": "03"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -72,59 +69,46 @@
       "scanCode": "26"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "ControlLeft": {
-      "scanCode": "1D",
-      "name": "Ctrl"
+      "scanCode": "1D"
     },
     "KeyA": {
       "scanCode": "1E"
     },
     "ShiftLeft": {
-      "scanCode": "2A",
-      "name": "Shift"
+      "scanCode": "2A"
     },
     "ShiftRight": {
-      "scanCode": "36",
-      "name": "Right Shift"
+      "scanCode": "36"
     },
     "AltLeft": {
-      "scanCode": "38",
-      "name": "Alt"
+      "scanCode": "38"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "CapsLock": {
-      "scanCode": "3A",
-      "name": "Caps Lock"
+      "scanCode": "3A"
     },
     "KanaMode": {
-      "scanCode": "70",
-      "name": "Kana"
+      "scanCode": "70"
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "ControlRight": {
-      "scanCode": "E01D",
-      "name": "Right Ctrl"
+      "scanCode": "E01D"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "Right Alt"
+      "scanCode": "E038"
     },
     "Pause": {
-      "scanCode": "E11D",
-      "name": "Pause"
+      "scanCode": "E11D"
     },
     "Numpad7": {
       "scanCode": "47",
-      "name": "Num 7",
       "numLock": true
     }
   },
@@ -613,7 +597,8 @@
       },
       "keys": {
         "Escape": {
-          "vk": "ESCAPE"
+          "vk": "ESCAPE",
+          "name": "Esc"
         },
         "Digit1": {
           "vk": "1"
@@ -622,10 +607,12 @@
           "vk": "2"
         },
         "Backspace": {
-          "vk": "BACK"
+          "vk": "BACK",
+          "name": "Backspace"
         },
         "Tab": {
-          "vk": "TAB"
+          "vk": "TAB",
+          "name": "Tab"
         },
         "KeyQ": {
           "vk": "Q",
@@ -673,10 +660,12 @@
           ]
         },
         "Enter": {
-          "vk": "RETURN"
+          "vk": "RETURN",
+          "name": "Enter"
         },
         "ControlLeft": {
-          "vk": "LCONTROL"
+          "vk": "LCONTROL",
+          "name": "Ctrl"
         },
         "KeyA": {
           "vk": "A",
@@ -685,53 +674,64 @@
           ]
         },
         "ShiftLeft": {
-          "vk": "LSHIFT"
+          "vk": "LSHIFT",
+          "name": "Shift"
         },
         "ShiftRight": {
           "vk": "RSHIFT",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Shift"
         },
         "AltLeft": {
-          "vk": "LMENU"
+          "vk": "LMENU",
+          "name": "Alt"
         },
         "Space": {
-          "vk": "SPACE"
+          "vk": "SPACE",
+          "name": "Space"
         },
         "CapsLock": {
-          "vk": "CAPITAL"
+          "vk": "CAPITAL",
+          "name": "Caps Lock"
         },
         "KanaMode": {
-          "vk": "KANA"
+          "vk": "KANA",
+          "name": "Kana"
         },
         "NumpadEnter": {
           "vk": "RETURN",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Num Enter"
         },
         "ControlRight": {
           "vk": "OEM_8",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Ctrl"
         },
         "AltRight": {
           "vk": "RMENU",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Alt"
         },
         "Pause": {
-          "vk": "PAUSE"
+          "vk": "PAUSE",
+          "name": "Pause"
         },
         "Numpad7": {
           "vk": "HOME",
           "scanCodeFlags": [
             "numpad",
             "special"
-          ]
+          ],
+          "name": "Num 7"
         }
       },
       "scanCodeTableSize": 127,
@@ -912,13 +912,6 @@
           "windowsDefault.*": "warning"
         }
       }
-    },
-    "klc": {
-      "versionLine": "1.0",
-      "msklcEditorCompatible": false
-    },
-    "cldr": {
-      "carryInSpecial": true
     }
   },
   "onLoss": {

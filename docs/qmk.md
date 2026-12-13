@@ -5,7 +5,7 @@ yakbd writes the keymap of a programmable keyboard that runs QMK firmware from a
 of the layout is sent as the key press that types it on the computer the keyboard is plugged into, under the
 keyboard layout selected there (the **host layout**). The output types the file's layout only while the host has that
 layout selected. What every choice means is the kbl specification's `targets/qmk.md` and `coverage/qmk.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.8). yakbd writes data files; building and flashing
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12). yakbd writes data files; building and flashing
 the firmware are done with QMK's own tools.
 
 ## What the file holds
@@ -13,20 +13,20 @@ the firmware are done with QMK's own tools.
 - `targets.qmk`: the board (`keyboard`, the QMK keyboard name; `layout`, its layout macro `LAYOUT_<name>`; `keys`, the
   keys of that macro in its order, each with the position of the file it is, its `matrix` place and an optional
   pinned `keycode`), the layers built above the base layer (`layers`), and `onLoss`.
-- `targets.hostLayout`: the host table, per character the host key and modifiers that type it (`"€": {"position":
+- `hostLayout`: the host table, per character the host key and modifiers that type it (`"€": {"position":
   "KeyE", "modifiers": ["altR"]}`), and the host layout's `name`.
 
 Both are filled from files you name, and `pin` writes them into the `.kbl.json` file:
 
     yakbd pin -target qmk -board keyboards/dz60/keyboard.json -board-layout LAYOUT_60_ansi -keyboard dz60 \
-        -host us.klc layout.kbl.json                 # targets.qmk and targets.hostLayout written into the file
+        -host us.klc layout.kbl.json                 # targets.qmk and hostLayout written into the file
 
 | flag | fills |
 |---|---|
-| `-board FILE` | `targets.qmk.layout`, `keys` (with their `matrix` places) and `via` (the USB ids) from the board's QMK `info.json` or `keyboard.json`; or `targets.qmk` (and `targets.hostLayout`, without `-host`) from another `.kbl.json` |
+| `-board FILE` | `targets.qmk.layout`, `keys` (with their `matrix` places), and the USB ids of `targets.via` when the file adds `via`, from the board's QMK `info.json` or `keyboard.json`; or `targets.qmk` (and `hostLayout`, without `-host`) from another `.kbl.json` |
 | `-board-layout NAME` | the layout macro of the board to take (default: for a `keymap.json` input its `layout`, else `targets.qmk.layout`, else the board's only layout) |
 | `-keyboard NAME` | `targets.qmk.keyboard`, the QMK keyboard name (its folder under `keyboards/`); `info.json` does not hold it |
-| `-host FILE` | `targets.hostLayout` from the host's layout file: `.klc`, `.dll`, `.keylayout`, an XKB symbols file (its default section), or a `.kbl.json` (its `targets.hostLayout`, else its layers) |
+| `-host FILE` | `hostLayout` from the host's layout file: `.klc`, `.dll`, `.keylayout`, an XKB symbols file (its default section), or a `.kbl.json` (its `hostLayout`, else its layers) |
 
 The flags work with `compile`, `validate` and `pin` (`-target qmk`) and with `convert`; what the file has is replaced
 for that run. A `convert` whose input is not a `keymap.json` and whose output is not `qmk`, `via`, `vial` or
@@ -43,6 +43,8 @@ table. Dead keys, strings and Caps Lock states are not read; GUI is never part o
 character the host types only with a dead key or several presses has no entry.
 
 ## Build
+
+The layout file must add the target: `"targets": {"qmk": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
 
     yakbd compile -target qmk layout.kbl.json            # keymap.json
     yakbd compile -target qmk -o mine.keymap.json layout.kbl.json

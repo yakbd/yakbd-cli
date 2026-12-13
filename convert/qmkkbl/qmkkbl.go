@@ -68,7 +68,10 @@ func FromKeymap(data []byte, name string, base *model.Layout) (*model.Layout, *l
 	var q *model.QMKTarget
 	var host *model.HostLayout
 	if base != nil && base.Targets != nil {
-		q, host = base.Targets.QMK, base.Targets.HostLayout
+		q = base.Targets.QMK
+	}
+	if base != nil {
+		host = base.HostLayout
 	}
 	if q == nil || len(q.Keys) == 0 {
 		r.Append(loss.Entry{Class: loss.Loss, Severity: loss.Error, Code: "qmk.boardMissing", Where: loss.Where{File: name},
@@ -83,7 +86,7 @@ func FromKeymap(data []byte, name string, base *model.Layout) (*model.Layout, *l
 			return malformed("layer %d has %d keycodes and the board's layout has %d keys", n, len(layer), len(q.Keys))
 		}
 	}
-	l := &model.Layout{Kbl: "0.8", Metadata: model.Metadata{ID: "und", Provenance: &model.Provenance{Format: "qmk", Source: name}}}
+	l := &model.Layout{Kbl: model.FormatVersion, Metadata: model.Metadata{ID: "und", Provenance: &model.Provenance{Format: "qmk", Source: name}}}
 	l.Metadata.Name = strings.TrimSpace(f.Keyboard + " " + f.Keymap)
 	if l.Metadata.Name == "" {
 		l.Metadata.Name = "QMK keymap"
@@ -111,9 +114,7 @@ func FromKeymap(data []byte, name string, base *model.Layout) (*model.Layout, *l
 		}
 	}
 	l.Targets = &model.Targets{QMK: t}
-	if host != nil {
-		l.Targets.HostLayout = host
-	}
+	l.HostLayout = host
 	// presses of the host table: the first character in code-point order for each press
 	press := map[string]string{}
 	if host != nil {

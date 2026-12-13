@@ -7,6 +7,8 @@ specification's `targets/macos.md` (the build) and `coverage/macos.md` (the impo
 
 ## Build
 
+The layout file must add the target: `"targets": {"macos": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
+
     yakbd compile -target macos layout.kbl.json            # ./<name>.bundle
     yakbd compile -target macos -o out layout.kbl.json     # out/<name>.bundle
     yakbd installer -target macos layout.kbl.json          # <name>.zip: the bundle and README.txt

@@ -35,15 +35,15 @@ func TestExamples(t *testing.T) {
 	}
 }
 
-const small = `{"kbl":"0.8","metadata":{"id":"und","name":"t"},
+const small = `{"kbl":"0.12","metadata":{"id":"und","name":"t"},
 "positions":{"KeyA":{},"KeyB":{},"KeyC":{},"KeyD":{},"KeyE":{},"ShiftLeft":{},"AltRight":{},"F13":{}},
 "keys":{"m":{"output":["x",{"marker":"m"}]}},
 "deadKeys":{"acute":{"spacing":"´","entries":[{"base":"e","result":"é"}]}},
 "hardware":{"layers":[
  {"modifiers":[[]],"bindings":{"KeyA":"a","KeyB":{"deadKey":"acute"},"KeyC":"ab","KeyD":{"output":""},"KeyE":"€","AltRight":"x","F13":"z"}},
  {"modifiers":[["altR"]],"bindings":{"KeyA":"æ","KeyC":"z","KeyE":"€"}}]},
-"targets":{"hostLayout":{"name":"H","characters":{"a":{"position":"KeyA"},"€":{"position":"KeyE","modifiers":["shift","altR"]},"æ":{"position":"KeyQ","modifiers":["altR"]},"x":{"position":"F24"}}},
- "qmk":{"keyboard":"k","layout":"LAYOUT","keys":[{"position":"KeyA","matrix":[0,0]},{"position":"KeyB","matrix":[0,1]},{"position":"KeyC","matrix":[0,2]},
+"hostLayout":{"name":"H","characters":{"a":{"position":"KeyA"},"€":{"position":"KeyE","modifiers":["shift","altR"]},"æ":{"position":"KeyQ","modifiers":["altR"]},"x":{"position":"F24"}}},
+"targets":{"qmk":{"keyboard":"k","layout":"LAYOUT","keys":[{"position":"KeyA","matrix":[0,0]},{"position":"KeyB","matrix":[0,1]},{"position":"KeyC","matrix":[0,2]},
   {"position":"KeyD","matrix":[0,3]},{"position":"KeyE","matrix":[1,0]},{"position":"ShiftLeft","matrix":[1,1]},{"position":"AltRight","matrix":[1,2]},{"matrix":[1,3]}],
   "layers":[{"modifiers":["altR"],"keys":["AltRight"]}],"onLoss":{"default":"accept"}}}}`
 
@@ -89,7 +89,7 @@ func TestCells(t *testing.T) {
 			}
 		}
 	}
-	l.Targets.HostLayout = nil
+	l.HostLayout = nil
 	l.Targets.QMK.OnLoss = &model.OnLoss{Default: "accept"}
 	if _, r := Build(l, Options{}); !strings.Contains(strings.Join(r.Codes(), " "), "qmk.hostLayoutMissing") {
 		t.Errorf("no qmk.hostLayoutMissing: %s", r.Summary())
@@ -99,6 +99,7 @@ func TestCells(t *testing.T) {
 // TestPin: a pinned file builds the same keymap and reports no qmkDefault.*; VIA trims the layers past layerCount.
 func TestPin(t *testing.T) {
 	l := read(t, small)
+	l.Targets.Vial = &model.VialTarget{}
 	pinned, r := Pin(l, Options{})
 	if pinned == nil {
 		t.Fatal(r.Summary())
@@ -118,11 +119,11 @@ func TestPin(t *testing.T) {
 			t.Errorf("pinned file reports %s", e)
 		}
 	}
-	if p := back.Targets.QMK; p.Matrix == nil || p.Matrix.Rows != 2 || p.Matrix.Cols != 4 || p.LayerCount != 4 || p.Vial == nil || p.Vial.UID != "0" {
-		t.Errorf("pins %+v", p)
+	if p := back.Targets.QMK; p.Matrix == nil || p.Matrix.Rows != 2 || p.Matrix.Cols != 4 || p.LayerCount != 4 || back.Targets.Vial == nil || back.Targets.Vial.UID != "0" || back.Targets.VIA != nil {
+		t.Errorf("pins %+v %+v %+v", p, back.Targets.Vial, back.Targets.VIA)
 	}
 	back.Targets.QMK.LayerCount = 1
-	back.Targets.QMK.VIA = &model.QMKVIA{VendorID: "0x0001", ProductID: "0x0002"}
+	back.Targets.VIA = &model.VIATarget{VendorID: "0x0001", ProductID: "0x0002", OnLoss: back.Targets.QMK.OnLoss}
 	v, vr := Build(back, Options{Output: VIA})
 	if v == nil || len(v.Layers) != 1 || v.Layers[0][6] != "KC_NO" || !strings.Contains(strings.Join(vr.Codes(), " "), "qmk.tooManyLayers") {
 		t.Errorf("VIA with layerCount 1: %+v\n%s", v, vr.Summary())

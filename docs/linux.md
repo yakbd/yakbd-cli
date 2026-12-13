@@ -8,6 +8,8 @@ install script for your own user, no root needed. It also converts XKB symbols f
 
 ## Build
 
+The layout file must add the target: `"targets": {"xkb": {}}`, `{}` for its default rules ([targets.md](targets.md#add-a-target-to-the-file)). For a target the file does not add, the commands write nothing and fail with `target.notAdded`.
+
     yakbd compile -target xkb -o out layout.kbl.json        # out/xkb/... and out/compose/...
     yakbd installer -target xkb layout.kbl.json             # <name>.tar.gz: the files, install.sh, README
     yakbd validate -target xkb layout.kbl.json              # the build's report, nothing written

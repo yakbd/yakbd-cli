@@ -1,5 +1,5 @@
 {
-  "kbl": "0.4",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-US",
     "name": "YAKBD MSKLC-style test",
@@ -14,28 +14,22 @@
   },
   "positions": {
     "AltLeft": {
-      "scanCode": "38",
-      "name": "Alt"
+      "scanCode": "38"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "Right Alt"
+      "scanCode": "E038"
     },
     "ArrowDown": {
-      "scanCode": "E050",
-      "name": "Down"
+      "scanCode": "E050"
     },
     "ArrowLeft": {
-      "scanCode": "E04B",
-      "name": "Left"
+      "scanCode": "E04B"
     },
     "ArrowRight": {
-      "scanCode": "E04D",
-      "name": "Right"
+      "scanCode": "E04D"
     },
     "ArrowUp": {
-      "scanCode": "E048",
-      "name": "Up"
+      "scanCode": "E048"
     },
     "Backquote": {
       "scanCode": "29"
@@ -44,8 +38,7 @@
       "scanCode": "2B"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "BracketLeft": {
       "scanCode": "1A"
@@ -54,31 +47,25 @@
       "scanCode": "1B"
     },
     "Break": {
-      "scanCode": "E046",
-      "name": "Break"
+      "scanCode": "E046"
     },
     "CapsLock": {
-      "scanCode": "3A",
-      "name": "Caps Lock"
+      "scanCode": "3A"
     },
     "Comma": {
       "scanCode": "33"
     },
     "ContextMenu": {
-      "scanCode": "E05D",
-      "name": "Application"
+      "scanCode": "E05D"
     },
     "ControlLeft": {
-      "scanCode": "1D",
-      "name": "Ctrl"
+      "scanCode": "1D"
     },
     "ControlRight": {
-      "scanCode": "E01D",
-      "name": "Right Ctrl"
+      "scanCode": "E01D"
     },
     "Delete": {
-      "scanCode": "E053",
-      "name": "Delete"
+      "scanCode": "E053"
     },
     "Digit0": {
       "scanCode": "0B"
@@ -111,43 +98,34 @@
       "scanCode": "0A"
     },
     "End": {
-      "scanCode": "E04F",
-      "name": "End"
+      "scanCode": "E04F"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "Equal": {
       "scanCode": "0D"
     },
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "F1": {
-      "scanCode": "3B",
-      "name": "F1"
+      "scanCode": "3B"
     },
     "F11": {
-      "scanCode": "57",
-      "name": "F11"
+      "scanCode": "57"
     },
     "F12": {
-      "scanCode": "58",
-      "name": "F12"
+      "scanCode": "58"
     },
     "F2": {
-      "scanCode": "3C",
-      "name": "F2"
+      "scanCode": "3C"
     },
     "Home": {
-      "scanCode": "E047",
-      "name": "Home"
+      "scanCode": "E047"
     },
     "Insert": {
-      "scanCode": "E052",
-      "name": "Insert"
+      "scanCode": "E052"
     },
     "IntlBackslash": {
       "scanCode": "56"
@@ -231,23 +209,19 @@
       "scanCode": "2C"
     },
     "MetaLeft": {
-      "scanCode": "E05B",
-      "name": "Left Windows"
+      "scanCode": "E05B"
     },
     "MetaRight": {
-      "scanCode": "E05C",
-      "name": "Right Windows"
+      "scanCode": "E05C"
     },
     "Minus": {
       "scanCode": "0C"
     },
     "NumLock": {
-      "scanCode": "45",
-      "name": "Num Lock"
+      "scanCode": "45"
     },
     "Numpad0": {
-      "scanCode": "52",
-      "name": "Num 0"
+      "scanCode": "52"
     },
     "Numpad1": {
       "scanCode": "4F"
@@ -268,8 +242,7 @@
       "scanCode": "4D"
     },
     "Numpad7": {
-      "scanCode": "47",
-      "name": "Num 7"
+      "scanCode": "47"
     },
     "Numpad8": {
       "scanCode": "48"
@@ -282,75 +255,61 @@
     },
     "NumpadDecimal": {
       "scanCode": "53",
-      "name": "Num Del",
       "numLock": true
     },
     "NumpadDivide": {
-      "scanCode": "E035",
-      "name": "Num /"
+      "scanCode": "E035"
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "NumpadMultiply": {
-      "scanCode": "37",
-      "name": "Num *"
+      "scanCode": "37"
     },
     "NumpadSubtract": {
       "scanCode": "4A"
     },
     "PageDown": {
-      "scanCode": "E051",
-      "name": "Page Down"
+      "scanCode": "E051"
     },
     "PageUp": {
-      "scanCode": "E049",
-      "name": "Page Up"
+      "scanCode": "E049"
     },
     "Pause": {
-      "scanCode": "E11D",
-      "name": "Pause"
+      "scanCode": "E11D"
     },
     "Period": {
       "scanCode": "34"
     },
     "PrintScreen": {
-      "scanCode": "E037",
-      "name": "Prnt Scrn"
+      "scanCode": "E037"
     },
     "Quote": {
       "scanCode": "28"
     },
     "ScrollLock": {
-      "scanCode": "46",
-      "name": "Scroll Lock"
+      "scanCode": "46"
     },
     "Semicolon": {
       "scanCode": "27"
     },
     "ShiftLeft": {
-      "scanCode": "2A",
-      "name": "Shift"
+      "scanCode": "2A"
     },
     "ShiftRight": {
-      "scanCode": "36",
-      "name": "Right Shift"
+      "scanCode": "36"
     },
     "Slash": {
       "scanCode": "35"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "SysRq": {
-      "scanCode": "54",
-      "name": "Sys Req"
+      "scanCode": "54"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     }
   },
   "hardware": {
@@ -954,7 +913,8 @@
         },
         "NumpadDecimal": {
           "vk": "DELETE",
-          "attributes": []
+          "attributes": [],
+          "name": "Num Del"
         },
         "Period": {
           "vk": "OEM_PERIOD",
@@ -974,7 +934,125 @@
         },
         "Space": {
           "vk": "SPACE",
-          "attributes": []
+          "attributes": [],
+          "name": "Space"
+        },
+        "AltLeft": {
+          "name": "Alt"
+        },
+        "AltRight": {
+          "name": "Right Alt"
+        },
+        "ArrowDown": {
+          "name": "Down"
+        },
+        "ArrowLeft": {
+          "name": "Left"
+        },
+        "ArrowRight": {
+          "name": "Right"
+        },
+        "ArrowUp": {
+          "name": "Up"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Break": {
+          "name": "Break"
+        },
+        "CapsLock": {
+          "name": "Caps Lock"
+        },
+        "ContextMenu": {
+          "name": "Application"
+        },
+        "ControlLeft": {
+          "name": "Ctrl"
+        },
+        "ControlRight": {
+          "name": "Right Ctrl"
+        },
+        "Delete": {
+          "name": "Delete"
+        },
+        "End": {
+          "name": "End"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "Escape": {
+          "name": "Esc"
+        },
+        "F1": {
+          "name": "F1"
+        },
+        "F11": {
+          "name": "F11"
+        },
+        "F12": {
+          "name": "F12"
+        },
+        "F2": {
+          "name": "F2"
+        },
+        "Home": {
+          "name": "Home"
+        },
+        "Insert": {
+          "name": "Insert"
+        },
+        "MetaLeft": {
+          "name": "Left Windows"
+        },
+        "MetaRight": {
+          "name": "Right Windows"
+        },
+        "NumLock": {
+          "name": "Num Lock"
+        },
+        "Numpad0": {
+          "name": "Num 0"
+        },
+        "Numpad7": {
+          "name": "Num 7"
+        },
+        "NumpadDivide": {
+          "name": "Num /"
+        },
+        "NumpadEnter": {
+          "name": "Num Enter"
+        },
+        "NumpadMultiply": {
+          "name": "Num *"
+        },
+        "PageDown": {
+          "name": "Page Down"
+        },
+        "PageUp": {
+          "name": "Page Up"
+        },
+        "Pause": {
+          "name": "Pause"
+        },
+        "PrintScreen": {
+          "name": "Prnt Scrn"
+        },
+        "ScrollLock": {
+          "name": "Scroll Lock"
+        },
+        "ShiftLeft": {
+          "name": "Shift"
+        },
+        "ShiftRight": {
+          "name": "Right Shift"
+        },
+        "SysRq": {
+          "name": "Sys Req"
+        },
+        "Tab": {
+          "name": "Tab"
         }
       },
       "strings": {

@@ -296,7 +296,7 @@ KLID with its `Preload` entry (Preload renumbered); languages stay, except a tag
 layout as the only layout of the sign-in screen (`.DEFAULT`) is a refusal with nothing changed (`FORCE=1` overrides). A Default profile that
 cannot be loaded is skipped with a note (stale entries there are ignored, inst §4.7).
 
-### 2.6 Indicator icon (kbl windows-install.md §7.2, format 0.5)
+### 2.6 Indicator icon (kbl windows-install.md §7.2)
 
 A layout with `targets.windows.indicatorIcon` gets its own icon in the taskbar's input indicator and the Windows key +
 Space list. Microsoft does not document this; it is what Windows 11 was measured to read, so it is best effort. The

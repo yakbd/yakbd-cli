@@ -3,35 +3,38 @@
 [kbdgen](https://github.com/divvun/kbdgen) (Divvun) builds keyboards from a **bundle**: a folder `<name>.kbdgen`
 with `project.yaml`, `targets/<target>.yaml`, one `layouts/<tag>.yaml` per layout and `resources/`. yakbd reads and
 writes bundles with `convert`. What each member becomes, and what is lost, is the spec's
-[coverage/kbdgen.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/kbdgen.md) (format 0.4, kbdgen
+[coverage/kbdgen.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/kbdgen.md) (format 0.12, kbdgen
 3.0.0-beta.5 at commit `7a93e95`); the loss kinds are `kbdgen.*` (SPEC §17.3).
 
 ## 1. Commands
 
     yakbd convert sme.kbdgen out                 # several layouts: out/<tag>.kbl.json, one report each
-    yakbd convert fao.kbdgen fo.kmn              # one layout: the output file, in its format
+    yakbd convert fao.kbdgen fo.kbl.json         # one layout: the output file
     yakbd convert -report reports sme.kbdgen out # and reports/<tag>.report.json
     yakbd convert -layout se-NO sme.kbdgen se-NO.kbl.json   # one layout, one report
-    yakbd convert -layout se-NO sme.kbdgen se-NO.klc        # any output format
     yakbd convert se-NO.kbl.json se-NO.kbdgen    # a new bundle holding this one layout
     yakbd validate one-layout.kbdgen             # a bundle with one layout reads like a file
 
+An import adds `targets.kbdgen` and no other output ([targets.md](targets.md#add-a-target-to-the-file)): to write
+another format or build for a target, add its member to the `.kbl.json` file and convert or build that file.
+
 - A bundle is named by the suffix `.kbdgen`, or by `-from kbdgen` / `-to kbdgen` for a folder named otherwise.
 - **One layout per file.** A `.kbl.json` describes one layout. A bundle of one layout converts like a file: the output
-  is the file named, in its format. An output without a suffix needs `-to`. Without `-layout`, a bundle of several layouts gives a folder with
-  `<tag>.kbl.json` per layout (`-to klc` and the other file formats give `<tag>.klc`, ...), and `-report` names a
+  is the file named. An output without a suffix needs `-to`. Without `-layout`, a bundle of several layouts gives a folder with
+  `<tag>.kbl.json` per layout, and `-report` names a
   folder of `<tag>.report.json`. Each report has `input.layout` (docs/report-file.md §2).
 - Data of the bundle that has a home is copied into every layout's file; data without one (signing and store data,
   app versions and iOS app ids, kbdgen's installer data, `dependencies`, `resources/`; kbl-spec D278) is reported in **every** layout's report as
   `kbdgen.bundleDataDropped`, naming the file and member, never the value.
 - Export writes a new bundle holding exactly the one layout, with `project.yaml`, `targets/android.yaml`
-  (from `targets.androidime.packageName`, version `1.0.0`, build `1`) and `macos.yaml` (from `targets.macos`), each
-  when the file has its field, no `ios.yaml` (`targets.ios` holds no app data), and an
+  (from `targets.kbdgen.android.packageId`, version `1.0.0`, build `1`) and `macos.yaml` (from
+  `targets.kbdgen.macos`: `packageId`, `bundleName`, `version`), each when the file has its field; no `ios.yaml` (`targets.ios` holds no app data), and an
   empty `resources/` and `targets/` (kbdgen refuses a bundle without them; a layout with touch sets also gets an `en` display name, its name, which kbdgen's Android build requires). An existing output folder is refused: adding the layout
   to another bundle is the author's step. Values kbdgen requires and the file does not give are written as `''`,
   version `1.0.0` and build `1`.
-- `validate`, `compile`, `pin` read a bundle with one layout directly; with several, convert first. Positions get
-  their scan codes from SPEC Appendix A (kbdgen names keys by ISO position only), so an import builds for Windows.
+- `validate` reads a bundle with one layout directly; with several, convert first. An import adds no build target:
+  `compile` and `pin` need the `.kbl.json` file with the target added. Positions get their scan codes from SPEC
+  Appendix A (kbdgen names keys by ISO position only), so an import with `"windows": {}` added builds for Windows.
 
 ## 2. YAML
 

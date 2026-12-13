@@ -209,6 +209,8 @@ var kindDefaults = map[string]string{
 	"keymantouch.platformDropped":          "warning",
 	"keymantouch.presentationDropped":      "accept",
 	"keymantouch.setNotExpressible":        "warning",
+	// format 0.12 (kbl D335): an output the file does not add
+	"target.notAdded": "fatal",
 	// format 0.8 (kbl-spec 7dffaaa, D324, D325): targets/qmk.md and targets/kanata.md
 	"qmk.boardMissing":             "fatal",
 	"qmk.matrixMissing":            "fatal",

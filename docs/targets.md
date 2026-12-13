@@ -1,6 +1,6 @@
 # Targets: how a platform plugs into the command line
 
-A **target** is a platform a layout is built for: `windows` (layout DLLs and an installer, the default), `macos`
+A **target** is a platform a layout is built for: `windows` (layout DLLs and an installer), `macos`
 (`.keylayout` in a `.bundle`, [macos.md](macos.md)), `xkb` (symbols and Compose files for Wayland and X11,
 [linux.md](linux.md)), `android` (a folder with a key character map for physical keyboards) and `androidime`
 (the sources of an on-screen keyboard; both for the developer's own app, [android.md](android.md)), `ios` (the
@@ -11,15 +11,48 @@ Kanata `.kbd` file, [kanata.md](kanata.md)). `yakbd targets` lists them with the
 (`-json` prints it as JSON, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
 work on a target, picked with `-target`:
 
-    yakbd compile -target windows layout.kbl.json        # the same as without -target
+    yakbd compile -target windows layout.kbl.json        # the same as without -target when the file adds only windows
     yakbd compile -target windows -build x64,wow64 layout.kbl.json
     yakbd validate -target windows layout.kbl.json       # the same as validate -windows
 
+## Add a target to the file
+
+A layout file is built only for the targets it adds (kbl SPEC §16). The core (keys, layers, dead keys, tests) is
+defined once; each target is a translation of it into that platform's format, which loses what the format cannot
+express and has settings of its own. A target is added by its member in `targets`, `{}` for its default rules:
+
+```json
+"targets": {
+  "windows": {},
+  "macos": {}
+}
+```
+
+The member holds that target's settings (`targets.windows.registration.langId`, `targets.macos.bundleId`, ...); every
+setting is optional, and where the member is silent the target's default rules choose, each choice reported
+(`yakbd pin -target T` writes them into the member). The file formats `convert` writes have members of their own
+(`klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`, and `macos`, `xkb`, `android`, `keyman`, `qmk`, `kanata` for
+their targets' formats): `convert` writes a format only when the file adds its member. `yakbd targets -layout FILE`
+lists the outputs a file adds.
+
+A command for a target the file does not add writes nothing and fails with the error `target.notAdded`; its
+message names the member to add, and the report entry has it in `detail.member`:
+
+    $ yakbd compile -target macos layout.kbl.json
+    error (loss): compile -target macos needs the output macos, which the file does not add; add it to the file: "targets": {"macos": {}} [target.notAdded]
+
+An import (`convert` to `.kbl.json`) adds the member of the format it reads and no other: a `.klc` adds `windows`
+and `klc`, a DLL `windows`, a CLDR file `cldr`, a `.keylayout` `macos`, XKB symbols `xkb`, a `.kcm` `android`, a
+`.kmn`, `.keyman-touch-layout` or `.kps` `keyman`, a kbdgen bundle `kbdgen`, a QMK `keymap.json` `qmk`, a `.dof`
+`dof`, an akl.gg file `akl`. A build from a file of another format (`yakbd compile -target macos in.klc`) needs
+that file converted to `.kbl.json` first, with the target added there.
+
 ## 1. The command line
 
-- Without `-target`, `compile`, `installer` and `pin` use `windows`, so every command line written before targets
-  existed means what it meant. `validate` without `-target` (and without `-windows`) checks the file only, as
-  before; with `-target T` it also builds for `T` and reports what that build would drop or default. `-windows` is
+- Without `-target`, `compile`, `installer` and `pin` use the file's only added build target. A file that adds
+  none fails with `target.notAdded` (exit code 1, with a report); one that adds several is a usage error (exit code
+  2) whose message lists them. `validate` without `-target` (and without `-windows`) checks the file only; with
+  `-target T` it also builds for `T` and reports what that build would drop or default. `-windows` is
   `-target windows`.
 - Before targets, `compile -target` took the list of Windows builds (`-target x64,wow64`). That spelling still works:
   a `-target` value that names no target but lists a Windows build means `-target windows -build <list>`. New
@@ -45,7 +78,7 @@ work on a target, picked with `-target`:
   `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
   From 0.7.1 `installer` and `validate -target windows` also report a `dllName` the installer cannot use as the error
   `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
-  From 0.8.0 the same three commands check `indicatorIcon` (format 0.5) whatever its placement: `icon.invalid` (error),
+  From 0.8.0 the same three commands check `indicatorIcon` whatever its placement: `icon.invalid` (error),
   `icon.notSquare` and `icon.sizesMissing` (warnings; docs/report-file.md), `target/windows/build/resources.go`.
   From 0.8.1 `installer` and `validate -target windows` warn `installer.layoutTextNotShown` when `registration.layoutText`
   differs from the name Windows shows (`strings.layoutName`, by rule `metadata.name`), `target/windows/build/layouttext.go`.

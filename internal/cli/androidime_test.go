@@ -9,7 +9,7 @@ import (
 
 // TestAndroidIME runs the androidime target's commands end to end: compile writes the keyboard folder.
 func TestAndroidIME(t *testing.T) {
-	const demo = "../../testdata/kbl-spec/examples/touch-qwerty.kbl.json"
+	demo := withOutputs(t, "../../testdata/kbl-spec/examples/touch-qwerty.kbl.json", t.TempDir(), "androidime")
 	dir := t.TempDir()
 	out := filepath.Join(dir, "kb")
 	touch := filepath.Join(dir, "layout.json")
@@ -46,7 +46,7 @@ func TestAndroidIME(t *testing.T) {
 
 // TestAndroidKCM runs compile -target android: the layout folder with the .kcm, its resource and the receiver.
 func TestAndroidKCM(t *testing.T) {
-	const demo = "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json"
+	demo := withOutputs(t, "../../testdata/kbl-spec/examples/touch-onscreen-targets.kbl.json", t.TempDir(), "android")
 	out := filepath.Join(t.TempDir(), "kcm")
 	code, so, se := run("compile", "-target", "android", "-package", "com.example.kb", "-o", out, demo)
 	if code != ExitOK || !strings.Contains(so, "descriptor <your applicationId>/com.example.kb.Layouts/") {

@@ -1,13 +1,14 @@
 # Reusable workflow for repositories that keep keyboard layouts: builds every layout file the `layouts` patterns
-# match for every target in `targets`, in ONE job (one runner start, the cheapest bill), with the released yakbd,
-# then uploads one artifact <layout path>/<target>/... with a JSON report per build and writes a summary table.
+# match for each build target the file adds (its `targets` members), in ONE job (one runner start, the cheapest
+# bill), with the released yakbd, then uploads one artifact <layout path>/<target>/... with a JSON report per build
+# and writes a summary table.
 # Call it from a job of your own workflow:
 #
 #   jobs:
 #     layouts:
 #       uses: yakbd/yakbd-cli/.github/workflows/build-layouts.yml@v<version>
 #       with:
-#         targets: windows macos xkb
+#         layouts: layouts/*.kbl.json
 #
 # Inputs and outputs: docs/github-actions.md (https://yakbd.github.io/cli/github-actions).
 name: build layouts
@@ -19,9 +20,9 @@ on:
         type: string
         default: '**/*.kbl.json'
       targets:
-        description: 'Targets, separated by spaces, commas or new lines (yakbd targets lists them: windows, macos, xkb, chromeos, keyman, android, androidime, ios)'
+        description: 'Empty: each file is built for every build target it adds (yakbd targets -layout FILE). Else build targets separated by spaces, commas or new lines (yakbd targets lists them): each file is built for those of them it adds'
         type: string
-        default: 'windows macos xkb'
+        default: ''
       command:
         description: 'installer (one ready-to-install file per target; a target without one gets its compile folder) or compile (the platform files)'
         type: string
@@ -77,7 +78,6 @@ jobs:
       - name: get yakbd
         env:
           VERSION: ${{ inputs.version }}
-          TARGETS: ${{ inputs.targets }}
           JOB: ${{ toJSON(job) }}
         run: |
           set -euo pipefail
@@ -109,11 +109,6 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           # No update notice in the build log (docs/updates.md); yakbd skips it under CI anyway.
           echo "YAKBD_NO_UPDATE_CHECK=1" >> "$GITHUB_ENV"
-          # The keyman target builds its package with Keyman's compiler kmc (an npm package; docs/keyman.md).
-          if [[ " $(tr ',\n' '  ' <<<"$TARGETS") " == *" keyman "* ]]; then
-            npm install --prefix "$RUNNER_TEMP/kmc" --no-audit --no-fund --loglevel=error @keymanapp/kmc@18.0.255
-            echo "$RUNNER_TEMP/kmc/node_modules/.bin" >> "$GITHUB_PATH"
-          fi
 
       - name: build
         id: build
@@ -131,19 +126,22 @@ jobs:
           mkdir -p "$OUT"
           case "$COMMAND" in installer | compile) ;; *) echo "::error::command must be installer or compile, not '$COMMAND'"; exit 1 ;; esac
 
-          # Targets, and the command each one runs: a target without an installer command gets compile.
+          # The command each target runs: a target without an installer command gets compile. TARGETS, when given,
+          # keeps only the build targets it names.
           known="$(yakbd targets -json)"
-          read -ra targets <<<"$(tr ',\n' '  ' <<<"$TARGETS")"
-          if [ "${#targets[@]}" -eq 0 ]; then echo "::error::no target given"; exit 1; fi
-          declare -A cmd
-          for t in "${targets[@]}"; do
-            if ! jq -e --arg t "$t" 'any(.targets[]; .name == $t)' <<<"$known" >/dev/null; then
-              echo "::error::unknown target '$t'; yakbd $(yakbd version | cut -d' ' -f2) has: $(jq -r '[.targets[].name] | join(", ")' <<<"$known")"; exit 1
-            fi
+          declare -A cmd=() only=()
+          while IFS= read -r t; do
             cmd[$t]="$COMMAND"
             if ! jq -e --arg t "$t" --arg c "$COMMAND" '.targets[] | select(.name == $t) | .commands | has($c)' <<<"$known" >/dev/null; then
               cmd[$t]=compile
             fi
+          done < <(jq -r '.targets[].name' <<<"$known")
+          read -ra listed <<<"$(tr ',\n' '  ' <<<"$TARGETS")"
+          for t in "${listed[@]}"; do
+            if [ -z "${cmd[$t]:-}" ]; then
+              echo "::error::unknown target '$t'; yakbd $(yakbd version | cut -d' ' -f2) has: $(jq -r '[.targets[].name] | join(", ")' <<<"$known")"; exit 1
+            fi
+            only[$t]=1
           done
 
           # Layout files: one path or glob per line; a line that matches nothing is an error.
@@ -169,7 +167,33 @@ jobs:
             if [ "$hits" -eq 0 ]; then echo "::error::no layout file matches '$line' (one path or glob per line)"; exit 1; fi
           done <<<"$LAYOUTS"
           if [ "${#files[@]}" -eq 0 ]; then echo "::error::no layout file given (input layouts)"; exit 1; fi
-          echo "${#files[@]} layout file(s) x ${#targets[@]} target(s)"
+
+          # Each file's build targets: the ones it adds (yakbd targets -layout), those TARGETS names when given. A file
+          # that adds none, or that yakbd cannot read, runs the command without -target, so its report says why.
+          declare -A builds
+          keyman=no
+          for f in "${files[@]}"; do
+            added=()
+            if added_json="$(yakbd targets -json -layout "$f" 2>/dev/null)"; then
+              mapfile -t added < <(jq -r '.buildTargets[]' <<<"$added_json")
+            fi
+            if [ "${#added[@]}" -eq 0 ]; then builds[$f]=-; continue; fi
+            picked=()
+            for t in "${added[@]}"; do
+              if [ "${#only[@]}" -eq 0 ] || [ -n "${only[$t]:-}" ]; then picked+=("$t"); fi
+            done
+            if [[ " ${picked[*]} " == *" keyman "* ]]; then keyman=yes; fi
+            if [ "${#picked[@]}" -eq 0 ]; then
+              echo "::notice file=$f::$f adds none of the targets $TARGETS (it adds ${added[*]}): not built"
+            fi
+            builds[$f]="${picked[*]}"
+          done
+
+          # The keyman target builds its package with Keyman's compiler kmc (an npm package; docs/keyman.md).
+          if [ "$keyman" = yes ]; then
+            npm install --prefix "$RUNNER_TEMP/kmc" --no-audit --no-fund --loglevel=error @keymanapp/kmc@18.0.255
+            PATH="$RUNNER_TEMP/kmc/node_modules/.bin:$PATH"
+          fi
 
           flags=()
           if [ -n "$ACCEPT" ]; then flags+=(-accept "$ACCEPT"); fi
@@ -180,13 +204,21 @@ jobs:
           rows=()
           for f in "${files[@]}"; do
             name="${f%.kbl.json}"
+            read -ra targets <<<"${builds[$f]}"
             for t in "${targets[@]}"; do
               dir="$OUT/$name/$t"
               report="$OUT/$name/$t.report.json"
               mkdir -p "$dir"
-              echo "::group::$f: ${cmd[$t]} -target $t"
               status=0
-              (cd "$dir" && yakbd "${cmd[$t]}" -target "$t" -report "$report" "${flags[@]}" "$GITHUB_WORKSPACE/$f") || status=$?
+              if [ "$t" = - ]; then
+                echo "::group::$f: $COMMAND (the file adds no build target, or yakbd cannot read it)"
+                (cd "$dir" && yakbd "$COMMAND" -report "$report" "${flags[@]}" "$GITHUB_WORKSPACE/$f") || status=$?
+                label="$COMMAND"
+              else
+                label="${cmd[$t]} -target $t"
+                echo "::group::$f: $label"
+                (cd "$dir" && yakbd "${cmd[$t]}" -target "$t" -report "$report" "${flags[@]}" "$GITHUB_WORKSPACE/$f") || status=$?
+              fi
               echo "::endgroup::"
               errors=0 warnings=0 losses=0
               if [ -f "$report" ]; then
@@ -199,10 +231,10 @@ jobs:
               else
                 result="**failed** (exit $status, $errors error(s))"
                 failed=$((failed + 1))
-                echo "::error file=$f::${cmd[$t]} -target $t failed (exit $status): see the step log"
+                echo "::error file=$f::$label failed (exit $status): see the step log"
                 rmdir "$dir" 2>/dev/null || true
               fi
-              rows+=("| \`$f\` | $t | ${cmd[$t]} | $result | $warnings | $losses |")
+              rows+=("| \`$f\` | $t | ${label%% *} | $result | $warnings | $losses |")
             done
           done
 

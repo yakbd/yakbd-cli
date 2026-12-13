@@ -11,7 +11,7 @@ import (
 // position out (its pin stays) and android.nameInvalid takes the default name (kbl D312, D316); by default each is an
 // error whose message names the member.
 func TestAcceptedKinds(t *testing.T) {
-	head := `{"kbl":"0.4","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
+	head := `{"kbl":"0.12","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
 	touch := `"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`
 	hw := `"positions":{"KeyQ":{},"KeyW":{}},"hardware":{"layers":[{"modifiers":[[]],"bindings":{"KeyQ":"q","KeyW":"w"}}]},`
 	for _, c := range []struct{ name, body, kind, member string }{

@@ -1,6 +1,6 @@
 // Package remap is what the targets that send keys instead of characters share (kbl-spec targets/qmk.md §4-§5,
 // targets/kanata.md §3-§4, kbl D323): per position and per layer (the base layer and the layers of `layers`) what the
-// key does: its own key, a layer key, the host press of targets.hostLayout that types its character, nothing or
+// key does: its own key, a layer key, the host press of hostLayout that types its character, nothing or
 // transparent. The targets qmk and kanata turn these cells into keycodes and Kanata actions; every loss is reported
 // here under the target's family ("qmk", "kanata").
 package remap
@@ -209,26 +209,25 @@ func (b *builder) cell(pos string, bd *model.Binding, s model.State, n int) Cell
 		return Cell{Kind: Nothing} // an explicit nothing: no loss
 	}
 	c := runes[0]
-	t := b.l.Targets
-	if t == nil || t.HostLayout == nil {
+	if b.l.HostLayout == nil {
 		if !b.seen["hostLayoutMissing"] {
 			b.seen["hostLayoutMissing"] = true
-			e := b.lost("hostLayoutMissing", "/targets", "the file has no targets.hostLayout: which host key types %s%s (%q) and every other character is unknown", pos, in, string(c))
-			policy.Way(e, b.opt.Family, "targets.hostLayout (the host table; yakbd fills it from the host's layout file with -host)",
+			e := b.lost("hostLayoutMissing", "/targets", "the file has no hostLayout: which host key types %s%s (%q) and every other character is unknown", pos, in, string(c))
+			policy.Way(e, b.opt.Family, "hostLayout (the host table; yakbd fills it from the host's layout file with -host)",
 				fmt.Sprintf("every binding that types a character is left out (%s in the base layer, %s in the others)", b.opt.No, b.opt.Trans))
 		}
 		return left
 	}
-	st := t.HostLayout.Characters[string(c)]
+	st := b.l.HostLayout.Characters[string(c)]
 	switch {
 	case st == nil:
-		e := b.lost("characterNotTypable", where, "%s%s types %q (U+%04X), which targets.hostLayout has no press for", pos, in, string(c), c)
-		policy.Way(e, b.opt.Family, fmt.Sprintf("targets.hostLayout.characters[%q] (add its host press, or a host layout that has it)", string(c)),
+		e := b.lost("characterNotTypable", where, "%s%s types %q (U+%04X), which hostLayout has no press for", pos, in, string(c), c)
+		policy.Way(e, b.opt.Family, fmt.Sprintf("hostLayout.characters[%q] (add its host press, or a host layout that has it)", string(c)),
 			fmt.Sprintf("the binding is left out (%s)", filler))
 		return left
 	case !b.opt.HasKey(st.Position):
 		e := b.lost("characterNotTypable", where, "%s%s types %q (U+%04X), whose host key %s has no row in the position table", pos, in, string(c), c, st.Position)
-		policy.Way(e, b.opt.Family, fmt.Sprintf("targets.hostLayout.characters[%q] (a host key the table has)", string(c)),
+		policy.Way(e, b.opt.Family, fmt.Sprintf("hostLayout.characters[%q] (a host key the table has)", string(c)),
 			fmt.Sprintf("the binding is left out (%s)", filler))
 		return left
 	}

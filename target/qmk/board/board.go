@@ -29,8 +29,8 @@ var Rows = [][]string{
 type Board struct {
 	Layout string
 	Keys   []*model.QMKKey
-	// VIA holds the USB ids, nil when the file has none.
-	VIA *model.QMKVIA
+	// VIA holds the USB ids (vendorId, productId), nil when the file has none.
+	VIA *model.VIATarget
 	// Assigned maps each key (by its index) that rule positions gave a position to that position.
 	Assigned map[int]string
 }
@@ -135,7 +135,7 @@ func Read(data []byte, name string) (*Board, error) {
 		vid, vok := usbID(f.USB.VID)
 		pid, pok := usbID(f.USB.PID)
 		if vok && pok {
-			b.VIA = &model.QMKVIA{VendorID: vid, ProductID: pid}
+			b.VIA = &model.VIATarget{VendorID: vid, ProductID: pid}
 		}
 	}
 	return b, nil
@@ -163,8 +163,8 @@ func usbID(v any) (string, bool) {
 	return fmt.Sprintf("0x%04X", n), true
 }
 
-// Fill writes the board into l's targets.qmk: layout, keys (positions by rule positions) and, when the file has
-// none, via's USB ids; keyboard when not empty. Every position a key gets that l does not define is added to
+// Fill writes the board into l's targets.qmk: layout, keys (positions by rule positions) and, when the file
+// adds via, its USB ids; keyboard when not empty. Every position a key gets that l does not define is added to
 // l.positions (without a scan code), so that the file stays valid (SPEC §19), and reported as board.positionAdded, one entry each (targets/qmk.md §3). The use of rule positions is reported
 // as qmkDefault.positions with the positions in detail.value, by key index.
 func Fill(l *model.Layout, b *Board, keyboard string, r *loss.Report) {
@@ -185,12 +185,10 @@ func Fill(l *model.Layout, b *Board, keyboard string, r *loss.Report) {
 	t.Layout = b.Layout
 	t.Keys = b.Keys
 	t.Matrix = nil // the rule decides it from the new keys
-	if t.VIA == nil && b.VIA != nil {
-		t.VIA = b.VIA
-	} else if t.VIA != nil && b.VIA != nil {
-		v := *t.VIA
+	if via := l.Targets.VIA; via != nil && b.VIA != nil {
+		v := *via
 		v.VendorID, v.ProductID = b.VIA.VendorID, b.VIA.ProductID
-		t.VIA = &v
+		l.Targets.VIA = &v
 	}
 	var added []string
 	for _, k := range b.Keys {

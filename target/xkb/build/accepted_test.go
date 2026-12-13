@@ -11,7 +11,7 @@ import (
 // TestAcceptedKinds: accepted, xkb.noHardwareLayers writes a section with only its name and no Compose file, and
 // xkb.tooManyLevels gives the key the best stock type (kbl D312, D316); by default both are errors naming the member.
 func TestAcceptedKinds(t *testing.T) {
-	head := `{"kbl":"0.4","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
+	head := `{"kbl":"0.12","metadata":{"id":"en-t-k0-test","name":"T","version":"1.0"},`
 	touch := `"keys":{"a":{"output":"a"}},"touch":[{"layers":[{"id":"base","rows":[["a"]]}]}]}`
 	many := `"positions":{"KeyA":{},"KeyB":{},"KeyC":{}},"hardware":{"layers":[` +
 		`{"modifiers":[[]],"bindings":{"KeyA":"a","KeyB":"b"}},{"modifiers":[["shift"]],"bindings":{"KeyA":"A"}},` +

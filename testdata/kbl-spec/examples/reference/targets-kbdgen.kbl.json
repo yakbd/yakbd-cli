@@ -1,0 +1,52 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
+  "metadata": {
+    "id": "fo-t-k0-kblkbdgen",
+    "name": "Faroese (kbdgen example)",
+    "description": "Reference example for targets.kbdgen: a layout of three keys whose kbdgen bundle gets its Android and macOS package data, with a loss policy for the kbdgen kinds.",
+    "license": "MIT-0"
+  },
+  "positions": {
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "kbdgen": {
+      "android": {
+        "packageId": "org.example.keyboard.fo"
+      },
+      "macos": {
+        "packageId": "org.example.keyboardlayout.fo",
+        "bundleName": "Faroese",
+        "version": "1.0.0"
+      },
+      "onLoss": {
+        "kinds": {
+          "kbdgen.geometryDropped": "accept"
+        }
+      }
+    }
+  }
+}

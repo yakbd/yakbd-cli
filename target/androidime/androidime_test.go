@@ -35,6 +35,8 @@ func TestRules(t *testing.T) {
 
 func TestPin(t *testing.T) {
 	l := readLayout(t, "../../testdata/kbl-spec/examples/minimal-qwerty.kbl.json")
+	l.Add("androidime")
+	l.Add("android") // rule keyCode pins into targets.android only when the file adds it
 	pinned, r := Pin(l, Options{})
 	if pinned == nil {
 		t.Fatal(r.Summary())

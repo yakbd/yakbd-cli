@@ -76,7 +76,7 @@ func ToDof(l *model.Layout, extra *model.OnLoss) (*dof.File, *loss.Report) {
 	} else {
 		ex.t = &model.DofTarget{}
 	}
-	f := &dof.File{Name: l.Metadata.Name, HasName: true, Year: l.Metadata.Year, Description: l.Metadata.Description, Link: l.Metadata.URL}
+	f := &dof.File{Name: l.Metadata.Name, HasName: true, Year: ex.t.Year, Description: l.Metadata.Description, Link: ex.t.Link}
 	for _, a := range l.Metadata.Authors {
 		f.Authors = append(f.Authors, a.Name)
 	}

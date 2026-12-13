@@ -245,8 +245,10 @@ func equalBytes(a, b []byte) bool { return string(a) == string(b) }
 func TestKeyNameSharedAccepted(t *testing.T) {
 	for _, e0 := range []string{"AE045", "ZE045"} { // before and after NumLock in id order
 		l := minimalWith(t, func(m map[string]any) {
-			obj(m, "positions")["NumLock"] = map[string]any{"scanCode": "45", "name": "Num Lock"}
-			obj(m, "positions")[e0] = map[string]any{"scanCode": "E045", "name": "Other"}
+			obj(m, "positions")["NumLock"] = map[string]any{"scanCode": "45"}
+			obj(m, "positions")[e0] = map[string]any{"scanCode": "E045"}
+			obj(m, "targets", "windows", "keys")["NumLock"] = map[string]any{"name": "Num Lock"}
+			obj(m, "targets", "windows", "keys")[e0] = map[string]any{"name": "Other"}
 		})
 		res, r := lowerBoth(t, l, KindKeyNameShared)
 		var found bool

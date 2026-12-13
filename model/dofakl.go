@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 )
 
-// DofTarget is targets.dof (SPEC §16.15, format 0.8): the .dof layout file of libdof.
+// DofTarget is targets.dof (SPEC §16.15): the .dof layout file of libdof.
 type DofTarget struct {
 	Board     *DofBoard           `json:"board,omitempty"`
 	BoardKeys [][]string          `json:"boardKeys,omitempty"`
@@ -13,6 +13,8 @@ type DofTarget struct {
 	Fingering string              `json:"fingering,omitempty"`
 	Languages map[string]int64    `json:"languages,omitempty"`
 	Keys      map[string]*DofCell `json:"keys,omitempty"`
+	Year      *int                `json:"year,omitempty"`
+	Link      string              `json:"link,omitempty"`
 	OnLoss    *OnLoss             `json:"onLoss,omitempty"`
 }
 
@@ -68,4 +70,23 @@ type AklBoard struct {
 type AklCell struct {
 	Row    string `json:"row"`
 	Column int    `json:"column"`
+}
+
+// KbdgenTarget is targets.kbdgen (SPEC §16.19): the bundle data of a kbdgen bundle that the core does not hold.
+type KbdgenTarget struct {
+	Android *KbdgenAndroid `json:"android,omitempty"`
+	MacOS   *KbdgenMacOS   `json:"macos,omitempty"`
+	OnLoss  *OnLoss        `json:"onLoss,omitempty"`
+}
+
+// KbdgenAndroid is targets.kbdgen.android: the packageId of the bundle's targets/android.yaml.
+type KbdgenAndroid struct {
+	PackageID string `json:"packageId,omitempty"`
+}
+
+// KbdgenMacOS is targets.kbdgen.macos: packageId, bundleName and version of the bundle's targets/macos.yaml.
+type KbdgenMacOS struct {
+	PackageID  string `json:"packageId,omitempty"`
+	BundleName string `json:"bundleName,omitempty"`
+	Version    string `json:"version,omitempty"`
 }

@@ -10,7 +10,7 @@
 
 Both are files only: yakbd never reads from or writes to akl.gg, akldb.org or any other address. What each member
 becomes, and what is lost, is the spec's [coverage/dof.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/dof.md)
-and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.8); which position each
+and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.12); which position each
 cell is, and the rules a writer uses where the file is silent, are
 [targets/dof.md](https://github.com/yakbd/kbl-spec/blob/main/targets/dof.md) and
 [targets/akl.md](https://github.com/yakbd/kbl-spec/blob/main/targets/akl.md). The loss kinds are `dof.*` and `akl.*`,
@@ -23,9 +23,10 @@ the default rules `dofDefault.*` and `aklDefault.*` (SPEC §17.3).
     yakbd convert -from akl night.txt night.kbl.json   # a file without the suffix
     yakbd convert canary.kbl.json canary.dof       # export
     yakbd convert canary.kbl.json canary.jsonc     # export as an akl.gg layout file
-    yakbd convert canary.dof canary.jsonc          # one format to the other, through the model
 
-An import writes a `.kbl.json` file of format 0.8 whenever the input holds a layout; only input that is not a `.dof`
+An export writes a format only when the file adds its output: `"targets": {"dof": {}}` for `.dof`, `"akl": {}` for
+an akl.gg file. An import adds only the member of the format it reads (`dof` or `akl`); for the other format, add its
+member to the `.kbl.json` file first. An import writes a `.kbl.json` file of format 0.12 whenever the input holds a layout; only input that is not a `.dof`
 or layout `.jsonc` at all is refused (`dof.malformed`, `akl.malformed`). Every member the format of the
 `.kbl.json` file has no place for (combos, other akl.gg layers, unknown tokens and members) is a warning in the report.
 
@@ -85,12 +86,12 @@ The magic and repeat transforms are not compiled by these builds (`windows.trans
 `macos.transformNotCompiled`, `xkb.transformNotCompiled`, warnings): the magic key types nothing there.
 
 Measured on 2026-12-13 with seven `.dof` files and five akl.gg layout files: three-row `ansi` layouts and akl.gg files
-with empty thumbs build for macOS and XKB as imported, and for Windows with a LANGID; files with thumb keys or layer
+with empty thumbs build for macOS and XKB once the file adds the target, and for Windows with a LANGID as well; files with thumb keys or layer
 keys build once the lines above are in the file; a space thumb needs no lines since it imports as `Space`.
 
 ## 4. What the export writes
 
-- **`.dof`**: `name`, `authors`, `year`, `description`, `link` (`metadata.url`), the board and anchor of
+- **`.dof`**: `name`, `authors`, `description`, `year` and `link` (`targets.dof.year`, `link`), the board and anchor of
   `targets.dof` (default `ansi`, rule `board`), a grid per layer (`main`, `shift`, and each layer reached by a held
   custom modifier or `altR`, alone or with shift), the fingering (by name from `targets.dof.fingering`, else cell by
   cell when any position has `finger` or the board has no named fingering; a cell with no table position and no
