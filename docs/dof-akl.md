@@ -96,12 +96,14 @@ keys build once the lines above are in the file; a space thumb needs no lines si
   cell when any position has `finger` or the board has no named fingering; a cell with no table position and no
   `finger` takes `LI` in the left half of its row, `RI` in the right half)), and `magic` from the magic group. A
   position outside the grid (with the anchor `[1, 1]` of `ansi` and `iso`, the number row) is
-  `dof.positionNotExpressible`: `targets.dof.anchor` `[0, 0]` or `targets.dof.keys` places it.
+  `dof.positionNotExpressible`: `targets.dof.anchor` `[0, 0]` or `targets.dof.keys` places it. On a board of the ortho table, `Space` without a
+  pin goes to the first free thumb cell (`ThumbLeft1` first), which the import reads back as `Space`.
 - **akl.gg `.jsonc`**: the base layer only (other layers, and a `shift` layer that differs from the implied one, are
   `akl.layerDropped`), one character per key (`space` for a space, `skip` for anything else), the number row when a
   position has a cell there, `fingermap` from `finger` (rule `finger` where missing: a cell with no table position takes `LI` in the left
   half of its row, `RI` in the right half), `board` from
-  `targets.akl.board` (rule `board`), and every literal transform as a magic rule. A character typed by two
+  `targets.akl.board` (rule `board`), and every literal transform as a magic rule. `Space` without a pin goes to the first free
+  `leftThumb` cell, which the import reads back as `Space`. A character typed by two
   positions is written once (`akl.duplicateOutput`).
 - Metadata the file has no member for is `general.metadataDropped` (accepted); it always lists `metadata.id`, which
   neither format has.

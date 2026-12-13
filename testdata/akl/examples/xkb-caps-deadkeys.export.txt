@@ -7,6 +7,5 @@ warning akl.layerDropped /hardware/layers/3: layer capsShift: an akl.gg layout f
 warning akl.layerDropped /hardware/layers/4: layer altgr: an akl.gg layout file has the base layer only (and the implied shift layer): left out
 warning akl.layerDropped /hardware/layers/5: layer altgrShift: an akl.gg layout file has the base layer only (and the implied shift layer): left out
 warning akl.deadKeyDropped /hardware/layers/0/bindings/Quote: a dead key: written as skip
-warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
-accept aklDefault.cells /targets/akl/keys: cells of 4 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.cells /targets/akl/keys: cells of 5 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
 accept aklDefault.finger /positions: fingers of 8 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

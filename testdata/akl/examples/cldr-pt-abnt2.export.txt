@@ -9,6 +9,5 @@ warning akl.outputNotExpressible /hardware/layers/0/bindings/Quote: an output th
 warning akl.positionNotExpressible /positions/Backquote: position Backquote has no cell in akl-default-cell.tsv and no pin: left out
 warning akl.positionNotExpressible /positions/IntlBackslash: position IntlBackslash has no cell in akl-default-cell.tsv and no pin: left out
 warning akl.positionNotExpressible /positions/IntlRo: position IntlRo has no cell in akl-default-cell.tsv and no pin: left out
-warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
-accept aklDefault.cells /targets/akl/keys: cells of 44 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.cells /targets/akl/keys: cells of 45 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
 accept aklDefault.finger /positions: fingers of 45 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

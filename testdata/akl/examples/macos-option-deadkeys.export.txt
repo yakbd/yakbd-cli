@@ -8,6 +8,5 @@ warning akl.layerDropped /hardware/layers/4: layer command: an akl.gg layout fil
 warning akl.outputNotExpressible /hardware/layers/0/bindings/KeyQ: an output that is not one character: written as skip
 warning akl.positionNotExpressible /positions/Backquote: position Backquote has no cell in akl-default-cell.tsv and no pin: left out
 warning akl.positionNotExpressible /positions/IntlBackslash: position IntlBackslash has no cell in akl-default-cell.tsv and no pin: left out
-warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
-accept aklDefault.cells /targets/akl/keys: cells of 7 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+accept aklDefault.cells /targets/akl/keys: cells of 8 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
 accept aklDefault.finger /positions: fingers of 17 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

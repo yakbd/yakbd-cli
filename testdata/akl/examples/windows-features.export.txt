@@ -23,6 +23,5 @@ warning akl.outputNotExpressible /hardware/layers/0/bindings/Tab: an output that
 warning akl.positionNotExpressible /positions/Backspace: position Backspace has no cell in akl-default-cell.tsv and no pin: left out
 warning akl.positionNotExpressible /positions/Escape: position Escape has no cell in akl-default-cell.tsv and no pin: left out
 warning akl.positionNotExpressible /positions/Numpad7: position Numpad7 has no cell in akl-default-cell.tsv and no pin: left out
-warning akl.positionNotExpressible /positions/Space: position Space has no cell in akl-default-cell.tsv and no pin: left out
-warning aklDefault.cells /targets/akl/keys: cells of 9 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
+warning aklDefault.cells /targets/akl/keys: cells of 10 position(s) from akl-default-cell.tsv; targets.akl.keys pins them
 warning aklDefault.finger /positions: fingers of 19 cell(s) from akl-default-cell.tsv; positions.<p>.finger sets them

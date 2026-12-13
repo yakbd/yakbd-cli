@@ -120,8 +120,13 @@ func ToAkl(l *model.Layout, extra *model.OnLoss) (*akl.File, *loss.Report) {
 	cells := map[string]Cell{}
 	by := map[Cell]string{}
 	defaulted := map[string]any{}
+	spaceThumb := false // Space without a pin or table cell: placed on a thumb after the others
 	for _, p := range sortedKeys(tok) {
 		var c Cell
+		if _, inTable := tableCell(p); p == "Space" && ex.t.Keys[p] == nil && !inTable {
+			spaceThumb = true
+			continue
+		}
 		if pin := ex.t.Keys[p]; pin != nil {
 			c = Cell{pin.Row, pin.Column}
 		} else if tc, ok := tableCell(p); ok {
@@ -140,6 +145,15 @@ func ToAkl(l *model.Layout, extra *model.OnLoss) (*akl.File, *loss.Report) {
 			continue
 		}
 		cells[p], by[c] = c, p
+	}
+	if spaceThumb {
+		// rule cells: the first leftThumb cell that no other position has (D330 reads it back as Space)
+		c := Cell{"leftThumb", 0}
+		for by[c] != "" {
+			c.Col++
+		}
+		cells["Space"], by[c] = c, "Space"
+		defaulted["Space"] = c.Row + " " + strconv.Itoa(c.Col)
 	}
 	if len(defaulted) > 0 {
 		ex.defaulted("cells", "/targets/akl/keys", defaulted, "cells of %d position(s) from akl-default-cell.tsv; targets.akl.keys pins them", len(defaulted))

@@ -169,8 +169,14 @@ func ToDof(l *model.Layout, extra *model.OnLoss) (*dof.File, *loss.Report) {
 	cellOf := map[string]Cell{}
 	byCell := map[Cell]string{}
 	defaulted := map[string]any{}
+	spaceThumb := false // Space without a pin or table cell on a board with thumb cells: placed after the others
 	for _, p := range sortedKeys(used) {
 		var c Cell
+		_, thumbs := table.CellOf("ThumbLeft1")
+		if _, inTable := table.CellOf(p); p == "Space" && ex.t.Keys[p] == nil && !inTable && thumbs {
+			spaceThumb = true
+			continue
+		}
 		if pin := ex.t.Keys[p]; pin != nil {
 			c = Cell{pin.Row, pin.Column}
 		} else if bc, ok := table.CellOf(p); ok {
@@ -197,6 +203,25 @@ func ToDof(l *model.Layout, extra *model.OnLoss) (*dof.File, *loss.Report) {
 			continue
 		}
 		cellOf[p], byCell[c] = c, p
+	}
+	if spaceThumb {
+		// rule cells: the first thumb cell, ThumbLeft1 … ThumbRight3, that no other position has (D330 reads it back)
+		placed := false
+		for _, t := range []string{"ThumbLeft1", "ThumbLeft2", "ThumbLeft3", "ThumbRight1", "ThumbRight2", "ThumbRight3"} {
+			bc, _ := table.CellOf(t)
+			c := Cell{bc.Row - anchor.Row, bc.Col - anchor.Col}
+			if _, taken := byCell[c]; taken || c.Row < 0 || c.Col < 0 {
+				continue
+			}
+			cellOf["Space"], byCell[c] = c, "Space"
+			defaulted["Space"] = fmt.Sprintf("%d %d", c.Row, c.Col)
+			placed = true
+			break
+		}
+		if !placed {
+			ex.lost("dof.positionNotExpressible", "/positions/Space", map[string]any{"position": "Space"}, "position Space: every thumb cell of %s is taken: left out", table.Name)
+			ex.way("targets.dof.keys.Space")
+		}
 	}
 	if len(defaulted) > 0 {
 		ex.defaulted("cells", "/targets/dof/keys", defaulted, "cells of %d position(s) from %s (minus the anchor); targets.dof.keys pins them", len(defaulted), table.Name)
