@@ -56,10 +56,11 @@ argument "out/": the output goes with -o`, then the command's usage follows once
     yakbd convert mine.kmn out.kbl.json            # Keyman source; its touch layout (&LAYOUTFILE) is read beside it
     yakbd convert layout.kbl.json mine.kmn         # writes mine.kmn and, with touch sets, mine.keyman-touch-layout
     yakbd convert -include ../kb pkg.kps out       # a Keyman package source: out/<ID>.kbl.json per keyboard
+    yakbd convert layout.kbl.json board.layout.json # VIA saved layout; board.vil for Vial (written only, docs/via.md)
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder) |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder); written only: `via` (`.layout.json`), `vial` (`.vil`) |
 | `-o FILE` | the output file, instead of the second argument (its suffix gives the format; a folder only for a kbdgen bundle or several layouts) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
