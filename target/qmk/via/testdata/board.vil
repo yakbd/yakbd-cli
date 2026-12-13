@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "uid": 18446744073709551615,
+  "layout": [
+    [
+      ["KC_A", "KC_B", "KC_SLCK", "KC_NO", "KC_NLCK"],
+      ["KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO"],
+      ["MO(1)", "LSFT(KC_RO)", "KC_HAEN", "KC_NO", "KC_NLCK"]
+    ],
+    [
+      ["RALT(KC_Q)", "KC_NO", "KC_TRNS", "KC_NO", "KC_TRNS"],
+      ["KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO"],
+      ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_NO", "KC_TRNS"]
+    ]
+  ],
+  "encoder_layout": [[], []],
+  "layout_options": 3,
+  "tap_dance": [],
+  "combo": [],
+  "key_override": [],
+  "alt_repeat_key": [],
+  "settings": {},
+  "vial_protocol": 6,
+  "via_protocol": 9
+}

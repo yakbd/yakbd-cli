@@ -62,6 +62,9 @@ var formats = []fileFormat{
 	{name: "kmn", report: "kmn", ext: ".kmn", target: "keyman", read: readKMN, write: writeKMN},
 	{name: "keymantouch", report: "keymantouch", ext: ".keyman-touch-layout", target: "keyman", read: readKeymanTouch, write: writeKeymanTouch},
 	{name: "kps", report: "kps", ext: ".kps", readMany: readKPS},
+	// VIA and Vial saved layouts of a programmable keyboard: written only (internal/cli/via.go)
+	{name: "via", report: "via", ext: ".layout.json", target: "qmk", write: writeVIA},
+	{name: "vial", report: "vial", ext: ".vil", target: "qmk", write: writeVial},
 }
 
 // formatByPath returns the format of a file by its name's suffix.

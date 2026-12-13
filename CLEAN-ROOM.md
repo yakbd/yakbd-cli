@@ -936,3 +936,12 @@ edition or language of Windows, or by another program.
   or one in use. The rest is our own guest measurements of 2026-12-13 on Windows 11 x64, black-box only (registry,
   files, typing through the VM keyboard, screen grabs); nothing disassembled. Used for the "Typing" sentence of
   docs/installer.md §2.2.
+
+## VIA and Vial saved layouts (2026-12-13)
+
+- Spec repository: `targets/qmk.md` §6 and §10, `targets/qmk-default-keycode.tsv` (the `via` column), Q22. The file
+  shapes and load behaviour come from there; the spec's `CLEAN-ROOM.md` ("QMK, VIA, Vial and Kanata") lists the
+  application sources read (VIA github.com/the-via/app, Vial github.com/vial-kb/vial-gui; GPL, facts and names only).
+- Our own checks, outside this repository: QMK's `qmk via2json` and host tests on the written files (boards `dz60`
+  and `crkbd/rev1`, QMK 0.34.8), and Vial's own loader run unchanged on written `.vil` files against a simulated
+  board. No code or table of VIA, Vial or QMK is in `target/qmk/via`.

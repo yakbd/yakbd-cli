@@ -1,0 +1,8 @@
+{
+  "name": "Board \"t\" <1>",
+  "vendorProductId": 4276969568,
+  "layers": [
+    ["KC_A", "KC_B", "KC_SLCK", "KC_NO", "KC_NLCK", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "MO(1)", "LSFT(KC_RO)", "KC_HAEN", "KC_NO", "KC_NLCK"],
+    ["RALT(KC_Q)", "KC_NO", "KC_TRNS", "KC_NO", "KC_TRNS", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_NO", "KC_TRNS"]
+  ]
+}
