@@ -570,7 +570,10 @@ appeared about 2 seconds after the window, Download opened the browser at the CL
 The wizard window itself was driven on Windows 11 25H2 x64 (2026-11-29, commit bba7737, 100 % and 150 % scaling):
 every page of yakbd-cli-setup.exe and yakbd-gui-setup.exe (a test editor payload) through install, change,
 uninstall and cancel, 12 of 12 flows with the expected exit codes, and the look checked on screen grabs; the fallback font path (Windows without Segoe UI Variable) was
-not run.
+not run. The words (§12.5) on Windows 11 x64 (2026-12-13, the released `yakbd-gui-setup.exe` 0.12.1 over 0.12.0):
+"Ready to upgrade" and Upgrade, with the editor unticked "Ready to change" and Change while the choose page kept
+"Change YAKBD", "YAKBD was upgraded" after the run, and the same setup again "Ready to repair", Repair and "YAKBD was
+repaired"; the CLI installer's "Ready to change" and "YAKBD was changed" for the editor's removal.
 
 Windows test of the command line: `go run ./tools/clibundle -o DIR` writes the bundle (a layout installer and
 `yakbd-cli-setup.exe`, three versions each, and `tools/clicheck`) that runs every switch combination of this contract
