@@ -48,7 +48,7 @@ Where the pages say nothing, the rule is marked **our choice** and listed again 
 - `NAME=value` sets a property. The name is read in upper case, the value keeps its case [CLO]. A property may
   stand anywhere except between an option and its argument [CLO].
 - At most one action (§2). Repeating the same action is allowed (winget appends its repair switch to `ModifyPath`,
-  which already holds `/f`; §9). Two different actions are refused with 1639 [CLO: "should not be used together"].
+  which already holds `/f`; §9); two different actions are refused with 1639 [CLO: "should not be used together"].
 - The operand of `/i`, `/package`, `/x`, `/uninstall` and `/f` is **optional** (msiexec requires it): the program is
   the package, and winget's defaults for MSI-like types send `/quiet /norestart` with no action [WINGET-SRC].
   Attached forms work as in msiexec's own uninstall strings: `/x{GUID}`, `/i{GUID}`, `/fvomus{GUID}`.
@@ -239,7 +239,7 @@ refused as a foreign file, 1603).
 - **Default (the MsiLogging analogue).** Without `/l`, the program logs anyway, appending to
   `%TEMP%\yakbd-<dll name>-setup.log` (layout) or `%TEMP%\yakbd-setup.log` (the YAKBD installers). Windows Installer logs by default
   only when a package sets `MsiLogging` (then to a random `MSI*.LOG` in `%TEMP%`) or the `Logging` machine policy is
-  set [LOG]. Ours behave like a package with `MsiLogging` set, under a fixed name, so that a support person finds
+  set [LOG]; ours behave like a package with `MsiLogging` set, under a fixed name, so that a support person finds
   the file. The `Logging` policy is not read (it is Windows Installer's).
 - The elevated copy appends to the same file (docs/installer.md §3).
 

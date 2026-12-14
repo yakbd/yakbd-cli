@@ -289,8 +289,8 @@ commands. `-json` prints one object:
 | `flags[]` | the target's own flags of that command, `name` and `usage` (`package`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
 | `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`), `member` (the output a write needs the file to add), `adds` (the members an import into `.kbl.json` adds) |
 
-With `-layout FILE`, `targets` prints the outputs that layout file adds instead, in the schema's order. With `-json`, it
-prints one object: `layout` (the file as given), `outputs[]` (every added member) and `buildTargets[]` (the added build
+With `-layout FILE`, `targets` prints the outputs that layout file adds instead, in the schema's order; with `-json`,
+one object: `layout` (the file as given), `outputs[]` (every added member) and `buildTargets[]` (the added build
 targets). A file that cannot be read is exit code 1 with its report on stderr.
 
 ## version

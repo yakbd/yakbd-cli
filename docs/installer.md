@@ -399,7 +399,7 @@ SizeOfRawData`), so the stub finds it by reading its own PE header, not by count
 signature appended later (certificate table) does not move it. This is the **signing point**: a signing step runs
 on the finished file (for example `signtool sign`). yakbd's installers are unsigned on purpose, as MSKLC's are (inst
 §7 M5c; owner decision 2026-11-25): the elevation prompt shows "Unknown publisher", Smart App Control blocks them
-(inst §11 T12) and SmartScreen may warn (inst §7 M8). There is no `.msi`. The owner abandoned MSI (2026-11-26), and the
+(inst §11 T12) and SmartScreen may warn (inst §7 M8). There is no `.msi`: the owner abandoned MSI (2026-11-26); the
 `.exe` takes msiexec-style switches instead (docs/installer-cli.md).
 
 Payload (all integers little-endian):
