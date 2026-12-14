@@ -18,7 +18,7 @@ The layout file must add the target: `"targets": {"kanata": {}}`, `{}` for its d
     yakbd convert layout.kbl.json mine.kbd                   # the same file
 
 `-host FILE` fills `hostLayout` from the host's layout file for that run (`.klc`, `.dll`, `.keylayout`, an
-XKB symbols file, or a `.kbl.json`); `pin` writes it into the file. How the table is read: [qmk.md](qmk.md).
+XKB symbols file, or a `.kbl.json`). `pin` writes it into the file. How the table is read: [qmk.md](qmk.md).
 
 The file:
 
@@ -38,12 +38,12 @@ The file:
   them): Shift and AltGr reach the host, which types what its layout gives for them (rule `layers`; every state no
   built layer types is reported as `kanata.stateFromHost`).
 - **Built layers.** `targets.kanata.layers` (`{ "modifiers": [...], "keys": [...] }`): layer *n* types the bindings of
-  that state while one of its keys is held; its own keys are `_`, a state the file does not type is `XX`, keys the
-  file never binds `_`.
+  that state while one of its keys is held. Its own keys are `_`, a state the file does not type is `XX`, and keys the
+  file never binds are `_`.
 
 What Kanata cannot send is left out as for QMK, with the `kanata.*` kinds: dead keys, bindings of no or several
 characters, characters the host table lacks, every character without a host table. Accepted, such a binding is `XX`
-in the base layer and `_` in a built layer. No `defcfg` is written; installing Kanata and its permissions are not part
+in the base layer and `_` in a built layer. No `defcfg` is written. Installing Kanata and its permissions are not part
 of the file.
 
 `pin -target kanata` writes the key name of every position of `defsrc` and `layers` (`[]` for rule `layers`).
@@ -51,5 +51,5 @@ of the file.
 ## Checked
 
 A written file of a test layout (US characters on a German host, Shift and AltGr layers built) runs in Kanata 1.12.0's
-simulator: each key press sends the host press of its character, the layer keys send nothing. Not measured with Kanata
+simulator: each key press sends the host press of its character, and the layer keys send nothing. Not measured with Kanata
 on a real host.

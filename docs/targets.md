@@ -18,7 +18,7 @@ work on a target, picked with `-target`:
 ## Add a target to the file
 
 A layout file is built only for the targets it adds (kbl SPEC §16). The core (keys, layers, dead keys, tests) is
-defined once; each target is a translation of it into that platform's format, which loses what the format cannot
+defined once. Each target is a translation of it into that platform's format, which loses what the format cannot
 express and has settings of its own. A target is added by its member in `targets`, `{}` for its default rules:
 
 ```json
@@ -28,14 +28,14 @@ express and has settings of its own. A target is added by its member in `targets
 }
 ```
 
-The member holds that target's settings (`targets.windows.registration.langId`, `targets.macos.bundleId`, ...); every
-setting is optional, and where the member is silent the target's default rules choose, each choice reported
+The member holds that target's settings (`targets.windows.registration.langId`, `targets.macos.bundleId`, ...). Every
+setting is optional. Where the member is silent, the target's default rules choose, and each choice is reported
 (`yakbd pin -target T` writes them into the member). The file formats `convert` writes have members of their own
 (`klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`, and `macos`, `xkb`, `android`, `keyman`, `qmk`, `kanata` for
 their targets' formats): `convert` writes a format only when the file adds its member. `yakbd targets -layout FILE`
 lists the outputs a file adds.
 
-A command for a target the file does not add writes nothing and fails with the error `target.notAdded`; its
+A command for a target the file does not add writes nothing and fails with the error `target.notAdded`. Its
 message names the member to add, and the report entry has it in `detail.member`:
 
     $ yakbd compile -target macos layout.kbl.json
@@ -70,12 +70,12 @@ that file converted to `.kbl.json` first, with the target added there.
   `validate -target windows` reports it as a warning, its default (kbl D321), and fails with it only when the file
   makes it `error`. `installer` and `pin` judge the file as an installer: it is valid, the DLL strings are filed under `0000` (LANG_NEUTRAL), and the installer takes the LANGID
   of the user's keyboard when it runs. The report says so in the `windowsDefault.registration` entry
-  (`detail.langId: "atInstall"`); `pin` writes every other value but no `langId`, so a pinned file keeps that one
+  (`detail.langId: "atInstall"`). `pin` writes every other value but no `langId`, so a pinned file keeps that one
   entry. `installer` also reports the warning `installer.supplies` at
   `/targets/windows/registration/langId` (a diagnostic, not a loss kind, kbl D290): leaving `langId` out is supported (the installer then uses the
   user's keyboard language at install time); to fix the layout to one language, or for a bare DLL (`compile`), which
   needs it, set it, and how. One list in `target/windows/build` (`InstallerSupplied`) drives both that warning and the error of
-  `compile`; `registration.langId` is its only member (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
+  `compile`. Its only member is `registration.langId` (docs/report-file.md §8). A fixed `klid` without `langId` is `windows.registrationInvalid` (the KLID's low word is the LANGID).
   From 0.7.1 `installer` and `validate -target windows` also report a `dllName` the installer cannot use as the error
   `installer.dllNameTaken` (a layout DLL name Windows ships; `compile` warns; kbl D300, `target/windows/build/dllname.go`).
   From 0.8.0 the same three commands check `indicatorIcon` whatever its placement: `icon.invalid` (error),
@@ -87,7 +87,7 @@ that file converted to `.kbl.json` first, with the target added there.
 
 ## 2. The interface
 
-Package `target` (`target/target.go`) holds the interface; `target/registry` lists the targets; the command line
+Package `target` (`target/target.go`) holds the interface, and `target/registry` lists the targets. The command line
 (`internal/cli/target.go`) reads the layout, runs the target's command, prints the report and writes the files.
 
 | | job |
@@ -114,7 +114,7 @@ Rules a target keeps:
 ## 3. Adding a target
 
 1. A package `target/<name>` (for example `target/macos`) with a type that implements `target.Target`. Keep the
-   build itself in that package or below it; the type only wires it to the command line (Windows:
+   build itself in that package or below it. The type only wires it to the command line (Windows:
    `target/windows/wintarget` over `target/windows` and `target/windows/build`).
 2. One line in `target/registry/registry.go`: `macos.Target{},` in `Targets`.
 3. The file's own choices: `targets.<name>` in `model.Targets` (`model/model.go`) as the spec's schema defines it
@@ -133,8 +133,8 @@ of §1 until then.
 a name, the report's `input.format`, the file name suffix, a reader (file → model, with the checks of SPEC §19)
 and a writer (model → file, its losses resolved under the file's policies). A native format of a new target
 (`.keylayout`, an XKB symbols file) is one more row, its code in `format/<name>` and `convert/<name>kbl` as for
-`.klc`. A format without a fixed suffix (XKB symbols files have none) needs a way to name it on the command line;
-add that flag with the format, additively: XKB symbols files are named with `convert -from xkb` / `-to xkb` (`formatByName`), and a writer may add files next to its output (`writeOptions.side`, the Compose file of an XKB output). A format that is a folder (a kbdgen bundle) has a row with stand-in reader and writer; `readLayout` and `convert` handle it in `internal/cli/kbdgen.go`, one output per layout (docs/kbdgen.md).
+`.klc`. A format without a fixed suffix (XKB symbols files have none) needs a way to name it on the command line.
+Add that flag with the format, additively: XKB symbols files are named with `convert -from xkb` / `-to xkb` (`formatByName`). A writer may add files next to its output (`writeOptions.side`, the Compose file of an XKB output). A format that is a folder (a kbdgen bundle) has a row with stand-in reader and writer. `readLayout` and `convert` handle it in `internal/cli/kbdgen.go`, one output per layout (docs/kbdgen.md).
 
 ## 5. On-screen keyboards, runtimes and signing keys
 
@@ -149,7 +149,7 @@ signed by the builder (Android). What they share:
   (`<name>.noHardwareLayers` and the like), so `validate -target` reports it like any other. `-h` of a touch target
   says that it builds an on-screen keyboard.
 - **One layout per build.** Every building command takes exactly one layout file and writes one installable
-  keyboard for the target; there is no list or set input.
+  keyboard for the target. There is no list or set input.
 - **No apps, no runtimes, no signing.** The on-screen and Android targets write the keyboard's sources for a
-  developer's own app; their code is part of this repository (`runtime/android`, `runtime/ios`, embedded with
+  developer's own app. Their code is part of this repository (`runtime/android`, `runtime/ios`, embedded with
   `go:embed`), so no target takes a prebuilt runtime (`-runtime`) or a signing key (`-key`).

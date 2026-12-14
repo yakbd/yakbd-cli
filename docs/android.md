@@ -3,7 +3,7 @@
 yakbd builds two kinds of Android keyboard from one `.kbl.json` file: a layout for physical keyboards (target
 `android`, below) and an on-screen keyboard (target `androidime`). Neither is an app: each is a folder of sources
 and resources that you build into **your own** Android app, with a README naming the one manifest entry to paste.
-Your app's applicationId, name, version, signing and publishing stay yours; yakbd writes no APK, no Gradle project
+Your app's applicationId, name, version, signing and publishing stay yours. yakbd writes no APK, no Gradle project
 and signs nothing.
 
 ## Physical keyboards (target `android`)
@@ -31,8 +31,8 @@ with the `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` intent filter an
 and paste the receiver into `<application>`. The layout's descriptor on the device is
 `<your applicationId>/<package>.Layouts/<layoutName>`.
 
-Every key and modifier state (Shift, Caps Lock, left and right Control and Alt) types what the file's layers say;
-keys the file does not bind keep Android's generic map, and system keys (Enter, Backspace, Tab, Escape, modifiers,
+Every key and modifier state (Shift, Caps Lock, left and right Control and Alt) types what the file's layers say.
+Keys the file does not bind keep Android's generic map, and system keys (Enter, Backspace, Tab, Escape, modifiers,
 arrows, function keys) keep their own behaviour. A position can be moved to another key code
 (`targets.android.keys.<p>.keyCode`, for example a Dvorak layout that keeps Ctrl+C on its C, or Caps Lock as
 Escape): the build then writes a `map key` line. Defaults, each in the report as `androidDefault.<rule>`: the Java
@@ -46,7 +46,7 @@ no version fields.
 - One character per key and state: an output of several characters (`android.outputMultiCharacter`) or outside
   the BMP (`android.outputOutsideBmp`) types nothing.
 - Dead keys only through Android's own accents (grave, acute, circumflex, tilde, diaeresis, caron, ring, cedilla,
-  ogonek and about twenty more); Android composes them by Unicode, so a dead key's entries that compose otherwise
+  ogonek and about twenty more). Android composes them by Unicode, so a dead key's entries that compose otherwise
   are reported (`android.deadKeyEntryDiffers`), and a dead key with no Android accent types its spacing character
   (`android.deadKeyNoAccent`).
 - No custom modifiers (`android.modifierUnmapped`), no transforms (`android.transformNotCompiled`).
@@ -72,7 +72,7 @@ keyboard language, and may pick the layout by itself when its locale matches the
 Measured before the layout became a folder (a code-free APK per layout, emulator, `tools/android-check`): Android
 15 and 16 (API 35, 36) apply the chosen layout; on Android 14 (API 34) the layout is listed, but no chosen layout
 was ever applied: treat Android 14 as not working. The same check now builds a test-only host app around the
-folder (`tools/android-host`); its emulator run is part of the release checks.
+folder (`tools/android-host`). Its emulator run is part of the release checks.
 
 ## On-screen keyboard (target `androidime`)
 
@@ -110,7 +110,7 @@ Settings › System › Keyboard › On-screen keyboard; headless, for tests:
     adb shell ime set <your applicationId>/<package>.YakbdIme
 
 When `<package>` starts with your applicationId, Android shortens the id to
-`<your applicationId>/.<rest of the package>.YakbdIme`; `adb shell ime list -a -s` prints the exact id.
+`<your applicationId>/.<rest of the package>.YakbdIme`. The command `adb shell ime list -a -s` prints the exact id.
 
 Everything the file does not state comes from a default rule, each listed in the report as
 `androidimeDefault.<rule>`: the Kotlin package `org.yakbd.keyboard.<id>.ime` (from `metadata.id`; `-package`
@@ -118,7 +118,7 @@ sets another), the language (the language subtag of `metadata.id`), the system r
 space, Return) of touch sets that ask for one, the Return key's labels, the long-press popup's columns, and, for a
 file without touch layers, a touch keyboard derived from its hardware layers (rule `touchFromHardware`: the four
 letter and digit rows of the layers without modifiers and with Shift). When the hardware layers give no letter or digit
-row, the derived keyboard has a Backspace row and the system row; a file with neither touch nor
+row, the derived keyboard has a Backspace row and the system row. A file with neither touch nor
 hardware layers is `androidime.noTouchLayout` (fatal). A pinned `packageName` with a segment that is a Java or Kotlin
 keyword is `androidime.nameInvalid` (error; accepted, rule `packageName`'s value is used). Put the real choices into
 `targets.androidime`, or run `pin` to write every decided value into the file. The app's name and version are
@@ -129,8 +129,8 @@ The keyboard asks for no permission: no network, no contacts, no data collection
 Measured before the keyboard became sources (the same keyboard code in a prebuilt APK, emulator, 2026-11-29):
 Android 15 and 16 (API 35, 36) with several keyboards side by side, selected headless, typing by taps, long press,
 multi-tap, flicks, transforms and physical keys. The cases now run against test-only host apps built around
-compile's folders (`tools/androidime-check`, README there); the engine's JVM tests and the host builds run locally,
-the emulator run is part of the release checks. Not tested: real devices, the Settings path.
+compile's folders (`tools/androidime-check`, README there). The engine's JVM tests and the host builds run locally,
+and the emulator run is part of the release checks. Not tested: real devices, the Settings path.
 
 ### Physical keyboards
 

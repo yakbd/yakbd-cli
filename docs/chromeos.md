@@ -20,7 +20,7 @@ extension's name and description, its version (from `metadata.version`), the inp
 `yakbd-` and the slug of `metadata.id`; this is the input component's id, not Chrome's extension id), its language,
 the system layout under it (`us`), and the DOM `code` of each position (the table
 `targets/chromeos-default-code.tsv`, the identity on the W3C code names). Put the real choices into
-`targets.chromeos`, or run `pin` and edit the file; `-strict-defaults` makes every default an error.
+`targets.chromeos`, or run `pin` and edit the file. `-strict-defaults` makes every default an error.
 
 A file without hardware layers is `chromeos.noHardwareLayers` (error): a ChromeOS input method types a physical
 keyboard. Accepted in the file's `onLoss`, the input method has no key handlers, so its system layout types every key.
@@ -32,7 +32,7 @@ keyboard. Accepted in the file's `onLoss`, the input method has no key handlers,
 2. Add the input method: ChromeOS **Settings**, Keyboard and inputs (Device, Keyboard and inputs, Input), **Add input
    methods**, pick the layout's name, then select it from the shelf's input menu or with Ctrl+Space.
 3. Publishing: the zip of `installer` is what the Chrome Web Store takes, uploaded by the publisher's own developer
-   account; managed Chromebooks can force-install it by policy. yakbd signs and publishes nothing.
+   account. Managed Chromebooks can force-install it by policy. yakbd signs and publishes nothing.
 
 The names of the settings pages are not yet checked on a Chromebook.
 

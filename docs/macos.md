@@ -19,14 +19,14 @@ The layout file must add the target: `"targets": {"macos": {}}`, `{}` for its de
 
 The bundle is `<name>.bundle/Contents/Info.plist` with `Resources/<name>.keylayout`, the icon `Resources/<name>.icns`
 when the file has one (`targets.macos.icon`), and `Resources/<language>.lproj/InfoPlist.strings` for each localised
-name. Any computer builds it; no Apple tool is needed.
+name. Any computer builds it. No Apple tool is needed.
 
 Everything the file does not state comes from a default rule, and each one is listed in the report as
 `macosDefault.<rule>`: the names (from `metadata.name` and `metadata.id`), the bundle and input-source ids
 (`org.yakbd.keyboardlayout.<id>`), the keyboard id (a hash of the input-source id), the key code of each position
 (the table `targets/macos-default-keycode.tsv`), Return, Tab, the arrows and the other standard keys, what
 Command and Control combinations type, and the dead-key state names. The rules are simple on purpose and often
-not what a layout wants: put the real choice into `targets.macos` (or run `pin` to write every decided value
+not what a layout wants. Put the real choice into `targets.macos` (or run `pin` to write every decided value
 into the file and edit it there). `-strict-defaults` makes every default an error.
 
 `compile -emit-expectations` also writes `expect.tsv`, what the layout must type for each key, derived from the

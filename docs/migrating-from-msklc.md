@@ -2,8 +2,8 @@
 
 You have a keyboard layout made with Microsoft Keyboard Layout Creator (MSKLC): a `.klc` source file, and
 perhaps the layout installed on your PC from the installer MSKLC built. This page takes that `.klc` file to an
-installed layout built by yakbd, explains what comes out differently, and shows an order of steps that never leaves
-you without a working layout.
+installed layout built by yakbd, explains what comes out differently, and shows an order of steps that keeps the
+old layout installed until the new one works.
 
 If you no longer have the `.klc` file, first get it back from the installed layout:
 [`recover-a-layout.md`](recover-a-layout.md).
@@ -18,13 +18,13 @@ If you no longer have the `.klc` file, first get it back from the installed layo
     yakbd installer my-layout.kbl.json
 
 1. `convert` reads the `.klc` file (UTF-16 as MSKLC saves it, or UTF-8) and writes the same layout as a `.kbl.json`
-   file, the format yakbd works in. You can keep editing either file; the `.kbl.json` file can say more than a
+   file, the format yakbd works in. You can keep editing either file. The `.kbl.json` file can say more than a
    `.klc` file can (section 2).
 2. `validate -windows` checks the file and builds it for Windows without writing anything, and prints the build's
    report. Without `-windows` it checks only the file itself.
 3. `installer` writes `<dll name>-setup.exe`, for example `kbdmine-setup.exe`. That one program carries the builds
    for x64, x86 and ARM64 Windows and installs the right ones on the PC it runs on. Run it on Windows like any
-   installer; it is unsigned, so read [`windows-security-prompts.md`](windows-security-prompts.md) first.
+   installer. It is unsigned, so read [`windows-security-prompts.md`](windows-security-prompts.md) first.
 
 The first step is optional: `yakbd installer my-layout.klc` (and `yakbd validate -windows my-layout.klc`) read the
 `.klc` file directly. Convert first when you want to change something the `.klc` format cannot hold, such as the
@@ -64,18 +64,18 @@ few things come out differently. Each one is in the report.
   [DECISIONS.md](https://github.com/yakbd/kbl-spec/blob/main/DECISIONS.md) D85. If your keyboard has such a key,
   name it in the layout.
 - **The rows MSKLC adds by itself** (Ctrl characters, Tab, Escape, the number pad) are written out explicitly
-  (`klc.impliedRows`); they type the same.
+  (`klc.impliedRows`). They type the same.
 - **Lines MSKLC only warns about** are left out, each with a warning naming the line: an unknown virtual key, a bad
   cell in a `LIGATURE` or `SGCAP` continuation line, a ligature of the wrong column, form or length, a bad
   `KEYNAME`, `DEADKEY` or `MODIFIERS` entry (of a dead-key pair given twice the first is kept). A ligature cell
-  without its `LIGATURE` line stays empty; a number as a `MODIFIERS` bit is read; a long description, copyright or
-  company is kept. yakbd stops with an error only on lines whose meaning is unclear (a `SHIFTSTATE` numbering that
+  without its `LIGATURE` line stays empty. A number as a `MODIFIERS` bit is read, and a long description, copyright
+  or company is kept. yakbd stops with an error only on lines whose meaning is unclear (a `SHIFTSTATE` numbering that
   means two things, a `MODIFIERS` bit that does not exist, which crashes MSKLC, more than 15 shift states) and on
   grammar errors MSKLC's compiler refuses too. The error says which line and why.
 - **Caps Lock behaviour (`SGCAP`) on a dead-key column**, for which MSKLC's build silently loses Caps Lock
   characters, is the error `windows.sgcapsDeadKey` (the `.klc` line gets the warning `klc.sgcap.dead`). In the
   `.kbl.json` file, `"windows.sgcapsDeadKey": "accept"` in `onLoss` builds the DLL, and that key's Caps Lock state may
-  type differently from the file (the report names the key); `-accept windows.sgcapsDeadKey` does the same for one run.
+  type differently from the file (the report names the key). For one run, `-accept windows.sgcapsDeadKey` does the same.
 - **The installer.** One `.exe` for every Windows architecture, including native ARM64 (MSKLC's packages have
   no ARM64 build). It upgrades an installed version in place, is listed under "Installed apps", takes the same
   command-line switches and exit codes as `msiexec` ([`installer-cli.md`](installer-cli.md)), and writes a log to
@@ -83,7 +83,7 @@ few things come out differently. Each one is in the report.
 - **Names inside the DLL.** The DLL's version information takes the layout's name, `COMPANY`, `COPYRIGHT` and
   `VERSION` from your file; only the product name is yakbd's. MSKLC writes some of its own names there instead.
 - **Text normalisation.** Characters are written in Unicode NFC unless the file sets
-  `"normalization": "disabled"`; a `.klc` file whose characters are not all NFC gets that setting on import, so
+  `"normalization": "disabled"`. A `.klc` file whose characters are not all NFC gets that setting on import, so
   its output does not change.
 
 **How close the two are.** We built a set of 58 synthetic test layouts (the specification's test corpus and
@@ -118,16 +118,16 @@ give the yakbd build its own DLL name and a display name you can tell apart:
 6. When it works, remove the MSKLC layout in Settings → Apps → Installed apps (its entry has the name you gave it
    in MSKLC), and remove it from your input list in Settings → Time & language → Language & region if it is
    still listed.
-7. If you want the old DLL name back later, uninstall the yakbd build, change `dllName` back and install again;
-   once MSKLC's file is gone, the name is free.
+7. If you want the old DLL name back later, uninstall the yakbd build, change `dllName` back and install again.
+   Once MSKLC's file is gone, the name is free.
 
 If you skip the side-by-side step, remove the MSKLC layout first and then run an installer built straight from the
 `.klc` file.
 
-To roll back at any point, uninstall the yakbd build under "Installed apps" (or run `kbdminey-setup.exe /x`); the
+To roll back at any point, uninstall the yakbd build under "Installed apps" (or run `kbdminey-setup.exe /x`). The
 MSKLC layout is untouched until you remove it yourself.
 
 ## 5. If something types differently
 
 Open an issue with the `.klc` file (or the `.kbl.json` file), the report saved with `-report report.json`, the
-installer log from `%TEMP%`, and your Windows version and architecture: see ["Reporting a layout bug"](https://github.com/yakbd/.github/blob/main/CONTRIBUTING.md#reporting-a-layout-bug).
+installer log from `%TEMP%`, and your Windows version and architecture. See ["Reporting a layout bug"](https://github.com/yakbd/.github/blob/main/CONTRIBUTING.md#reporting-a-layout-bug).

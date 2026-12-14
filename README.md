@@ -1,7 +1,7 @@
 # yakbd
 
-**A keyboard layout's core is defined once; each platform the file adds is a translation of it, with its own
-settings, that loses what the platform cannot express and reports each loss.** `yakbd` is the command-line tool of
+**A keyboard layout's core is defined once. Each platform the file adds is a translation of it with its own
+settings: it loses what the platform cannot express and reports each loss.** `yakbd` is the command-line tool of
 [YAKBD](https://yakbd.github.io/): it converts layouts to and from the open [`.kbl.json`](https://yakbd.github.io/spec/)
 format (0.12), checks them, and builds layouts that install like any other.
 

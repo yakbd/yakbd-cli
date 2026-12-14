@@ -5,8 +5,8 @@ yakbd writes the keymap of a programmable keyboard that runs QMK firmware from a
 of the layout is sent as the key press that types it on the computer the keyboard is plugged into, under the
 keyboard layout selected there (the **host layout**). The output types the file's layout only while the host has that
 layout selected. What every choice means is the kbl specification's `targets/qmk.md` and `coverage/qmk.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12). yakbd writes data files; building and flashing
-the firmware are done with QMK's own tools.
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12). yakbd writes data files. You build and flash
+the firmware with QMK's own tools.
 
 ## What the file holds
 
@@ -28,18 +28,18 @@ Both are filled from files you name, and `pin` writes them into the `.kbl.json` 
 | `-keyboard NAME` | `targets.qmk.keyboard`, the QMK keyboard name (its folder under `keyboards/`); `info.json` does not hold it |
 | `-host FILE` | `hostLayout` from the host's layout file: `.klc`, `.dll`, `.keylayout`, an XKB symbols file (its default section), or a `.kbl.json` (its `hostLayout`, else its layers) |
 
-The flags work with `compile`, `validate` and `pin` (`-target qmk`) and with `convert`; what the file has is replaced
-for that run. A `convert` whose input is not a `keymap.json` and whose output is not `qmk`, `via`, `vial` or
+The flags work with `compile`, `validate` and `pin` (`-target qmk`) and with `convert`. For that run, they replace what the
+file has. A `convert` whose input is not a `keymap.json` and whose output is not `qmk`, `via`, `vial` or
 `kanata` does not use them and reports `cli.fillUnused` (warning).
 The positions of the board's keys come from rule `positions` (`targets/qmk.md` §3: rows by their `y`,
-matched from the bottom row up to six fixed rows of a 60 % board, keys in a row by `x`); the report lists them as
+matched from the bottom row up to six fixed rows of a 60 % board, keys in a row by `x`). The report lists them as
 `qmkDefault.positions`. The rule knows nothing of split, ortholinear, ISO or 40 % boards: edit `keys[].position` in the
 file for those. A position the board gives that the file does not define is added to `positions` (without a scan
 code), each reported as `board.positionAdded` (info; kbl D332).
 
 The host table takes, per character, the press with the fewest modifiers: the states none, Shift, AltGr, Shift+AltGr,
 Alt, Shift+Alt, then the Control states, in that order, and within a state the keys in the order of the position
-table. Dead keys, strings and Caps Lock states are not read; GUI is never part of a press read from a file. A
+table. Dead keys, strings and Caps Lock states are not read. GUI is never part of a press read from a file. A
 character the host types only with a dead key or several presses has no entry.
 
 ## Build
@@ -62,8 +62,8 @@ one keycode per board key:
   `layers`): Shift on the board is Shift on the host, which types what the host layout gives for it. Every modifier
   state of the file that no built layer types is reported as `qmk.stateFromHost` (a warning).
 - **Built layers.** `targets.qmk.layers` is a list of `{ "modifiers": [...], "keys": [...] }`: layer *n* types the
-  bindings of that modifier state while one of its keys is held (`MO(n)`). Its keys are `KC_TRNS` in it; a state the
-  file does not type is `KC_NO`; keys the file never binds fall through (`KC_TRNS`). A layer key sends nothing to the
+  bindings of that modifier state while one of its keys is held (`MO(n)`). Its keys are `KC_TRNS` in it. A state the
+  file does not type is `KC_NO`, and keys the file never binds fall through (`KC_TRNS`). A layer key sends nothing to the
   host itself.
 
 What a keyboard cannot send is left out and reported: a dead key (`qmk.deadKeyNotCompiled`), a binding of no
@@ -71,7 +71,7 @@ character, several characters, code units or a marker (`qmk.outputNotOneCharacte
 no press for (`qmk.characterNotTypable`), every character when the file has no host table (`qmk.hostLayoutMissing`),
 a bound position that no board key has (`qmk.positionWithoutBoardKey`). An explicit nothing (`{"output": ""}`) is
 `KC_NO`. Transforms, displays, touch layers and tests are not part of a keymap. The errors among these name the
-member to set and the `onLoss` entry that accepts them; accepted, the binding holds `KC_NO` in the base layer and
+member to set and the `onLoss` entry that accepts them. Accepted, the binding holds `KC_NO` in the base layer and
 `KC_TRNS` in a built layer. A file without `keyboard`, `layout` or `keys` is `qmk.boardMissing` (fatal).
 
 `pin -target qmk` writes every value a rule decided: `keymap`, the keycodes of rule `keycode`, `layers` (`[]` for rule
@@ -84,12 +84,12 @@ member to set and the `onLoss` entry that accepts them; accepted, the binding ho
     yakbd convert -board info.json -keyboard dz60 -host us.klc keymap.json out.kbl.json
 
 The import reads layer 0 into one hardware layer for the empty modifier state. Each board key whose keycode is a host
-press of the host table gets that character (the first in code-point order when several share the press); its own
-keycode, `KC_NO` and `KC_TRNS` give no binding; any other keycode gives none and is reported as `qmk.keycodeNotImported`
+press of the host table gets that character (the first in code-point order when several share the press). Its own
+keycode, `KC_NO` and `KC_TRNS` give no binding. Any other keycode gives none and is reported as `qmk.keycodeNotImported`
 (layer keys, mod-taps, macros, keycodes of other features). Layers 1 and up are left out (`qmk.layerNotImported`).
 The new file has `metadata.name` from the keymap's `keyboard` and `keymap`, the board's positions without scan codes,
 `targets.qmk` and the host table. A file that is not a `keymap.json`, or whose layers do not have one keycode per board
-key, is `qmk.malformed`; without the board's keys the import is `qmk.boardMissing`. With an `info.json` board and no
+key, is `qmk.malformed`. Without the board's keys, the import is `qmk.boardMissing`. With an `info.json` board and no
 `-board-layout`, the import takes the board's layout named by the keymap's own `layout` (reported as `cli.boardLayout`,
 info); a board with only one layout is taken when it lists the keymap's layout under another name.
 

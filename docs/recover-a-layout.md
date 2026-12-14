@@ -33,11 +33,11 @@ Copy the DLL to a machine with `yakbd` (any operating system) and run:
 
     yakbd convert kbdmine.dll kbdmine.kbl.json
 
-Set `targets.windows.registration.langId` in the file to the language id from step 1 (`"langId": "0409"`;
-`-langid 0409` on `convert` writes the same value). Without it the file has none: run on the Windows machine where the
-layout is installed, `yakbd` takes it from the registry; otherwise an installer built from the file takes the
+Set `targets.windows.registration.langId` in the file to the language id from step 1 (`"langId": "0409"`, or
+`-langid 0409` on `convert`, which writes the same value). Without it, the file has none: run on the Windows machine where the
+layout is installed, `yakbd` takes it from the registry. Otherwise an installer built from the file takes the
 language of the user's keyboard when it runs, and a bare DLL build (`compile`) asks for one (`windows.langIdMissing`; `validate -windows` reports it as a warning). The
-report says what the import took and what the DLL could not tell; with `-langid 0409`:
+report says what the import took and what the DLL could not tell. With `-langid 0409`:
 
     0 error(s), 0 warning(s), 0 accepted, 1 info; 0 loss(es), 0 default(s) used
     kbdmine.dll: info: langId 0409 from -langid [dll.registration]
@@ -68,11 +68,11 @@ The recovered file states what the DLL states, which is more than a `.klc` file 
 every scan code, the order of the tables, the flags. Two of these a `.klc` file never holds, and every import pins
 them: `useTableA: false` (MSKLC adds its default keys where the DLL has none) and the order of the tables (MSKLC
 orders them itself). The `.klc` file is written without them, with the warning `klc.importPinsDropped` (from yakbd
-0.9.0; before, the export stopped); the keys of the DLL type as before. `"klc.importPinsDropped": "accept"` in the
+0.9.0; before, the export stopped). The keys of the DLL type as before. `"klc.importPinsDropped": "accept"` in the
 file's `onLoss` or `targets.klc.onLoss` or `-accept
 klc.importPinsDropped` silences it, `"error"` makes the export stop. Other details a `.klc` cannot hold (unusual
 modifier bits or row attributes, scan codes without a key) stop the export with `klc.notRepresentable` errors that
-list them; the `.kbl.json` file keeps them. Add `-msklc` to write a `.klc` file meant for MSKLC's editor.
+list them. The `.kbl.json` file keeps them. Add `-msklc` to write a `.klc` file meant for MSKLC's editor.
 
 ## 4. Limits
 

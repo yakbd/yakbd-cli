@@ -2,7 +2,7 @@
 
 How yakbd reads and writes CLDR keyboards (UTS #35 Part 7, https://www.unicode.org/reports/tr35/tr35-keyboards.html),
 what a Windows build of a CLDR keyboard loses, and how the conformance test over CLDR's own keyboards runs. The
-mapping of every CLDR element is the spec repo's `coverage/cldr-keyboard3.md`; this page says what the tool does.
+mapping of every CLDR element is the spec repo's `coverage/cldr-keyboard3.md`. This page says what the tool does.
 
 ## 1. What is imported
 
@@ -10,7 +10,7 @@ mapping of every CLDR element is the spec repo's `coverage/cldr-keyboard3.md`; t
 self-contained `.kbl.json`:
 
 - CLDR imports (`<import base="cldr">`) are inlined from the embedded copies in `format/cldr/import/`
-  (`general.importInlined`, accepted); a local import (without `base="cldr"`) is read from the keyboard's folder and
+  (`general.importInlined`, accepted). A local import (without `base="cldr"`) is read from the keyboard's folder and
   inlined the same way. A path outside that folder, or a CLDR import the tool does not know, is an error. Implied forms (`us`, `iso`, `abnt2`, `jis`, `ks`)
   are inlined as `forms` with SPEC Appendix A positions; implied keys (`a`–`z`, `A`–`Z`, `0`–`9`, `space`, `gap`)
   become Text bindings.
@@ -18,7 +18,7 @@ self-contained `.kbl.json`:
 - Markers stay markers with their transforms, except a marker dead key that `coverage/cldr-keyboard3.md` §3.6
   allows to become a `deadKeys` entry: literal transforms, and (D88) the set forms `\m{m}($[v])` → `$1` + literal or → `$[1:w]`, one entry per member of `v` in set order. A later group's catch-all `\m{.}(.)` → `$1` (or `\m{.}` → nothing) stays in the file and does not block (D95). The CLDR writer gives the entries back as literal transforms.
 - Touch layers, flicks, long-press, multi-tap, displays, variables, transforms, reorders and `<special>` content are
-  kept as they are; a CLDR test file becomes the file's `tests`.
+  kept as they are, and a CLDR test file becomes the file's `tests`.
 - The file is written, with a warning, where the format holds less than the CLDR file: a second hardware `<layers>`
   is left out (the first is kept, `cldr.layerSetDropped`); an id longer than 64 characters becomes its first 55
   characters, `-` and 8 hex digits of its SHA-256, in every id attribute of the keyboard file (`cldr.idShortened`); any other value the
@@ -32,7 +32,7 @@ when `IntlBackslash` is bound, `jis` for `IntlRo` or `IntlYen`, `abnt2` for both
 `us`), the form the Keyman LDML build picks.
 
 A binding on a position outside that form's rows is `cldr.positionNotInForm` (error): set `hardware.formId` to a form
-that has the position, or add one to `forms`; accepted, the binding goes into the `<special>` element
+that has the position, or add one to `forms`. Accepted, the binding goes into the `<special>` element
 (`carryInSpecial`) or is left out. A binding there that types one control character (Backspace, Tab, Enter, Escape) is
 `cldr.controlKeyLeftOut` instead (accepted by default): a CLDR keyboard leaves those keys to the system.
 
@@ -73,7 +73,7 @@ keyboards, 5 test files; README there) through the tool and compares the result 
    `other`, no Alt without Ctrl; `altR` is Ctrl+Alt with KLLF_ALTGR), at the first binding position in `positions`
    order (the sorted order `.kbl.json` is written in). `startContext` and `emit` are text already in the field:
    Windows typing never reads it, so the guest types the presses only and compares what they give. The emulator of
-   the ToUnicodeEx rules (`internal/wincheck`) types the presses; start context + emitted text + typed text must
+   the ToUnicodeEx rules (`internal/wincheck`) types the presses. Start context + emitted text + typed text must
    equal the check, in NFC when the file normalises. A case is skipped, with the loss kind that explains it, when a
    step needs a touch gesture or backspace, a key is on no layer Windows reaches or its position is not in the
    build, or the emulated text differs (a skip no kind explains fails the test as a tool bug). Today: 12 typed, 2

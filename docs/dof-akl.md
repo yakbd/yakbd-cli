@@ -10,7 +10,7 @@
 
 Both are files only: yakbd never reads from or writes to akl.gg, akldb.org or any other address. What each member
 becomes, and what is lost, is the spec's [coverage/dof.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/dof.md)
-and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.12); which position each
+and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.12). Which position each
 cell is, and the rules a writer uses where the file is silent, are
 [targets/dof.md](https://github.com/yakbd/kbl-spec/blob/main/targets/dof.md) and
 [targets/akl.md](https://github.com/yakbd/kbl-spec/blob/main/targets/akl.md). The loss kinds are `dof.*` and `akl.*`,
@@ -25,8 +25,8 @@ the default rules `dofDefault.*` and `aklDefault.*` (SPEC §17.3).
     yakbd convert canary.kbl.json canary.jsonc     # export as an akl.gg layout file
 
 An export writes a format only when the file adds its output: `"targets": {"dof": {}}` for `.dof`, `"akl": {}` for
-an akl.gg file. An import adds only the member of the format it reads (`dof` or `akl`); for the other format, add its
-member to the `.kbl.json` file first. An import writes a `.kbl.json` file of format 0.12 whenever the input holds a layout; only input that is not a `.dof`
+an akl.gg file. An import adds only the member of the format it reads (`dof` or `akl`). For the other format, add its
+member to the `.kbl.json` file first. An import writes a `.kbl.json` file of format 0.12 whenever the input holds a layout. Only input that is not a `.dof`
 or layout `.jsonc` at all is refused (`dof.malformed`, `akl.malformed`). Every member the format of the
 `.kbl.json` file has no place for (combos, other akl.gg layers, unknown tokens and members) is a warning in the report.
 
@@ -42,19 +42,19 @@ or layout `.jsonc` at all is refused (`dof.malformed`, `akl.malformed`). Every m
   before right ones, with its pin in `targets.dof.keys.Space` or `targets.akl.keys.Space` so the export writes it back
   to the same cell (reported as `dofDefault.cells` or `aklDefault.cells`). It types space on Windows, macOS and Linux
   with no lines of its own. A second space thumb keeps its thumb id.
-- **Layers.** `main` is the layer `[]` and `shift` the layer `["shift"]`; without a `shift` layer (and in every akl.gg
-  file) the import writes the implied one: upper case letters and the US shifted characters. A `.dof` layer reached by
+- **Layers.** `main` is the layer `[]` and `shift` the layer `["shift"]`. Without a `shift` layer (and in every akl.gg
+  file), the import writes the implied one: upper case letters and the US shifted characters. A `.dof` layer reached by
   `@name` keys becomes a layer with a custom held modifier `name` operated by those positions (`["altR"]` when the key
   is on `AltRight`).
-- **Magic and repeat keys** (`.dof`) become markers and the first group of `transforms.simple`; akl.gg magic rules
+- **Magic and repeat keys** (`.dof`) become markers and the first group of `transforms.simple`. akl.gg magic rules
   become plain transforms of one group.
 - **Board data** is kept in `targets.dof` (`board` or `boardKeys`, `anchor`, `fingering` by name, `languages`) and
   `targets.akl.board`, so the export writes it back.
 
 ## 3. Building an imported layout for Windows, macOS and Linux
 
-An imported file builds like any `.kbl.json` file. These refusals come up for imported layouts; each is lifted by
-lines in the file.
+An imported file builds like any `.kbl.json` file. These refusals come up for imported layouts. Lines in the file lift
+each of them.
 
 | refusal | when | in the file |
 |---|---|---|
@@ -86,8 +86,8 @@ The magic and repeat transforms are not compiled by these builds (`windows.trans
 `macos.transformNotCompiled`, `xkb.transformNotCompiled`, warnings): the magic key types nothing there.
 
 Measured on 2026-12-13 with seven `.dof` files and five akl.gg layout files: three-row `ansi` layouts and akl.gg files
-with empty thumbs build for macOS and XKB once the file adds the target, and for Windows with a LANGID as well; files with thumb keys or layer
-keys build once the lines above are in the file; a space thumb needs no lines since it imports as `Space`.
+with empty thumbs build for macOS and XKB once the file adds the target, and for Windows with a LANGID as well. Files with thumb keys or layer
+keys build once the lines above are in the file. A space thumb needs no lines, since it imports as `Space`.
 
 ## 4. What the export writes
 
@@ -95,7 +95,7 @@ keys build once the lines above are in the file; a space thumb needs no lines si
   `targets.dof` (default `ansi`, rule `board`), a grid per layer (`main`, `shift`, and each layer reached by a held
   custom modifier or `altR`, alone or with shift), the fingering (by name from `targets.dof.fingering`, else cell by
   cell when any position has `finger` or the board has no named fingering; a cell with no table position and no
-  `finger` takes `LI` in the left half of its row, `RI` in the right half)), and `magic` from the magic group. A
+  `finger` takes `LI` in the left half of its row, `RI` in the right half), and `magic` from the magic group. A
   position outside the grid (with the anchor `[1, 1]` of `ansi` and `iso`, the number row) is
   `dof.positionNotExpressible`: `targets.dof.anchor` `[0, 0]` or `targets.dof.keys` places it. On a board of the ortho table, `Space` without a
   pin goes to the first free thumb cell (`ThumbLeft1` first), which the import reads back as `Space`.
@@ -106,7 +106,7 @@ keys build once the lines above are in the file; a space thumb needs no lines si
   `targets.akl.board` (rule `board`), and every literal transform as a magic rule. `Space` without a pin goes to the first free
   `leftThumb` cell, which the import reads back as `Space`. A character typed by two
   positions is written once (`akl.duplicateOutput`).
-- Metadata the file has no member for is `general.metadataDropped` (accepted); it always lists `metadata.id`, which
+- Metadata the file has no member for is `general.metadataDropped` (accepted). It always lists `metadata.id`, which
   neither format has.
 - Every cell, finger and board taken from a rule is a `dofDefault.*` or `aklDefault.*` entry of the report (accepted
   by default; `"dofDefault.*": "error"` in `onLoss` makes the file state them).

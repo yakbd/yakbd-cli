@@ -24,14 +24,14 @@ Sections cited as "dll §4.2" are `spec/dll-format/README.md` of the reference s
 | exports 3, 5, 6 (dispatchers, dll §6.3) | they are code that names other files; nothing is read: `dll.dispatcherNotRead`. Their own ordinal 1 table is imported when it has a known descriptor shape |
 | resources | strings 1000, 1100, 1200 per language → `targets.windows.strings`; the version resource's file and product version, LegalCopyright and FileDescription → `targets.windows.versionInfo` (and `metadata.copyright`); CompanyName → `metadata.attribution` only, never `metadata.organization` or `versionInfo.companyName`: a rebuilt file is made by yakbd (D58, dll §1.6). ProductName, InternalName and OriginalFilename are not carried and not reported: every build writes its own (D298). Everything else, and a resource that cannot be read (the layout is still read), → `dll.resourceDropped` |
 
-**Never trust the file.** Every pointer is converted with bounds checks and must lead into raw data; every
+**Never trust the file.** Every pointer is converted with bounds checks and must lead into raw data. Every
 array walk is bounded (64 character tables, 4096 rows per table, 65536 dead-key and ligature entries, 256
-key-name and VSC_VK entries, 4096 units per key name, 256 NLS entries, wMaxModBits ≤ FF); address arithmetic
-fails instead of wrapping; the reader has a work budget of 16 × the file size + 1 MiB bytes read, so overlapping
-or shared tables cannot amplify; `cbSize` must be `2 + 2n` and `cbLgEntry` `4 + 2n` before rows are walked
-(dll §4.2, §4.7: 0 hangs Windows); the PE reader visits at most 4096 resource entries and reads names of at most
-1024 bytes; files above 64 MiB are refused. `FuzzReadImage` and `FuzzImport` (Read → convert → `.kbl.json`
-writer → Windows build) cover this; CI runs their seeds, the fuzzer runs locally (`docs/fuzzing.md`).
+key-name and VSC_VK entries, 4096 units per key name, 256 NLS entries, wMaxModBits ≤ FF). Address arithmetic
+fails instead of wrapping. The reader has a work budget of 16 × the file size + 1 MiB bytes read, so overlapping
+or shared tables cannot amplify. Before rows are walked, `cbSize` must be `2 + 2n` and `cbLgEntry` `4 + 2n`
+(dll §4.2, §4.7: 0 hangs Windows). The PE reader visits at most 4096 resource entries and reads names of at most
+1024 bytes, and files above 64 MiB are refused. `FuzzReadImage` and `FuzzImport` (Read → convert → `.kbl.json`
+writer → Windows build) cover this. CI runs their seeds, and the fuzzer runs locally (`docs/fuzzing.md`).
 
 ## 2. What goes where
 
@@ -42,7 +42,7 @@ first states every Windows value of the DLL, then removes each pin of a default 
 `keyboardType`, `modifiers.bits`, `modifiers.modNumber`, `scanCodeTableSize`, `tables`, `keys.<p>.vk`,
 `.scanCodeFlags`, `.attributes`) whose value the rule gives for the imported layers anyway, and keeps the rest. It
 checks the result: the file without those pins must build the same DLL (tables, strings, version resource) with no
-loss the full file does not have; a group of pins (one member, or one member of every key) that fails the check
+loss the full file does not have. A group of pins (one member, or one member of every key) that fails the check
 stays. So a person can add a layer or an AltGr letter without first deleting pins, and what stays pinned is what the
 DLL does differently from the rules. A file of the tool's own writer imports with no such pin. Windows' own files
 keep `modifiers.modNumber` and `tables` (they put the AltGr column before the Ctrl columns and order their tables
@@ -61,7 +61,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
 - **Table A off**: `useTableA: false` is written (D54), so the build holds exactly the DLL's scan codes: no Table A
   row is added for a scan code the DLL leaves unmapped, and no position gets a VK the DLL does not give it. A scan
   code whose entry is VK FF *with* flags is pinned `vk: "_none_"` with those flags; such a position is written as
-  FF with its flags, left out of E0/E1 when it has no flags,. Under `useTableA: false` several scan codes may share a VK
+  FF with its flags, and left out of E0/E1 when it has no flags. Under `useTableA: false` several scan codes may share a VK
   without `windows.vkDuplicate` (D59).
 - **Modifiers**: `VK_TO_BIT` and `ModNumber` pinned exactly where the rules give others; bits 8, 10, 20, 40, 80 become `held` custom
   modifiers `kana`, `roya`, `loya`, `bit40`, `grpSelTap` on the positions with the entry's VK (a position
@@ -69,7 +69,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   the modifier sets of every state that reaches it (AltGr as in §10 item 2: `KLLF_ALTGR` gives `altR` and
   `ctrl alt` for 6, `altL` for 4).
 - **Rows**: tables walked in order; the row after a row with `WCH_DEAD` is its dead-character row and the row after
-  an `SGCAPS` row its Caps Lock row, whatever their VK (dll §4.2); one row serves both in the shipped SGCAPS+dead
+  an `SGCAPS` row its Caps Lock row, whatever their VK (dll §4.2). One row serves both in the shipped SGCAPS+dead
   shape. The first row of a VK gives the bindings of every position whose row VK it is (a Num-Lock position's
   row VK is its Num-Lock-on VK); a position without a name (`sc<hex>`) whose VK a named position also has gets
   none (`dll.sharedVK`, info: `kbdda.dll` maps 7C to TAB as Tab does; Windows types them through the shared VK, the
@@ -91,7 +91,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   `dll.registrationMissing` then asks the person to set: it names the built files (the macOS bundle identifier, the XKB
   and Keyman file names) and the language of the Windows strings; `metadata.name` from string
   1000 (the `-langid` LANGID first, else the lowest), else FileDescription, else the file name.
-- **Registration** (kbl D298): a DLL has none. `-langid` (convert and compile) pins `registration.langId`; KLID, Layout Id,
+- **Registration** (kbl D298): a DLL has none. `-langid` (convert and compile) pins `registration.langId`. KLID, Layout Id,
   Layout Text, product code and the custom-language values are the installer's and the rules' for every layout, and
   are not reported. `dll.registrationMissing` (warning) is reported only for what the person should supply: no
   `langId` (no `-langid`, nothing in the registry; an installer then takes the user's keyboard language when it
@@ -109,7 +109,7 @@ Shift+AltGr layer, Caps Lock AltGr layers or AltGr cells on the number pad need 
   `kbdmaori` `0481`, the lowest KLID each), and `detail.registry.auto` is `true`; when every text has the form, or
   there is no registry, nothing is taken and the warning says why. `dll.registration` (info) then
   says where the values came from, or `dll.registrationMissing` lists the candidates, in `detail.registry` (`klid`, `langId`, `layoutText`,
-  `candidates`); a key that cannot be read is noted in the message. `-no-registry` turns the lookup off: the
+  `candidates`). A key that cannot be read is noted in the message. `-no-registry` turns the lookup off: the
   result depends on the DLL alone. Without a LANGID the file still builds an installer, which takes the user's keyboard
   language when it runs ([targets.md](targets.md)).
 - **Kana lock**: rows with `KANALOK` give a custom `lock` component `kanaLock` on the Kana key, pinned as
@@ -146,7 +146,7 @@ bits other than `DKF_DEAD` (dll §4.3: ignored). Everything else must be equal. 
 ## 4. Loss kinds of the import
 
 The kinds of SPEC §17.3 with prefix `dll.` (D55, D60, D61; defaults from `policy`). The import writes the `.kbl.json`
-file with every one of them in the report (kbl D314); only a fatal kind leaves no layout to write. `-accept` on
+file with every one of them in the report (kbl D314). Only a fatal kind leaves no layout to write. `-accept` on
 `convert` accepts kinds for the run:
 
 | kind | default | what |
@@ -176,7 +176,7 @@ The import bundle (`tools/importbundle`): inside a disposable guest, every `kbd*
 build) and SysWOW64 (WOW64 build) is imported and rebuilt by the Windows build of `yakbd`, and
 `yakbd-wincheck -import` loads original and rebuilt under test names and compares `ToUnicodeEx` over all
 virtual keys, all modifier combinations with Caps Lock off and on, and every dead key followed by every key.
-Only counts and per-file categories leave the guest; passing files are only counted. A failing file also gets
+Only counts and per-file categories leave the guest, and passing files are only counted. A failing file also gets
 counts of mechanism tags (`wincheck.Classify`: modifier column, Caps Lock, attributes, cell kinds, dead-key entry
 kinds, file features) and the names of the table fields that differ, never characters. A control run
 (`-control`: each original against itself, no yakbd) on the first files checks the harness first. A file that
@@ -185,7 +185,7 @@ builds only with `-accept windows.*,general.*` is counted under that name and co
 ## 6. MSKLC-built DLLs
 
 Goal (owner): the same `.klc` built by MSKLC 1.4 and by yakbd types the same on Windows, and yakbd imports
-MSKLC's DLL correctly. MSKLC runs only inside a disposable guest; its DLLs never leave it, and nothing it produces
+MSKLC's DLL correctly. MSKLC runs only inside a disposable guest. Its DLLs never leave it, and nothing it produces
 is in this repository (`CLEAN-ROOM.md`). What the reader must accept of MSKLC's files is OBS D1 to D29
 of the reference specification (its MSKLC observations, `dll-format.md`).
 
@@ -195,7 +195,7 @@ of the reference specification (its MSKLC observations, `dll-format.md`).
   `.data` (initialised data, execute, read) holding the tables, the export directory and the descriptor
   (OBS D2, D4), the short `KBDTABLES` (D9) and the E1 table directly behind it at `KBDTABLES` + 34 / + 60, the
   layout of the amd64 builds Windows 11 refuses (D29). 60 random tables × amd64, WOW64, x86 import and build back
-  to the same tables with no unexpected loss kind; the reader sees the short form. Three MSKLC quirks: the
+  to the same tables with no unexpected loss kind, and the reader sees the short form. Three MSKLC quirks: the
   Caps Lock row of an SGCAPS key filled with 0000 beyond column 1 (D14: reported as `dll.unreachableData`, never
   read by Windows, D65), the one FF row of an SGCAPS key with a dead key (D15: the shared shape of §2, same tables),
   and a ligature entry that carries the shift-state value instead of the column (W3: `dll.ligatureMismatch`, both
@@ -264,5 +264,5 @@ demo version, and its page (https://kbdedit.com/demo.html) says that in the demo
 cannot be saved, new layouts cannot be created, and "you cannot create an actual layout DLL file"; the editions
 that can (Premium, Personal, Lite, https://www.kbdedit.com/manual/editions.html) are paid. A KbdEdit-built DLL
 therefore cannot be made legitimately without buying a licence, so KbdEdit-built files are not part of the
-comparison; the runner does not download KbdEdit. The reader's tests with foreign shapes (§3) stand in for
+comparison. The runner does not download KbdEdit. The reader's tests with foreign shapes (§3) stand in for
 other compilers' files.

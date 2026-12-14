@@ -12,25 +12,25 @@ Statements below are marked **[measured]** when we tested them on Windows, and o
 they come from (read 2026-11-27). Windows changes these checks from time to time.
 
 **Signing.** Releases are not code-signed, until further notice
-([`code-signing-policy.md`](code-signing-policy.md)); you can check a download with the release's `SHA256SUMS` file
+([`code-signing-policy.md`](code-signing-policy.md)). You can check a download with the release's `SHA256SUMS` file
 and its GitHub release attestation (§3).
 
 ## 1. The three checks
 
 - **Smart App Control** (Windows 11). When it is on, Windows runs a program only if Microsoft's cloud service
-  knows it as safe or it is signed with a certificate from a certificate authority that Microsoft trusts; anything
+  knows it as safe or it is signed with a certificate from a certificate authority that Microsoft trusts. Anything
   else is blocked, and there is no way to allow one program: you can only turn Smart App Control off
   ([What is Smart App Control](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003);
   [Smart App Control overview](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview)).
-  It is on only on some PCs; Windows Security → App & browser control shows "On", "Evaluation" or "Off".
+  It is on only on some PCs. Windows Security → App & browser control shows "On", "Evaluation" or "Off".
 - **Microsoft Defender SmartScreen.** For a downloaded program it does not know, it shows "Windows protected your
-  PC"; you can still choose "Run anyway". A signed program can also get a warning until its certificate or file
+  PC". You can still choose "Run anyway". A signed program can also get a warning until its certificate or file
   has built up reputation from downloads, but the warning then shows the verified publisher's name
   ([SmartScreen reputation for apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)).
 - **User Account Control (UAC).** An installer that changes the whole PC asks for administrator rights. The prompt
   has a grey background for a program from a verified publisher and a yellow one for an unsigned program
-  ([How UAC works](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works));
-  an unsigned program does not show a verified publisher.
+  ([How UAC works](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works)).
+  An unsigned program does not show a verified publisher.
 
 ## 2. What you will see
 
@@ -45,7 +45,7 @@ The editor's "Download and install" ([updates.md](updates.md#downloading-an-upda
 Smart App Control checks every program it starts, not only downloads
 ([SmartScreen reputation for apps](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)).
 With Smart App Control on, the `yakbd.exe` that `yakbd-cli-setup.exe` installs is expected to be blocked like any
-unsigned program; this has not been tested yet.
+unsigned program. This has not been tested yet.
 
 The layout DLL itself is not stopped by Smart App Control: an unsigned layout DLL, installed by hand, loaded and
 typed with Smart App Control on **[measured]**. Only the installer program is affected.
@@ -70,13 +70,13 @@ layout installer then runs on Windows.
 **Run a file you trust.**
 
 - SmartScreen: check the file name in the warning, then choose "Run anyway".
-- The download mark: Windows notes that a file came from the internet; File Explorer → Properties → "Unblock", or
+- The download mark: Windows notes that a file came from the internet. File Explorer → Properties → "Unblock", or
   `Unblock-File .\file.exe` in PowerShell, removes it
   ([Unblock-File](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file)).
   It does not help with Smart App Control, which blocked our unsigned test program without the mark as well
   **[measured]**.
-- Smart App Control: it cannot make an exception for one program. Turning it off is a decision for the whole PC;
-  turning it back on is possible from Windows Security on current Windows versions
+- Smart App Control: it cannot make an exception for one program. Turning it off is a decision for the whole PC.
+  Turning it back on is possible from Windows Security on current Windows versions
   ([What is Smart App Control](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003)).
   Rather than turning it off for a layout, ask its author for a signed layout installer (§4).
 
@@ -85,10 +85,10 @@ layout installer then runs on Windows.
 A layout installer has room for a standard Authenticode signature: the installer finds its own data from its PE
 header, not from the end of the file, so a signature appended after `yakbd installer` has written the file should
 not break it ([`installer.md`](installer.md) §5). The tests append bytes to the file and check that the installer
-still reads itself; a file signed with a real certificate has not been tested yet. Sign the finished file as the last step:
+still reads itself. A file signed with a real certificate has not been tested yet. Sign the finished file as the last step:
 
 1. Get a code-signing certificate from a certificate authority in Microsoft's Trusted Root Program, or use
-   Microsoft's Artifact Signing service. Smart App Control only trusts certificates from such providers; a
+   Microsoft's Artifact Signing service. Smart App Control only trusts certificates from such providers. A
    self-made certificate does not help
    ([Code signing for Smart App Control](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control)).
 2. Build the installer: `yakbd installer my-layout.kbl.json`.
@@ -97,5 +97,5 @@ still reads itself; a file signed with a real certificate has not been tested ye
    ([SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool)).
 4. Check it: `Get-AuthenticodeSignature .\kbdmine-setup.exe` shows `Valid` and your name.
 
-Do not change the file after signing. Rebuild and sign again for every new version; SmartScreen reputation carries
+Do not change the file after signing. Rebuild and sign again for every new version. SmartScreen reputation carries
 over between versions signed by the same publisher.

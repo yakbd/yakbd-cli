@@ -2,7 +2,7 @@
 
 `yakbd convert` writes the keymap of a programmable keyboard as a saved layout of the VIA application
 (`.layout.json`) or of the Vial application (`.vil`). Both are the `qmk` target's build (kbl-spec `targets/qmk.md`,
-[qmk.md](qmk.md)) placed in the board's switch matrix. The user loads the file in VIA or Vial; yakbd writes the file
+[qmk.md](qmk.md)) placed in the board's switch matrix. The user loads the file in VIA or Vial. yakbd writes the file
 only. VIA and Vial files are not read.
 
     yakbd convert layout.kbl.json board.layout.json   # VIA
@@ -25,7 +25,7 @@ only. VIA and Vial files are not read.
 
 [qmk.md](qmk.md) says how yakbd fills `keyboard`, `layout`, `keys` (with their matrix places) and the USB ids of
 `targets.via` from the board's `info.json`. `targets.via.onLoss` and `targets.vial.onLoss` apply to their own output. A key whose matrix place lies outside a pinned `targets.qmk.matrix` is `qmk.matrixMissing` too.
-More built layers than `layerCount` is `qmk.tooManyLayers` (error); accepted, the layers past `layerCount` are left
+More built layers than `layerCount` is `qmk.tooManyLayers` (error). Accepted, the layers past `layerCount` are left
 out and the keys that turn them on hold `KC_NO`. Every other kind and rule is the `qmk` target's and is reported the
 same way ([report-file.md](report-file.md)).
 
@@ -33,7 +33,7 @@ same way ([report-file.md](report-file.md)).
 
 Keycodes are written in the spelling VIA and Vial use: each name the position table holds in QMK's short or long
 spelling becomes its `via` spelling, inside wrappers too (`KC_SCRL` → `KC_SLCK`, `LSFT(KC_INT1)` → `LSFT(KC_RO)`).
-Other names are written as they stand; for each pinned `keys[].keycode` with such a name `convert` reports the
+Other names are written as they stand. For each pinned `keys[].keycode` with such a name, `convert` reports the
 warning `via.keycodeUnchecked`, which names them ([report-file.md](report-file.md)). Matrix places no key uses hold
 `KC_NO`.
 
@@ -55,7 +55,7 @@ From the applications' loaders (VIA's source; Vial's own loader run on a simulat
 - VIA does not take a file whose `vendorProductId` is 0 (vendor and product id `0x0000`).
 - Vial asks before it loads a file whose `uid` is not the board's. It changes the layers and places the board has
   and skips the rest. It sends `layout_options` to the board when it differs. The empty lists and `settings` leave the
-  board's tap dances, combos, key overrides, alternate repeat keys and settings as they are; with no `macro` member
+  board's tap dances, combos, key overrides, alternate repeat keys and settings as they are. With no `macro` member,
   the board's macros stay too.
 - Both load a keycode name they do not know as `KC_NO`, without a message. Every `via` spelling of the position
   table, `KC_NO`, `KC_TRNS`, `MO(n)` and the nested wrappers `LCTL`, `LSFT`, `LALT`, `LGUI`, `RCTL`, `RSFT`, `RALT`,
