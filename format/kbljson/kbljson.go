@@ -18,7 +18,7 @@ import (
 const SchemaID = "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"
 
 // SchemaCommit is the kbl-spec commit the embedded schema was copied from.
-const SchemaCommit = "5156c299ef2f247257478a0cacff6fecc124069f" // tag v0.12.0
+const SchemaCommit = "53f859d1fa44cf4293542487d32ea50e3e29b0eb" // tag v0.12.1
 
 //go:embed schema/0.12/kbl.schema.json
 var schemaJSON []byte

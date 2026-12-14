@@ -18,7 +18,7 @@ var (
 )
 
 // SpecCommit is the kbl-spec commit whose files the embedded tables equal.
-const SpecCommit = "v0.12.0"
+const SpecCommit = "v0.12.1"
 
 // Cell is a row and column, counted from 0.
 type Cell struct{ Row, Col int }
