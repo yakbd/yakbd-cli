@@ -87,7 +87,7 @@ with ` (accepted: ...)`).
 `pointer` concerns the whole run, not a place in the file. A binding is located at the layer that holds it
 (`/hardware/layers/2/bindings/KeyQ`); an output no layer binds is located at its position (`/positions/KeyQ`).
 
-There are no line or column numbers for `.kbl.json` input; a file that is not valid JSON gives one entry
+There are no line or column numbers for `.kbl.json` input. A file that is not valid JSON gives one entry
 (`kbl.json`) without a pointer.
 
 ## 4. Defaults
@@ -95,7 +95,7 @@ There are no line or column numbers for `.kbl.json` input; a file that is not va
 Each choice a default rule of the Windows target makes (the spec's `targets/windows.md` and
 `targets/windows-install.md`) is one entry of class `defaulted`, kind `windowsDefault.<rule>`, severity `accept`
 (`-strict-defaults` makes them errors). It points at the member the rule fills, which is where `yakbd pin` writes
-the value; `missing` is `true` unless that member (or, for several members, the object that holds them) is in the
+the value. `missing` is `true` unless that member (or, for several members, the object that holds them) is in the
 file already. A rule that fills several members points at the deepest object that holds all of them and lists their
 pointers in `detail.fields`:
 
@@ -137,8 +137,8 @@ a file name.
 
 ## 7. Keyboard sources (since 2026-11-29)
 
-An `ios` build adds a `diagnostic` entry of kind `ios.runtime`, severity `info`, without `where.path`: the keyboard's
-Swift sources are part of yakbd, `detail.version` is their version and `detail.touchRuntime` the touch runtime file
+An `ios` build adds a `diagnostic` entry of kind `ios.runtime`, severity `info`, without `where.path`. The keyboard's
+Swift sources are part of yakbd. `detail.version` is their version and `detail.touchRuntime` the touch runtime file
 version the build wrote.
 
 ## 8. Tests and other entries with a detail (since 2026-11-30)

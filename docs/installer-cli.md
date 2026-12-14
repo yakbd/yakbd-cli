@@ -8,7 +8,7 @@ Configuration Manager send.
 
 The program *is* the package: where msiexec takes `/i package.msi`, ours take `/i` alone (or their own path or
 product code). Everything here is implemented in `installer/cmdline` (parser, codes, restart and log rules) and
-used by `installer/stub` and `installer/toolstub`; the tests in `installer/cmdline` read the tables of §4 and §13 of
+used by `installer/stub` and `installer/toolstub`. The tests in `installer/cmdline` read the tables of §4 and §13 of
 this file, so code and contract cannot drift apart.
 
 ## 0. Sources
@@ -48,7 +48,7 @@ Where the pages say nothing, the rule is marked **our choice** and listed again 
 - `NAME=value` sets a property. The name is read in upper case, the value keeps its case [CLO]. A property may
   stand anywhere except between an option and its argument [CLO].
 - At most one action (§2). Repeating the same action is allowed (winget appends its repair switch to `ModifyPath`,
-  which already holds `/f`; §9); two different actions are refused with 1639 [CLO: "should not be used together"].
+  which already holds `/f`; §9). Two different actions are refused with 1639 [CLO: "should not be used together"].
 - The operand of `/i`, `/package`, `/x`, `/uninstall` and `/f` is **optional** (msiexec requires it): the program is
   the package, and winget's defaults for MSI-like types send `/quiet /norestart` with no action [WINGET-SRC].
   Attached forms work as in msiexec's own uninstall strings: `/x{GUID}`, `/i{GUID}`, `/fvomus{GUID}`.
@@ -175,7 +175,7 @@ and only when that fails writes the new file for the next restart; an uninstall 
 (docs/installer.md §2.2, §2.4). Every note that asks for that restart adds "Choose Restart, not Shut down: with Fast
 Startup on, Shut down is not a full shutdown and does not finish it." (Microsoft Learn "System power states": with
 fast startup a shutdown hibernates the kernel session; a restart is a full shutdown). The YAKBD installers replace no file at the next restart:
-they ask to close the programs that use their files first (§12.2); they need a restart only for their own copy that
+they ask to close the programs that use their files first (§12.2). They need a restart only for their own copy that
 runs an uninstall, and for a file a program took after their check, which is then deleted at the next restart. At
 the end of a successful run the program decides as
 Windows Installer does with `REBOOT` and `REBOOTPROMPT` [REBOOT] [STD]:
@@ -189,11 +189,11 @@ Windows Installer does with `REBOOT` and `REBOOTPROMPT` [REBOOT] [STD]:
 
 This matches msiexec, including its sharpest edge: `/quiet` without `/norestart` restarts the computer by itself
 when a file was in use ([STD]: "/quiet ... restarts automatically when necessary"). Deployment tools pass
-`/norestart` (winget's defaults do [WINGET-SRC]) and read 3010; the uninstall entry's `QuietUninstallString` has it
+`/norestart` (winget's defaults do [WINGET-SRC]) and read 3010. The uninstall entry's `QuietUninstallString` has it
 (§9). The restart is `InitiateShutdownW(NULL, message, 0, SHUTDOWN_RESTART, SHTDN_REASON_MAJOR_APPLICATION |
-SHTDN_REASON_MINOR_INSTALLATION | SHTDN_REASON_FLAG_PLANNED)` after enabling `SeShutdownPrivilege` [SHUT]; without
+SHTDN_REASON_MINOR_INSTALLATION | SHTDN_REASON_FLAG_PLANNED)` after enabling `SeShutdownPrivilege` [SHUT]. Without
 `SHUTDOWN_FORCE_OTHERS` it fails while other users are signed in, and the program then returns 3010 (**our choice**:
-never sign other people out). The log line "restart: initiating a restart (exit code 1641)" is written first;
+never sign other people out). The log line "restart: initiating a restart (exit code 1641)" is written first.
 Windows may restart before the caller sees the code, as with msiexec [REBOOT: restarts are asynchronous].
 
 The elevated copy (docs/installer.md §3) never restarts: the first process decides.
@@ -203,14 +203,14 @@ The elevated copy (docs/installer.md §3) never restarts: the first process deci
 A product's code is stable: for a layout it is derived from `metadata.id` and the DLL name (docs/installer.md §7,
 D61); for the tool it is fixed (§12). A rebuilt or newer installer of the same layout has the same product code. So
 every installer of a product relates to an installed copy as a **minor upgrade** does in Windows Installer (the
-product code stays, the version changes [UPG]); there are no major upgrades (no UpgradeCode), patches or small
+product code stays, the version changes [UPG]). There are no major upgrades (no UpgradeCode), patches or small
 updates.
 
 Versions are compared by their first three fields, as Windows Installer compares ProductVersion for upgrades [UPG]
 (`2.0.0.5` equals `2.0.0.0`). A field counts by its leading digits, so a semantic-version pre-release suffix is
 ignored: `0.4.0-rehearsal.1`, `0.4.0-rehearsal.2` and `0.4.0` are the same version, and installing one over another is a
 repair in place, never 1638 (**our choice**, simple and the same as Windows Installer for the numbers). The installed
-version is the uninstall entry's `DisplayVersion`, written as given (`0.4.0-rehearsal.1`); the version resource holds
+version is the uninstall entry's `DisplayVersion`, written as given (`0.4.0-rehearsal.1`). The version resource holds
 four numbers, the leading numbers of the version (`0.4.0.0`), and its `FileVersion` and `ProductVersion` strings the
 version as given (docs/installer.md §5.1).
 
@@ -239,7 +239,7 @@ refused as a foreign file, 1603).
 - **Default (the MsiLogging analogue).** Without `/l`, the program logs anyway, appending to
   `%TEMP%\yakbd-<dll name>-setup.log` (layout) or `%TEMP%\yakbd-setup.log` (the YAKBD installers). Windows Installer logs by default
   only when a package sets `MsiLogging` (then to a random `MSI*.LOG` in `%TEMP%`) or the `Logging` machine policy is
-  set [LOG]; ours behave like a package with `MsiLogging` set, under a fixed name, so that a support person finds
+  set [LOG]. Ours behave like a package with `MsiLogging` set, under a fixed name, so that a support person finds
   the file. The `Logging` policy is not read (it is Windows Installer's).
 - The elevated copy appends to the same file (docs/installer.md §3).
 
@@ -268,7 +268,7 @@ programs do not run in that service, so they do not conflict with an MSI install
 | `NoModify`, `NoRepair`, `NoRemove` | **not written** | winget refuses a repair when `NoModify` or `NoRepair` is set [WINGET-SRC]; repair is supported, removal too. ([ARP] ARPNOMODIFY and ARPNOREMOVE: Windows Installer writes these values only when the package asks for it) |
 | `WindowsInstaller` | **not written** | winget treats an entry with it as an MSI product and runs msiexec on its product code [WINGET-SRC]; msiexec does not know ours, so it must not be there |
 
-The key name is a GUID like an MSI product code; tools that look products up through the Windows Installer API (an
+The key name is a GUID like an MSI product code. Tools that look products up through the Windows Installer API (an
 Intune "MSI" detection rule) do not find it. Detect with a registry rule on this key and `DisplayVersion` [INTUNE].
 
 ## 10. What deployment tools send
@@ -422,7 +422,7 @@ every shortcut target a file of its component, every settings location inside th
   The installers never close a program themselves (no `RmShutdown`; `MSIRMSHUTDOWN` stays a no-op): the editor's
   own update closes itself after asking to save (updates.md, "Downloading an update"). No file of a component is
   replaced at the next restart any more. When Restart Manager itself fails (it is a service of Windows), the run
-  logs it and goes on; a file that is then in use, or that a program took after the check, makes the run fail
+  logs it and goes on. A file that is then in use, or that a program took after the check, makes the run fail
   where it was (1603, "close … and run the setup again"); only a file to delete is left for the next restart (3010).
 
 ### 12.3 What a run does: components, versions, PATH, settings
@@ -451,7 +451,7 @@ installed → 1605. Each refusal is a log line.
 **Settings**: the editor's per-user settings are the payload's declaration (`HKCU\Software\…` keys and
 `%LOCALAPPDATA%\…`/`%APPDATA%\…` folders; a parent marked `parentIfEmpty` goes when empty afterwards). They are the
 starting user's: the first, unelevated process checks and removes them after the elevated copy succeeded, never the
-elevated copy (which may be another account); `REMOVEUSERDATA` is not passed to it.
+elevated copy (which may be another account). `REMOVEUSERDATA` is not passed to it.
 
 **Elevation**: as §4. The first process runs the wizard (or reads the properties), then starts its elevated copy
 with `/qn` and the request as properties (`ADDLOCAL`, `REMOVE`, `ADDTOPATH`); the copy writes its notes for the
@@ -522,7 +522,7 @@ nothing changed. Its rules are `toolsetup.Wizard`, tested on any OS; the window 
   the choose page, in a fixed place (nothing moves when it appears), with a Download button at its right that opens
   `https://github.com/yakbd/<repo>/releases/latest/download/<this installer's file name>` in the browser
   (ShellExecute "open" on that constant address, never one from the downloaded file or `YAKBD_UPDATE_URL`). The
-  wizard goes on as without it; the installer downloads and runs nothing itself. No check: in the uninstall wizard,
+  wizard goes on as without it, and the installer downloads and runs nothing itself. No check: in the uninstall wizard,
   with `/q*` (no wizard), in the elevated copy, when the installer was started with administrator rights (it opens no
   browser as administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), and in a development or rehearsal
   installer unless `YAKBD_UPDATE_URL` is set. Each run logs its outcome (`update check: …`). The layout installers
@@ -583,7 +583,7 @@ upgrade", the editor "stays as it is"), then Upgrade: "YAKBD was upgraded" and t
 Windows test of the command line: `go run ./tools/clibundle -o DIR` writes the bundle (a layout installer and
 `yakbd-cli-setup.exe`, three versions each, and `tools/clicheck`) that runs every switch combination of this contract
 a deployment tool sends, in a disposable w11x64 guest; scenarios in its README. Its tool scenarios were written for
-the earlier one-folder `yakbd-setup.exe` and only renamed since; they are to be brought to the new layout before the
+the earlier one-folder `yakbd-setup.exe` and only renamed since. They are to be brought to the new layout before the
 bundle is run again.
 
 **Verified on Windows** (2026-11-26, tool commit 3db00a5, Windows 11 x64, the layout installer and the earlier

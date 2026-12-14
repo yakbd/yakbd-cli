@@ -2,7 +2,7 @@
 
 A release of yakbd is built only by the workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 on GitHub-hosted runners, from the commit it is started on. Nobody builds release files on their own machine. The
-workflow leaves a **draft** release; a maintainer reads it and publishes it.
+workflow leaves a **draft** release. A maintainer reads it and publishes it.
 
 ## 1. What a release contains
 
@@ -29,7 +29,7 @@ gives it), not with Apple's `lipo`, so that every file is built on Linux and reb
 release workflow's `macos` job runs it on a macOS runner before the draft is made: `lipo -archs` and
 `lipo -verify_arch` name both slices, `codesign --verify` accepts the arm64 slice, and `yakbd version` prints the
 version (on x86-64 through Rosetta 2 when the runner has it). It is unsigned and not notarized, so macOS may refuse
-to open it from Finder; from a terminal, remove the download mark with `xattr -d com.apple.quarantine yakbd`.
+to open it from Finder. From a terminal, remove the download mark with `xattr -d com.apple.quarantine yakbd`.
 
 `yakbd version` prints `yakbd V` and the uninstall entry's `DisplayVersion` is `V`. Windows version resources hold
 four numbers: they get the leading numbers of `V` (`0.4.0.0` for `0.4.0-rehearsal.1`) and their version strings `V`.
@@ -50,7 +50,7 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
        gh workflow run release.yml -R yakbd/yakbd-cli -f version=0.4.0
 
    Inputs: `version` (required): either `X.Y.Z`, which must equal the tool's own version, or `X.Y.Z-rehearsal.N`
-   (any numbers), for trying the workflow out; `go run ./tools/release -version V -check` checks it. A release has no
+   (any numbers), for trying the workflow out. `go run ./tools/release -version V -check` checks it. A release has no
    other suffix: a development build's version may have one (`0.4.0-dev`), a release never.
 3. The workflow, in three jobs:
    - **build**: checks that the tag does not exist yet; `gofmt`, `go vet`, `go test`; checks that the committed
@@ -74,7 +74,7 @@ arm64 build of `yakbd.exe` has so far been tested on Windows on ARM in emulation
 
 Do not push a change to `.github/workflows/` while the workflow runs: GitHub then refused (seen once) the workflow's own push of
 the tag (a token without the `workflows` permission may not create a ref whose workflow files differ from the
-branch), and the run fails before the draft is made; start it again.
+branch), and the run fails before the draft is made. Start it again.
 
 Removing a draft that will not be published, with its tag:
 
@@ -82,7 +82,7 @@ Removing a draft that will not be published, with its tag:
 
 **With release immutability on** (GitHub Docs, "Immutable releases" and "Managing releases in a repository", read
 2026-11-27): immutability applies when a release is published, not to drafts. A failed run leaves at most the pushed
-tag `vV` (if it failed after the tag step) or the tag and an unpublished draft; neither is immutable, and both are
+tag `vV` (if it failed after the tag step) or the tag and an unpublished draft. Neither is immutable, and both are
 removed with the command above (the docs do not discuss drafts explicitly; tested here with immutability on, 2026-11-27: the rehearsal draft `v0.1.0-rehearsal.7` and its tag were deleted with that command, and the tag was gone). Once a
 release is published, its tag cannot be moved or deleted while the release exists, and after deleting the release the
 tag name can never be used again, so a mistake found after publishing means a new version.
@@ -110,7 +110,7 @@ commit that built it. With the [GitHub CLI](https://cli.github.com):
 
     gh attestation verify yakbd-cli-setup.exe -R yakbd/yakbd-cli
 
-It succeeds only for a file built by a workflow of `yakbd/yakbd-cli`; the output names the workflow file and the
+It succeeds only for a file built by a workflow of `yakbd/yakbd-cli`. The output names the workflow file and the
 commit. Add `--signer-workflow yakbd/yakbd-cli/.github/workflows/release.yml` to require the release workflow.
 
 ## 4. Signing

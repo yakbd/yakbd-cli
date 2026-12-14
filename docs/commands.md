@@ -22,8 +22,8 @@ come before or after the file names.
 The layout file must add the target: its member in `targets`, `{}` for the default rules (`"targets": {"macos": {}}`;
 [targets.md](targets.md#add-a-target-to-the-file)). A target the file does not add is refused with the error
 `target.notAdded`, which names the member to add, and nothing is written. Without `-target` they use the file's only
-added build target; a file that adds none gets `target.notAdded`, one that adds several is a usage error that lists
-them. `yakbd targets -layout FILE` lists what a file adds.
+added build target. Without it, a file that adds none gets `target.notAdded`, and one that adds several is a usage
+error that lists them. `yakbd targets -layout FILE` lists what a file adds.
 
 | `-target` | builds | guide |
 |---|---|---|
@@ -90,7 +90,7 @@ argument "out/": the output goes with -o`, then the command's usage follows once
 
 Given with any other input and output, `-host`, `-board`, `-board-layout` and `-keyboard` are not used: the report
 has the warning `cli.fillUnused` naming them, and the conversion goes on. The commands `compile`, `validate` and
-`pin` have these flags only for `-target qmk` and `kanata`; another target refuses them as unknown flags (exit 2).
+`pin` have these flags only for `-target qmk` and `kanata`. Another target refuses them as unknown flags (exit 2).
 
 The loss kinds found while reading or writing follow the input file's `onLoss` (with `targets.T.onLoss` of the output
 format's target, such as `targets.klc` and `targets.windows` for a `.klc`) and `-accept`, as for a build. An import (any input
@@ -141,9 +141,9 @@ Every command reads and writes `.kbl.json` format 0.12 (`"kbl": "0.12"`, `"$sche
 0.1 to 0.8, or a newer one) is refused with one error, `kbl.schema` at `/kbl`, whose message names 0.12.
 
 A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is read like a file by `validate`,
-`compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`); one of several layouts is an error
+`compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`). One that holds several layouts is an error
 (`io.layout`): convert the one you want first (`convert -layout`). Such a file adds only its own output, `keyman` for a
-`.kps` and `kbdgen` for a bundle (a format, no build target): to build a bundle's layout, convert it to `.kbl.json`
+`.kps` and `kbdgen` for a bundle (a format, no build target). To build a bundle's layout, convert it to `.kbl.json`
 and add the target there.
 
 ## compile
@@ -194,7 +194,7 @@ installer with one warning, `installer.supplies` at that member (`validate -targ
 installer then uses the user's keyboard language at install time, or `LANGID=XXXX` on its command line), and offers a
 value only as the way to fix the layout to one language or to build a bare DLL (`compile`), which needs one (the known LANGIDs of `metadata.id`'s language, or
 `-langid`). It is a diagnostic of the tool, not a loss kind (kbl D290): it never fails a run, and `onLoss`,
-`-accept` and `-strict-defaults` do not change it; setting `langId` or passing `-langid` removes it. `langId` is the
+`-accept` and `-strict-defaults` do not change it. Setting `langId` or passing `-langid` removes it. `langId` is the
 only such member: `klid` and `layoutId` are allocated by the installer but not needed by a DLL, and
 `keyboardType` is compiled into the DLL, so no installer can supply it ([report-file.md](report-file.md) §8).
 
@@ -210,11 +210,11 @@ not a loss kind: `onLoss` and `-accept` do not change it ([report-file.md](repor
 
 **A Layout Text Windows does not show** (from 0.8.1). Windows shows the DLL's name, string 1000
 (`targets.windows.strings.layoutName` for the layout's LANGID, by rule `metadata.name`), in the input switcher and in
-Settings; it reads the `Layout Text` registry value (`targets.windows.registration.layoutText`, by rule
+Settings. Windows reads the `Layout Text` registry value (`targets.windows.registration.layoutText`, by rule
 `metadata.name`) only when that string is missing. When the two differ, `installer` and `validate -target windows`
-report the warning `installer.layoutTextNotShown` at `/targets/windows/registration/layoutText`; its message names
-the name Windows shows and where it comes from, `detail.shown` holds it. Set `strings.layoutName` (or `metadata.name`)
-to the name you want shown and `layoutText` to the same. A file that sets neither, or both the same, gets no warning;
+report the warning `installer.layoutTextNotShown` at `/targets/windows/registration/layoutText`. Its message names
+the name Windows shows and where it comes from, and `detail.shown` holds it. Set `strings.layoutName` (or `metadata.name`)
+to the name you want shown and `layoutText` to the same. A file that sets neither, or both the same, gets no warning.
 `pin` does not change the outcome. Plain `validate` (no target) does not report it. A diagnostic, not a loss kind
 ([report-file.md](report-file.md) §8).
 
@@ -249,7 +249,7 @@ language's abbreviation (`targets.windows.indicatorIcon`; kbl `targets/windows.m
 and `.ico` are read:
 
 - a `.png` (any colour type, 8 or 16 bits, with or without alpha) becomes an `.ico` with square frames of 16, 20, 24,
-  28, 32, 40, 48, 56, 64 and 80 px, the sizes Windows picks predictably at 100 % to 250 % display scaling; each frame
+  28, 32, 40, 48, 56, 64 and 80 px, the sizes Windows picks predictably at 100 % to 250 % display scaling. Each frame
   is resampled with Lanczos3 on premultiplied alpha and stored as a 32-bit PNG. A non-square image is centred on a
   transparent square (warning `icon.notSquare`), an image smaller than 80 px is upscaled (warning `icon.small`).
   Draw for 16 px: the indicator draws the icon in a 16 px square at 100 % (32 px at 200 %), never larger.
@@ -259,7 +259,7 @@ and `.ico` are read:
 
 Without `-o`, `-json` or `-into`, a `.png` is written as an `.ico` of the same name beside it and an `.ico` is only
 checked. `-into FILE` sets `targets.windows.indicatorIcon` of a `.kbl.json` file that adds the `windows` output and
-writes it back in the writer's form; a file without `targets.windows` is refused with `target.notAdded` and left as it
+writes it back in the writer's form. A file without `targets.windows` is refused with `target.notAdded` and left as it
 is. `-placement
 dll|file` (with `-into`; without it the file's placement stays) chooses where the installer puts the icon: `dll`
 (the default) builds it into the layout DLL as its only icon group; `file` installs the `.ico` as a file of its own
@@ -289,8 +289,8 @@ commands. `-json` prints one object:
 | `flags[]` | the target's own flags of that command, `name` and `usage` (`package`, `kmc`, `route`, ...); the shared ones are `sharedFlags[]` |
 | `formats[]` | `name` (the value of `-from` / `-to`), `suffix` (absent: named only by `-from` / `-to`), `read`, `write`, `folder` (a folder, a kbdgen bundle), `manyLayouts` (a read gives several layouts, a `.kps`), `member` (the output a write needs the file to add), `adds` (the members an import into `.kbl.json` adds) |
 
-With `-layout FILE`, `targets` prints the outputs that layout file adds instead, in the schema's order; with `-json`,
-one object: `layout` (the file as given), `outputs[]` (every added member) and `buildTargets[]` (the added build
+With `-layout FILE`, `targets` prints the outputs that layout file adds instead, in the schema's order. With `-json`, it
+prints one object: `layout` (the file as given), `outputs[]` (every added member) and `buildTargets[]` (the added build
 targets). A file that cannot be read is exit code 1 with its report on stderr.
 
 ## version
@@ -347,13 +347,13 @@ existing folder) and checks it before giving it its name. Without a newer releas
 | `yakbd` | `yakbd-cli-setup.exe` | `yakbd-macos.tar.gz` | `yakbd-linux-amd64.tar.gz` | `yakbd-linux-arm64.tar.gz` |
 | `editor` | `yakbd-gui-setup.exe` | `yakbd-gui.dmg` | `yakbd-gui-x86_64.AppImage` | `yakbd-gui-aarch64.AppImage` |
 
-The file name comes from this table (the machine `yakbd` was built for), never from `release.json`; it must be listed
+The file name comes from this table (the machine `yakbd` was built for), never from `release.json`. It must be listed
 there with its size and SHA-256. The address is built from the constant repository and the checked version,
 `https://github.com/yakbd/<repo>/releases/download/v<latest>/<file>`.
 
 1. The file is written as `<file>.part` in `DIR` (an earlier `.part` of the same name is replaced). An answer whose
-   length differs from the size in `release.json` is refused at once; more bytes than that size are never read; when
-   no byte arrives for 30 seconds the download fails.
+   length differs from the size in `release.json` is refused at once, and more bytes than that size are never read. When
+   no byte arrives for 30 seconds, the download fails.
 2. When all bytes are there, their size and SHA-256 must equal `release.json`'s; otherwise the `.part` file is deleted
    and the download fails. These values come from the same release as the file: they catch a broken download, not a
    forged release ([updates.md](updates.md#downloading-an-update)).
@@ -378,8 +378,8 @@ Lines: first `{"event":"download","part":"<path of the .part file>","size":<byte
 
 `YAKBD_UPDATE_URL` ([updates.md](updates.md#testing-yakbd_update_url)) moves the download too: the file is fetched
 from the same folder as that `release.json`, and only when that address is on this computer (`127.0.0.1`, `::1` or
-`localhost`); another address is refused for `-download`. A computer without a file in the table (another system or
+`localhost`). Another address is refused for `-download`. A computer without a file in the table (another system or
 machine) gets an `error`.
 
 Every other command may print one more line on stderr after it finishes, at most once a day, when a newer yakbd
-exists; see [updates.md](updates.md) for when and how to turn it off. It never changes the exit code or stdout.
+exists. [updates.md](updates.md) says when, and how to turn it off. It never changes the exit code or stdout.

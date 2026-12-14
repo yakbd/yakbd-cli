@@ -49,7 +49,7 @@ All are optional.
 
 A layout that fails for one target does not stop the others: everything is built, the artifact holds what was
 built, and the job fails at the end when any build failed. Each failure is shown on the run's page with the layout
-file; the step log has yakbd's full report of every build.
+file. The step log has yakbd's full report of every build.
 
 Warnings never fail a build: they are counted in the summary's `warnings` column. For example, a Windows file
 without `registration.langId` builds its installer with the warning `installer.supplies` (the installer uses the
@@ -60,7 +60,7 @@ user's keyboard language; [report-file.md](report-file.md) §8). Such a file fai
 A file that adds no build target, or that yakbd cannot read, is run once without `-target`: it fails with its
 report (`target.notAdded` names the member to add), in the table with the target `-`.
 
-The `keyman` target builds its `.kmp` with Keyman's compiler `kmc` ([keyman.md](keyman.md)): when a file is built for
+The `keyman` target builds its `.kmp` with Keyman's compiler `kmc` ([keyman.md](keyman.md)). When a file is built for
 `keyman`, the workflow installs `kmc` 18.0.255 with npm first.
 
 ## 3. Outputs and the artifact
@@ -85,7 +85,7 @@ A failed build has its report but no folder. The workflow's outputs:
 ## 4. Settings and costs
 
 - **Nothing to set up** in a public repository on GitHub.com: a workflow of a public repository may call this one,
-  and its runner minutes are free. In a private repository, minutes count against your plan's included minutes;
+  and its runner minutes are free. In a private repository, minutes count against your plan's included minutes.
   `ubuntu-slim` is the cheapest runner (a third of the price of `ubuntu-latest`), and GitHub bills each job by the
   started minute, which is why the workflow is one job and not one job per layout or target.
 - If your organisation limits which actions and reusable workflows may run (Settings > Actions > General), allow
@@ -95,5 +95,5 @@ A failed build has its report but no folder. The workflow's outputs:
   against the release's `SHA256SUMS` before running it.
 
 The check `build-layouts-check.yml` of this repository calls the workflow as a caller would, with four layouts
-that add `windows`, `macos` or `xkb`, and checks the artifact's tree; it runs only when started by hand. Tested on GitHub with
+that add `windows`, `macos` or `xkb`, and checks the artifact's tree. It runs only when started by hand. Tested on GitHub with
 yakbd 0.3 on `ubuntu-slim`.

@@ -1,8 +1,8 @@
 # Update checks
 
 yakbd, the editor and the YAKBD setup wizard can tell you that a newer release exists. When you ask for it, the
-editor downloads the new version into your Downloads folder and offers to install it ([below](#downloading-an-update));
-nothing is ever downloaded or installed without that click, and yakbd and the setup wizard only show where to get it.
+editor downloads the new version into your Downloads folder and offers to install it ([below](#downloading-an-update)).
+Nothing is ever downloaded or installed without that click. yakbd and the setup wizard only show where to get it.
 This page says what is asked, when, what is sent, and how to turn it off. Layout installers made with
 `yakbd installer` never check anything and never use the network.
 
@@ -16,8 +16,8 @@ newest one with one HTTPS `GET`:
 | yakbd | `https://github.com/yakbd/yakbd-cli/releases/latest/download/release.json` |
 | editor | `https://github.com/yakbd/yakbd-gui/releases/latest/download/release.json` |
 
-`releases/latest` is the newest published release; drafts, pre-releases and rehearsals are never it. The file names
-the version; the check compares it with the version you run (semantic versions, the numbers compared as integers,
+`releases/latest` is the newest published release. Drafts, pre-releases and rehearsals are never it. The file names
+the version, and the check compares it with the version you run (semantic versions, the numbers compared as integers,
 so 0.10.0 is above 0.9.0). A `release.json` with a pre-release version, another product or another `format` is not
 used.
 
@@ -82,7 +82,7 @@ editor's for `yakbd-gui-setup.exe`, compared with the version the installer carr
 yakbd's, with `User-Agent: yakbd-setup/<the installer's version>`. When a newer version exists the page says so at
 its foot ("YAKBD 0.4.1 is available. This installer has 0.4.0."), with a Download button that opens
 `https://github.com/yakbd/<repo>/releases/latest/download/yakbd-cli-setup.exe` (or `yakbd-gui-setup.exe`) in the
-browser; you may still go on with the setup you started. It never checks when run silently (`/q`, `/passive`), when
+browser. You may still go on with the setup you started. It never checks when run silently (`/q`, `/passive`), when
 uninstalling, in its elevated part, when started with Run as administrator (it would open the browser as
 administrator), with `YAKBD_NO_UPDATE_CHECK` set (any value but `0`), or when it is a development or rehearsal
 installer (unless `YAKBD_UPDATE_URL` is set). It does not download or run anything itself: the browser's download
@@ -98,7 +98,7 @@ the same version, "Ready to repair" and Repair; with a component ticked or untic
 ([commands.md](commands.md#downloading-a-release--download-dir)), and shows its progress in the bar with Cancel
 (which stops it and deletes the partial file). The editor's file for your computer is downloaded from the release
 on GitHub (`yakbd-gui-setup.exe` on Windows, `yakbd-gui.dmg` on macOS, the AppImage of your machine on Linux) and
-checked against the release's `release.json` before it gets its name; a file of that name already in Downloads is
+checked against the release's `release.json` before it gets its name. A file of that name already in Downloads is
 never overwritten. Then the bar says where the file is and offers:
 
 | system | button | what it does |
@@ -114,7 +114,7 @@ A failed download (no network, a proxy, a file that does not match `release.json
 **What the check of the file means.** The size and SHA-256 come from `release.json`, which is downloaded from the
 same release, through the same GitHub addresses, as the file itself: they catch a broken or cut download and a file
 from another release, not a release that someone else made or changed. The build attestations ([release.md](release.md)
-§3) are the check against forgery; `gh attestation verify` runs it on the downloaded file.
+§3) are the check against forgery, and `gh attestation verify` runs it on the downloaded file.
 
 **Windows' download mark.** On Windows yakbd writes the mark a browser writes on a download (the `Zone.Identifier`
 stream, `[ZoneTransfer]` with `ZoneId=3`, the Internet zone; Microsoft's MS-FSCC "Zone.Identifier Stream Name") on
@@ -162,8 +162,8 @@ elsewhere is refused for downloads).
 ## release.json
 
 The release workflow writes it (`go run ./tools/release`, which builds every file of a yakbd release, and
-`go run ./tools/release -manifest DIR -product yakbd-gui -version V` for the editor's release); it is attested with the
-other files ([release.md](release.md)). It lists every file of the release except `SHA256SUMS` and itself;
+`go run ./tools/release -manifest DIR -product yakbd-gui -version V` for the editor's release). It is attested with the
+other files ([release.md](release.md)). It lists every file of the release except `SHA256SUMS` and itself, and
 `SHA256SUMS` lists it. It has no date, so a rebuild gives the same bytes. Example:
 
     {

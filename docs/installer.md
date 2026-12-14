@@ -25,7 +25,7 @@ specification does not hold come from public Microsoft pages, each named where i
 The installer never falls back to another build (inst §10 "never fall back to another arch"). An installer
 without the machine's builds refuses before it changes anything, with exit code 1633 and a message naming the builds
 it does carry. **ARM64**: an installer that carries the `arm64x` build (it passed the ARM64 guest, VM-6) installs it into `System32`
-and the `wow64` file into `SysWOW64`; one without it is refused the same way, "this installer has no build for
+and the `wow64` file into `SysWOW64`. One without it is refused the same way, "this installer has no build for
 Windows on ARM" (D46). `-build arm64` builds the ARM64X file explicitly; it joins the default set when TA makes it a
 default build.
 An AMD64 file is never put into an ARM64 `System32` (inst §2.4).
@@ -131,7 +131,7 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    **A second new layout in one sign-in** (yakbd VM runs, 2026-11-30, Windows 11 25H2 x64): a layout enabled in a session
    in which another newly installed layout was already loaded (installed, or installed and removed again) is in the
    input list, `Preload` and `GetKeyboardLayoutList`, but the input indicator shows it with the language's name only
-   and Windows key + Space skips it; after a restart it has its name and is offered. Loading and activating it on the
+   and Windows key + Space skips it. After a restart it has its name and is offered. Loading and activating it on the
    installer's own thread succeeds, so the installer cannot tell. The end message therefore always adds "If it is not
    offered, or is shown only with the language's name, restart Windows.", and the uninstall's says to restart before
    installing it again or another layout.
@@ -151,11 +151,11 @@ LANGID`, `file`, or `recorded by the installed product`. The record gains `Yakbd
    value proves nothing (inst §4.3), and of several quick calls only the first reached the list in the ARM64 bundle's sign-in
    run, so the program reads `User Profile` back and calls again (three tries, 0.5 s apart growing); still missing
    is an enabling failure (exit code 1603). It then also looks for the HKL `MAKELONG(LANGID, 0xF000 | LayoutId)`
-   (inst §3.2) in `GetKeyboardLayoutList`; when it is missing it says "sign out and in again" (inst §5) and still
+   (inst §3.2) in `GetKeyboardLayoutList`. When it is missing, it says "sign out and in again" (inst §5) and still
    counts the install as done. LANGID `0C00` (kbl windows-install.md §6, D63): the program adds `registration.localeName` to the user's
    language list when it is missing (Get-/Set-WinUserLanguageList, read-modify-write, inst §4.4), records that in
    `HKCU\Software\YAKBD\<product code>\AddedLanguageTag`, reads the tag's `TransientLangId` and enables
-   `<transient>:<KLID>`; the uninstaller removes the tag only when it added it (the default input method Windows
+   `<transient>:<KLID>`. The uninstaller removes the tag only when it added it (the default input method Windows
    gave the new tag goes with it). Any enabling failure
    keeps the machine part and ends with exit code 1603.
 
@@ -167,21 +167,21 @@ by the text input process `ctfmon.exe`, a file a 32-bit program has loaded by th
 can be renamed: it is renamed aside to `<name>.dll.yakbd-old<N>` (the first free N of 1 to 9; one that exists and
 can be deleted is reused) and the new file takes its place, in System32 and SysWOW64 alike. When any file was
 replaced, the installer then ends `ctfmon.exe` in its own session (other sessions are not touched) and waits up to
-10 s until Windows starts it again, as it does by itself; the switcher then shows the new name at once. The aside
+10 s until Windows starts it again, as it does by itself. The switcher then shows the new name at once. The aside
 files are deleted, or, when a process still holds one, deleted at the next restart (`MOVEFILE_DELAY_UNTIL_REBOOT`)
 without asking for one: the exit code stays 0. The shell's cached name, the values `@%SystemRoot%\system32\<name>.dll,-1000`
 (any `,-N`, any case) under `HKU\<SID>_Classes\Local Settings\MuiCache` of every loaded user, are deleted. **Typing**:
-the session keeps the tables it loaded until sign-out (inst §5); unloading and loading the HKL, removing and adding
+the session keeps the tables it loaded until sign-out (inst §5). Unloading and loading the HKL, removing and adding
 the layout, or a new Layout Id does not change that (measured), and neither do `LoadKeyboardLayoutW` with
 `KLF_REPLACELANG` or `KLF_REORDER`, broadcasts of `WM_SETTINGCHANGE` (`SPI_SETDEFAULTINPUTLANG`, "intl") and
-`WM_INPUTLANGCHANGEREQUEST` to every window; `UnloadKeyboardLayout` fails while the
+`WM_INPUTLANGCHANGEREQUEST` to every window. `UnloadKeyboardLayout` fails while the
 session holds the layout, also with the layout off the user's list and no window on it (measured 2026-12-13). A new
 file name together with a new Layout Id, loaded with `LoadKeyboardLayoutW` in the user's session, types the new tables,
 but the old HKL stays in the switcher with the old tables, new programs start on it, and the switcher shows the
 entries with the language's name only; enabled with `InstallLayoutOrTip` instead, the new HKL did not load at all.
 The installer does neither, so an upgrade with other tables types them after
 sign-out, and says so ("Sign out and sign in again to type with the new version of the layout"); an upgrade that
-changes the name only is complete at once. Measured in a Windows 11 x64 guest on 2026-12-08; on ARM64 the same code
+changes the name only is complete at once. Measured in a Windows 11 x64 guest on 2026-12-08. On ARM64 the same code
 handles the ARM64X file in System32 and the WOW64 file, not measured there. When the rename fails (a process opened
 the file without delete sharing), the file is written as `<name>.dll.yakbd-new` and moved over the old one at the
 next restart (`MoveFileExW` with `MOVEFILE_DELAY_UNTIL_REBOOT | MOVEFILE_REPLACE_EXISTING`), exit code 3010, and the
@@ -194,11 +194,11 @@ LANGID has it), a new one is allocated. `setup.exe /f` (the copy in Program File
 **Re-enabling after a new Layout Id** (kbl windows-install.md §5, inst §10). The KLID stays, so every user's
 `Preload`, `Substitutes` and `User Profile` entries still name the layout; only the HKL changes (inst §3.2), and
 the CTF state holds it (inst §4.5, OBS I19). The machine part does not touch per-user state. Before it, the program
-notes whether its own user has the layout (a hive entry naming the KLID) and the recorded Layout Id; afterwards,
+notes whether its own user has the layout (a hive entry naming the KLID) and the recorded Layout Id. Afterwards,
 when the Layout Id changed and the user had the layout, that user's own process (the unelevated first process, §3)
 removes the layout (`ILOT_UNINSTALL`) and adds it again with each `<LANGID>:<KLID>` string of its `User Profile`
 (D69, VM-9: in the hardening bundle's first run one plain `InstallLayoutOrTip(..., 0)` left the session on the old
-HKL, as inst §5 has a loaded layout stay loaded until sign-out); the user's only layout is not removed first. It
+HKL, as inst §5 has a loaded layout stay loaded until sign-out). The user's only layout is not removed first. It
 reads the list back and logs whether the new HKL is in `GetKeyboardLayoutList` (that list may lag behind, so
 missing only gives "sign out and sign in again"). Removing an LCID language's only input method removes the
 language too, and adding brings it back (inst §6 item 4). `ENABLE=0`
@@ -230,7 +230,7 @@ applied; absent after a plain install, read as `0`). Nothing else is stored anyw
    write (or remove) the User Profile value itself"); references still left afterwards are removed by hand
    (`Substitutes` value, `Preload` entry, Preload renumbered 1..n; inst §10 fallback).
 4. Delete the KLID keys and record each one as removed since Windows started (§2.1 step 5).
-5. Delete `System32\<name>.dll` and `SysWOW64\<name>.dll`; a file in use is deleted at the next restart
+5. Delete `System32\<name>.dll` and `SysWOW64\<name>.dll`. A file in use is deleted at the next restart
    (`MOVEFILE_DELAY_UNTIL_REBOOT`, inst §5, §10), exit code 3010 and the message "restart to finish", with "Choose Restart, not Shut down" (§2.2).
 6. Delete the uninstall entry and `%ProgramFiles%\YAKBD\<product code>`. The running `setup.exe` cannot delete
    itself: it moves itself into `%TEMP%` (same volume) and marks that copy for deletion at restart; if the move
@@ -292,14 +292,14 @@ again; off: nothing is added; the file's field decides a fresh install only). `S
 **Uninstall** (§2.4 step 2a): in each loaded place `InstallLayoutOrTipUserReg(..., ILOT_UNINSTALL)` for every
 `<LLLL>:<KLID>` string found (and the KLID's own LANGID), then the `<LLLL>:<KLID>` values under `User Profile\*` and
 `User Profile System Backup\*` (a System Backup key left empty is deleted), and a `Substitutes` value still naming the
-KLID with its `Preload` entry (Preload renumbered); languages stay, except a tag `YakbdSignInTags` records for that place, which is removed from both `Languages` values with its subkeys when no layout value is left in them (D97). Read back: anything left is a failure (1603). The
+KLID with its `Preload` entry (Preload renumbered). Languages stay, except a tag `YakbdSignInTags` records for that place, which is removed from both `Languages` values with its subkeys when no layout value is left in them (D97). Read back: anything left is a failure (1603). The
 layout as the only layout of the sign-in screen (`.DEFAULT`) is a refusal with nothing changed (`FORCE=1` overrides). A Default profile that
 cannot be loaded is skipped with a note (stale entries there are ignored, inst §4.7).
 
 ### 2.6 Indicator icon (kbl windows-install.md §7.2)
 
 A layout with `targets.windows.indicatorIcon` gets its own icon in the taskbar's input indicator and the Windows key +
-Space list. Microsoft does not document this; it is what Windows 11 was measured to read, so it is best effort. The
+Space list. Microsoft does not document this. It is what Windows 11 was measured to read, so it is best effort. The
 installer writes `HKU\<user>\Software\Microsoft\CTF\LayoutIcon\<LLLL>\<KLID>` with `IconFile` (REG_EXPAND_SZ) and
 `IconIndex` = 0 (REG_DWORD), `<LLLL>` the LANGID the layout is in that list under (a per-user one for `0C00`):
 
@@ -308,8 +308,8 @@ installer writes `HKU\<user>\Software\Microsoft\CTF\LayoutIcon\<LLLL>\<KLID>` wi
 - **`IconFile`**: placement `dll`: `%SystemRoot%\system32\<dll>`; the x64, x86 and ARM64X builds carry the icon as
   their only icon group (RT_ICON ids 1..n, RT_GROUP_ICON 1, LANG_NEUTRAL), the WOW64 build none (explorer reads the
   System32 file). Placement `file`: `<install folder>\indicator.ico`, the folder of the installed `setup.exe` (§2.3,
-  `Program Files\YAKBD\<product code>`, `Program Files (x86)` on 64-bit Windows: the stub is a 32-bit program); every
-  upgrade and repair keeps the folder and writes the file again when it differs, uninstall deletes it.
+  `Program Files\YAKBD\<product code>`, `Program Files (x86)` on 64-bit Windows: the stub is a 32-bit program). Every
+  upgrade and repair keeps the folder and writes the file again when it differs, and uninstall deletes it.
 - **When it shows**: explorer reads the key when it starts, so the end message says the icon shows after signing out
   and in. With placement `file` a new `.ico` written over the old one shows at the next switch to the layout. With
   placement `dll` a new DLL that is in use waits for the restart (§2.2).
@@ -353,7 +353,7 @@ notes: enable from the original user's unelevated process).
 With `asInvoker` both kinds of user take the same path (§3 above): the question in the user's own process, one
 prompt, the machine part in the elevated copy, enabling back in the user's process. A deployment tool that already
 runs elevated gets no prompt (an elevated caller starts the program elevated). Whether Windows' installer detection
-still elevates a program whose manifest names a level is not stated in the pages read; the w11x64 bundle checks it
+still elevates a program whose manifest names a level is not stated in the pages read. The w11x64 bundle checks it
 once with `EnableInstallerDetection` = 1. `uiAccess` is false. The manifest also
 names Windows 10/11 as supported OS, Common Controls 6 (current look of the message boxes) and DPI awareness
 `PerMonitorV2` (`true/pm` before Windows 10 1607), so the message boxes are drawn at the monitor's scale rather than
@@ -399,7 +399,7 @@ SizeOfRawData`), so the stub finds it by reading its own PE header, not by count
 signature appended later (certificate table) does not move it. This is the **signing point**: a signing step runs
 on the finished file (for example `signtool sign`). yakbd's installers are unsigned on purpose, as MSKLC's are (inst
 §7 M5c; owner decision 2026-11-25): the elevation prompt shows "Unknown publisher", Smart App Control blocks them
-(inst §11 T12) and SmartScreen may warn (inst §7 M8). There is no `.msi`: the owner abandoned MSI (2026-11-26); the
+(inst §11 T12) and SmartScreen may warn (inst §7 M8). There is no `.msi`. The owner abandoned MSI (2026-11-26), and the
 `.exe` takes msiexec-style switches instead (docs/installer-cli.md).
 
 Payload (all integers little-endian):
@@ -488,7 +488,7 @@ which runs `go build` for `GOOS=windows GOARCH=386 GO386=sse2 CGO_ENABLED=0` wit
 `installer/stub-386.version`. The stub imports the standard library, `installer/cmdline`, `installer/payload`, `installer/setup`,
 `installer/winhost` (the Windows API side) and `installer/shape`, which brings the tool's DLL reader (`target/windows`, `pe`, `loss`; all standard library only),
 so a change in any of those eight packages changes the stub, and nothing else does. The test
-`TestEmbeddedStubIsFresh` builds the stub the same way and compares it byte for byte with the embedded one; it
+`TestEmbeddedStubIsFresh` builds the stub the same way and compares it byte for byte with the embedded one. It
 fails in CI (`CI` set) and is skipped elsewhere when the local Go version differs from the recorded one. CI pins
 that exact Go version. `yakbd` itself needs no Go, WiX or MSVC at run time, on any OS.
 
