@@ -31,4 +31,11 @@ rebuild a release yourself and compare, are in [`release.md`](release.md) §2–
 
 ## Privacy
 
-`yakbd`, its installer and the layout installers it writes contain no network code: they send nothing anywhere.
+`yakbd` and its setup wizard can tell you that a newer release exists. A check fetches the newest release's
+`release.json` from GitHub with one HTTPS `GET`. It sends the header `User-Agent: yakbd/<version>` (`yakbd-setup/<version>`
+for the setup wizard) and no cookies, no identifier, nothing about the machine, the layouts or the user. GitHub sees
+the IP address of the request, as with any download from the release page. `yakbd version -check` checks at once;
+any other command checks by itself at most once in 24 hours, and `YAKBD_NO_UPDATE_CHECK=1` turns that off.
+`yakbd version -check -download DIR` downloads a release's file only when you run it. [updates.md](updates.md) says
+what is asked, when, what is sent, and how to turn it off. The layout installers yakbd writes contain no network
+code: they send nothing anywhere.

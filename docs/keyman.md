@@ -91,7 +91,7 @@ Nothing is signed: Keyman packages carry no signature.
 ## Route B: Keyman's keyboard language (`.kmn`), every Keyman platform
 
 A file with touch layer sets builds on route `kmn` (or any file with `-route kmn`, or `targets.keyman.route: "kmn"`;
-`-route ldml` keeps the CLDR route). On this route, yakbd writes a Keyman keyboard source and its touch layout, and `kmc` compiles a
+`-route ldml` keeps the CLDR route). On route `kmn`, yakbd writes a Keyman keyboard source and its touch layout, and `kmc` compiles a
 `.kmx` for desktop Keyman and a KeymanWeb `.js` for Keyman for Android, iOS and the web. The package still holds this
 one keyboard (kbl-spec `targets/keyman.md` §9).
 

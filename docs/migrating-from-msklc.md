@@ -2,8 +2,8 @@
 
 You have a keyboard layout made with Microsoft Keyboard Layout Creator (MSKLC): a `.klc` source file, and
 perhaps the layout installed on your PC from the installer MSKLC built. This page takes that `.klc` file to an
-installed layout built by yakbd, explains what comes out differently, and shows an order of steps that keeps the
-old layout installed until the new one works.
+installed layout built by yakbd, explains what comes out differently, and shows an order of steps that never leaves
+you without a working layout.
 
 If you no longer have the `.klc` file, first get it back from the installed layout:
 [`recover-a-layout.md`](recover-a-layout.md).
