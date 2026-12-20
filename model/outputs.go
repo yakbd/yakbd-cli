@@ -25,7 +25,7 @@ var OutputMembers = func() []string {
 
 // BuildTargets are the members whose output is a build target (`yakbd -target`); the others are formats written by
 // a conversion only (SPEC §16, column "kind").
-var BuildTargets = []string{"windows", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata"}
+var BuildTargets = []string{"windows", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata", "keyd"}
 
 // Adds reports whether the file adds the output whose member is named (SPEC §16): its member of `targets` is present.
 func (l *Layout) Adds(member string) bool {

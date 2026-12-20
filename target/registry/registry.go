@@ -9,6 +9,7 @@ import (
 	"github.com/yakbd/yakbd-cli/target/chromeos"
 	"github.com/yakbd/yakbd-cli/target/ios"
 	"github.com/yakbd/yakbd-cli/target/kanata"
+	"github.com/yakbd/yakbd-cli/target/keyd"
 	"github.com/yakbd/yakbd-cli/target/keyman"
 	"github.com/yakbd/yakbd-cli/target/macos"
 	"github.com/yakbd/yakbd-cli/target/qmk"
@@ -28,6 +29,7 @@ var Targets = []target.Target{
 	ios.Target{},
 	qmk.Target{},
 	kanata.Target{},
+	keyd.Target{},
 }
 
 // Lookup returns the target called name.

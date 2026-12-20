@@ -1,8 +1,8 @@
 # yakbd tool repository: agent rules
 
 `yakbd` (Go) converts keyboard layouts between `.kbl.json`, `.klc`, CLDR Keyboard 3.0 XML, macOS `.keylayout`,
-Linux XKB symbols, kbdgen bundles (docs/kbdgen.md), `.dof` and akl.gg layout `.jsonc` (docs/dof-akl.md), validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
-XKB (files plus `install.sh`). Android, iOS, ChromeOS and Keyman are planned. The format lives in the sibling repo
+Linux XKB symbols, keyd configuration files, kbdgen bundles (docs/kbdgen.md), `.dof` and akl.gg layout `.jsonc` (docs/dof-akl.md), validates them, and builds them for a target: Windows (DLLs, installer), macOS (layout bundle),
+XKB (files plus `install.sh`), keyd (a `.conf`, its compose lines and `install.sh`, docs/keyd.md). Android, iOS, ChromeOS and Keyman are planned. The format lives in the sibling repo
 `yakbd/kbl-spec`. Design and package map: `ARCHITECTURE.md`; how a target plugs in: `docs/targets.md`.
 
 ## Commands
@@ -17,6 +17,7 @@ only, no other setup.
     go run ./cmd/yakbd validate testdata/kbl-spec/examples/minimal-qwerty.kbl.json
     go test -run='^$' -fuzz='^FuzzParse$' -fuzztime=10m -fuzzminimizetime=10s -parallel 4 -timeout 0 ./format/klc   # one fuzz target, locally only (docs/fuzzing.md)
     go run ./tools/genkeysyms -h <keysymdef.h of xorgproto> -version xorgproto-2026.1   # regenerate format/xkb/keysyms_table.go
+    go run ./tools/genkeydunicode -u <keyd>/data/unicode.txt -version "v2.6.0 (commit 7c0aecb)"   # regenerate target/keyd/compose/keyd-unicode.txt (keyd MIT, NOTICE 12)
 
 CI (`.github/workflows/ci.yml`: gofmt, vet, test with the fuzz seeds but never the fuzzer, a cross-build for six
 OS/arch pairs plus `cmd/yakbd-wincheck` for windows/amd64 and 386) runs only on push to `main` and `workflow_dispatch`, and only when
@@ -40,11 +41,11 @@ with `--repo <named repo>`.
   `installer/stub-386.exe` and `.version` with the change; otherwise `TestEmbeddedStubIsFresh` fails in CI. Locally
   that test skips unless your Go version equals the recorded one.
 - Spec copies must equal the spec repository: `format/kbljson/schema/0.12/` and `0.13/kbl.schema.json`, the two format
-  versions the reader implements (`SchemaCommit` of each entry of `Versions` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv`, `target/chromeos/code/chromeos-default-code.tsv`, `target/qmk/keycode/qmk-default-keycode.tsv`, `target/kanata/keyname/kanata-default-keyname.tsv`, the `.tsv` position tables of `convert/dofkbl` and `convert/aklkbl` (each `SpecCommit`, a kbl-spec commit), `testdata/kbl-spec/formats/` (the spec's `testdata/formats/`), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.13/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
+  versions the reader implements (`SchemaCommit` of each entry of `Versions` in `format/kbljson/kbljson.go`), `testdata/kbl-spec/examples/`, `target/macos/keycode/macos-default-keycode.tsv`, `target/xkb/keyname/xkb-default-keyname.tsv`, `target/android/keycode/android-default-keycode.tsv`, `target/chromeos/code/chromeos-default-code.tsv`, `target/qmk/keycode/qmk-default-keycode.tsv`, `target/kanata/keyname/kanata-default-keyname.tsv`, `target/keyd/keyname/keyd-default-keyname.tsv`, the `.tsv` position tables of `convert/dofkbl` and `convert/aklkbl` (each `SpecCommit`, a kbl-spec commit), `testdata/kbl-spec/formats/` (the spec's `testdata/formats/`), `knownvalues/kbl.known-values.json` (`SpecCommit`; the spec's `schema/0.13/kbl.known-values.json`), `target/windows/vk/windows-default-vk.tsv`
   (`TableASpecTag` in `target/windows/vk/scancodes.go`: a spec release tag, read at the tag when the checkout has it). Their drift tests skip silently, in CI too, unless the spec
   repo is checked out next to this one as `../kbl-spec` or `YAKBD_SPEC_DIR` names it. When you copy new
   versions, copy the files unchanged, move the commit constant, and run
-  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./knownvalues ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./target/chromeos/code ./target/qmk/keycode ./target/kanata/keyname ./convert/dofkbl ./convert/aklkbl ./policy`. The spec
+  `YAKBD_SPEC_DIR=<spec checkout> go test -count=1 ./format/kbljson ./knownvalues ./target/windows/vk ./target/macos/keycode ./target/xkb/keyname ./target/android/keycode ./target/chromeos/code ./target/qmk/keycode ./target/kanata/keyname ./target/keyd/keyname ./convert/dofkbl ./convert/aklkbl ./policy`. The spec
   repo's `STATUS.md` changelog names the format changes the tool has to follow.
 - Golden files: an intended change of DLL bytes needs `go test ./target/windows -update`, of `.klc` diagnostics
   `go test ./format/klc -update`. Of the androidime keyboard folder: `go test ./target/androidime -update`. A change in what a CLDR keyboard imports, loses or types fails
@@ -58,6 +59,10 @@ with `--repo <named repo>`.
   -download`, docs/updates.md; a download is checked against `release.json` and never run). Its tests and
   `internal/cli`'s use `httptest` servers through `YAKBD_UPDATE_URL`, never the real address; the automatic check
   needs a terminal on stderr, so `go test` never starts it. The layout installer stub must not import it.
+- keyd's table `target/keyd/compose/keyd-unicode.txt` is pinned to keyd v2.6.0 (tag `v2.6.0`, commit `7c0aecb`, MIT,
+  NOTICE item 12): the compose lines a keyd build writes hold for that keyd version only. A new keyd version means a
+  new spec rule first; then run `go run ./tools/genkeydunicode` on its `data/unicode.txt` and
+  `KEYD_DIR=<keyd checkout> go test ./target/keyd/compose`, which compares every line with keyd's `data/keyd.compose`.
 - `installer/cmdline` tests read their tables from `docs/installer-cli.md`: editing that document's tables changes
   the tests. Run `go test ./installer/...` after editing it.
 

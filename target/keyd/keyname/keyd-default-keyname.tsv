@@ -1,0 +1,155 @@
+# The position table of targets/keyd.md (rule keyName): the keyd key name of the key with each W3C code value
+# (SPEC §6.1), the name a keyd configuration writes on the left of an entry.
+# Sources (read 2026-12-20; names and codes only, see CLEAN-ROOM.md "keyd"):
+#   xkb  = targets/xkb-default-keyname.tsv of this repository: its keycode column (X keycode = Linux evdev code + 8)
+#          gives each position its evdev code (column evdev here);
+#   keyd = the key table of keyd v2.6.0 (commit 7c0aecb, src/keys.c, as `keyd list-keys` prints it; MIT): the key
+#          with that evdev code, by its name, except the eleven keys whose name is a punctuation character, which
+#          go by their alternative name (`apostrophe`, `leftbrace`, `minus`), so no line of a written file begins
+#          with `[` or `#`, and none of `[`, `]`, `;`, `'`, `=` stands on the left of an entry.
+# Columns: position, keyName, evdev (Linux evdev code, decimal), aliases (the other name keyd gives the key, empty = none;
+# an importer reads it, a build never writes it), source. Every row of targets/xkb-default-keyname.tsv
+# has a row here: keyd names every one of those evdev codes.
+position	keyName	evdev	aliases	source
+Escape	esc	1	escape	xkb, keyd
+Digit1	1	2		xkb, keyd
+Digit2	2	3		xkb, keyd
+Digit3	3	4		xkb, keyd
+Digit4	4	5		xkb, keyd
+Digit5	5	6		xkb, keyd
+Digit6	6	7		xkb, keyd
+Digit7	7	8		xkb, keyd
+Digit8	8	9		xkb, keyd
+Digit9	9	10		xkb, keyd
+Digit0	0	11		xkb, keyd
+Minus	minus	12	-	xkb, keyd
+Equal	equal	13	=	xkb, keyd
+Backspace	backspace	14		xkb, keyd
+Tab	tab	15		xkb, keyd
+KeyQ	q	16		xkb, keyd
+KeyW	w	17		xkb, keyd
+KeyE	e	18		xkb, keyd
+KeyR	r	19		xkb, keyd
+KeyT	t	20		xkb, keyd
+KeyY	y	21		xkb, keyd
+KeyU	u	22		xkb, keyd
+KeyI	i	23		xkb, keyd
+KeyO	o	24		xkb, keyd
+KeyP	p	25		xkb, keyd
+BracketLeft	leftbrace	26	[	xkb, keyd
+BracketRight	rightbrace	27	]	xkb, keyd
+Enter	enter	28		xkb, keyd
+ControlLeft	leftcontrol	29		xkb, keyd
+KeyA	a	30		xkb, keyd
+KeyS	s	31		xkb, keyd
+KeyD	d	32		xkb, keyd
+KeyF	f	33		xkb, keyd
+KeyG	g	34		xkb, keyd
+KeyH	h	35		xkb, keyd
+KeyJ	j	36		xkb, keyd
+KeyK	k	37		xkb, keyd
+KeyL	l	38		xkb, keyd
+Semicolon	semicolon	39	;	xkb, keyd
+Quote	apostrophe	40	'	xkb, keyd
+Backquote	grave	41	`	xkb, keyd
+ShiftLeft	leftshift	42		xkb, keyd
+Backslash	backslash	43	\	xkb, keyd
+KeyZ	z	44		xkb, keyd
+KeyX	x	45		xkb, keyd
+KeyC	c	46		xkb, keyd
+KeyV	v	47		xkb, keyd
+KeyB	b	48		xkb, keyd
+KeyN	n	49		xkb, keyd
+KeyM	m	50		xkb, keyd
+Comma	comma	51	,	xkb, keyd
+Period	dot	52	.	xkb, keyd
+Slash	slash	53	/	xkb, keyd
+ShiftRight	rightshift	54		xkb, keyd
+NumpadMultiply	kpasterisk	55		xkb, keyd
+AltLeft	leftalt	56		xkb, keyd
+Space	space	57		xkb, keyd
+CapsLock	capslock	58		xkb, keyd
+F1	f1	59		xkb, keyd
+F2	f2	60		xkb, keyd
+F3	f3	61		xkb, keyd
+F4	f4	62		xkb, keyd
+F5	f5	63		xkb, keyd
+F6	f6	64		xkb, keyd
+F7	f7	65		xkb, keyd
+F8	f8	66		xkb, keyd
+F9	f9	67		xkb, keyd
+F10	f10	68		xkb, keyd
+NumLock	numlock	69		xkb, keyd
+ScrollLock	scrolllock	70		xkb, keyd
+Numpad7	kp7	71		xkb, keyd
+Numpad8	kp8	72		xkb, keyd
+Numpad9	kp9	73		xkb, keyd
+NumpadSubtract	kpminus	74		xkb, keyd
+Numpad4	kp4	75		xkb, keyd
+Numpad5	kp5	76		xkb, keyd
+Numpad6	kp6	77		xkb, keyd
+NumpadAdd	kpplus	78		xkb, keyd
+Numpad1	kp1	79		xkb, keyd
+Numpad2	kp2	80		xkb, keyd
+Numpad3	kp3	81		xkb, keyd
+Numpad0	kp0	82		xkb, keyd
+NumpadDecimal	kpdot	83		xkb, keyd
+IntlBackslash	102nd	86		xkb, keyd
+F11	f11	87		xkb, keyd
+F12	f12	88		xkb, keyd
+F13	f13	183		xkb, keyd
+F14	f14	184		xkb, keyd
+F15	f15	185		xkb, keyd
+F16	f16	186		xkb, keyd
+F17	f17	187		xkb, keyd
+F18	f18	188		xkb, keyd
+F19	f19	189		xkb, keyd
+F20	f20	190		xkb, keyd
+F21	f21	191	prog1	xkb, keyd
+F22	f22	192	prog2	xkb, keyd
+F23	f23	193	prog3	xkb, keyd
+F24	f24	194	prog4	xkb, keyd
+MediaTrackPrevious	previoussong	165		xkb, keyd
+MediaTrackNext	nextsong	163		xkb, keyd
+NumpadEnter	kpenter	96		xkb, keyd
+ControlRight	rightcontrol	97		xkb, keyd
+AudioVolumeMute	mute	113		xkb, keyd
+MediaPlayPause	playpause	164		xkb, keyd
+MediaStop	stopcd	166		xkb, keyd
+AudioVolumeDown	volumedown	114		xkb, keyd
+AudioVolumeUp	volumeup	115		xkb, keyd
+BrowserHome	homepage	172		xkb, keyd
+NumpadDivide	kpslash	98		xkb, keyd
+PrintScreen	sysrq	99		xkb, keyd
+AltRight	rightalt	100		xkb, keyd
+Home	home	102		xkb, keyd
+ArrowUp	up	103		xkb, keyd
+PageUp	pageup	104		xkb, keyd
+ArrowLeft	left	105		xkb, keyd
+ArrowRight	right	106		xkb, keyd
+End	end	107		xkb, keyd
+ArrowDown	down	108		xkb, keyd
+PageDown	pagedown	109		xkb, keyd
+Insert	insert	110		xkb, keyd
+Delete	delete	111		xkb, keyd
+MetaLeft	leftmeta	125		xkb, keyd
+MetaRight	rightmeta	126		xkb, keyd
+ContextMenu	compose	127		xkb, keyd
+Sleep	sleep	142		xkb, keyd
+BrowserSearch	search	217		xkb, keyd
+BrowserFavorites	favorites	156	bookmarks	xkb, keyd
+BrowserRefresh	refresh	173		xkb, keyd
+BrowserStop	stop	128		xkb, keyd
+BrowserForward	forward	159		xkb, keyd
+BrowserBack	back	158		xkb, keyd
+LaunchMail	mail	155		xkb, keyd
+Pause	pause	119		xkb, keyd
+NumpadEqual	kpequal	117		xkb, keyd
+KanaMode	katakanahiragana	93		xkb, keyd
+IntlRo	ro	89		xkb, keyd
+Convert	henkan	92		xkb, keyd
+NonConvert	muhenkan	94		xkb, keyd
+IntlYen	yen	124		xkb, keyd
+NumpadComma	kpcomma	121		xkb, keyd
+Lang1	hangeul	122		xkb, keyd
+Lang2	hanja	123		xkb, keyd

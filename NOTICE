@@ -256,3 +256,19 @@ allows distributing portions of it "in your implementations that use these techn
 documentation as necessary to properly document the implementation". Its English labels are made from
 the IANA Language Subtag Registry (https://www.iana.org/assignments/language-subtag-registry), available
 under CC0 1.0 (https://www.iana.org/help/licensing-terms). Its virtual-key names are those of item 1.
+
+12. keyd: its Unicode table (target/keyd/compose/keyd-unicode.txt)
+------------------------------------------------------------------
+
+target/keyd/compose/keyd-unicode.txt lists the code points of keyd's data/unicode.txt at keyd v2.6.0 (commit
+7c0aecb8bfd34dc8642bf4eefd2e59c89e61cec3, https://github.com/rvaiya/keyd), in keyd's order, as runs of consecutive
+code points; tools/genkeydunicode makes it from that file. A layout built for keyd uses it to write the compose
+lines keyd's compose file holds for the layout's characters. keyd is licensed under the MIT/X Consortium License;
+the file's header carries keyd's copyright line and permission notice:
+
+    © 2020 Raheman Vaiya <r.vaiya@gmail.com>
+
+keyd's data/unicode.txt is UnicodeData.txt of the Unicode Character Database 14.0 as keyd ships it (keyd's
+scripts/generate_xcompose names https://www.unicode.org/Public/14.0.0/ucd/UnicodeData.txt as its source), which is
+licensed under the Unicode License (https://www.unicode.org/license.txt; the licence text is in
+testdata/third_party/unicode-18.0.0/LICENSE).

@@ -956,3 +956,17 @@ edition or language of Windows, or by another program.
 - For the measurement of docs/dof-akl.md §3 only, not in the repository: five `.dof` files of
   https://github.com/O-X-E-Y/oxeylyzer-2 (`layouts/`), libdof's `example_dofs/` and five akl.gg layout files the spec
   piece made locally with akl.gg's own converter. No network access to akl.gg or akldb.org by the tool.
+
+## keyd (2026-12-20, format 0.13)
+
+- The spec repository at 27166a4: SPEC §1.1 and §16.20, `targets/keyd.md`, `targets/keyd-default-keyname.tsv`,
+  `coverage/keyd.md` and the schema 0.13; its `CLEAN-ROOM.md` ("keyd") lists what of keyd it read. The section shape,
+  values, limits and import rules come from there.
+- keyd v2.6.0 (https://github.com/rvaiya/keyd, MIT, commit 7c0aecb): `data/unicode.txt` (the input of
+  tools/genkeydunicode; its code points, in keyd's order, are `target/keyd/compose/keyd-unicode.txt`, NOTICE item 12),
+  `data/keyd.compose` (compared line by line in `TestKeydComposeFile`, not copied), `scripts/generate_xcompose`
+  (which code points the table holds), `Makefile` (where `make install` puts the configuration folder and the
+  compose file, for install.sh) and `docs/keyd.scdoc` (the compose file's path and the `~/.XCompose` advice). Read for
+  facts only; no code copied.
+- For the checks of docs/keyd.md, not in the repository: the round's keyd harness (keyd's own `test-io` and
+  libxkbcommon in a container) and keyd's shipped layout snippets, read in the work folder only.

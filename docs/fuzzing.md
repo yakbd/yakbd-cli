@@ -43,6 +43,7 @@ written forms must be byte-equal (the first read may be lossy; the second round 
 | `FuzzRead` | `target/qmk/board` | QMK `info.json` bytes and a layout name | a board it accepts fills a layout that writes as `.kbl.json` |
 | `FuzzRead` | `format/dof` | `.dof` bytes | refused only as `dof.malformed`; the import (`convert/dofkbl`) reports no error, passes SPEC §19 and writes as `.kbl.json`; its export reads again and write → read → write is stable |
 | `FuzzRead` | `format/akl` | akl.gg layout `.jsonc` bytes | refused only as `akl.malformed`; the import (`convert/aklkbl`) reports no error, passes SPEC §19 and writes as `.kbl.json`; its export reads again and write → read → write is stable |
+| `FuzzImport` | `convert/keydkbl` | keyd `.conf` bytes | refused only as `keyd.malformed`; the import reports no error, passes SPEC §19, writes as `.kbl.json` and reads again; its keyd export (keyd kinds accepted) imports again |
 
 Seeds come from the repository's test data, read by glob at test time, so new corpus files are picked up: the
 reference specification's `.klc` corpus (`testdata/reference-spec/*/`, also re-encoded as UTF-16LE), every CLDR
@@ -117,3 +118,8 @@ finding.
 
 qmkkbl `FuzzImport` and board `FuzzRead` (added 2026-12-13 with the qmk target) ran 5 minutes each with
 `-parallel 2`, side by side: 11 497 302 and 12 062 479 executions, no finding.
+
+keydkbl `FuzzImport` (added 2026-12-20 with the keyd target) ran 5 minutes with `-parallel 4`: 1 961 523
+executions, clean after two fixes. A layout named `ids` was read into the `[ids]` section (sections are now told
+apart by name and type), and a control character as a value was imported as text keyd cannot send (it is now
+`keyd.entryDropped`).

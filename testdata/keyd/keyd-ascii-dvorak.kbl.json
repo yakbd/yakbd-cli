@@ -1,0 +1,346 @@
+{
+  "hardware": {
+    "layers": [
+      {
+        "bindings": {
+          "Backquote": "`",
+          "Backslash": "\\",
+          "BracketLeft": "/",
+          "BracketRight": "=",
+          "Comma": "w",
+          "Digit0": "0",
+          "Digit1": "1",
+          "Digit2": "2",
+          "Digit3": "3",
+          "Digit4": "4",
+          "Digit5": "5",
+          "Digit6": "6",
+          "Digit7": "7",
+          "Digit8": "8",
+          "Digit9": "9",
+          "Equal": "]",
+          "KeyA": "a",
+          "KeyB": "x",
+          "KeyC": "j",
+          "KeyD": "e",
+          "KeyE": ".",
+          "KeyF": "u",
+          "KeyG": "i",
+          "KeyH": "d",
+          "KeyI": "c",
+          "KeyJ": "h",
+          "KeyK": "t",
+          "KeyL": "n",
+          "KeyM": "m",
+          "KeyN": "b",
+          "KeyO": "r",
+          "KeyP": "l",
+          "KeyQ": "'",
+          "KeyR": "p",
+          "KeyS": "o",
+          "KeyT": "y",
+          "KeyU": "g",
+          "KeyV": "k",
+          "KeyW": ",",
+          "KeyX": "q",
+          "KeyY": "f",
+          "KeyZ": ";",
+          "Minus": "[",
+          "Period": "v",
+          "Quote": "-",
+          "Semicolon": "s",
+          "Slash": "z",
+          "Space": " "
+        },
+        "id": "base",
+        "modifiers": [
+          []
+        ]
+      },
+      {
+        "bindings": {
+          "Backquote": "~",
+          "Backslash": "|",
+          "BracketLeft": "?",
+          "BracketRight": "+",
+          "Comma": "W",
+          "Digit0": ")",
+          "Digit1": "!",
+          "Digit2": "@",
+          "Digit3": "#",
+          "Digit4": "$",
+          "Digit5": "%",
+          "Digit6": "^",
+          "Digit7": "\u0026",
+          "Digit8": "*",
+          "Digit9": "(",
+          "Equal": "}",
+          "KeyA": "A",
+          "KeyB": "X",
+          "KeyC": "J",
+          "KeyD": "E",
+          "KeyE": "\u003e",
+          "KeyF": "U",
+          "KeyG": "I",
+          "KeyH": "D",
+          "KeyI": "C",
+          "KeyJ": "H",
+          "KeyK": "T",
+          "KeyL": "N",
+          "KeyM": "M",
+          "KeyN": "B",
+          "KeyO": "R",
+          "KeyP": "L",
+          "KeyQ": "\"",
+          "KeyR": "P",
+          "KeyS": "O",
+          "KeyT": "Y",
+          "KeyU": "G",
+          "KeyV": "K",
+          "KeyW": "\u003c",
+          "KeyX": "Q",
+          "KeyY": "F",
+          "KeyZ": ":",
+          "Minus": "{",
+          "Period": "V",
+          "Semicolon": "S",
+          "Slash": "Z",
+          "Space": " "
+        },
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ]
+      },
+      {
+        "bindings": {
+          "Comma": "W",
+          "KeyA": "A",
+          "KeyB": "X",
+          "KeyC": "J",
+          "KeyD": "E",
+          "KeyF": "U",
+          "KeyG": "I",
+          "KeyH": "D",
+          "KeyI": "C",
+          "KeyJ": "H",
+          "KeyK": "T",
+          "KeyL": "N",
+          "KeyM": "M",
+          "KeyN": "B",
+          "KeyO": "R",
+          "KeyP": "L",
+          "KeyR": "P",
+          "KeyS": "O",
+          "KeyT": "Y",
+          "KeyU": "G",
+          "KeyV": "K",
+          "KeyX": "Q",
+          "KeyY": "F",
+          "Period": "V",
+          "Semicolon": "S",
+          "Slash": "Z"
+        },
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ]
+      },
+      {
+        "bindings": {
+          "Comma": "w",
+          "KeyA": "a",
+          "KeyB": "x",
+          "KeyC": "j",
+          "KeyD": "e",
+          "KeyF": "u",
+          "KeyG": "i",
+          "KeyH": "d",
+          "KeyI": "c",
+          "KeyJ": "h",
+          "KeyK": "t",
+          "KeyL": "n",
+          "KeyM": "m",
+          "KeyN": "b",
+          "KeyO": "r",
+          "KeyP": "l",
+          "KeyR": "p",
+          "KeyS": "o",
+          "KeyT": "y",
+          "KeyU": "g",
+          "KeyV": "k",
+          "KeyX": "q",
+          "KeyY": "f",
+          "Period": "v",
+          "Semicolon": "s",
+          "Slash": "z"
+        },
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ]
+      }
+    ]
+  },
+  "kbl": "0.13",
+  "metadata": {
+    "id": "en-t-k0-dvorak",
+    "name": "keyd test: Dvorak"
+  },
+  "positions": {
+    "Backquote": {
+      "scanCode": "29"
+    },
+    "Backslash": {
+      "scanCode": "2B"
+    },
+    "BracketLeft": {
+      "scanCode": "1A"
+    },
+    "BracketRight": {
+      "scanCode": "1B"
+    },
+    "Comma": {
+      "scanCode": "33"
+    },
+    "Digit0": {
+      "scanCode": "0B"
+    },
+    "Digit1": {
+      "scanCode": "02"
+    },
+    "Digit2": {
+      "scanCode": "03"
+    },
+    "Digit3": {
+      "scanCode": "04"
+    },
+    "Digit4": {
+      "scanCode": "05"
+    },
+    "Digit5": {
+      "scanCode": "06"
+    },
+    "Digit6": {
+      "scanCode": "07"
+    },
+    "Digit7": {
+      "scanCode": "08"
+    },
+    "Digit8": {
+      "scanCode": "09"
+    },
+    "Digit9": {
+      "scanCode": "0A"
+    },
+    "Equal": {
+      "scanCode": "0D"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    },
+    "KeyC": {
+      "scanCode": "2E"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyF": {
+      "scanCode": "21"
+    },
+    "KeyG": {
+      "scanCode": "22"
+    },
+    "KeyH": {
+      "scanCode": "23"
+    },
+    "KeyI": {
+      "scanCode": "17"
+    },
+    "KeyJ": {
+      "scanCode": "24"
+    },
+    "KeyK": {
+      "scanCode": "25"
+    },
+    "KeyL": {
+      "scanCode": "26"
+    },
+    "KeyM": {
+      "scanCode": "32"
+    },
+    "KeyN": {
+      "scanCode": "31"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "KeyP": {
+      "scanCode": "19"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyR": {
+      "scanCode": "13"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "KeyT": {
+      "scanCode": "14"
+    },
+    "KeyU": {
+      "scanCode": "16"
+    },
+    "KeyV": {
+      "scanCode": "2F"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyX": {
+      "scanCode": "2D"
+    },
+    "KeyY": {
+      "scanCode": "15"
+    },
+    "KeyZ": {
+      "scanCode": "2C"
+    },
+    "Minus": {
+      "scanCode": "0C"
+    },
+    "Period": {
+      "scanCode": "34"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Semicolon": {
+      "scanCode": "27"
+    },
+    "Slash": {
+      "scanCode": "35"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "targets": {
+    "keyd": {}
+  }
+}
