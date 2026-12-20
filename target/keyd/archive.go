@@ -62,7 +62,9 @@ func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'
 // compose lines match the installed keyd's compose file, copies <name>.conf to keyd's configuration folder and runs
 // keyd reload (with sudo, the only two steps that need root), and adds the compose lines to the user's Compose files
 // as one marked block, with the file rules and backups of the XKB install script (docs/linux.md). --uninstall
-// removes exactly that file and those blocks. The name comes from the validated rule name ([a-z0-9_]).
+// removes exactly that file and those blocks, also when keyd is no longer installed. A <name>.conf in that folder
+// without the line [<name>:layout] is not yakbd's for this layout: install stops and changes nothing, uninstall
+// leaves it alone. The name comes from the validated rule name ([a-z0-9_]).
 func InstallScript(res *build.Result) []byte {
 	n := LayoutName(res)
 	comp := ""
@@ -116,6 +118,12 @@ composefiles() {
 	return 0
 }
 
+# ours: there is no $ETC/$NAME.conf, or it holds the line [$NAME:layout] (every .conf yakbd writes for
+# the layout does; a configuration of the user's own, such as keyd's default.conf, does not).
+ours() {
+	[ ! -e "$ETC/$NAME.conf" ] || grep -qxF "[$NAME:layout]" "$ETC/$NAME.conf"
+}
+
 needkeyd() {
 	if ! command -v keyd > /dev/null 2>&1; then
 		echo "install.sh: keyd is not installed (no keyd command on PATH); install keyd first: https://github.com/rvaiya/keyd" >&2
@@ -125,12 +133,21 @@ needkeyd() {
 
 uninstall() {
 	echo "Removing the keyd layout $NAME:"
-	echo "  sudo rm $ETC/$NAME.conf, then sudo keyd reload"
+	KEEP=
+	if [ -e "$ETC/$NAME.conf" ] && [ ! -r "$ETC/$NAME.conf" ]; then
+		KEEP="cannot be read, so it is left alone"
+	elif ! ours; then
+		KEEP="was not written by yakbd for this layout (no [$NAME:layout] line): it is left alone"
+	fi
+	if [ -n "$KEEP" ]; then
+		echo "  $ETC/$NAME.conf $KEEP"
+	elif [ -f "$ETC/$NAME.conf" ]; then
+		echo "  sudo rm $ETC/$NAME.conf, then sudo keyd reload"
+	fi
 	[ -n "$COMPOSE" ] && echo "  and its marked block from your Compose files"
-	needkeyd
-	if [ -f "$ETC/$NAME.conf" ]; then
+	if [ -z "$KEEP" ] && [ -f "$ETC/$NAME.conf" ]; then
 		asroot rm -f "$ETC/$NAME.conf"
-		asroot keyd reload
+		if command -v keyd > /dev/null 2>&1; then asroot keyd reload; else echo "  keyd is not installed: no keyd reload"; fi
 	fi
 	composefiles | while IFS= read -r f; do
 		[ -w "$f" ] || continue
@@ -169,7 +186,16 @@ install() {
 			echo "install.sh: keyd's compose file was not found (KEYD_COMPOSE names it); the compose lines are not checked against it." >&2
 		fi
 	fi
-	[ -f "$ETC/$NAME.conf" ] && echo "  ($ETC/$NAME.conf exists and is replaced)"
+	if [ -e "$ETC/$NAME.conf" ] && [ ! -r "$ETC/$NAME.conf" ]; then
+		echo "install.sh: $ETC/$NAME.conf exists and cannot be read, so it is not known whether yakbd wrote it; nothing was changed." >&2
+		exit 1
+	fi
+	if ! ours; then
+		echo "install.sh: $ETC/$NAME.conf exists and was not written by yakbd for this layout (it has no [$NAME:layout] line);" >&2
+		echo "  nothing was changed. Move that file away, or give the layout another name with targets.keyd.name and build it again." >&2
+		exit 1
+	fi
+	[ -f "$ETC/$NAME.conf" ] && echo "  ($ETC/$NAME.conf, an earlier build of this layout, is replaced)"
 	asroot cp "$HERE/$NAME.conf" "$ETC/$NAME.conf"
 	asroot keyd reload
 	if [ -n "$COMPOSE" ]; then
@@ -232,7 +258,10 @@ func Readme(res *build.Result, title string) []byte {
 			"  (~/.config/gtk-4.0/Compose, else ~/.XCompose), keeping a copy as <file>.yakbd-backup; where no such file\n" +
 			"  exists it writes ~/.XCompose. Programs read it when they start.\n")
 	}
-	s.WriteString("Uninstall removes exactly that file and those blocks, and runs keyd reload.\n\n")
+	s.WriteString("If /etc/keyd/" + n + ".conf exists and is not a build of this layout (it has no line [" + n + ":layout]), such as\n" +
+		"your own configuration, install.sh stops and changes nothing: move that file away, or give the layout another\n" +
+		"name with targets.keyd.name.\n" +
+		"Uninstall removes exactly that file and those blocks, and runs keyd reload.\n\n")
 	if len(res.Compose) > 0 {
 		s.WriteString("keyd sends characters U+0080 and above as compose sequences. They type where the display server's layout is\n" +
 			"US and the program reads the compose lines; they do not type on the text console.\n\n")

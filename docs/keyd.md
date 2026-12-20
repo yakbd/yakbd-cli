@@ -49,13 +49,15 @@ The `.conf` file:
     [<name>_d1] ...                    # one section per dead key, reached with oneshot()
 
 - Each key of a section types its binding: an ASCII character as the US key, another character as its compose
-  sequence, several characters as `macro()`, a dead key as `oneshot()` of its section. A key the Shift,
-  AltGr or Caps Lock layer leaves unbound is `noop` there, so nothing types.
+  sequence, several characters as `macro()`, a dead key as `oneshot()` of its section. A key the Shift or
+  AltGr layer leaves unbound is `noop` there, so nothing types. A key the Caps Lock layer leaves out types as
+  without Caps Lock (nothing with `settings.capsLockFallback` `false`).
 - Key names come from `targets.keyd.keys.<p>.name`, else from the position table (rule `keyName`).
 - Caps Lock: with Caps Lock layers in the file, Caps Lock toggles a keyd layer of them (rule `capsLock`); else Caps
   Lock goes to the display server.
 - Dead keys: after the dead key, a key with an entry types its result; a key without one types its own output (the
-  spacing text is lost), Space types the spacing text, and the dead key again types nothing (`keyd.deadKeyFallback`).
+  spacing text is lost), Space types the spacing text when the dead key has an entry for Space, else a space,
+  and the dead key again types nothing (`keyd.deadKeyFallback`).
 - The `.compose` file holds the lines of keyd's compose file for the characters the layout types, one per character.
 
 What keyd cannot do is reported with the `keyd.*` kinds ([report-file.md](report-file.md)): characters keyd's table
@@ -74,17 +76,23 @@ U+0080 and above), `install.sh` and a README.
     ./<name>/install.sh --uninstall                        # remove
 
 `install.sh` (POSIX `sh`) first says what it will do. It stops when the `keyd` command is missing or keyd's
-configuration folder does not exist. Then it:
+configuration folder does not exist. It also stops, and changes nothing, when `/etc/keyd/<name>.conf` exists
+without the line `[<name>:layout]` that every build of the layout holds: that file is not this layout's, for
+example your own `default.conf` for a layout named `default`. Move the file away, or give the layout another name
+with `targets.keyd.name`. Then it:
 
-- copies `<name>.conf` to `/etc/keyd/` and runs `keyd reload`, with `sudo` for these two steps only;
+- copies `<name>.conf` to `/etc/keyd/` (replacing an earlier build of the layout) and runs `keyd reload`, with
+  `sudo` for these two steps only;
 - compares the compose lines with keyd's installed compose file and warns when lines differ (another keyd version
   may type other characters);
 - adds the compose lines as one marked block to your Compose file, as the XKB installer does ([linux.md](linux.md)):
   the file libxkbcommon and Qt read and the one GTK 4 reads, a new `~/.XCompose` when you have none. It keeps a
   copy of a file it changes as `<file>.yakbd-backup`. Run again, it replaces its block.
 
-`--uninstall` removes `/etc/keyd/<name>.conf` (with `sudo`, then `keyd reload`) and its block from the Compose
-files, and a `~/.XCompose` it created when nothing else is left in it.
+`--uninstall` removes `/etc/keyd/<name>.conf` when it holds the line `[<name>:layout]` (with `sudo`, then
+`keyd reload` when keyd is installed) and leaves any other file of that name alone. It removes its block from the
+Compose files, also when keyd is no longer installed, and a `~/.XCompose` it created when nothing else is left in
+it.
 
 `KEYD_CONFIG_DIR` names another configuration folder, `KEYD_COMPOSE` keyd's compose file. Programs read the
 Compose file when they start.
@@ -109,6 +117,6 @@ Through keyd v2.6.0's `test-io` and libxkbcommon (US layout, the written compose
 three test layouts (dead keys, chained dead keys, Caps Lock layers, multi-character outputs, Cyrillic, an ASCII-only
 layout) type every binding and dead-key entry of their `.kbl.json` file, and `keyd check` passes. Eleven of keyd's
 shipped snippets, imported and written again, type what the snippet types, except where `coverage/keyd.md` §3 leaves
-a key unbound: AltGr on a key whose base character is outside ASCII and that the AltGr section leaves out (keyd sends
-the base character with Alt held). `install.sh` and `--uninstall` ran as a non-root user with stand-ins for `sudo`
-and `keyd`. Not checked on a running keyd.
+a key unbound: AltGr or Shift+AltGr on a key whose base or Shift character is outside ASCII and that the section
+leaves out (keyd sends that character's sequence with Alt held). `install.sh` and `--uninstall` ran as a non-root
+user with stand-ins for `sudo` and `keyd`. Not checked on a running keyd.

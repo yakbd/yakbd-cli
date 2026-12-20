@@ -419,7 +419,9 @@ func FromKeyd(data []byte, name string) (*model.Layout, *loss.Report) {
 				continue
 			}
 			if _, inS := sectionHas(layers[idx["shift"]].sec, p); !inS {
-				vals[i][p] = v
+				if c, ok := usShift[v.text]; ok {
+					vals[i][p] = value{text: c, set: true}
+				}
 			}
 		}
 	}

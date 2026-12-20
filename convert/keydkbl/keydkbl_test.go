@@ -117,7 +117,7 @@ func TestRoundTripOwnLayouts(t *testing.T) {
 func TestSnippet(t *testing.T) {
 	src := "# own test snippet\r\n[ids]\r\n*\r\nm:046d:c52b\r\n\r\n[main]\r\ncapslock = overload(control, esc)\r\n\r\ninclude layouts/de\r\n" +
 		"[xx:layout]\nshift = layer(xx_shift)\naltgr = layer(xx_altgr)\ny = z\nz = y\n' = ä\nleft = right\nq = C-a\n\n" +
-		"[xx_shift:S]\nw = \n' = Ä\n\n[xx_altgr:G]\ne = €\nw = %\n2 = @\nq = \n\n[xx_altgr+xx_shift]\ne = ¢\n"
+		"[xx_shift:S]\nw = \n' = Ä\n\n[xx_altgr:G]\ne = €\nw = %\n2 = @\nq = \n[ = [\n\n[xx_altgr+xx_shift]\ne = ¢\n"
 	l, r := FromKeyd([]byte(src), "xx")
 	if l == nil {
 		t.Fatal(r.Summary())
@@ -145,6 +145,8 @@ func TestSnippet(t *testing.T) {
 		{"base", "KeyY", "z"}, {"base", "KeyA", "a"}, {"base", "Quote", "ä"}, {"shift", "KeyY", "Z"}, {"shift", "Digit2", "@"},
 		{"shift", "Quote", "Ä"}, {"altgr", "KeyE", "€"}, {"altgr", "KeyA", "unbound"}, {"altgrShift", "KeyE", "¢"},
 		{"altgrShift", "Digit2", "@"}, {"altgrShift", "KeyW", "%"}, {"base", "KeyQ", "q"}, {"shift", "KeyW", "W"},
+		// keyd sends the AltGr value [ with Shift still held: { (coverage/keyd.md §3)
+		{"altgr", "BracketLeft", "["}, {"altgrShift", "BracketLeft", "{"},
 	} {
 		if g := b(c.layer, c.p); g != c.want {
 			t.Errorf("%s %s = %q, want %q", c.layer, c.p, g, c.want)

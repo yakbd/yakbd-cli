@@ -166,10 +166,47 @@ func TestInstallScript(t *testing.T) {
 		t.Errorf("after uninstall:\n%s", c)
 	}
 
+	// a .conf of the same name that yakbd did not write for this layout (the user's own): install stops and changes
+	// nothing, uninstall leaves it alone
+	own := "[ids]\n*\n\n[main]\ncapslock = esc\n"
+	conf := filepath.Join(etc, "fo_t_k0_keyd.conf")
+	os.WriteFile(conf, []byte(own), 0o644)
+	home = filepath.Join(dir, "h4")
+	os.MkdirAll(home, 0o755)
+	out, err = run(home, nil)
+	if err == nil || !strings.Contains(out, "exists and was not written by yakbd for this layout") || !strings.Contains(out, "targets.keyd.name") || calls() != "" {
+		t.Errorf("install over the user's own .conf: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".XCompose")); err == nil {
+		t.Error("install over the user's own .conf: ~/.XCompose written")
+	}
+	out = must(home, nil, "--uninstall")
+	if c, _ := os.ReadFile(conf); string(c) != own || !strings.Contains(out, "left alone") || calls() != "" {
+		t.Errorf("uninstall with the user's own .conf:\n%s", out)
+	}
+	os.Remove(conf)
+
+	// installed, then keyd removed: uninstall still removes the .conf and the compose block, without keyd reload
+	home = filepath.Join(dir, "h5")
+	os.MkdirAll(home, 0o755)
+	must(home, nil)
+	calls()
+
 	// no keyd: nothing is changed
 	nokeyd := filepath.Join(dir, "nokeyd")
 	os.MkdirAll(nokeyd, 0o755)
 	os.Rename(filepath.Join(bin, "keyd"), filepath.Join(nokeyd, "keyd"))
+	out = must(home, nil, "--uninstall")
+	if got := calls(); got != "sudo rm -f D/etc-keyd/fo_t_k0_keyd.conf\n" || !strings.Contains(out, "no keyd reload") {
+		t.Errorf("uninstall without keyd: calls %q\n%s", got, out)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".XCompose")); err == nil {
+		t.Error("uninstall without keyd: ~/.XCompose left")
+	}
+	if _, err := os.Stat(conf); err == nil {
+		t.Error("uninstall without keyd: .conf left")
+	}
+
 	home = filepath.Join(dir, "h3")
 	os.MkdirAll(home, 0o755)
 	out, err = run(home, nil)
