@@ -13,7 +13,7 @@ import (
 var tableData string
 
 // SpecCommit is the kbl-spec commit whose file the embedded table equals.
-const SpecCommit = "v0.12.1"
+const SpecCommit = "v0.13.0"
 
 // Cell is a row (number, top, home, bottom, leftThumb, rightThumb) and a column counted from 0.
 type Cell struct {

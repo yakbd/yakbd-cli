@@ -14,7 +14,7 @@ import (
 var file []byte
 
 // SpecCommit is the kbl-spec revision (release tag or commit) whose schema/0.13/kbl.known-values.json the embedded file equals.
-const SpecCommit = "27166a4e4a4f90c875c88345eac7e7a0ab053708"
+const SpecCommit = "v0.13.0"
 
 // Value is one known value: Value is its JSON value as text (a string as it is, an integer in decimal).
 type Value struct {
