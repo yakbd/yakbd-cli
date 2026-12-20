@@ -15,7 +15,7 @@ func Known(kind string) bool {
 		return true
 	}
 	for _, p := range []string{"windowsDefault.", "macosDefault.", "xkbDefault.", "androidDefault.", "androidimeDefault.", "iosDefault.",
-		"chromeosDefault.", "keymanDefault.", "qmkDefault.", "kanataDefault.", "dofDefault.", "aklDefault."} {
+		"chromeosDefault.", "keymanDefault.", "qmkDefault.", "kanataDefault.", "keydDefault.", "dofDefault.", "aklDefault."} {
 		if strings.HasPrefix(kind, p) {
 			return true
 		}

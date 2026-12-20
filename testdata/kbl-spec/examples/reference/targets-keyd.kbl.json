@@ -1,0 +1,136 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
+  "metadata": {
+    "id": "fo-t-k0-kblkeyd",
+    "name": "Four keys and a dead key for keyd (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.keyd: four keys with Shift and AltGr outputs and a dead acute, with every member of targets.keyd written out (pinned).",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyA": {},
+    "Quote": {},
+    "Equal": {},
+    "Space": {},
+    "AltRight": {}
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "Quote": "ø",
+          "Equal": {
+            "deadKey": "acute"
+          },
+          "Space": " "
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "Quote": "Ø",
+          "Equal": "`",
+          "Space": " "
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "Quote": "Ø"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "Quote": "ø"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "å"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "keyd": {
+      "ids": [
+        "*"
+      ],
+      "name": "fo_kblkeyd",
+      "capsLock": "layer",
+      "deadKeys": [
+        "acute"
+      ],
+      "keys": {
+        "KeyA": {
+          "name": "a"
+        },
+        "Quote": {
+          "name": "apostrophe"
+        },
+        "Equal": {
+          "name": "equal"
+        },
+        "Space": {
+          "name": "space"
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "keyd.unicodeNeedsCompose": "accept"
+        }
+      }
+    }
+  }
+}

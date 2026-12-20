@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblext",
     "name": "Extensions (example)",

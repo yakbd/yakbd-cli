@@ -1,0 +1,224 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
+  "metadata": {
+    "id": "fo-t-k0-keyd",
+    "name": "keyd demo (example)",
+    "version": "0.1.0",
+    "license": "MIT-0",
+    "description": "Example for the keyd target (0.13): a small Latin layout with Shift, AltGr and Shift+AltGr outputs, Caps Lock layers, a dead acute that composes in the base, Shift, AltGr and Shift+AltGr states, and an AltGr key that types two characters. targets.keyd is empty, so every choice comes from the default rules of the keyd target.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Digit2": {
+      "scanCode": "03"
+    },
+    "Equal": {
+      "scanCode": "0D"
+    },
+    "KeyE": {
+      "scanCode": "12"
+    },
+    "KeyY": {
+      "scanCode": "15"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "Semicolon": {
+      "scanCode": "27"
+    },
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    },
+    "AltRight": {
+      "scanCode": "E038"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Digit2": "2",
+          "Equal": {
+            "deadKey": "acute"
+          },
+          "KeyE": "e",
+          "KeyY": "y",
+          "KeyO": "o",
+          "KeyA": "a",
+          "KeyD": "ð",
+          "Semicolon": "æ",
+          "Quote": "ø",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Digit2": "\"",
+          "Equal": "`",
+          "KeyE": "E",
+          "KeyY": "Y",
+          "KeyO": "O",
+          "KeyA": "A",
+          "KeyD": "Ð",
+          "Semicolon": "Æ",
+          "Quote": "Ø",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "E",
+          "KeyY": "Y",
+          "KeyO": "O",
+          "KeyA": "A",
+          "KeyD": "Ð",
+          "Semicolon": "Æ",
+          "Quote": "Ø"
+        }
+      },
+      {
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "e",
+          "KeyY": "y",
+          "KeyO": "o",
+          "KeyA": "a",
+          "KeyD": "ð",
+          "Semicolon": "æ",
+          "Quote": "ø"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Digit2": "@",
+          "KeyE": "€",
+          "KeyA": "å",
+          "Semicolon": "«»"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "Å"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        },
+        {
+          "base": "e",
+          "result": "é"
+        },
+        {
+          "base": "o",
+          "result": "ó"
+        },
+        {
+          "base": "y",
+          "result": "ý"
+        },
+        {
+          "base": "ø",
+          "result": "ǿ"
+        },
+        {
+          "base": "å",
+          "result": "ǻ"
+        },
+        {
+          "base": "A",
+          "result": "Á"
+        },
+        {
+          "base": "E",
+          "result": "É"
+        },
+        {
+          "base": "O",
+          "result": "Ó"
+        },
+        {
+          "base": "Y",
+          "result": "Ý"
+        },
+        {
+          "base": "Ø",
+          "result": "Ǿ"
+        },
+        {
+          "base": "Å",
+          "result": "Ǻ"
+        },
+        {
+          "base": " ",
+          "result": "´"
+        },
+        {
+          "base": {
+            "deadKey": "acute"
+          },
+          "result": "´"
+        }
+      ]
+    }
+  },
+  "targets": {
+    "keyd": {}
+  }
+}

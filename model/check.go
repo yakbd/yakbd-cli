@@ -328,6 +328,15 @@ func (c *checker) run() {
 		}
 		remap("kanata", t.Kanata.Layers)
 	}
+	// targets.keyd.keys name positions, targets.keyd.deadKeys dead keys of the file (SPEC §19 item 1, format 0.13)
+	if t := l.Targets; t != nil && t.Keyd != nil {
+		for _, p := range sortedIDs(t.Keyd.Keys) {
+			c.position(p, "/targets/keyd/keys/"+p)
+		}
+		for i, d := range t.Keyd.DeadKeys {
+			c.dead(d, fmt.Sprintf("/targets/keyd/deadKeys/%d", i))
+		}
+	}
 	// systemRow keyIds name a defined or implied key (SPEC §19 item 1, kbl D266)
 	systemRow := func(name string, items []SystemRowItem) {
 		for i, it := range items {

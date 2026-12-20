@@ -1,5 +1,5 @@
 {
-  "specVersion": "0.12",
+  "specVersion": "0.13",
   "fields": {
     "#/$defs/TargetsWindows/properties/keyboardType/properties/type": "windowsKeyboardType",
     "#/$defs/WindowsModifiers/properties/bits/items/properties/vk": "windowsVk",

@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-Latn-t-k0-macdemo",
     "name": "macOS demo (example)",

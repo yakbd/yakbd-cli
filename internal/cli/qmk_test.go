@@ -31,8 +31,8 @@ func TestQMKCommands(t *testing.T) {
 	}
 	b, _ := os.ReadFile(pinned)
 	l, r := kbljson.Read(b, "p")
-	if l == nil || l.Kbl != "0.12" || l.Targets.QMK.Keyboard != "test/board" || len(l.Targets.QMK.Keys) != 4 || l.HostLayout == nil ||
-		!strings.Contains(l.Schema, "/0.12/") {
+	if l == nil || l.Kbl != "0.13" || l.Targets.QMK.Keyboard != "test/board" || len(l.Targets.QMK.Keys) != 4 || l.HostLayout == nil ||
+		!strings.Contains(l.Schema, "/0.13/") {
 		t.Fatalf("pinned: %v %s", l, r.Summary())
 	}
 	// rule positions: the bottom board row is the row of ControlLeft, the one above it the row of ShiftLeft

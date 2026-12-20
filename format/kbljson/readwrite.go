@@ -30,17 +30,28 @@ func Read(data []byte, name string) (*model.Layout, *loss.Report) {
 
 // Write encodes a layout as `.kbl.json`: UTF-8, two-space indentation, object properties in a fixed order (struct
 // fields in schema order, map keys sorted), no HTML escaping, a final newline. The output is validated; a
-// layout the schema refuses gives a report with errors and no bytes. A layout without `kbl` is written as
-// format 0.12 (model.FormatVersion).
+// layout the schema refuses gives a report with errors and no bytes. A layout without `kbl` is written as format
+// 0.13 (model.FormatVersion). A 0.12 layout stays 0.12 (SPEC §1.1, kbl D340) unless it uses something new in 0.13
+// (model.Layout.NeedsFormat013): then it is written as 0.13, its `$schema` (when it names the 0.12 schema) follows,
+// and the report says so (info kbl.versionRaised).
 func Write(l *model.Layout) ([]byte, *loss.Report) {
+	r := &loss.Report{}
 	if l.Kbl == "" {
 		l.Kbl = model.FormatVersion
+	}
+	if old := VersionOf(l.Kbl); old != nil && old.Kbl != model.FormatVersion && l.NeedsFormat013() {
+		newest := Versions[len(Versions)-1]
+		r.Infof("kbl.versionRaised", loss.Where{Path: "/kbl"}, "the file was format %s and is written as format %s: it now uses targets.keyd, the provenance format keyd or a keyd loss kind, which are new in %s",
+			old.Kbl, newest.Kbl, newest.Kbl)
+		l.Kbl = newest.Kbl
+		if l.Schema == old.SchemaID {
+			l.Schema = newest.SchemaID
+		}
 	}
 	var buf bytes.Buffer
 	e := json.NewEncoder(&buf)
 	e.SetEscapeHTML(false)
 	e.SetIndent("", "  ")
-	r := &loss.Report{}
 	if err := e.Encode(l); err != nil {
 		r.Errorf("kbl.encode", loss.Where{}, "%v", err)
 		return nil, r

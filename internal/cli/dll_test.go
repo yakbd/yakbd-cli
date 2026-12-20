@@ -164,9 +164,9 @@ func TestKLCOfDLLImport(t *testing.T) {
 		t.Errorf("-accept: %d %s", code, e)
 	}
 	data, _ := os.ReadFile(kbl)
-	strict := strings.Replace(string(data), `"kbl": "0.12"`, `"kbl": "0.12"`, 1)
-	strict = strings.Replace(strict, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`, 1)
-	strict = strings.Replace(strict, `"kbl": "0.12",`, `"kbl": "0.12", "onLoss": {"kinds": {"klc.importPinsDropped": "error"}},`, 1)
+	strict := strings.Replace(string(data), `"kbl": "0.13"`, `"kbl": "0.13"`, 1)
+	strict = strings.Replace(strict, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"`, `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"`, 1)
+	strict = strings.Replace(strict, `"kbl": "0.13",`, `"kbl": "0.13", "onLoss": {"kinds": {"klc.importPinsDropped": "error"}},`, 1)
 	sf := filepath.Join(dir, "strict.kbl.json")
 	os.WriteFile(sf, []byte(strict), 0o644)
 	if code, _, e := run("convert", sf, filepath.Join(dir, "c.klc")); code != ExitError || !strings.Contains(e, "/targets/windows/tables: error (loss)") {

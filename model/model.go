@@ -1,15 +1,15 @@
 // Package model is the format-neutral in-memory layout: the hub every format reader writes into and every writer
-// and compiler reads from. Its types follow the `.kbl.json` format 0.12 (kbl-spec SPEC.md and
-// schema/0.12/kbl.schema.json) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
+// and compiler reads from. Its types follow the `.kbl.json` format 0.13 (kbl-spec SPEC.md and
+// schema/0.13/kbl.schema.json; 0.12 is 0.13 without targets.keyd) one to one, so that a `.kbl.json` file decodes into it and encodes back with the
 // same meaning. Union types of the format (Binding, MarkedText, TextOrUnits, ...) have their own JSON methods in
 // json.go. The semantic rules of the format (resolution, matching) are in resolve.go.
 package model
 
 import "encoding/json"
 
-// FormatVersion is the `kbl` value of every layout this package reads and writes: format 0.12, the reset of kbl D334.
-// Formats 0.1 to 0.8 are withdrawn and not read.
-const FormatVersion = "0.12"
+// FormatVersion is the newest `kbl` value this package reads and writes, the version of new files and imports:
+// format 0.13 (kbl D340). It reads 0.12 too (OldestFormatVersion); formats 0.1 to 0.8 are withdrawn and not read.
+const FormatVersion = "0.13"
 
 // Layout is one `.kbl.json` file (SPEC §3).
 type Layout struct {
@@ -323,6 +323,8 @@ type Targets struct {
 	Dof    *DofTarget    `json:"dof,omitempty"`
 	Akl    *AklTarget    `json:"akl,omitempty"`
 	Kbdgen *KbdgenTarget `json:"kbdgen,omitempty"`
+	// Keyd: SPEC §16.20 (format 0.13).
+	Keyd *KeydTarget `json:"keyd,omitempty"`
 }
 
 // The targets of SPEC §16.6 to §16.10: each platform adds its members to its own type, in schema order.

@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/yakbd/yakbd-cli/jsonschema"
-	"github.com/yakbd/yakbd-cli/model"
 )
 
 // TestSchemaMatchesSpec fails when an embedded schema or the copied examples differ from the specification's, and
@@ -17,13 +16,13 @@ func TestSchemaMatchesSpec(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "SPEC.md")); err != nil {
 		t.Skipf("specification not found (%v); set YAKBD_SPEC_DIR", err)
 	}
-	{
-		v := model.FormatVersion
+	for _, ver := range Versions {
+		v := ver.Kbl
 		b, err := os.ReadFile(filepath.Join(dir, "schema", v, "kbl.schema.json"))
 		if err != nil {
 			t.Fatalf("schema %s not in the checkout: %v", v, err)
 		}
-		if string(b) != string(schemaJSON) {
+		if string(b) != string(ver.schemaJSON) {
 			t.Errorf("format/kbljson/schema/%s/kbl.schema.json differs from %s; copy it and update SchemaCommit", v, dir)
 		}
 		for _, valid := range []bool{true, false} {
@@ -40,7 +39,7 @@ func TestSchemaMatchesSpec(t *testing.T) {
 					continue
 				}
 				// The case against the schema; a valid case also through Validate.
-				if errs := schema.Validate(doc); (len(errs) == 0) != valid {
+				if errs := ver.schema.Validate(doc); (len(errs) == 0) != valid {
 					t.Errorf("%s/%s/%s: schema errors %v", v, sub, filepath.Base(c), errs)
 				}
 				if r := Validate(data, filepath.Base(c)); valid && r.HasErrors() {

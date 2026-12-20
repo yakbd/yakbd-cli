@@ -1,0 +1,34 @@
+{
+    "name": "keyd demo (example)",
+    "authors": [
+        "The YAKBD contributors"
+    ],
+    "description": "Example for the keyd target (0.13): a small Latin layout with Shift, AltGr and Shift+AltGr outputs, Caps Lock layers, a dead acute that composes in the base, Shift, AltGr and Shift+AltGr states, and an AltGr key that types two characters. targets.keyd is empty, so every choice comes from the default rules of the keyd target.",
+    "board": "ansi",
+    "layers": {
+        "main": [
+            "~ ~ e ~ ~ y ~ ~ o",
+            "a ~ ð ~ ~ ~ ~ ~ ~ æ ø",
+            "~",
+            "meta alt spc @altgr"
+        ],
+        "shift": [
+            "~ ~ E ~ ~ Y ~ ~ O",
+            "A ~ Ð ~ ~ ~ ~ ~ ~ Æ Ø",
+            "~",
+            "meta alt spc @altgrShift"
+        ],
+        "altgr": [
+            "~ ~ € ~ ~ ~ ~ ~ ~",
+            "å ~ ~ ~ ~ ~ ~ ~ ~ «» ~",
+            "~",
+            "meta alt ~ *"
+        ],
+        "altgrShift": [
+            "~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "Å ~ ~ ~ ~ ~ ~ ~ ~ ~ ~",
+            "~",
+            "meta alt ~ *"
+        ]
+    }
+}

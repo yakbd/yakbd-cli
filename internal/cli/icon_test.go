@@ -71,7 +71,7 @@ func TestIconCommand(t *testing.T) {
 		t.Fatal(r.Summary())
 	}
 	ic := l.Targets.Windows.IndicatorIcon
-	if l.Kbl != "0.12" || ic == nil || ic.Placement != "file" || ic.ICO != j.ICO {
+	if l.Kbl != "0.13" || ic == nil || ic.Placement != "file" || ic.ICO != j.ICO {
 		t.Fatalf("after -into: kbl %s $schema %s icon %+v", l.Kbl, l.Schema, ic)
 	}
 	if code, _, errs := run("validate", "-windows", layout); code != ExitOK {
