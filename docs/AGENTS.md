@@ -13,7 +13,7 @@ What the tool does. Most files here are pages of https://yakbd.github.io/, fetch
 | `cldr.md`, `dll-import.md`, `release.md`, `kbdgen.md`, `dof-akl.md` | `/cli/cldr`, `/cli/dll-import`, `/cli/release`, `/cli/kbdgen`, `/cli/dof-akl` | reference |
 | `github-actions.md` | `/cli/github-actions` | "Reusable build workflow": the inputs, outputs and artifact of `build-layouts.yml` |
 | `migrating-from-msklc.md`, `recover-a-layout.md`, `windows-security-prompts.md`, `code-signing-policy.md` | `/guide/...` (same name) | guides |
-| `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md`, `qmk.md`, `kanata.md` | `/guide/<name>` | platform guides |
+| `macos.md`, `linux.md`, `android.md`, `ios.md`, `chromeos.md`, `keyman.md`, `qmk.md`, `kanata.md`, `keyd.md` | `/guide/<name>` | platform guides |
 | `via.md` | `/guide/via` | VIA and Vial saved layouts written by `convert` |
 | `arm64x.md`, `fuzzing.md`, `touch-runtime.md` | none (GitHub only) | developer notes; `touch-runtime.md` is the internal contract between `target/touchrt` and `runtime/` |
 

@@ -11,7 +11,7 @@ and signs nothing.
 A hardware keyboard on Android (USB, Bluetooth, a laptop running Android) types through a *key character map*
 (`.kcm`), which an app can carry. yakbd writes the `.kcm` and the resources that offer it to the system. What every
 choice means is the kbl specification's `targets/android.md` and `coverage/kcm.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12).
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.13).
 
 ### Build
 
@@ -80,7 +80,7 @@ yakbd writes the YAKBD on-screen keyboard for one layout: the Kotlin sources of 
 libraries: the Kotlin standard library and the Android framework), its input-method declaration and the layout
 compiled into a *touch runtime file* (build output, internal to yakbd: [`touch-runtime.md`](touch-runtime.md)).
 What every choice means is the kbl specification's `targets/androidime.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12).
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.13).
 
 ### Build
 

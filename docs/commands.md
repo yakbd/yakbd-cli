@@ -37,6 +37,7 @@ error that lists them. `yakbd targets -layout FILE` lists what a file adds.
 | `keyman` | a Keyman package folder (sources, and with Keyman's compiler `kmc` the `.kmp`); `installer` writes the `.kmp` alone | [Keyman](keyman.md) |
 | `qmk` | QMK `keymap.json` for one board (the keymap of a programmable keyboard) | [QMK](qmk.md) |
 | `kanata` | a Kanata configuration file (`.kbd`) | [Kanata](kanata.md) |
+| `keyd` | a keyd configuration file (`.conf`) and its compose lines; a `.tar.gz` with `install.sh` | [keyd](keyd.md) |
 
 How a target plugs into the command line: [targets.md](targets.md).
 
@@ -46,7 +47,7 @@ How a target plugs into the command line: [targets.md](targets.md).
 |---|---|
 | `-report FILE` | also write the report as JSON ([report-file.md](report-file.md)) |
 | `-q` | print only errors and warnings |
-| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`, `qmkDefault.*`, `kanataDefault.*`, …) |
+| `-strict-defaults` | make every choice taken from a default rule an error (`windowsDefault.*`, `macosDefault.*`, `xkbDefault.*`, `androidDefault.*`, `androidimeDefault.*`, `qmkDefault.*`, `kanataDefault.*`, `keydDefault.*`, …) |
 | `-accept KINDS` | `compile`, `installer`, `convert`: comma-separated loss kinds (or `prefix.*`) to accept for this run, on top of the file's `onLoss` (where `"accept"` accepts a kind for every run) |
 
 Exit codes: `0` success; `1` the input has errors or the operation failed: no output file is written, but the report file is; `2` a usage error
@@ -66,13 +67,15 @@ argument "out/": the output goes with -o`, then the command's usage follows once
     yakbd convert layout.kbl.json mine.keymap.json  # QMK keymap.json (also a file named keymap.json; docs/qmk.md)
     yakbd convert -board layout.kbl.json keymap.json out.kbl.json   # read a keymap.json back with that board and host table
     yakbd convert layout.kbl.json mine.kbd          # Kanata
+    yakbd convert layout.kbl.json mine.conf         # keyd: mine.conf, and mine.compose for characters U+0080 and above
+    yakbd convert de mine.kbl.json -from keyd       # a keyd .conf file or one of keyd's layout snippets (docs/keyd.md)
     yakbd convert layout.kbl.json board.layout.json # VIA saved layout; board.vil for Vial (written only, docs/via.md)
     yakbd convert canary.dof canary.kbl.json       # a .dof layout file (docs/dof-akl.md)
     yakbd convert night.jsonc night.kbl.json       # an akl.gg layout file; -from akl / -to akl for another suffix
 
 | flag | meaning |
 |---|---|
-| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder), `qmk`, `dof`, `akl`; written only: `kanata` (`.kbd`), `via` (`.layout.json`), `vial` (`.vil`) |
+| `-from F`, `-to F` | the format by name, for a file without a suffix: `kbl`, `klc`, `cldr`, `dll`, `keylayout`, `kcm`, `kmn`, `keymantouch`, `kps`, `xkb`, `kbdgen` (a folder), `qmk`, `dof`, `akl`, `keyd` (`.conf`); written only: `kanata` (`.kbd`), `via` (`.layout.json`), `vial` (`.vil`) |
 | `-o FILE` | the output file, instead of the second argument (its suffix gives the format; a folder only for a kbdgen bundle or several layouts) |
 | `-variant V` | XKB input: the `xkb_symbols` section to read (default: the file's default section) |
 | `-compose FILE` | XKB: the Compose file of the dead keys (read with an XKB input; written next to an XKB output) |
@@ -101,13 +104,13 @@ more folders), or a file it cannot read as a layout (the report says why).
 
 **Outputs.** A format other than `.kbl.json` is written only when the layout adds its member (`klc` for `.klc`,
 `cldr` for CLDR `.xml`, `macos` for `.keylayout`, `xkb`, `android` for `.kcm`, `keyman` for `.kmn`, `qmk`, `via`,
-`vial`, `kanata`, `dof`, `akl`, `kbdgen`; `yakbd targets -json` gives each format's `member`). Otherwise `convert`
+`vial`, `kanata`, `keyd`, `dof`, `akl`, `kbdgen`; `yakbd targets -json` gives each format's `member`). Otherwise `convert`
 writes nothing and fails with `target.notAdded`, naming the member. An import (into `.kbl.json`) adds the member of
 the format it reads and no other ([targets.md](targets.md#add-a-target-to-the-file)), so converting `in.klc` to
 `out.keylayout` is refused: convert to `.kbl.json`, add `"macos": {}` there, and convert that file. `-langid` with a
 `.kbl.json` output whose layout does not add `windows` writes no LANGID and says so (`cli.langid`, a warning).
 
-More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md), [.dof and akl.gg layout files](dof-akl.md).
+More: [Recovering a layout from a DLL](recover-a-layout.md), [CLDR keyboards](cldr.md), [kbdgen bundles](kbdgen.md), [Keyman](keyman.md), [.dof and akl.gg layout files](dof-akl.md), [keyd](keyd.md).
 
 ## validate
 
@@ -136,9 +139,15 @@ and `capsLock`. Repertoires are not run
 (`kbl.testNotRun`). Num Lock counts as on. One `kbl.tests` entry (info) at `/tests` gives the counts. `compile`,
 `installer` and `pin` do not run tests.
 
-Every command reads and writes `.kbl.json` format 0.12 (`"kbl": "0.12"`, `"$schema":
-"https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`). A file of another format version (the withdrawn
-0.1 to 0.8, or a newer one) is refused with one error, `kbl.schema` at `/kbl`, whose message names 0.12.
+Every command reads `.kbl.json` formats 0.12 and 0.13 (`"kbl": "0.13"`, `"$schema":
+"https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"`). A file of another format version (the withdrawn
+0.1 to 0.8, or a newer one) is refused with one error, `kbl.schema` at `/kbl`, whose message names 0.12 and 0.13. A
+0.12 file with a member that is new in 0.13 (`targets.keyd`, the provenance format `keyd`, a `keyd.*` loss kind) is
+refused with `kbl.schema` at that member; the message says to set `"kbl"` and `"$schema"` to 0.13.
+
+yakbd writes new files and imports as format 0.13. It writes a 0.12 file back as 0.12 (`pin`, `convert` to
+`.kbl.json`), unless the layout now has a member that is new in 0.13: then it writes 0.13, moves `$schema` to the
+0.13 schema when it named the 0.12 one, and the report has the info `kbl.versionRaised`.
 
 A kbdgen bundle or a Keyman package source (`.kps`) that holds one layout is read like a file by `validate`,
 `compile`, `installer` and `pin` (a `.kps` keyboard's `.kmn` beside the `.kps`). One that holds several layouts is an error
@@ -156,10 +165,11 @@ and add the target there.
     yakbd compile -target android layout.kbl.json       # <id>-android/: .kcm and resources for your app
     yakbd compile -target qmk layout.kbl.json           # keymap.json
     yakbd compile -target kanata layout.kbl.json        # <slug of metadata.id>.kbd
+    yakbd compile -target keyd layout.kbl.json          # <name>.conf, and <name>.compose for characters U+0080 and above
 
 | flag | meaning |
 |---|---|
-| `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`; `qmk`, `kanata`: the file, default `keymap.json`, `<slug of metadata.id>.kbd`) |
+| `-o DIR` | output folder (default `.`; `android`, `androidime`: the folder itself, default `<slug of metadata.id>-android`, `-androidime`; `qmk`, `kanata`: the file, default `keymap.json`, `<slug of metadata.id>.kbd`; `keyd`: the folder of `<name>.conf` and `<name>.compose`, `<name>` from `targets.keyd.name`) |
 | `-build LIST` | Windows: the builds (`x64`, `wow64`, `x86`, `arm64x`, `arm64`); default: the file's `targets.windows.builds` |
 | `-langid XXXX` | Windows: LANGID for this run when the file has no `targets.windows.registration.langId`; a DLL build without either fails with `windows.langIdMissing` (set the member in the file; the message names the known LANGIDs of `metadata.id`'s language; `"accept"` in the file's `onLoss` writes the strings under `0000`) |
 | `-emit-expectations` | also write a file listing what every key types (Windows: `<name>.expect.txt`; macOS, XKB, ChromeOS: `expect.tsv`) |
@@ -176,6 +186,7 @@ and add the target there.
     yakbd installer -target macos layout.kbl.json    # <bundleName>.zip: the bundle and a README
     yakbd installer -target xkb layout.kbl.json      # <name>.tar.gz: the files, install.sh and a README
     yakbd installer -target keyman layout.kbl.json   # <packageId>.kmp, built with kmc
+    yakbd installer -target keyd layout.kbl.json     # <name>.tar.gz: the .conf, compose lines, install.sh and a README
 
 | flag | meaning |
 |---|---|
@@ -226,6 +237,7 @@ What the Windows installer does and its command line: [installer.md](installer.m
     yakbd pin layout.kbl.json                        # rewrite the file with every Windows default written out
     yakbd pin -target xkb layout.kbl.json pinned.kbl.json
     yakbd pin -target keyman layout.kbl.json        # targets.keyman, the route included
+    yakbd pin -target keyd layout.kbl.json          # targets.keyd: ids, name, key names, Caps Lock and dead-key order
     yakbd pin -target qmk -board info.json -keyboard dz60 -host us.klc layout.kbl.json   # board, host table and qmk defaults
 
 A pinned file carries every choice itself and no longer depends on yakbd's default rules for that target. One

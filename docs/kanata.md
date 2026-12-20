@@ -4,7 +4,7 @@ yakbd writes a Kanata configuration file (`.kbd`) from a `.kbl.json` file. Kanat
 keys of the keyboard and sends other keys in their place. It sends keys, not characters: each character of the layout
 is sent as the key press, with its modifiers, that types it under the keyboard layout selected on the computer (the
 **host layout**, `hostLayout`, as for [QMK](qmk.md)). What every choice means is the kbl specification's
-`targets/kanata.md` and `coverage/kanata.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12).
+`targets/kanata.md` and `coverage/kanata.md`, in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.13).
 There is no import.
 
 ## Build

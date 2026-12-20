@@ -5,6 +5,7 @@ GNOME, KDE Plasma and the other settings apps list it), a Compose file for its d
 install script for your own user, no root needed. It also converts XKB symbols files (with their Compose file) to
 `.kbl.json` and back. What every choice means is the kbl specification's `targets/xkb.md` (the build) and
 `coverage/xkb.md` (the import), in [`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec).
+yakbd also writes keyd configuration files: [keyd.md](keyd.md).
 
 ## Build
 

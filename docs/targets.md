@@ -6,8 +6,8 @@ A **target** is a platform a layout is built for: `windows` (layout DLLs and an 
 (the sources of an on-screen keyboard; both for the developer's own app, [android.md](android.md)), `ios` (the
 sources of a keyboard extension,
 [ios.md](ios.md)), `chromeos` (an input-method extension, [chromeos.md](chromeos.md)), `keyman` (a `.kmp` package
-built with Keyman's compiler, [keyman.md](keyman.md)), `qmk` (a QMK `keymap.json`, [qmk.md](qmk.md)) and `kanata` (a
-Kanata `.kbd` file, [kanata.md](kanata.md)). `yakbd targets` lists them with their commands and outputs
+built with Keyman's compiler, [keyman.md](keyman.md)), `qmk` (a QMK `keymap.json`, [qmk.md](qmk.md)), `kanata` (a
+Kanata `.kbd` file, [kanata.md](kanata.md)) and `keyd` (a keyd `.conf` file with its compose lines, [keyd.md](keyd.md)). `yakbd targets` lists them with their commands and outputs
 (`-json` prints it as JSON, [commands.md](commands.md#targets)). The commands `compile`, `installer`, `pin` and `validate`
 work on a target, picked with `-target`:
 
@@ -31,7 +31,7 @@ express and has settings of its own. A target is added by its member in `targets
 The member holds that target's settings (`targets.windows.registration.langId`, `targets.macos.bundleId`, ...). Every
 setting is optional. Where the member is silent, the target's default rules choose, and each choice is reported
 (`yakbd pin -target T` writes them into the member). The file formats `convert` writes have members of their own
-(`klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`, and `macos`, `xkb`, `android`, `keyman`, `qmk`, `kanata` for
+(`klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`, and `macos`, `xkb`, `android`, `keyman`, `qmk`, `kanata`, `keyd` for
 their targets' formats): `convert` writes a format only when the file adds its member. `yakbd targets -layout FILE`
 lists the outputs a file adds.
 

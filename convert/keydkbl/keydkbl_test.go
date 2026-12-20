@@ -117,7 +117,7 @@ func TestRoundTripOwnLayouts(t *testing.T) {
 func TestSnippet(t *testing.T) {
 	src := "# own test snippet\r\n[ids]\r\n*\r\nm:046d:c52b\r\n\r\n[main]\r\ncapslock = overload(control, esc)\r\n\r\ninclude layouts/de\r\n" +
 		"[xx:layout]\nshift = layer(xx_shift)\naltgr = layer(xx_altgr)\ny = z\nz = y\n' = ä\nleft = right\nq = C-a\n\n" +
-		"[xx_shift:S]\n' = Ä\n\n[xx_altgr:G]\ne = €\n2 = @\nq = \n\n[xx_altgr+xx_shift]\ne = ¢\n"
+		"[xx_shift:S]\nw = \n' = Ä\n\n[xx_altgr:G]\ne = €\nw = %\n2 = @\nq = \n\n[xx_altgr+xx_shift]\ne = ¢\n"
 	l, r := FromKeyd([]byte(src), "xx")
 	if l == nil {
 		t.Fatal(r.Summary())
@@ -144,7 +144,7 @@ func TestSnippet(t *testing.T) {
 	for _, c := range []struct{ layer, p, want string }{
 		{"base", "KeyY", "z"}, {"base", "KeyA", "a"}, {"base", "Quote", "ä"}, {"shift", "KeyY", "Z"}, {"shift", "Digit2", "@"},
 		{"shift", "Quote", "Ä"}, {"altgr", "KeyE", "€"}, {"altgr", "KeyA", "unbound"}, {"altgrShift", "KeyE", "¢"},
-		{"altgrShift", "Digit2", "@"}, {"base", "KeyQ", "q"},
+		{"altgrShift", "Digit2", "@"}, {"altgrShift", "KeyW", "%"}, {"base", "KeyQ", "q"}, {"shift", "KeyW", "W"},
 	} {
 		if g := b(c.layer, c.p); g != c.want {
 			t.Errorf("%s %s = %q, want %q", c.layer, c.p, g, c.want)
@@ -152,6 +152,11 @@ func TestSnippet(t *testing.T) {
 	}
 	if k := l.Targets.Keyd; k.Name != "xx" || strings.Join(k.IDs, ",") != "*" || k.CapsLock != "host" || l.Kbl != "0.13" || len(l.Added()) != 1 {
 		t.Errorf("targets.keyd %+v kbl %s added %v", k, l.Kbl, l.Added())
+	}
+	// no Shift section: keyd's own Shift types the US Shift character of the key keyd sends
+	if l, r := FromKeyd([]byte("[yy:layout]\na = b\n1 = é\n"), "yy"); l == nil || len(l.Hardware.Layers) != 2 ||
+		l.Hardware.Layers[1].Bindings["KeyA"].Text != "B" || l.Hardware.Layers[1].Bindings["Digit2"].Text != "@" || l.Hardware.Layers[1].Bindings["Digit1"] != nil {
+		t.Errorf("no Shift section: %s", r.Summary())
 	}
 	if l, r := FromKeyd([]byte("[x]\na = b\n"), "x"); l != nil || !strings.Contains(strings.Join(r.Codes(), " "), "keyd.malformed") {
 		t.Errorf("no layout section: %s", r.Summary())

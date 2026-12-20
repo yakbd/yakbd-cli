@@ -3,7 +3,7 @@
 **A keyboard layout's core is defined once. Each platform the file adds is a translation of it with its own
 settings: it loses what the platform cannot express and reports each loss.** `yakbd` is the command-line tool of
 [YAKBD](https://yakbd.github.io/): it converts layouts to and from the open [`.kbl.json`](https://yakbd.github.io/spec/)
-format (0.12), checks them, and builds layouts that install like any other.
+format (0.13), checks them, and builds layouts that install like any other.
 
 | platform | state |
 |---|---|
@@ -16,6 +16,7 @@ format (0.12), checks them, and builds layouts that install like any other.
 | Keyman (`.kmp` package, `.kmn` and touch layouts) | available |
 | QMK (`keymap.json` of a programmable keyboard, read and written; VIA `.layout.json` and Vial `.vil` written; typing through the host layout) | available |
 | Kanata (`.kbd` configuration, typing through the host layout) | available |
+| keyd (`.conf` configuration with its compose lines and `install.sh`; `.conf` files and keyd's layout snippets read) | available |
 | `.dof` and akl.gg layout files (read and written) | available |
 
 ## Get it
@@ -37,7 +38,7 @@ yakbd installer my-layout.kbl.json               # a Windows installer; -target 
 - [Moving from MSKLC](https://yakbd.github.io/guide/migrating-from-msklc), [recovering a layout](https://yakbd.github.io/guide/recover-a-layout)
 - [Windows](https://yakbd.github.io/guide/windows), [macOS](https://yakbd.github.io/guide/macos), [Linux](https://yakbd.github.io/guide/linux),
   [ChromeOS](https://yakbd.github.io/guide/chromeos), [Android](https://yakbd.github.io/guide/android), [iOS](https://yakbd.github.io/guide/ios), [Keyman](https://yakbd.github.io/guide/keyman),
-  [QMK](https://yakbd.github.io/guide/qmk), [VIA and Vial](https://yakbd.github.io/guide/via), [Kanata](https://yakbd.github.io/guide/kanata) and [.dof and akl.gg](https://yakbd.github.io/cli/dof-akl)
+  [QMK](https://yakbd.github.io/guide/qmk), [VIA and Vial](https://yakbd.github.io/guide/via), [Kanata](https://yakbd.github.io/guide/kanata), [keyd](https://yakbd.github.io/guide/keyd) and [.dof and akl.gg](https://yakbd.github.io/cli/dof-akl)
 - [Command reference](https://yakbd.github.io/cli/)
 - [Reusable build workflow](https://yakbd.github.io/cli/github-actions)
 - [What's new](https://yakbd.github.io/releases)

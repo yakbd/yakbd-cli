@@ -5,7 +5,7 @@ yakbd writes the keymap of a programmable keyboard that runs QMK firmware from a
 of the layout is sent as the key press that types it on the computer the keyboard is plugged into, under the
 keyboard layout selected there (the **host layout**). The output types the file's layout only while the host has that
 layout selected. What every choice means is the kbl specification's `targets/qmk.md` and `coverage/qmk.md`, in
-[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.12). yakbd writes data files. You build and flash
+[`yakbd/kbl-spec`](https://github.com/yakbd/kbl-spec) (format 0.13). yakbd writes data files. You build and flash
 the firmware with QMK's own tools.
 
 ## What the file holds

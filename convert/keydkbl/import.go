@@ -332,7 +332,12 @@ func FromKeyd(data []byte, name string) (*model.Layout, *loss.Report) {
 			layers = append(layers, &lay{id: id, mods: mods, sec: s})
 		}
 	}
-	add("shift", model.ModifierSet{"shift"}, shiftS)
+	if shiftS != nil {
+		add("shift", model.ModifierSet{"shift"}, shiftS)
+	} else {
+		// no Shift section: Shift is keyd's own modifier, and the key types the US Shift character (§3)
+		layers = append(layers, &lay{id: "shift", mods: model.ModifierSet{"shift"}, sec: &section{}})
+	}
 	add("altgr", model.ModifierSet{"altR"}, altgrS)
 	if shiftS != nil && altgrS != nil {
 		add("altgrShift", model.ModifierSet{"shift", "altR"}, f.composite(altgrS.name, shiftS.name))
@@ -389,7 +394,7 @@ func FromKeyd(data []byte, name string) (*model.Layout, *loss.Report) {
 	}
 	// what keyd types where a section leaves a key out (coverage/keyd.md §3)
 	for _, k := range usKeys {
-		if _, ok := vals[0][k.pos]; !ok {
+		if w, ok := vals[0][k.pos]; !ok || !w.set {
 			vals[0][k.pos] = value{text: k.base, set: true}
 		}
 	}
@@ -399,7 +404,7 @@ func FromKeyd(data []byte, name string) (*model.Layout, *loss.Report) {
 	}
 	if i, ok := idx["shift"]; ok {
 		for p, v := range vals[0] {
-			if _, has := vals[i][p]; has || !v.set || v.dead != "" {
+			if w, has := vals[i][p]; (has && w.set) || !v.set || v.dead != "" {
 				continue
 			}
 			if c, ok := usShift[v.text]; ok {
@@ -410,7 +415,7 @@ func FromKeyd(data []byte, name string) (*model.Layout, *loss.Report) {
 	if i, ok := idx["altgrShift"]; ok {
 		g := vals[idx["altgr"]]
 		for p, v := range g {
-			if _, has := vals[i][p]; has || !v.set || v.dead != "" || utf8.RuneCountInString(v.text) != 1 || v.text[0] >= 0x80 {
+			if w, has := vals[i][p]; (has && w.set) || !v.set || v.dead != "" || utf8.RuneCountInString(v.text) != 1 || v.text[0] >= 0x80 {
 				continue
 			}
 			if _, inS := sectionHas(layers[idx["shift"]].sec, p); !inS {
@@ -599,11 +604,15 @@ func (im *importer) valueQuiet(v string) (value, bool) {
 	return out, ok
 }
 
+// sectionHas returns the entry of s for position p; an entry with an empty value leaves the key unbound (§3).
 func sectionHas(s *section, p string) (line, bool) {
 	if s == nil {
 		return line{}, false
 	}
 	for _, e := range s.entries {
+		if strings.TrimSpace(e.value) == "" {
+			continue
+		}
 		if row, ok := keyname.ForName(e.key); ok && row.Position == p {
 			return e, true
 		}

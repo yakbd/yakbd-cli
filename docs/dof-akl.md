@@ -10,7 +10,7 @@
 
 Both are files only: yakbd never reads from or writes to akl.gg, akldb.org or any other address. What each member
 becomes, and what is lost, is the spec's [coverage/dof.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/dof.md)
-and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.12). Which position each
+and [coverage/akl.md](https://github.com/yakbd/kbl-spec/blob/main/coverage/akl.md) (format 0.13). Which position each
 cell is, and the rules a writer uses where the file is silent, are
 [targets/dof.md](https://github.com/yakbd/kbl-spec/blob/main/targets/dof.md) and
 [targets/akl.md](https://github.com/yakbd/kbl-spec/blob/main/targets/akl.md). The loss kinds are `dof.*` and `akl.*`,
@@ -26,7 +26,7 @@ the default rules `dofDefault.*` and `aklDefault.*` (SPEC §17.3).
 
 An export writes a format only when the file adds its output: `"targets": {"dof": {}}` for `.dof`, `"akl": {}` for
 an akl.gg file. An import adds only the member of the format it reads (`dof` or `akl`). For the other format, add its
-member to the `.kbl.json` file first. An import writes a `.kbl.json` file of format 0.12 whenever the input holds a layout. Only input that is not a `.dof`
+member to the `.kbl.json` file first. An import writes a `.kbl.json` file of format 0.13 whenever the input holds a layout. Only input that is not a `.dof`
 or layout `.jsonc` at all is refused (`dof.malformed`, `akl.malformed`). Every member the format of the
 `.kbl.json` file has no place for (combos, other akl.gg layers, unknown tokens and members) is a warning in the report.
 

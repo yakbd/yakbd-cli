@@ -56,7 +56,7 @@ corpus and the CLDR keyboards (each converted to `.kbl.json` first).
 | `tool.name`, `tool.version` | `yakbd` and the version `yakbd version` prints |
 | `command` | the command: `compile`, `installer`, `convert`, `validate` or `pin` |
 | `input.file` | the input file as given on the command line |
-| `input.format` | `kbl.json`, `klc`, `cldr` (CLDR keyboard XML), `dll`, `keylayout` (macOS, since 2026-11-28) or `xkb` (an XKB symbols file, named by `convert -from xkb`, since 2026-11-28), `kbdgen` (a kbdgen bundle folder, since 2026-11-28), `qmk` (a QMK `keymap.json`, by the name `keymap.json` or `*.keymap.json` or `-from qmk`, format 0.8), `dof` (a `.dof` file) or `akl` (an akl.gg layout `.jsonc`; both since 2026-12-13), by the file's extension or convert's `-from`; empty for an unknown one |
+| `input.format` | `kbl.json`, `klc`, `cldr` (CLDR keyboard XML), `dll`, `keylayout` (macOS, since 2026-11-28) or `xkb` (an XKB symbols file, named by `convert -from xkb`, since 2026-11-28), `kbdgen` (a kbdgen bundle folder, since 2026-11-28), `qmk` (a QMK `keymap.json`, by the name `keymap.json` or `*.keymap.json` or `-from qmk`, format 0.8), `dof` (a `.dof` file) or `akl` (an akl.gg layout `.jsonc`; both since 2026-12-13), `keyd` (a keyd `.conf` file or layout snippet, by `.conf` or `-from keyd`, since 2026-12-20), by the file's extension or convert's `-from`; empty for an unknown one |
 | `input.layout` | kbdgen input only (since 2026-11-28): the layout of the bundle the report is for (its file `layouts/<layout>.yaml`). A bundle with several layouts gives one report per layout: `convert -report DIR` then names a folder and writes `DIR/<layout>.report.json` (docs/kbdgen.md §1) |
 | `entries` | every entry, in the order the steps made them; an empty list when there is nothing to say |
 | `class` | `diagnostic` (a remark on the input), `loss` (data a conversion or build dropped or changed) or `defaulted` (a value a default rule chose, §4) |
@@ -111,6 +111,11 @@ pointers in `detail.fields`:
 | `productCode` | `/targets/windows/registration/productCode` | |
 | `enableForUser`, `enableForSignInAndNewUsers` | `/targets/windows/install/<rule>` | |
 | `uninstallEntry` | `/targets/windows/install/<member>`, or `/targets/windows/install` | each of `productName`, `productVersion`, `publisher` filled |
+
+The other targets' rules (`macosDefault.*`, `xkbDefault.*`, `keydDefault.*`, ...) are entries of the same shape: one
+entry per rule, at the member it fills, `detail.value` the chosen value. `keydDefault.<rule>` (since 2026-12-20,
+format 0.13): `ids`, `name`, `keyName` (at `/targets/keyd/keys`), `capsLock` and `deadKeys` (the dead keys' order),
+at `/targets/keyd/<rule>`.
 
 With one member, `detail.fields` is left out and `pointer` is that member. `detail.value` holds the chosen value,
 as before (for the multi-member rules, the members or positions it concerns).
@@ -204,6 +209,9 @@ Entries with these members in `detail`:
 | `target.notAdded` (`loss`, `error`, fatal) | none | `member`: the member of `targets` to add (`"macos"`); `members`, in place of `member`, when a build names no target and the file adds no build target: the build targets one of which to add |
 | `installer.dllNameTaken` (from 0.7.1) | `pointer` `/targets/windows/dllName` (or `/metadata/id`) | `suggestion`: a free name: `kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), else, for a file imported from a DLL or `.klc` file, that file's name with a digit (`kbdus1`; from 0.9.0, kbl D310), else rule `dllName` on `metadata.id`, else on `metadata.name`, each with a digit when it is taken; `fix`, when the file has a `dllName`: one `replace` of it by the suggestion |
 | `dll.registrationMissing`, `dll.registration` (DLL input on Windows, `convert`) | `file` the DLL | `registry`, when the registry of the machine names the DLL: `candidates`, one object per KLID whose `Layout File` is the DLL's name, lowest KLID first, each with `klid`, `langId` (its low word) and `layoutText`; when values were taken, also `klid`, `langId` and `layoutText` of the KLID they came from, and `auto` `true` when `-langid auto` chose it (from 0.9.0, kbl D309). With candidates of several LANGIDs and no `-langid`, the entry is the warning `dll.registrationMissing` and nothing is taken |
+| `kbl.versionRaised` (`diagnostic`, `info`; since 2026-12-20) | `path` `/kbl` | none. A file of format 0.12 that now has a member new in 0.13 (`targets.keyd`, the provenance format `keyd`, a `keyd.*` kind) is written as 0.13, with `$schema` moved to the 0.13 schema when it named the 0.12 one ([commands.md](commands.md#validate)) |
+| `keyd.deadKeyFallback` (keyd build) | `path` `/deadKeys` | `deadKeys`: the dead keys built, in their order; `noMatch`: per dead key its `noMatch` (`emitBoth` when the file leaves it out), which keyd does not follow ([keyd.md](keyd.md)) |
+| `keyd.capsLockFromHost` (keyd build) | `path` `/targets/keyd/capsLock` | `positions`: the positions whose Caps Lock output differs from what the US Caps Lock of the display server gives (only when there are such) |
 | `via.keycodeUnchecked` (`diagnostic`, `warning`; `convert` to `via` or `vial`) | `pointer` `/targets/qmk/keys/<i>/keycode` | `keycode`: the pinned keycode as written; `names`: its names that the position table of the qmk target does not hold (besides `KC_NO`, `KC_TRNS`, `MO` and the modifier wrappers). The keycode is written as it stands; VIA and Vial load a name they do not know as `KC_NO` ([via.md](via.md)) |
 
 A `detail.fix` is a repair of the input document as a list of

@@ -184,12 +184,14 @@ install() {
 		if [ -f "$CONF/gtk-4.0/Compose" ]; then GTK=$CONF/gtk-4.0/Compose
 		elif [ -f "$HOME/.XCompose" ]; then GTK=$HOME/.XCompose
 		fi
+		DONE=
 		for f in "$LXC" "$GTK"; do
-			if [ -z "$f" ] || [ ! -f "$f" ]; then
-				f=$HOME/.XCompose
-				if [ ! -f "$f" ]; then
-					printf '%s\n' "# Created by yakbd" 'include "%L"' > "$f"
-				fi
+			[ -n "$f" ] && [ -f "$f" ] || f=$HOME/.XCompose
+			# both can name ~/.XCompose: one block
+			[ "$f" = "$DONE" ] && continue
+			DONE=$f
+			if [ ! -f "$f" ]; then
+				printf '%s\n' "# Created by yakbd" 'include "%L"' > "$f"
 			elif [ ! -w "$f" ]; then
 				echo "install.sh: $f cannot be written (keyd's own compose file through a link?); it needs the lines of $HERE/$COMPOSE" >&2
 				continue
